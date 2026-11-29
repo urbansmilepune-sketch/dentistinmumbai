@@ -6,6 +6,7 @@ import { getCityBySlug, NATIONAL_ORIGIN, LIVE_CITY_CONFIGS } from '@/config/citi
 import TickerBar from './TickerBar'
 import ProgressBar from './ProgressBar'
 import HeroButtons from './HeroButtons'
+import RememberRef from '@/components/RememberRef'
 import NationalForDentists from '@/components/national/NationalForDentists'
 
 const UNLOCK_AT = 250
@@ -56,7 +57,7 @@ export default async function ForDentistsPage() {
   // dropdown that routes the dentist to their city's registration form.
   // Per-city /for-dentists stays unchanged for the 13 live city domains.
   if (h.get('x-is-national') === '1') {
-    return <NationalForDentists />
+    return <><RememberRef /><NationalForDentists /></>
   }
   const supabase = await createClient()
   const city = getCityBySlug(h.get('x-city-slug'))
@@ -143,6 +144,7 @@ export default async function ForDentistsPage() {
 
   return (
     <>
+      <RememberRef />
       {/* Ticker */}
       <TickerBar listedCount={listedCount} spotsLeft={spotsLeft} cityName={city.cityName} areaCount={areaNames.length} />
 

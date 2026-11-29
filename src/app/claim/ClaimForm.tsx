@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { FIRST_CASE_IDEAS, POST_BY_WHATSAPP_URL } from '@/lib/firstCaseShared'
+import { captureRef } from '@/lib/inviteClient'
 
 interface Props {
   slug: string
@@ -38,7 +39,7 @@ export default function ClaimForm({ slug, options, initialSkills, initialLine, a
     try {
       const res = await fetch('/api/professional/me', {
         method: 'PATCH', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ top_skills: skills, patient_line: line, ...(alreadyClaimed ? {} : { claim: true }) }),
+        body: JSON.stringify({ top_skills: skills, patient_line: line, ...(alreadyClaimed ? {} : { claim: true, ref: captureRef() || undefined }) }),
       })
       const data = await res.json().catch(() => ({}))
       if (!res.ok || !data?.success) { setErr(data?.error || 'Could not save'); setState('idle'); return }

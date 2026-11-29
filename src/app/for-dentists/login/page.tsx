@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation'
 import { createClient as createServiceClient } from '@supabase/supabase-js'
 import { createClient } from '@/lib/supabase/server'
 import LoginForm from './LoginForm'
+import RememberRef from '@/components/RememberRef'
 import { cookies } from 'next/headers'
 import { REMEMBER_COOKIE } from '@/lib/auth/rememberMe'
 import { isNationalRequest } from '@/lib/national'
@@ -39,7 +40,7 @@ export default async function DentistLoginPage({
     redirect(`/api/auth/remember-me?next=${encodeURIComponent(next)}`)
   }
 
-  return <LoginForm />
+  return <><RememberRef /><LoginForm /></>
 }
 
 // Only skip the form for accounts the dashboard will actually let in (a dentist

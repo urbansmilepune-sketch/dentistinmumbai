@@ -32,7 +32,7 @@ import {
   withinRateLimit,
   clientIp,
 } from '@/lib/registrationGuards'
-import { normalizeInviteCode } from '@/lib/invites'
+import { normalizeRefCode } from '@/lib/invites'
 
 const admin = createServiceClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -274,10 +274,10 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // Invite a colleague: credit the dentist whose invite link brought this
-    // signup. A separate best-effort update so a missing column (SQL not
+    // Invite a colleague / campaign: credit the invite link or campaign code
+    // (IG-PUNE-W1) that brought this signup. A separate best-effort update so a missing column (SQL not
     // run yet) or a bad code never blocks or rolls back the signup.
-    const refCode = normalizeInviteCode(payload?.ref)
+    const refCode = normalizeRefCode(payload?.ref)
     if (refCode) {
       const { error: refErr } = await admin.from('dentists').update({ ref: refCode }).eq('email', email)
       if (refErr) console.warn('[india/register] could not save invite ref', refCode, refErr.message)
