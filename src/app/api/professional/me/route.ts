@@ -6,6 +6,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { SKILL_OPTIONS, isMissingColumnError } from '@/lib/national'
+import { normalizeRefCode } from '@/lib/invites'
 
 function cap(v: unknown, max: number): string | null {
   if (typeof v !== 'string') return null
@@ -49,6 +50,22 @@ export async function PATCH(request: NextRequest) {
     return NextResponse.json({ error: 'Profile claiming opens after a short database update. Please try again soon.' }, { status: 503 })
   }
   if (error) return NextResponse.json({ error: `Could not save: ${error.message}` }, { status: 500 })
+
+  // First claim: credit the ?ref= code (campaign or invite) saved on this
+  // phone in the last 30 days. Only fills an empty ref, so a dentist who
+  // already came in through another channel keeps that first credit, and a
+  // dentist can't credit their own invite code. Best-effort: never fails
+  // the claim.
+  const refCode = payload.claim === true ? normalizeRefCode(payload.ref) : null
+  if (refCode) {
+    const { error: refErr } = await supabase
+      .from('dentists')
+      .update({ ref: refCode })
+      .eq('email', user.email)
+      .is('ref', null)
+      .or(`invite_code.is.null,invite_code.neq.${refCode}`)
+    if (refErr) console.warn('[professional/me] could not save claim ref', refCode, refErr.message)
+  }
 
   return NextResponse.json({ success: true })
 }

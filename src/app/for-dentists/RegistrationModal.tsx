@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import WhatsAppNumberPrompt, { resolveWhatsApp } from '@/components/WhatsAppNumberPrompt'
+import { captureRef } from '@/lib/inviteClient'
 
 interface RegistrationModalProps {
   isOpen: boolean
@@ -71,6 +72,7 @@ export default function RegistrationModal({ isOpen, onClose, foundingNumber, are
           whatsapp: resolveWhatsApp(form.phone, waSame, whatsapp),
           founding_number: spotNumber,
           city: citySlug,
+          ref: captureRef(),
         }),
       })
       const data = await res.json()

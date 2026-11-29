@@ -6,6 +6,7 @@ import NationalShell from '@/components/national/NationalShell'
 import { createClient } from '@/lib/supabase/server'
 import { adminDb, isNationalRequest, isFoundingDentist, cityNameOf, initialsOf, SKILL_OPTIONS, ui } from '@/lib/national'
 import ClaimForm from './ClaimForm'
+import RememberRef from '@/components/RememberRef'
 import { drName } from '@/lib/dentistName'
 import { liveCaseCount } from '@/lib/firstCase'
 
@@ -34,6 +35,7 @@ export default async function ClaimPage() {
   if (!user?.email) {
     return (
       <NationalShell>
+        <RememberRef />
         <main style={{ maxWidth: 620, margin: '0 auto', padding: '36px 16px 64px', display: 'flex', flexDirection: 'column', gap: 16 }}>
           <span style={{ ...ui.pill('#FEF3C7', '#78350F'), alignSelf: 'flex-start' }}>Free forever</span>
           <h1 style={ui.h1}>Your national profile is ready</h1>

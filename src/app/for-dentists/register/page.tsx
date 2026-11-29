@@ -7,6 +7,7 @@ import { createClient } from '@/lib/supabase/client'
 import { HONEYPOT_FIELD } from '@/lib/registrationGuards'
 import WhatsAppNumberPrompt, { resolveWhatsApp } from '@/components/WhatsAppNumberPrompt'
 import { getCityByDomain, isNationalHost, CITY_CONFIGS, DEFAULT_CITY, type CitySlug, type CityConfig } from '@/config/cities'
+import { captureRef } from '@/lib/inviteClient'
 
 type AreaStatus = 'idle' | 'loading' | 'ready' | 'error'
 
@@ -65,8 +66,9 @@ export default function RegisterPage() {
     const planParam = parsePlan(params.get('plan'))
     if (planParam) setPlanFromUrl(planParam)
 
-    const refParam = params.get('ref')
-    if (refParam && refParam.trim()) setRefCode(refParam.trim())
+    // First touch wins: a code saved in the last 30 days (from any dentist
+    // page) beats this visit's ?ref=, so the first channel gets the credit.
+    setRefCode(captureRef())
 
     // City is inferred from the current hostname so a dentist registering on
     // dentistinpune.in lands a row tagged city='pune'.

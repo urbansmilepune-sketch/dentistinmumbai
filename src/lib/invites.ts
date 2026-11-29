@@ -21,6 +21,17 @@ export function normalizeInviteCode(raw: unknown): string | null {
   return CODE_RE.test(code) ? code : null
 }
 
+// Attribution code saved in dentists.ref / dentist_registrations.ref_code:
+// an invite code above, or a campaign code such as IG-PUNE-W1 or
+// META-PUNE-AD2 (letters, digits, - and _, up to 64).
+const REF_RE = /^[A-Z0-9][A-Z0-9_-]{1,63}$/
+
+export function normalizeRefCode(raw: unknown): string | null {
+  if (typeof raw !== 'string') return null
+  const code = raw.trim().toUpperCase()
+  return REF_RE.test(code) ? code : null
+}
+
 function newCode(): string {
   let s = ''
   for (let i = 0; i < 7; i++) s += ALPHABET[Math.floor(Math.random() * ALPHABET.length)]
