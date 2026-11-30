@@ -126,13 +126,19 @@ export async function removeAlert(a: Omit<NewAlert, 'snippet' | 'postId'>, db: S
 }
 
 /** New comment on a case: tell the author and everyone already in the discussion. */
-export async function alertCaseComment(caseId: string, actorId: string, commentId: string, content: string): Promise<void> {
+export async function alertCaseComment(caseId: string, actorId: string, commentId: string, content: string, parentId: string | null = null): Promise<void> {
   try {
     const db = adminDb()
     const { data: c } = await db.from('cases').select('dentist_id').eq('id', caseId).maybeSingle()
     const { data: earlier } = await db.from('case_comments').select('dentist_id').eq('case_id', caseId).neq('id', commentId).limit(500)
     const recipients = new Set<string>()
     if (c?.dentist_id) recipients.add(c.dentist_id as string)
+    // The dentist being answered always hears about it (the bell line then
+    // reads "answered your reply"), even past the 500 above.
+    if (parentId) {
+      const { data: p } = await db.from('case_comments').select('dentist_id').eq('id', parentId).maybeSingle()
+      if (p?.dentist_id) recipients.add(p.dentist_id as string)
+    }
     for (const r of (earlier || []) as Array<{ dentist_id: string }>) if (r.dentist_id) recipients.add(r.dentist_id)
     recipients.delete(actorId)
     for (const rid of recipients) {
@@ -240,13 +246,30 @@ export async function loadAlerts(dentistId: string, limit = 80, db: SupabaseClie
   const postIds = Array.from(new Set(rows.map(r => r.post_id).filter(Boolean))) as string[]
   const [{ data: people }, { data: cases }, { data: posts }] = await Promise.all([
     db.from('dentists').select('id, name, slug, profile_photo').in('id', actorIds),
-    caseIds.length ? db.from('cases').select('id, title, city, dentist_id').in('id', caseIds) : Promise.resolve({ data: [] as any[] }),
+    caseIds.length ? db.from('cases').select('id, title, dentist_id, dentists!dentist_id(city)').in('id', caseIds) : Promise.resolve({ data: [] as any[] }),
     postIds.length ? db.from('network_posts').select('id, kind, body').in('id', postIds) : Promise.resolve({ data: [] as any[] }),
   ])
   const actorMap = new Map<string, AlertActor>()
   for (const p of (people || []) as any[]) actorMap.set(p.id, { id: p.id, name: drName(p.name, 'A dentist'), slug: p.slug, photo: p.profile_photo || null })
-  const caseMap = new Map<string, any>((cases || []).map((c: any) => [c.id, c]))
+  // cases has no city column; the URL uses the author's city (same as the case page).
+  const caseMap = new Map<string, any>((cases || []).map((c: any) => [c.id, { ...c, city: c.dentists?.city ?? null }]))
   const postMap = new Map<string, any>((posts || []).map((p: any) => [p.id, p]))
+
+  // Replies that answer one of this dentist's own replies (case discussion
+  // threads, 30 Nov 2026). Empty until the threads SQL runs.
+  const answeredMe = new Set<string>()
+  const replyIds = Array.from(new Set(rows.filter(r => r.kind === 'case_comment' && r.comment_id).map(r => r.comment_id as string)))
+  if (replyIds.length) {
+    const { data: kids, error: kidsErr } = await db.from('case_comments').select('id, parent_id').in('id', replyIds)
+    const parentOf = new Map<string, string>()
+    if (!kidsErr) for (const k of (kids || []) as any[]) if (k.parent_id) parentOf.set(k.id, k.parent_id)
+    const parentIds = Array.from(new Set(parentOf.values()))
+    if (parentIds.length) {
+      const { data: parents } = await db.from('case_comments').select('id, dentist_id').in('id', parentIds)
+      const mineIds = new Set(((parents || []) as any[]).filter(p => p.dentist_id === dentistId).map(p => p.id as string))
+      for (const [kid, parent] of parentOf) if (mineIds.has(parent)) answeredMe.add(kid)
+    }
+  }
 
   // Group likes per case, helpful marks per case, follows per seen/unseen batch.
   const groups = new Map<string, Row[]>()
@@ -285,8 +308,11 @@ export async function loadAlerts(dentistId: string, limit = 80, db: SupabaseClie
         href = caseHref
         break
       case 'case_comment':
-        text = mine ? `${who} replied on your case ${title}` : `${who} also replied on ${title}`
-        href = caseHref
+        text = first.comment_id && answeredMe.has(first.comment_id)
+          ? `${who} answered your reply on ${title}`
+          : mine ? `${who} replied on your case ${title}` : `${who} also replied on ${title}`
+        // Jump straight to the reply (Comments.tsx gives each one this id).
+        href = c && first.comment_id ? `${caseHref}#reply-${first.comment_id}` : caseHref
         break
       case 'helpful':
         text = `${who} marked your reply helpful on ${title}`

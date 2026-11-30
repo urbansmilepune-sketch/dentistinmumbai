@@ -20,6 +20,8 @@ import { drName } from '@/lib/dentistName'
 import { caseSlug, casePath, isCaseUuid, shortIdFromSlug, uuidRangeForShortId } from '@/lib/caseSlug'
 import { summaryText } from '@/lib/caseSummary'
 import { recordCaseView } from '@/lib/weeklyActivity'
+import { expertHeadline } from '@/lib/expertProfile'
+import Avatar from '@/components/national/home/Avatar'
 
 export const dynamic = 'force-dynamic'
 
@@ -215,11 +217,18 @@ export default async function CaseDetailPage({ params }: { params: Promise<{ id:
   // Identifies the viewer to the Comments component so it can offer the
   // reply box (verified dentists only) and a delete affordance on their own
   // comments. Undefined for signed-out visitors, who get a read-only thread.
-  const currentDentist = { id: viewer.id, is_verified: viewer.is_verified, name: viewer.name }
+  const { data: me } = await adminClient.from('dentists')
+    .select('name, slug, city, specialties, top_skills, clinic_name, profile_photo').eq('id', viewer.id).maybeSingle()
+  const currentDentist = {
+    id: viewer.id, is_verified: viewer.is_verified, name: viewer.name,
+    slug: (me as any)?.slug || viewer.slug, city: (me as any)?.city || viewer.city,
+    photo: (me as any)?.profile_photo || null,
+    line: me ? [expertHeadline(me as any, []), (me as any).clinic_name, cityNameOf((me as any).city)].filter(Boolean).join(' · ') : '',
+  }
 
   const { data: commentsRows } = await adminClient
     .from('case_comments')
-    .select('*, dentist:dentist_id(name, slug, city, specialties, is_verified)')
+    .select('*, dentist:dentist_id(name, slug, city, specialties, top_skills, clinic_name, profile_photo, is_verified)')
     .eq('case_id', data.row.id)
     .order('created_at', { ascending: true })
     .limit(200)
@@ -238,14 +247,30 @@ export default async function CaseDetailPage({ params }: { params: Promise<{ id:
   }
   const comments = (commentsRows || []).map((c: any) => {
     const who = helpfulBy.get(c.id) || []
+    const d = c.dentist
     return {
       ...c,
+      parent_id: c.parent_id ?? null,
+      // "Prosthodontist · Smile Studio · Pune" under each name.
+      dentist: d ? {
+        name: d.name, slug: d.slug, city: d.city, is_verified: d.is_verified, photo: d.profile_photo || null,
+        line: [expertHeadline(d, []), d.clinic_name, cityNameOf(d.city)].filter(Boolean).join(' · '),
+      } : null,
       kind: c.kind || 'comment',
       helpful_count: who.length,
       viewer_marked: who.includes(viewer.id),
       asker_marked: who.includes(data.row.dentist_id),
     }
   })
+
+  // Everyone in the discussion other than the case author, for the strip
+  // under the header.
+  const discussers: Array<{ id: string; name: string; photo: string | null; city: string | null }> = []
+  for (const c of comments as any[]) {
+    if (c.dentist_id === data.row.dentist_id || !c.dentist || discussers.some(p => p.id === c.dentist_id)) continue
+    discussers.push({ id: c.dentist_id, name: drName(c.dentist.name), photo: c.dentist.photo, city: cityNameOf(c.dentist.city) })
+  }
+  const discussCities = Array.from(new Set(discussers.map(p => p.city).filter(Boolean))) as string[]
 
   // Like and follow state for the viewer (v1 network: likes and follows
   // are back, dentists only).
@@ -350,6 +375,24 @@ export default async function CaseDetailPage({ params }: { params: Promise<{ id:
           )}
         </header>
 
+        {/* "3 dentists from Pune, Mumbai are discussing" with a jump link. */}
+        {discussers.length > 0 && (
+          <a href="#discussion" style={{ display: 'flex', alignItems: 'center', gap: 10, background: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: 12, padding: '10px 14px', marginBottom: 18, textDecoration: 'none', color: '#0F1923', fontSize: 14 }}>
+            <span style={{ display: 'inline-flex', flex: 'none' }}>
+              {discussers.slice(0, 4).map((p, i) => (
+                <span key={p.id} style={{ marginLeft: i ? -8 : 0, borderRadius: '50%', boxShadow: '0 0 0 2px #fff', display: 'inline-flex' }}>
+                  <Avatar name={p.name} photo={p.photo} size={28} />
+                </span>
+              ))}
+            </span>
+            <span style={{ minWidth: 0 }}>
+              <b>{discussers.length} dentist{discussers.length === 1 ? '' : 's'}</b>
+              {discussCities.length ? ` from ${discussCities.slice(0, 3).join(', ')}` : ''} {discussers.length === 1 ? 'is' : 'are'} discussing this case
+              <span style={{ color: '#1D4ED8', fontWeight: 700 }}> · Read replies ↓</span>
+            </span>
+          </a>
+        )}
+
         {/* Structured patient-case template — each block self-hides when it
             has no data, so older cases (and pre-migration rows) still render
             cleanly. Order: intro → pre-op imaging → plan → post-op imaging →
@@ -391,6 +434,19 @@ export default async function CaseDetailPage({ params }: { params: Promise<{ id:
         <PhotoGroup title="After Treatment — Clinical Photos" rows={after.filter(p => !p.months_after)} />
         <PhotoGroup title="Post-Treatment X-Ray / OPG" rows={xrayAfter.filter(p => !p.months_after)} />
         <ConclusionCard row={data.row} />
+
+        {/* Discussion sits right under the case itself (30 Nov 2026), so
+            dentists see who answered before the treatment details below. */}
+        {(data.row.status === 'approved' || inReview) && (
+          <Comments
+            caseId={data.row.id}
+            caseAuthorId={data.row.dentist_id}
+            caseAuthorName={drName(data.row.dentists?.name)}
+            initialComments={comments as any}
+            currentDentist={currentDentist}
+            discussionEnabled={data.row.discussion_enabled}
+          />
+        )}
 
         {/* Description */}
         {data.row.description && (
@@ -435,19 +491,6 @@ export default async function CaseDetailPage({ params }: { params: Promise<{ id:
             </h2>
             <p style={{ fontSize: 14, color: '#475569', lineHeight: 1.7, whiteSpace: 'pre-wrap' }}>{data.row.clinical_notes}</p>
           </section>
-        )}
-
-        {/* Peer review — only when the case is approved AND the author
-            opted in. The Comments component renders its own empty /
-            verify-needed / sign-in states. */}
-        {(data.row.status === 'approved' || inReview) && (
-          <Comments
-            caseId={data.row.id}
-            caseAuthorId={data.row.dentist_id}
-            initialComments={comments as any}
-            currentDentist={currentDentist}
-            discussionEnabled={data.row.discussion_enabled}
-          />
         )}
 
         {/* Footer actions */}
