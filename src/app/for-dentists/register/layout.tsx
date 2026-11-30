@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
+import MetaPixel from '@/components/MetaPixel'
 
 // The register page is a client component, so it can't export metadata itself.
 // This route-level layout noindexes it (Section 8 — utility routes). Excluded
@@ -22,5 +23,5 @@ export default async function RegisterLayout({ children }: { children: React.Rea
   // mistagged form never reaches the browser at all.
   const h = await headers()
   if (h.get('x-is-national') === '1') redirect('/join')
-  return children
+  return <><MetaPixel />{children}</>
 }

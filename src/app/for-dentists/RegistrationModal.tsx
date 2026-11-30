@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import WhatsAppNumberPrompt, { resolveWhatsApp } from '@/components/WhatsAppNumberPrompt'
 import { captureRef } from '@/lib/inviteClient'
+import { trackCompleteRegistration, pixelFlushDelay } from '@/lib/metaPixel'
 
 interface RegistrationModalProps {
   isOpen: boolean
@@ -79,10 +80,13 @@ export default function RegistrationModal({ isOpen, onClose, foundingNumber, are
       // The API signs the dentist in and returns the dashboard URL — go there
       // directly, same as the full /for-dentists/register page.
       if (data.success && data.redirect) {
+        trackCompleteRegistration('city_modal', citySlug)
+        await pixelFlushDelay()
         window.location.href = data.redirect
         return
       }
       if (data.ref_no) {
+        trackCompleteRegistration('city_modal', citySlug)
         setRefNo(data.ref_no)
         setSuccess(true)
       } else {
