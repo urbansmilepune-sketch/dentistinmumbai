@@ -26,14 +26,17 @@ export async function POST(_req: NextRequest, ctx: { params: Promise<{ id: strin
   let marked: boolean
   if (existing) {
     const { error } = await db.from('case_comment_helpful').delete().eq('comment_id', commentId).eq('dentist_id', viewer.id)
-    if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+    if (error) return NextResponse.json({ error: 'Could not save, please try again' }, { status: 500 })
     marked = false
     after(() => removeAlert({ recipientId: comment.dentist_id, actorId: viewer.id, kind: 'helpful', commentId }))
   } else {
     const { error } = await db.from('case_comment_helpful').insert({ comment_id: commentId, dentist_id: viewer.id })
-    if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+    // 23505 = the mark is already there (a double tap sent two requests at
+    // once and the other one saved it first). That is the result we want,
+    // so report it as marked instead of showing a database error.
+    if (error && error.code !== '23505') return NextResponse.json({ error: 'Could not save, please try again' }, { status: 500 })
     marked = true
-    after(() => addAlert({ recipientId: comment.dentist_id, actorId: viewer.id, kind: 'helpful', caseId: comment.case_id, commentId }))
+    if (!error) after(() => addAlert({ recipientId: comment.dentist_id, actorId: viewer.id, kind: 'helpful', caseId: comment.case_id, commentId }))
   }
   const { count } = await db.from('case_comment_helpful').select('comment_id', { count: 'exact', head: true }).eq('comment_id', commentId)
   return NextResponse.json({ success: true, marked, count: count ?? 0 })

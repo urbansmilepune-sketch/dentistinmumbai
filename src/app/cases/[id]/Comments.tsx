@@ -174,15 +174,35 @@ export default function Comments({ caseId, caseAuthorId, caseAuthorName, initial
     }
   }
 
+  // One request per reply at a time, so a quick double tap can't send two
+  // marks at once. The button flips straight away and settles on the
+  // server's answer.
+  const [busy, setBusy] = useState<Set<string>>(new Set())
   async function toggleHelpful(id: string) {
+    if (busy.has(id)) return
     setErr('')
-    const res = await fetch(`/api/case-comments/${id}/helpful`, { method: 'POST' })
-    const data = await res.json().catch(() => ({}))
-    if (!res.ok || !data?.success) { setErr(data?.error || 'Could not save'); return }
-    setComments(prev => prev.map(c => c.id === id ? {
-      ...c, viewer_marked: data.marked, helpful_count: data.count,
-      asker_marked: currentDentist?.id === caseAuthorId ? data.marked : c.asker_marked,
+    setBusy(prev => new Set(prev).add(id))
+    const before = comments.find(c => c.id === id)
+    const flip = (marked: boolean, count: number) => setComments(prev => prev.map(c => c.id === id ? {
+      ...c, viewer_marked: marked, helpful_count: count,
+      asker_marked: currentDentist?.id === caseAuthorId ? marked : c.asker_marked,
     } : c))
+    if (before) flip(!before.viewer_marked, Math.max(0, (before.helpful_count || 0) + (before.viewer_marked ? -1 : 1)))
+    try {
+      const res = await fetch(`/api/case-comments/${id}/helpful`, { method: 'POST' })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok || !data?.success) {
+        if (before) flip(!!before.viewer_marked, before.helpful_count || 0)
+        setErr(data?.error || 'Could not save, please try again')
+      } else {
+        flip(!!data.marked, data.count ?? 0)
+      }
+    } catch {
+      if (before) flip(!!before.viewer_marked, before.helpful_count || 0)
+      setErr('Network error, please try again')
+    } finally {
+      setBusy(prev => { const n = new Set(prev); n.delete(id); return n })
+    }
   }
 
   async function remove(id: string) {
@@ -238,7 +258,7 @@ export default function Comments({ caseId, caseAuthorId, caseAuthorName, initial
           )}
           <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginTop: 4 }}>
             {currentDentist && !isOwn ? (
-              <button type="button" onClick={() => toggleHelpful(c.id)} style={{ ...act, color: c.viewer_marked ? '#047857' : '#64748B' }}>
+              <button type="button" onClick={() => toggleHelpful(c.id)} disabled={busy.has(c.id)} aria-pressed={!!c.viewer_marked} style={{ ...act, color: c.viewer_marked ? '#047857' : '#64748B', opacity: busy.has(c.id) ? 0.6 : 1 }}>
                 {c.viewer_marked ? '▲ Helpful' : '▲ Mark helpful'}{n ? ` · ${n}` : ''}
               </button>
             ) : n > 0 ? (
