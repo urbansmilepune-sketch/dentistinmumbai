@@ -9,6 +9,8 @@ import { casePath } from '@/lib/caseSlug'
 import { followedIds, sinceDaysAgo } from '@/lib/followDigest'
 import { summaryText } from '@/lib/caseSummary'
 import { NATIONAL_ORIGIN } from '@/config/cities'
+import Avatar from '@/components/national/home/Avatar'
+import { alertWhen } from '@/components/national/AlertLine'
 
 export const dynamic = 'force-dynamic'
 
@@ -20,7 +22,7 @@ const PAGE_SIZE = 24
 // approved cases: title, treatment, city, dentist and a short text summary,
 // the same privacy rules as the public case page (no photos, X-rays or
 // patient details). Drafts, pending and rejected cases never appear.
-// Filters are plain links (?s= specialty, ?f=open|followup|following, ?by= dentist
+// Filters are plain links (?s= specialty, ?f=open|followup|following|discussed, ?by= dentist
 // slug, ?q= words in the title, ?p= page) so the page stays a server component.
 
 type SP = { s?: string; f?: string; by?: string; q?: string; p?: string }
@@ -66,7 +68,7 @@ export default async function CaseLibraryPage({ searchParams }: { searchParams: 
   const specialty = SPECIALTIES.some(s => s.slug === sp.s) ? sp.s! : null
   if (!viewer) return <PublicCaseLibrary specialty={specialty} page={pageNum(sp.p)} />
 
-  const filter = sp.f === 'open' || sp.f === 'followup' || sp.f === 'following' ? sp.f : null
+  const filter = sp.f === 'open' || sp.f === 'followup' || sp.f === 'following' || sp.f === 'discussed' ? sp.f : null
   const keyword = (sp.q || '').trim().slice(0, 80)
 
   const db = adminDb()
@@ -107,7 +109,50 @@ export default async function CaseLibraryPage({ searchParams }: { searchParams: 
       if (AFTER_KINDS.includes(p.kind)) followed.add(p.case_id)
     }
   }
+  // Best reply per case, quoted on the card (30 Nov 2026): the one the
+  // case author marked helpful, else the most helpful, else the first
+  // reply from someone other than the author. Plus who is discussing and
+  // when the last reply came in.
+  const best = new Map<string, { name: string; city: string | null; photo: string | null; text: string; helpful: boolean }>()
+  const talk = new Map<string, { people: number; last: string }>()
+  const talkIds = cases.filter(c => c.comment_count).map(c => c.id as string)
+  if (talkIds.length) {
+    const { data: rs } = await db.from('case_comments')
+      .select('id, case_id, content, dentist_id, created_at, dentist:dentist_id(name, city, profile_photo)')
+      .in('case_id', talkIds).order('created_at', { ascending: true }).limit(3000)
+    const replies = (rs || []) as any[]
+    const marks = new Map<string, string[]>()
+    const rIds = replies.map(r => r.id as string)
+    for (let i = 0; i < rIds.length; i += 300) {
+      const { data: ms, error } = await db.from('case_comment_helpful').select('comment_id, dentist_id').in('comment_id', rIds.slice(i, i + 300))
+      if (error) break
+      for (const m of (ms || []) as any[]) marks.set(m.comment_id, [...(marks.get(m.comment_id) || []), m.dentist_id])
+    }
+    const authorOf = new Map(cases.map(c => [c.id as string, c.dentist_id as string]))
+    const byCase = new Map<string, any[]>()
+    for (const r of replies) byCase.set(r.case_id, [...(byCase.get(r.case_id) || []), r])
+    for (const [cid, list] of byCase) {
+      const author = authorOf.get(cid)
+      talk.set(cid, { people: new Set(list.map(r => r.dentist_id)).size, last: list[list.length - 1].created_at })
+      const others = list.filter(r => r.dentist_id !== author)
+      if (!others.length) continue
+      const score = (r: any) => {
+        const m = marks.get(r.id) || []
+        return (m.includes(author!) ? 1000 : 0) + m.length
+      }
+      const top = others.reduce((a, b) => (score(b) > score(a) ? b : a))
+      best.set(cid, {
+        name: drName(top.dentist?.name), city: cityNameOf(top.dentist?.city), photo: top.dentist?.profile_photo || null,
+        text: String(top.content || '').replace(/\s+/g, ' ').trim(), helpful: (marks.get(top.id) || []).includes(author!),
+      })
+    }
+  }
+
   if (filter === 'open') cases = cases.filter(c => !c.comment_count)
+  if (filter === 'discussed') {
+    cases = cases.filter(c => talk.has(c.id))
+      .sort((a, b) => Date.parse(talk.get(b.id)!.last) - Date.parse(talk.get(a.id)!.last))
+  }
   if (filter === 'followup') cases = cases.filter(c => followed.has(c.id))
 
   const link = (patch: Partial<SP>) => {
@@ -156,6 +201,7 @@ export default async function CaseLibraryPage({ searchParams }: { searchParams: 
 
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 16 }}>
           <Link href={link({ f: filter === 'following' ? undefined : 'following' })} style={ui.chip(filter === 'following')}>Following{following.length ? ` · ${following.length}` : ''}</Link>
+          <Link href={link({ f: filter === 'discussed' ? undefined : 'discussed' })} style={ui.chip(filter === 'discussed')}>Being discussed</Link>
           <Link href={link({ f: filter === 'open' ? undefined : 'open' })} style={ui.chip(filter === 'open')}>Needs an answer</Link>
           <Link href={link({ f: filter === 'followup' ? undefined : 'followup' })} style={ui.chip(filter === 'followup')}>Has follow-up</Link>
           {byDentist && <Link href={link({ by: undefined })} style={ui.chip(true)}>{drName(byDentist.name)} ✕</Link>}
@@ -178,19 +224,35 @@ export default async function CaseLibraryPage({ searchParams }: { searchParams: 
               const spec = getSpecialty(c.specialty)
               const thumb = thumbs.get(c.id)
               const n = c.comment_count || 0
+              const b = best.get(c.id)
+              const t = talk.get(c.id)
               return (
-                <Link key={c.id} href={casePath({ id: c.id, title: c.title, city: c.dentists?.city })} style={{ ...ui.card, padding: 12, display: 'flex', gap: 12, textDecoration: 'none', color: '#0F1923' }}>
-                  <div style={{ width: 84, height: 84, flexShrink: 0, borderRadius: 10, overflow: 'hidden', background: '#1E293B' }}>
-                    {thumb && <img src={thumb} alt="" loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
+                <Link key={c.id} href={casePath({ id: c.id, title: c.title, city: c.dentists?.city })} style={{ ...ui.card, padding: 12, display: 'flex', flexDirection: 'column', gap: 10, textDecoration: 'none', color: '#0F1923' }}>
+                  <div style={{ display: 'flex', gap: 12 }}>
+                    <div style={{ width: 84, height: 84, flexShrink: 0, borderRadius: 10, overflow: 'hidden', background: '#1E293B' }}>
+                      {thumb && <img src={thumb} alt="" loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
+                    </div>
+                    <div style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
+                      {spec && <span style={{ ...ui.pill(spec.bg, spec.color), alignSelf: 'flex-start', fontSize: 11, padding: '2px 8px' }}>{spec.label}</span>}
+                      <span style={{ fontWeight: 700, fontSize: 14, lineHeight: 1.3 }}>{c.title}</span>
+                      <span style={{ fontSize: 12, color: '#475569' }}>{drName(c.dentists?.name)}{cityNameOf(c.dentists?.city) ? ` · ${cityNameOf(c.dentists?.city)}` : ''}</span>
+                    </div>
                   </div>
-                  <div style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
-                    {spec && <span style={{ ...ui.pill(spec.bg, spec.color), alignSelf: 'flex-start', fontSize: 11, padding: '2px 8px' }}>{spec.label}</span>}
-                    <span style={{ fontWeight: 700, fontSize: 14, lineHeight: 1.3 }}>{c.title}</span>
-                    <span style={{ fontSize: 12, color: '#475569' }}>{drName(c.dentists?.name)}{cityNameOf(c.dentists?.city) ? ` · ${cityNameOf(c.dentists?.city)}` : ''}</span>
-                    <span style={{ fontSize: 12, fontWeight: 700, color: n ? '#1D4ED8' : '#B45309' }}>
-                      {n ? `${n} repl${n === 1 ? 'y' : 'ies'}` : 'Needs an answer'}{followed.has(c.id) ? ' · has follow-up' : ''}{c.like_count ? ` · 👍 ${c.like_count}` : ''}
-                    </span>
-                  </div>
+                  {b && (
+                    <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start', background: '#F8FAFC', borderRadius: 10, padding: 8, fontSize: 12.5, lineHeight: 1.45, color: '#334155' }}>
+                      <Avatar name={b.name} photo={b.photo} size={24} />
+                      <span style={{ minWidth: 0, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
+                        <b style={{ color: '#0F1923' }}>{b.name}</b>{b.city ? `, ${b.city}` : ''}: &ldquo;{b.text}&rdquo;
+                        {b.helpful && <span style={{ color: '#047857', fontWeight: 700 }}> · helpful ✓</span>}
+                      </span>
+                    </div>
+                  )}
+                  <span style={{ fontSize: 12, fontWeight: 700, color: n ? '#1D4ED8' : '#B45309' }}>
+                    {n
+                      ? `💬 ${n} repl${n === 1 ? 'y' : 'ies'}${t && t.people > 1 ? ` · ${t.people} dentists` : ''}${t ? ` · last ${alertWhen(t.last)}${/^\d/.test(alertWhen(t.last)) ? ' ago' : ''}` : ''}`
+                      : 'Needs an answer · Be the first to help'}
+                    {followed.has(c.id) ? ' · has follow-up' : ''}{c.like_count ? ` · 👍 ${c.like_count}` : ''}
+                  </span>
                 </Link>
               )
             })}

@@ -1,13 +1,16 @@
 'use client'
 
-// Discussion on /cases/[id] (v1 network). Replies are typed as a
-// suggestion, a question or a comment, can be sorted by "most helpful",
-// and any dentist except the author can mark a reply helpful. A mark from
-// the dentist who posted the case is called out, so the advice that
-// actually helped sits on top.
+// Discussion on /cases/[id]. Every signed-in dentist sees it. Since 30 Nov
+// 2026 it reads like a conversation: each reply shows the dentist's photo,
+// verified tick, specialty, clinic and city; anyone can answer a reply
+// (one level deep); the case author's answers are highlighted; and an
+// alert link like /cases/<slug>#reply-<id> opens straight at that reply.
+// Replies are still typed (suggestion / question / comment) and can be
+// marked helpful by any dentist except their author.
 
-import { useMemo, useState } from 'react'
-import { CITY_CONFIGS } from '@/config/cities'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import Avatar from '@/components/national/home/Avatar'
+import { alertWhen } from '@/components/national/AlertLine'
 import { drName } from '@/lib/dentistName'
 
 export interface CaseComment {
@@ -15,6 +18,7 @@ export interface CaseComment {
   content: string
   created_at: string
   dentist_id: string
+  parent_id?: string | null
   kind?: string | null
   helpful_count?: number
   viewer_marked?: boolean
@@ -23,17 +27,29 @@ export interface CaseComment {
     name: string
     slug: string
     city: string | null
-    specialties: string[] | null
     is_verified: boolean | null
+    photo: string | null
+    /** "Prosthodontist · Smile Studio · Pune" */
+    line: string
   } | null
+}
+
+interface Viewer {
+  id: string
+  is_verified: boolean
+  name?: string
+  slug?: string
+  photo?: string | null
+  line?: string
 }
 
 interface Props {
   caseId: string
   caseAuthorId: string
+  caseAuthorName: string
   initialComments: CaseComment[]
   /** undefined if the visitor isn't signed in. */
-  currentDentist?: { id: string; is_verified: boolean; name?: string }
+  currentDentist?: Viewer
   discussionEnabled: boolean
 }
 
@@ -45,45 +61,117 @@ const KIND_STYLE: Record<string, { label: string; bg: string; color: string }> =
   comment:    { label: 'Comment',    bg: '#F1F5F9', color: '#334155' },
 }
 
-export default function Comments({ caseId, caseAuthorId, initialComments, currentDentist, discussionEnabled }: Props) {
+const SHOW_KIDS = 2
+
+export default function Comments({ caseId, caseAuthorId, caseAuthorName, initialComments, currentDentist, discussionEnabled }: Props) {
   const [comments, setComments] = useState<CaseComment[]>(initialComments)
   const [tab, setTab] = useState<Tab>('helpful')
   const [content, setContent] = useState('')
   const [kind, setKind] = useState<'suggestion' | 'question' | 'comment'>('suggestion')
   const [posting, setPosting] = useState(false)
   const [err, setErr] = useState('')
+  // Inline "answer this reply" box: which top reply it sits under, and who.
+  const [replyTo, setReplyTo] = useState<{ topId: string; id: string; name: string } | null>(null)
+  const [replyText, setReplyText] = useState('')
+  const [open, setOpen] = useState<Set<string>>(new Set())
+  const [flash, setFlash] = useState<string | null>(null)
+  const [confirmDel, setConfirmDel] = useState<string | null>(null)
+  const replyBox = useRef<HTMLTextAreaElement>(null)
+
+  const canPost = !!currentDentist?.is_verified && discussionEnabled
+  const byId = useMemo(() => new Map(comments.map(c => [c.id, c])), [comments])
+  // Top replies, and the answers under each (oldest first). An answer whose
+  // parent was deleted shows as a top reply.
+  const { tops, kids } = useMemo(() => {
+    const kids = new Map<string, CaseComment[]>()
+    const tops: CaseComment[] = []
+    for (const c of comments) {
+      if (c.parent_id && byId.has(c.parent_id)) kids.set(c.parent_id, [...(kids.get(c.parent_id) || []), c])
+      else tops.push(c)
+    }
+    for (const list of kids.values()) list.sort((a, b) => Date.parse(a.created_at) - Date.parse(b.created_at))
+    return { tops, kids }
+  }, [comments, byId])
 
   const shown = useMemo(() => {
-    const list = comments.slice()
+    const list = tops.slice()
     if (tab === 'suggestion' || tab === 'question') return list.filter(c => (c.kind || 'comment') === tab)
     if (tab === 'helpful') {
       return list.sort((a, b) =>
         (Number(!!b.asker_marked) - Number(!!a.asker_marked)) ||
         ((b.helpful_count || 0) - (a.helpful_count || 0)) ||
-        (new Date(a.created_at).getTime() - new Date(b.created_at).getTime()))
+        ((kids.get(b.id)?.length || 0) - (kids.get(a.id)?.length || 0)) ||
+        (Date.parse(a.created_at) - Date.parse(b.created_at)))
     }
-    return list
-  }, [comments, tab])
+    return list.sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at))
+  }, [tops, kids, tab])
+
+  // Alert links end in #reply-<id>: open that thread, scroll to the reply,
+  // light it up, and have the reply box ready.
+  useEffect(() => {
+    const go = () => {
+      const m = /^#reply-([0-9a-f-]{36})$/i.exec(window.location.hash)
+      const target = m ? byId.get(m[1]) : null
+      if (!target) return
+      const topId = target.parent_id && byId.has(target.parent_id) ? target.parent_id : target.id
+      setTab('all')
+      setOpen(prev => new Set(prev).add(topId))
+      setFlash(target.id)
+      if (canPost && target.dentist_id !== currentDentist?.id) {
+        setReplyTo({ topId, id: target.id, name: drName(target.dentist?.name) })
+      }
+      setTimeout(() => document.getElementById(`reply-${target.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60)
+      setTimeout(() => setFlash(null), 4000)
+    }
+    go()
+    window.addEventListener('hashchange', go)
+    return () => window.removeEventListener('hashchange', go)
+    // Only on first load and on hash changes, not on every new reply.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  useEffect(() => { if (replyTo) replyBox.current?.focus({ preventScroll: true }) }, [replyTo])
+
+  function mine(row: any): CaseComment {
+    return {
+      ...row, helpful_count: 0, parent_id: row.parent_id ?? null,
+      dentist: {
+        name: currentDentist?.name || 'You', slug: currentDentist?.slug || '', city: null,
+        is_verified: currentDentist?.is_verified ?? null, photo: currentDentist?.photo || null, line: currentDentist?.line || '',
+      },
+    }
+  }
+
+  async function post(body: { content: string; kind: string; parent_id?: string }): Promise<CaseComment | null> {
+    setPosting(true); setErr('')
+    try {
+      const res = await fetch(`/api/cases/${caseId}/comments`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+      })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok || !data?.success) { setErr(data?.error || 'Could not post'); return null }
+      const row = mine({ ...data.comment, kind: data.comment.kind || body.kind })
+      setComments(prev => [...prev, row])
+      return row
+    } catch { setErr('Network error'); return null }
+    finally { setPosting(false) }
+  }
 
   async function submit(e: React.FormEvent) {
     e.preventDefault()
     if (!content.trim()) return
-    setPosting(true); setErr('')
-    try {
-      const res = await fetch(`/api/cases/${caseId}/comments`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ content, kind }),
-      })
-      const data = await res.json().catch(() => ({}))
-      if (!res.ok || !data?.success) { setErr(data?.error || 'Could not post'); setPosting(false); return }
-      setComments(prev => [...prev, {
-        ...data.comment, kind: data.comment.kind || kind, helpful_count: 0,
-        dentist: { name: currentDentist?.name || 'You', slug: '', city: null, specialties: null, is_verified: currentDentist?.is_verified ?? null },
-      }])
-      setContent('')
-      setTab('all')
-    } catch { setErr('Network error') }
-    setPosting(false)
+    const row = await post({ content, kind })
+    if (row) { setContent(''); setTab('all') }
+  }
+
+  async function submitReply(e: React.FormEvent) {
+    e.preventDefault()
+    if (!replyTo || !replyText.trim()) return
+    const row = await post({ content: replyText, kind: 'comment', parent_id: replyTo.id })
+    if (row) {
+      setOpen(prev => new Set(prev).add(replyTo.topId))
+      setReplyTo(null); setReplyText('')
+    }
   }
 
   async function toggleHelpful(id: string) {
@@ -98,68 +186,139 @@ export default function Comments({ caseId, caseAuthorId, initialComments, curren
   }
 
   async function remove(id: string) {
-    if (!confirm('Delete this reply?')) return
+    setConfirmDel(null)
     const res = await fetch(`/api/case-comments/${id}`, { method: 'DELETE' })
     if (!res.ok) { setErr('Could not delete'); return }
-    setComments(prev => prev.filter(c => c.id !== id))
+    // Answers under a deleted reply stay and move up to the main list.
+    setComments(prev => prev.filter(c => c.id !== id).map(c => c.parent_id === id ? { ...c, parent_id: null } : c))
   }
 
   const chip = (active: boolean): React.CSSProperties => ({
-    minHeight: 38, padding: '0 14px', borderRadius: 999, fontSize: 13, fontWeight: active ? 700 : 500, cursor: 'pointer',
+    minHeight: 38, padding: '0 14px', borderRadius: 999, fontSize: 13, fontWeight: active ? 700 : 500, cursor: 'pointer', flex: 'none',
     background: active ? '#0F1923' : '#fff', color: active ? '#fff' : '#0F1923', border: active ? '1px solid #0F1923' : '1px solid #CBD5E1', fontFamily: 'var(--font-body)',
   })
+  const act: React.CSSProperties = { background: 'none', border: 'none', padding: '0 2px', minHeight: 32, fontSize: 12.5, fontWeight: 700, color: '#64748B', cursor: 'pointer', fontFamily: 'var(--font-body)' }
+
+  // A plain function, not a component, so rows aren't remounted on each keystroke.
+  function row(c: CaseComment, topId: string, child?: boolean) {
+    const k = KIND_STYLE[c.kind || 'comment'] || KIND_STYLE.comment
+    const isOwn = currentDentist?.id === c.dentist_id
+    const isAuthor = c.dentist_id === caseAuthorId
+    const n = c.helpful_count || 0
+    const name = c.dentist?.name === 'You' ? 'You' : drName(c.dentist?.name)
+    const bubble = c.asker_marked && !isAuthor
+      ? { background: '#F0FDF4', border: '1px solid #BBF7D0' }
+      : isAuthor ? { background: '#FFFBEB', border: '1px solid #FDE68A' }
+      : { background: '#F8FAFC', border: '1px solid #E2E8F0' }
+    return (
+      <div key={c.id} id={`reply-${c.id}`} style={{
+        display: 'flex', gap: 10, padding: child ? '8px 0' : '12px 0', scrollMarginTop: 90,
+        borderRadius: 12, transition: 'box-shadow .3s', boxShadow: flash === c.id ? '0 0 0 2px #1D4ED8, 0 0 0 6px #DBEAFE' : 'none',
+      }}>
+        {c.dentist?.slug
+          ? <a href={`/professional/${c.dentist.slug}`} aria-label={name} style={{ display: 'inline-flex', flex: 'none' }}><Avatar name={name} photo={c.dentist?.photo || null} size={child ? 30 : 40} /></a>
+          : <Avatar name={name} photo={c.dentist?.photo || null} size={child ? 30 : 40} />}
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+            {c.dentist?.slug
+              ? <a href={`/professional/${c.dentist.slug}`} style={{ fontSize: 14, fontWeight: 800, color: '#0F1923', textDecoration: 'none' }}>{name}</a>
+              : <span style={{ fontSize: 14, fontWeight: 800, color: '#0F1923' }}>{name}</span>}
+            {c.dentist?.is_verified && <span title="Registration checked" aria-label="Verified" style={{ display: 'inline-grid', placeItems: 'center', width: 16, height: 16, borderRadius: '50%', background: '#1D4ED8', color: '#fff', fontSize: 10, fontWeight: 800 }}>✓</span>}
+            {isAuthor && <span style={{ fontSize: 11, fontWeight: 800, padding: '2px 8px', borderRadius: 6, background: '#FEF3C7', color: '#92400E' }}>Case author</span>}
+            {!child && (c.kind || 'comment') !== 'comment' && (
+              <span style={{ fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 6, background: k.bg, color: k.color }}>{k.label}</span>
+            )}
+          </div>
+          <div style={{ fontSize: 12, color: '#64748B', lineHeight: 1.4, marginTop: 1 }}>
+            {[c.dentist?.line, alertWhen(c.created_at)].filter(Boolean).join(' · ')}
+          </div>
+          <p style={{ ...bubble, borderRadius: '4px 14px 14px 14px', padding: '9px 12px', margin: '6px 0 0', fontSize: 14.5, color: '#1E293B', lineHeight: 1.6, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{c.content}</p>
+          {c.asker_marked && !isAuthor && (
+            <div style={{ fontSize: 12, fontWeight: 700, color: '#047857', marginTop: 6 }}>✓ Marked helpful by {caseAuthorName}</div>
+          )}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginTop: 4 }}>
+            {currentDentist && !isOwn ? (
+              <button type="button" onClick={() => toggleHelpful(c.id)} style={{ ...act, color: c.viewer_marked ? '#047857' : '#64748B' }}>
+                {c.viewer_marked ? '▲ Helpful' : '▲ Mark helpful'}{n ? ` · ${n}` : ''}
+              </button>
+            ) : n > 0 ? (
+              <span style={{ ...act, display: 'inline-flex', alignItems: 'center', color: '#047857', cursor: 'default' }}>▲ {n} found this helpful</span>
+            ) : null}
+            {canPost && (
+              <button type="button" onClick={() => setReplyTo({ topId, id: c.id, name })} style={{ ...act, color: '#1D4ED8' }}>
+                Reply
+              </button>
+            )}
+            {isOwn && (confirmDel === c.id ? (
+              <span style={{ fontSize: 12.5, color: '#B91C1C', fontWeight: 700 }}>
+                Delete for everyone?{' '}
+                <button type="button" onClick={() => remove(c.id)} style={{ ...act, color: '#B91C1C', textDecoration: 'underline' }}>Yes, delete</button>
+                <button type="button" onClick={() => setConfirmDel(null)} style={act}>Keep it</button>
+              </span>
+            ) : (
+              <button type="button" onClick={() => setConfirmDel(c.id)} style={{ ...act, fontWeight: 600, color: '#94A3B8' }}>Delete</button>
+            ))}
+          </div>
+        </div>
+      </div>
+    )
+  }
 
   return (
-    <section style={{ background: '#fff', border: '1px solid #E2E8F0', borderRadius: 14, padding: 18, marginTop: 18 }}>
-      <h2 style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 17, color: '#0F1923', margin: '0 0 12px' }}>
+    <section id="discussion" style={{ background: '#fff', border: '1px solid #E2E8F0', borderRadius: 14, padding: 18, margin: '0 0 18px', scrollMarginTop: 80 }}>
+      <h2 style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 18, color: '#0F1923', margin: '0 0 12px' }}>
         Discussion <span style={{ color: '#64748B', fontWeight: 600 }}>· {comments.length}</span>
       </h2>
 
-      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 14 }}>
-        <button type="button" onClick={() => setTab('helpful')} style={chip(tab === 'helpful')}>Most helpful</button>
-        <button type="button" onClick={() => setTab('suggestion')} style={chip(tab === 'suggestion')}>Suggestions</button>
-        <button type="button" onClick={() => setTab('question')} style={chip(tab === 'question')}>Questions</button>
-        <button type="button" onClick={() => setTab('all')} style={chip(tab === 'all')}>Newest</button>
-      </div>
+      {tops.length > 1 && (
+        <div style={{ display: 'flex', gap: 6, overflowX: 'auto', paddingBottom: 4, marginBottom: 6 }}>
+          <button type="button" onClick={() => setTab('helpful')} style={chip(tab === 'helpful')}>Most helpful</button>
+          <button type="button" onClick={() => setTab('all')} style={chip(tab === 'all')}>Newest</button>
+          <button type="button" onClick={() => setTab('question')} style={chip(tab === 'question')}>Questions</button>
+          <button type="button" onClick={() => setTab('suggestion')} style={chip(tab === 'suggestion')}>Suggestions</button>
+        </div>
+      )}
 
       {shown.length === 0 ? (
         <p style={{ fontSize: 14, color: '#475569', margin: '0 0 16px' }}>
           {comments.length === 0 ? 'No replies yet. Be the first to help.' : 'Nothing in this tab yet.'}
         </p>
       ) : (
-        <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 18px', display: 'flex', flexDirection: 'column', gap: 12 }}>
-          {shown.map(c => {
-            const cfg = c.dentist?.city ? (CITY_CONFIGS as any)[c.dentist.city] : null
-            const k = KIND_STYLE[c.kind || 'comment'] || KIND_STYLE.comment
-            const isOwn = currentDentist?.id === c.dentist_id
-            const n = c.helpful_count || 0
+        <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 12px' }}>
+          {shown.map((c, i) => {
+            const answers = kids.get(c.id) || []
+            const expanded = open.has(c.id)
+            const visible = expanded ? answers : answers.slice(0, SHOW_KIDS)
+            const hidden = answers.length - visible.length
+            const boxHere = replyTo?.topId === c.id
             return (
-              <li key={c.id} style={{ border: '1px solid #E2E8F0', borderRadius: 12, padding: 12, display: 'flex', flexDirection: 'column', gap: 8, background: c.asker_marked ? '#F0FDF4' : '#fff' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                  {c.dentist?.slug
-                    ? <a href={`/professional/${c.dentist.slug}`} style={{ fontSize: 14, fontWeight: 700, color: '#0F1923', textDecoration: 'none' }}>{drName(c.dentist.name)}</a>
-                    : <span style={{ fontSize: 14, fontWeight: 700, color: '#0F1923' }}>{c.dentist?.name === 'You' ? 'You' : drName(c.dentist?.name)}</span>}
-                  {cfg && <span style={{ fontSize: 12, color: '#475569' }}>{cfg.cityName}</span>}
-                  {c.dentist_id === caseAuthorId && <span style={{ fontSize: 11, fontWeight: 700, color: '#475569' }}>· posted this case</span>}
-                  <span style={{ marginLeft: 'auto', fontSize: 11, fontWeight: 700, padding: '3px 8px', borderRadius: 6, background: k.bg, color: k.color }}>{k.label}</span>
-                </div>
-                <p style={{ fontSize: 14, color: '#334155', lineHeight: 1.6, whiteSpace: 'pre-wrap', margin: 0 }}>{c.content}</p>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-                  {currentDentist && !isOwn ? (
-                    <button type="button" onClick={() => toggleHelpful(c.id)}
-                      style={{ minHeight: 36, padding: '0 12px', borderRadius: 999, fontSize: 12, fontWeight: 700, cursor: 'pointer', fontFamily: 'var(--font-body)', border: c.viewer_marked ? '1px solid #047857' : '1px solid #CBD5E1', background: c.viewer_marked ? '#047857' : '#fff', color: c.viewer_marked ? '#fff' : '#047857' }}>
-                      {c.viewer_marked ? `Helpful ✓ · ${n}` : `Mark helpful · ${n}`}
-                    </button>
-                  ) : n > 0 ? (
-                    <span style={{ fontSize: 12, fontWeight: 700, color: '#047857' }}>{n} found this helpful</span>
-                  ) : null}
-                  {c.asker_marked && <span style={{ fontSize: 12, fontWeight: 700, color: '#047857' }}>Marked helpful by the dentist who asked</span>}
-                  {isOwn && (
-                    <button type="button" onClick={() => remove(c.id)} style={{ background: 'none', border: 'none', color: '#64748B', fontSize: 12, fontWeight: 600, cursor: 'pointer', textDecoration: 'underline', padding: 0, minHeight: 32 }}>
-                      Delete
-                    </button>
-                  )}
-                </div>
+              <li key={c.id} style={{ borderTop: i ? '1px solid #F1F5F9' : 'none' }}>
+                {row(c, c.id)}
+                {(visible.length > 0 || hidden > 0 || boxHere) && (
+                  <div style={{ marginLeft: 20, paddingLeft: 12, borderLeft: '2px solid #E2E8F0', marginBottom: 8 }}>
+                    {visible.map(k => row(k, c.id, true))}
+                    {hidden > 0 && (
+                      <button type="button" onClick={() => setOpen(prev => new Set(prev).add(c.id))} style={{ ...act, color: '#1D4ED8' }}>
+                        View {hidden} more repl{hidden === 1 ? 'y' : 'ies'}
+                      </button>
+                    )}
+                    {boxHere && (
+                      <form onSubmit={submitReply} style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: '8px 0' }}>
+                        <label htmlFor={`answer-${c.id}`} style={{ fontSize: 12.5, fontWeight: 700, color: '#475569' }}>Replying to {replyTo!.name}</label>
+                        <textarea id={`answer-${c.id}`} ref={replyBox} rows={2} value={replyText} onChange={e => setReplyText(e.target.value)}
+                          placeholder="Your answer"
+                          style={{ width: '100%', padding: '10px 12px', borderRadius: 10, border: '1px solid #1D4ED8', fontSize: 15, fontFamily: 'var(--font-body)', boxSizing: 'border-box', resize: 'vertical', minHeight: 70 }} />
+                        <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
+                          <button type="button" onClick={() => { setReplyTo(null); setReplyText('') }} style={{ ...act, minHeight: 40, padding: '0 12px' }}>Cancel</button>
+                          <button type="submit" disabled={posting || !replyText.trim()}
+                            style={{ minHeight: 40, padding: '0 16px', background: posting || !replyText.trim() ? '#93C5FD' : '#1D4ED8', color: '#fff', border: 'none', borderRadius: 10, fontFamily: 'var(--font-body)', fontSize: 14, fontWeight: 700, cursor: posting ? 'wait' : 'pointer' }}>
+                            {posting ? 'Posting…' : 'Reply'}
+                          </button>
+                        </div>
+                      </form>
+                    )}
+                  </div>
+                )}
               </li>
             )
           })}
@@ -177,15 +336,20 @@ export default function Comments({ caseId, caseAuthorId, initialComments, curren
           Replies are open to dentists whose registration number has been checked. Add your registration number on your city dashboard to get verified.
         </div>
       ) : (
-        <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: 8, borderTop: '1px solid #E2E8F0', paddingTop: 14 }}>
+          <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+            <Avatar name={currentDentist.name || 'You'} photo={currentDentist.photo || null} size={32} />
+            <label htmlFor="new-comment" style={{ fontSize: 14, fontWeight: 700, color: '#0F1923' }}>
+              {currentDentist.id === caseAuthorId ? 'Add an update or answer' : 'Add your view'}
+            </label>
+          </div>
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
             {(['suggestion', 'question', 'comment'] as const).map(k => (
-              <button key={k} type="button" onClick={() => setKind(k)} style={{ ...chip(kind === k), background: kind === k ? '#1D4ED8' : '#fff', borderColor: kind === k ? '#1D4ED8' : '#CBD5E1' }}>
+              <button key={k} type="button" onClick={() => setKind(k)} style={{ ...chip(kind === k), minHeight: 34, background: kind === k ? '#1D4ED8' : '#fff', borderColor: kind === k ? '#1D4ED8' : '#CBD5E1' }}>
                 {KIND_STYLE[k].label}
               </button>
             ))}
           </div>
-          <label htmlFor="new-comment" style={{ fontSize: 13, fontWeight: 700, color: '#475569' }}>Your reply</label>
           <textarea id="new-comment" rows={3} value={content} onChange={e => setContent(e.target.value)}
             placeholder={kind === 'question' ? 'What would you like to know about this case?' : 'What would you do? Clinical advice only, no promotion.'}
             style={{ width: '100%', padding: '11px 14px', borderRadius: 10, border: '1px solid #CBD5E1', fontSize: 15, fontFamily: 'var(--font-body)', boxSizing: 'border-box', resize: 'vertical', minHeight: 90 }} />

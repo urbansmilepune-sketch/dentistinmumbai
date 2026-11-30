@@ -87,22 +87,51 @@ export async function POST(request: NextRequest, ctx: { params: Promise<{ id: st
   // Reply type (suggestion / question / comment). The kind column comes
   // from the national v1 SQL; until it runs, retry without it.
   const kind = ['suggestion', 'question', 'comment'].includes(payload.kind) ? payload.kind : 'comment'
+
+  // Reply to a reply (30 Nov 2026). Threads are one level deep: answering
+  // an answer files it under the same top reply. The parent must be on
+  // this case. parent_id comes from the case-comment-threads SQL; until it
+  // runs, the reply is saved as a normal reply.
+  let parentId: string | null = null
+  if (typeof payload.parent_id === 'string' && payload.parent_id) {
+    const { data: parent, error: pErr } = await admin
+      .from('case_comments').select('id, case_id, parent_id').eq('id', payload.parent_id).maybeSingle()
+    if (!pErr) {
+      if (!parent || (parent as any).case_id !== caseId) {
+        return NextResponse.json({ error: 'The reply you are answering was deleted' }, { status: 404 })
+      }
+      parentId = ((parent as any).parent_id as string | null) || (parent as any).id
+    } else if (!isMissingColumnError(pErr)) {
+      return NextResponse.json({ error: 'Could not post' }, { status: 500 })
+    }
+  }
+
   // The comments RLS only allows replies on approved cases, so replies on a
   // case in review are written with the service key (checks done above).
   const writer = inReview ? admin : supabase
-  const insertComment = (withKind: boolean) => writer
+  const insertComment = (cols: Record<string, unknown>) => writer
     .from('case_comments')
-    .insert(withKind ? { case_id: caseId, dentist_id: dentist.id, content, kind } : { case_id: caseId, dentist_id: dentist.id, content })
-    .select(withKind ? 'id, content, created_at, dentist_id, kind' : 'id, content, created_at, dentist_id')
+    .insert({ case_id: caseId, dentist_id: dentist.id, content, ...cols })
+    .select('*')
     .single()
-  let { data: row, error } = await insertComment(true)
-  if (error && isMissingColumnError(error)) ({ data: row, error } = await insertComment(false))
+  // Newest columns first; drop each one in turn if its SQL hasn't run yet.
+  const attempts: Record<string, unknown>[] = [
+    parentId ? { kind, parent_id: parentId } : { kind },
+    { kind },
+    {},
+  ]
+  let row: any = null
+  let error: any = null
+  for (const cols of attempts) {
+    ({ data: row, error } = await insertComment(cols))
+    if (!error || !isMissingColumnError(error)) break
+  }
   if (error || !row) return NextResponse.json({ error: error?.message || 'Could not post' }, { status: 500 })
 
   const newCount = await recountAndPersist(caseId)
   const commentId = (row as any).id as string
   after(async () => {
-    await alertCaseComment(caseId, dentist.id, commentId, content)
+    await alertCaseComment(caseId, dentist.id, commentId, content, (row as any).parent_id || null)
     await firstReplyWhatsApp(caseId, dentist.id, commentId)
   })
   return NextResponse.json({ success: true, comment: row, comment_count: newCount })

@@ -151,8 +151,9 @@ export async function loadWeek(dentistId: string, db: SupabaseClient = adminDb()
   }
   const cases = new Map<string, CaseRow>()
   for (let i = 0; i < caseIds.length; i += 200) {
-    const { data } = await db.from('cases').select('id, title, city').in('id', caseIds.slice(i, i + 200))
-    for (const c of (data || []) as CaseRow[]) cases.set(c.id, c)
+    // cases has no city column; the case URL uses the author's city.
+    const { data } = await db.from('cases').select('id, title, dentists!dentist_id(city)').in('id', caseIds.slice(i, i + 200))
+    for (const c of (data || []) as any[]) cases.set(c.id, { id: c.id, title: c.title, city: c.dentists?.city ?? null })
   }
 
   const person = (id: string, at: string, caseId: string | null, snippet: string | null): WeekPerson | null => {
