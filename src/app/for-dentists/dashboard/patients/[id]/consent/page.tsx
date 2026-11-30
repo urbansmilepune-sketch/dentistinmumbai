@@ -7,6 +7,7 @@ import { useParams, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import SignaturePad, { type SignaturePadHandle } from '@/components/SignaturePad'
 import { getCityBySlug } from '@/config/cities'
+import { loadStampImage, fitImage, type PdfImage } from '@/lib/pdfImage'
 
 type FormType = 'implant' | 'extraction' | 'rct' | 'whitening'
 
@@ -95,7 +96,7 @@ type FormRow = {
 }
 
 type Patient = { id: string; name: string; phone: string | null; age: number | null; gender: string | null }
-type Dentist = { id: string; name: string | null; clinic_name: string | null; phone: string | null; whatsapp: string | null; city: string | null; areas: { name: string | null } | null }
+type Dentist = { id: string; name: string | null; clinic_name: string | null; phone: string | null; whatsapp: string | null; city: string | null; areas: { name: string | null } | null; stamp_updated_at?: string | null }
 
 export default function ConsentFormsPage() {
   const router = useRouter()
@@ -108,6 +109,7 @@ export default function ConsentFormsPage() {
   const [patient, setPatient] = useState<Patient | null>(null)
   const [dentist, setDentist] = useState<Dentist | null>(null)
   const [forms, setForms] = useState<FormRow[]>([])
+  const [stampImg, setStampImg] = useState<PdfImage | null>(null)
 
   const [pickerOpen, setPickerOpen] = useState(false)
   const [activeType, setActiveType] = useState<FormType | null>(null)
@@ -122,11 +124,12 @@ export default function ConsentFormsPage() {
       if (!user) { router.push('/for-dentists/login'); return }
       const { data: dentistRow } = await supabase
         .from('dentists')
-        .select('id, name, clinic_name, phone, whatsapp, city, areas(name)')
+        .select('id, name, clinic_name, phone, whatsapp, city, areas(name), stamp_updated_at')
         .eq('email', user.email)
         .single()
       if (!dentistRow) { router.push('/for-dentists/login'); return }
       setDentist(dentistRow as unknown as Dentist)
+      loadStampImage((dentistRow as unknown as Dentist).stamp_updated_at).then(setStampImg).catch(() => {})
 
       const [{ data: p }, { data: fl }] = await Promise.all([
         supabase.from('patients').select('id, name, phone, age, gender')
@@ -284,6 +287,15 @@ export default function ConsentFormsPage() {
       doc.addImage(signature, 'PNG', MARGIN, cursorY, 220, 80)
     } catch (err) {
       console.error('Failed to embed signature image', err)
+    }
+    // Clinic stamp on the clinic's side, level with the patient signature
+    if (stampImg) {
+      try {
+        const { w, h } = fitImage(stampImg, 130, 90)
+        doc.addImage(stampImg.dataUrl, 'PNG', PAGE_W - MARGIN - w, cursorY + 92 - h, w, h)
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(100, 116, 139)
+        doc.text('Clinic stamp', PAGE_W - MARGIN - w / 2, cursorY + 106, { align: 'center' })
+      } catch (e) { console.warn('Consent stamp skipped:', e) }
     }
     cursorY += 92
     doc.setDrawColor(180, 180, 180); doc.line(MARGIN, cursorY, MARGIN + 220, cursorY)

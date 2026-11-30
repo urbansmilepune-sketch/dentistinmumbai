@@ -6,6 +6,7 @@ import { useParams, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { resolveCurrentDentist } from '@/lib/currentDentist'
 import { jsPDF } from 'jspdf' // v4: named export (see src/lib/invoicePdf.ts)
+import { loadStampImage, fitImage, type PdfImage } from '@/lib/pdfImage'
 
 interface ConsentForm {
   id: string
@@ -39,6 +40,7 @@ export default function ConsentFormDetailPage() {
   const [loading, setLoading] = useState(true)
   const [form, setForm] = useState<ConsentForm | null>(null)
   const [dentistMeta, setDentistMeta] = useState<any>(null)
+  const [stampImg, setStampImg] = useState<PdfImage | null>(null)
   const [marking, setMarking] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -46,10 +48,11 @@ export default function ConsentFormDetailPage() {
     async function load() {
       const supabase = createClient()
       const dentist = await resolveCurrentDentist<{
-        id: string; name: string | null; clinic_name: string | null; phone: string | null; whatsapp: string | null
-      }>(supabase, 'id, name, clinic_name, phone, whatsapp')
+        id: string; name: string | null; clinic_name: string | null; phone: string | null; whatsapp: string | null; stamp_updated_at: string | null
+      }>(supabase, 'id, name, clinic_name, phone, whatsapp, stamp_updated_at')
       if (!dentist) { router.push('/for-dentists/login'); return }
       setDentistMeta(dentist)
+      loadStampImage(dentist.stamp_updated_at).then(setStampImg).catch(() => {})
 
       const { data, error: fetchErr } = await supabase
         .from('consent_forms')
@@ -143,6 +146,19 @@ export default function ConsentFormDetailPage() {
       const sd = new Date(form.signed_at).toLocaleString('en-IN', { dateStyle: 'long', timeStyle: 'short' })
       doc.setTextColor(80, 80, 80); doc.setFontSize(10)
       doc.text(`Signed on ${sd}`, MARGIN, y); y += 14
+    }
+
+    // Clinic stamp, right-aligned under the status block
+    if (stampImg) {
+      try {
+        const { w, h } = fitImage(stampImg, 130, 90)
+        if (y + h + 30 > PAGE_H - 40) { doc.addPage(); y = MARGIN }
+        y += 10
+        doc.addImage(stampImg.dataUrl, 'PNG', PAGE_W - MARGIN - w, y, w, h)
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(100, 116, 139)
+        doc.text('Clinic stamp', PAGE_W - MARGIN - w / 2, y + h + 12, { align: 'center' })
+        y += h + 20
+      } catch (e) { console.warn('Consent stamp skipped:', e) }
     }
 
     // Footer

@@ -8,6 +8,8 @@ import { useRouter } from 'next/navigation'
 import { getCityBySlug } from '@/config/cities'
 import { buildMapsIframe, classifyMapsInput, extractMapsIframeSrc, hasValidEmbedPb } from '@/lib/maps'
 import PhotoCropModal from './PhotoCropModal'
+import StampEditorModal from './StampEditorModal'
+import { stampImageSrc } from '@/lib/pdfImage'
 import WhatsAppNumberPrompt, { resolveWhatsApp, sameIndianNumber } from '@/components/WhatsAppNumberPrompt'
 
 const HOURS_DAYS: { key: string; label: string }[] = [
@@ -56,6 +58,13 @@ export default function EditProfilePage() {
   const [brandingError, setBrandingError] = useState('')
   const logoInputRef = useRef<HTMLInputElement>(null)
   const signatureInputRef = useRef<HTMLInputElement>(null)
+  // Clinic stamp — private file (see /api/dentist/upload-stamp). We only keep
+  // dentists.stamp_updated_at here; the image itself is shown through the
+  // signed-in /api/dentist/stamp-image route.
+  const [stampAt, setStampAt] = useState<string | null>(null)
+  const [stampBusy, setStampBusy] = useState(false)
+  const [stampSrc, setStampSrc] = useState<string | null>(null) // object URL of the picked photo while editing
+  const stampInputRef = useRef<HTMLInputElement>(null)
   // Read-only mirror of dentists.working_hours so the profile page can show
   // a clear weekday summary. The dedicated editor at /dashboard/hours owns
   // the write path — we never UPDATE this column from profile/page.tsx.
@@ -100,7 +109,7 @@ export default function EditProfilePage() {
 
       const { data: dentist } = await supabase
         .from('dentists')
-        .select('id, slug, name, clinic_name, qualifications, degree, experience_years, gender, bio, phone, whatsapp, website, address, consultation_fee, mci_number, emi_available, languages, specialties, maps_embed, why_choose_us, city, working_hours, phone_verified, profile_photo, clinic_logo_url, signature_url')
+        .select('id, slug, name, clinic_name, qualifications, degree, experience_years, gender, bio, phone, whatsapp, website, address, consultation_fee, mci_number, emi_available, languages, specialties, maps_embed, why_choose_us, city, working_hours, phone_verified, profile_photo, clinic_logo_url, signature_url, stamp_updated_at')
         .eq('email', user.email)
         .single()
 
@@ -115,6 +124,7 @@ export default function EditProfilePage() {
         setProfilePhoto((dentist as any).profile_photo || null)
         setClinicLogo((dentist as any).clinic_logo_url || null)
         setSignature((dentist as any).signature_url || null)
+        setStampAt((dentist as any).stamp_updated_at || null)
         setForm({
           name: dentist.name || '',
           clinic_name: dentist.clinic_name || '',
@@ -439,6 +449,52 @@ export default function EditProfilePage() {
     }
     if (kind === 'logo') setClinicLogo(null)
     else setSignature(null)
+  }
+
+  function pickStamp(file: File) {
+    setBrandingError('')
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+      setBrandingError('Please choose a JPEG, PNG or WebP image.'); return
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      setBrandingError('Photo too large. Max 10MB.'); return
+    }
+    setStampSrc(URL.createObjectURL(file))
+  }
+
+  function closeStampEditor() {
+    if (stampSrc) URL.revokeObjectURL(stampSrc)
+    setStampSrc(null)
+  }
+
+  async function saveStamp(blob: Blob) {
+    setBrandingError('')
+    setStampBusy(true)
+    try {
+      const formData = new FormData()
+      formData.append('file', new File([blob], 'stamp.png', { type: 'image/png' }))
+      const res = await fetch('/api/dentist/upload-stamp', { method: 'POST', body: formData })
+      const data = await res.json()
+      if (!res.ok || !data.stamp_updated_at) { setBrandingError(data.error || 'Upload failed.'); setStampBusy(false); return }
+      setStampAt(data.stamp_updated_at)
+      closeStampEditor()
+    } catch {
+      setBrandingError('Upload failed. Please try again.')
+    }
+    setStampBusy(false)
+  }
+
+  async function removeStamp() {
+    setBrandingError('')
+    setStampBusy(true)
+    try {
+      const res = await fetch('/api/dentist/upload-stamp', { method: 'DELETE' })
+      if (!res.ok) { setBrandingError('Could not remove the stamp. Please try again.'); setStampBusy(false); return }
+      setStampAt(null)
+    } catch {
+      setBrandingError('Could not remove the stamp. Please try again.')
+    }
+    setStampBusy(false)
   }
 
   async function handleSave() {
@@ -1168,7 +1224,7 @@ export default function EditProfilePage() {
           display: 'inline-block', paddingBottom: 6, borderBottom: '3px solid #0FB5AE',
         }}>Clinic Branding</h2>
         <p style={{ fontSize: 13, color: 'var(--muted)', margin: '10px 0 18px' }}>
-          Add your clinic logo and signature once — they're printed automatically on every invoice and prescription you generate.
+          Add your clinic logo, signature and stamp once. They're printed automatically on every invoice and prescription you generate.
         </p>
         {brandingError && <div style={{ padding: '10px 14px', background: '#FEE2E2', border: '1px solid #FECACA', borderRadius: 10, fontSize: 13, color: '#991B1B', marginBottom: 14 }}>{brandingError}</div>}
 
@@ -1240,6 +1296,43 @@ export default function EditProfilePage() {
               onChange={e => { const f = e.target.files?.[0]; if (f) uploadBranding(f, 'signature'); e.target.value = '' }}
             />
           </div>
+
+          {/* Card 3 — Clinic Stamp (private file; see upload-stamp route) */}
+          <div style={{ background: '#fff', border: '1px solid var(--border)', borderRadius: 12, padding: 20 }}>
+            <h3 style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: 15, marginBottom: 14 }}>Clinic Stamp</h3>
+            <div style={{ display: 'flex', gap: 16, alignItems: 'center', flexWrap: 'wrap' }}>
+              <div style={{ width: 96, height: 96, borderRadius: 12, overflow: 'hidden', border: '1px solid var(--border)', flexShrink: 0, background: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: 4 }}>
+                {stampAt
+                  ? <img src={stampImageSrc(stampAt) || ''} alt="Clinic stamp" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
+                  : <span style={{ fontSize: 12, color: 'var(--muted)' }}>No stamp uploaded</span>}
+              </div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                <button
+                  type="button"
+                  onClick={() => stampInputRef.current?.click()}
+                  disabled={stampBusy}
+                  style={{ padding: '9px 18px', minHeight: 40, background: 'var(--blue)', color: '#fff', border: 'none', borderRadius: 10, fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: 13, cursor: stampBusy ? 'not-allowed' : 'pointer', opacity: stampBusy ? 0.6 : 1 }}
+                >{stampBusy ? 'Saving…' : stampAt ? 'Replace Stamp' : 'Upload Stamp'}</button>
+                {stampAt && !stampBusy && (
+                  <button
+                    type="button"
+                    onClick={removeStamp}
+                    style={{ padding: 0, background: 'transparent', border: 'none', color: '#991B1B', fontSize: 12, fontWeight: 600, cursor: 'pointer', textAlign: 'left', fontFamily: 'var(--font-body)' }}
+                  >Remove</button>
+                )}
+              </div>
+            </div>
+            <p style={{ fontSize: 12, color: 'var(--muted)', marginTop: 14, lineHeight: 1.5 }}>
+              {stampAt
+                ? '✓ Printed on prescriptions, invoices, treatment plans and consent forms.'
+                : 'Stamp on plain white paper and take a photo in daylight from straight above. We remove the white paper for you.'}
+              {' '}Kept private: only you and your staff can see it, inside your documents.
+            </p>
+            <input
+              ref={stampInputRef} type="file" accept="image/*" style={{ display: 'none' }}
+              onChange={e => { const f = e.target.files?.[0]; if (f) pickStamp(f); e.target.value = '' }}
+            />
+          </div>
         </div>
       </div>
 
@@ -1274,6 +1367,19 @@ export default function EditProfilePage() {
           .profile-save-btn { width: 100%; }
         }
       `}</style>
+
+      {stampSrc && (
+        <StampEditorModal
+          imageSrc={stampSrc}
+          saving={stampBusy}
+          clinicName={form.clinic_name}
+          doctorName={form.name ? (/^dr\.?\s/i.test(form.name) ? form.name : `Dr. ${form.name}`) : ''}
+          regNo={form.mci_number || ''}
+          signatureUrl={signature}
+          onCancel={closeStampEditor}
+          onSave={saveStamp}
+        />
+      )}
 
       {cropSrc && (
         <PhotoCropModal
