@@ -20,6 +20,7 @@ type DentistMeta = {
   areas: { name: string | null } | null
   clinic_logo_url?: string | null
   signature_url?: string | null
+  stamp_updated_at?: string | null
 }
 
 type FormItem = { treatment_name: string; quantity: string; unit_price: string; plan_step_id?: string }
@@ -79,7 +80,7 @@ function BillingPageInner() {
         if (!user) { router.push('/for-dentists/login'); return }
         const dentistRow = await resolveCurrentDentist<DentistMeta>(
           supabase,
-          'id, name, degree, clinic_name, phone, whatsapp, address, mci_number, city, areas(name), clinic_logo_url, signature_url',
+          'id, name, degree, clinic_name, phone, whatsapp, address, mci_number, city, areas(name), clinic_logo_url, signature_url, stamp_updated_at',
         )
         if (!dentistRow) return
         setDentistId(dentistRow.id)

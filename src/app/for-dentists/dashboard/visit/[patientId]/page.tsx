@@ -172,7 +172,7 @@ export default function VisitPage() {
         if (!user) { router.push('/for-dentists/login'); return }
         const d = await resolveCurrentDentist<DentistRow>(
           supabase,
-          'id, name, degree, clinic_name, phone, whatsapp, address, mci_number, city, areas(name), clinic_logo_url, signature_url, consultation_fee',
+          'id, name, degree, clinic_name, phone, whatsapp, address, mci_number, city, areas(name), clinic_logo_url, signature_url, stamp_updated_at, consultation_fee',
         )
         if (!d) { setLoadError('Could not find your clinic.'); return }
         if (cancelled) return

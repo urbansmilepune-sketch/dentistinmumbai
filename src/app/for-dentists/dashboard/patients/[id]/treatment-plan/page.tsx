@@ -22,6 +22,7 @@ import { useParams, useRouter } from 'next/navigation'
 import { jsPDF } from 'jspdf' // v4: named export (see src/lib/invoicePdf.ts)
 import { createClient } from '@/lib/supabase/client'
 import { getCityBySlug } from '@/config/cities'
+import { loadImageData, loadStampImage, fitImage, type PdfImage } from '@/lib/pdfImage'
 
 type StepStatus = 'pending' | 'scheduled' | 'completed' | 'skipped'
 type PlanStatus = 'draft' | 'presented' | 'accepted' | 'in_progress' | 'completed' | 'declined'
@@ -83,6 +84,8 @@ type Dentist = {
   mci_number: string | null
   city: string | null
   areas: { name: string | null } | null
+  signature_url?: string | null
+  stamp_updated_at?: string | null
 }
 
 const PLAN_STATUS_META: Record<PlanStatus, { label: string; bg: string; text: string }> = {
@@ -141,6 +144,9 @@ export default function TreatmentPlanPage() {
   const [patient, setPatient] = useState<Patient | null>(null)
   const [dentist, setDentist] = useState<Dentist | null>(null)
   const [plans, setPlans] = useState<Plan[]>([])
+  // Signature + clinic stamp images, preloaded once so buildPdf can stay
+  // synchronous. Either may be null (not uploaded or failed to load).
+  const [pdfImages, setPdfImages] = useState<{ signature: PdfImage | null; stamp: PdfImage | null }>({ signature: null, stamp: null })
 
   const [showCreate, setShowCreate] = useState(false)
   const [newPlanTitle, setNewPlanTitle] = useState('')
@@ -156,11 +162,16 @@ export default function TreatmentPlanPage() {
         if (!user) { router.push('/for-dentists/login'); return }
         const { data: dRow } = await supabase
           .from('dentists')
-          .select('id, name, degree, clinic_name, phone, whatsapp, address, mci_number, city, areas(name)')
+          .select('id, name, degree, clinic_name, phone, whatsapp, address, mci_number, city, areas(name), signature_url, stamp_updated_at')
           .eq('email', user.email)
           .single()
         if (!dRow) { router.push('/for-dentists/login'); return }
         setDentist(dRow as unknown as Dentist)
+        const dMeta = dRow as unknown as Dentist
+        Promise.all([
+          dMeta.signature_url ? loadImageData(dMeta.signature_url) : Promise.resolve(null),
+          loadStampImage(dMeta.stamp_updated_at),
+        ]).then(([signature, stamp]) => setPdfImages({ signature, stamp })).catch(() => {})
 
         const [{ data: p }, { data: pl }] = await Promise.all([
           supabase.from('patients')
@@ -533,7 +544,22 @@ export default function TreatmentPlanPage() {
     doc.line(MARGIN, SIG_Y, MARGIN + 200, SIG_Y)
     doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(120, 120, 120)
     doc.text('Patient Signature', MARGIN, SIG_Y + 14)
-    // Doctor signature line (right)
+    // Doctor signature line (right), with the uploaded signature above it
+    if (pdfImages.signature) {
+      try {
+        const { w, h } = fitImage(pdfImages.signature, 150, 38)
+        doc.addImage(pdfImages.signature.dataUrl, 'PNG', RIGHT_X - w, SIG_Y - h - 2, w, h)
+      } catch (e) { console.warn('Plan signature skipped:', e) }
+    }
+    // Clinic stamp in the gap between the two signature lines
+    if (pdfImages.stamp) {
+      try {
+        const { w, h } = fitImage(pdfImages.stamp, 100, 80)
+        const gapMid = (MARGIN + 200 + RIGHT_X - 200) / 2
+        doc.addImage(pdfImages.stamp.dataUrl, 'PNG', gapMid - w / 2, SIG_Y + 26 - h, w, h)
+      } catch (e) { console.warn('Plan stamp skipped:', e) }
+    }
+    doc.setDrawColor(40, 40, 40); doc.setLineWidth(1)
     doc.line(RIGHT_X - 200, SIG_Y, RIGHT_X, SIG_Y)
     doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.setTextColor(15, 25, 35)
     const sig = dentist.name ? (/^dr\.?\s/i.test(dentist.name) ? dentist.name : `Dr. ${dentist.name}`) : 'Authorized Signature'

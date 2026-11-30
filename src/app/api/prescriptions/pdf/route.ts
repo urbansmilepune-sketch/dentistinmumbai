@@ -3,6 +3,7 @@ import { createClient } from '@supabase/supabase-js'
 import { createClient as createServerClient } from '@/lib/supabase/server'
 import { resolveCurrentDentist } from '@/lib/currentDentist'
 import { getCityBySlug } from '@/config/cities'
+import { fetchStampDataUri } from '@/lib/clinicStampServer'
 
 function admin() {
   return createClient(
@@ -26,7 +27,7 @@ async function fetchPrescription(id: string) {
   const supabase = admin()
   const { data } = await supabase
     .from('prescriptions')
-    .select('*, patients(name, age, phone, gender, allergies), dentists(name, degree, clinic_name, phone, mci_number, address, city, areas(name), clinic_logo_url, signature_url)')
+    .select('*, patients(name, age, phone, gender, allergies), dentists(name, degree, clinic_name, phone, mci_number, address, city, areas(name), clinic_logo_url, signature_url, stamp_updated_at)')
     .eq('id', id)
     .single()
   return data
@@ -57,7 +58,8 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: 'Prescription not found' }, { status: 404 })
   }
 
-  return new Response(generatePrescriptionHTML(rx, { autoPrint: true }), {
+  const stampDataUri = await stampFor(rx)
+  return new Response(generatePrescriptionHTML(rx, { autoPrint: true, stampDataUri }), {
     status: 200,
     headers: {
       'Content-Type': 'text/html; charset=utf-8',
@@ -76,11 +78,18 @@ export async function POST(request: NextRequest) {
     if (!rx || rx.dentist_id !== dentistId) {
       return NextResponse.json({ error: 'Prescription not found' }, { status: 404 })
     }
-    const html = generatePrescriptionHTML(rx)
+    const html = generatePrescriptionHTML(rx, { stampDataUri: await stampFor(rx) })
     return NextResponse.json({ success: true, html, prescription: rx })
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 })
   }
+}
+
+// The stamp is a private Cloudinary asset, so it is inlined into the HTML as a
+// data URI (never a link). Only called after the ownership check above.
+async function stampFor(rx: any): Promise<string | null> {
+  if (!rx?.dentists?.stamp_updated_at || !rx?.dentist_id) return null
+  return fetchStampDataUri(rx.dentist_id)
 }
 
 function escapeHtml(value: unknown): string {
@@ -103,7 +112,7 @@ function dosageFrequency(m: any): string {
   return Array.from(new Set(parts)).join(' · ')
 }
 
-function generatePrescriptionHTML(rx: any, opts: { autoPrint?: boolean } = {}) {
+function generatePrescriptionHTML(rx: any, opts: { autoPrint?: boolean; stampDataUri?: string | null } = {}) {
   const patient = rx.patients
   const dentist = rx.dentists
   const issuedAt = new Date(rx.created_at)
@@ -158,6 +167,8 @@ function generatePrescriptionHTML(rx: any, opts: { autoPrint?: boolean } = {}) {
   .signature .line { border-top: 1px solid #1a1a1a; width: 200px; margin-bottom: 6px; }
   .signature p.name { font-size: 13px; font-weight: 700; color: #1a1a1a; }
   .signature p.role { font-size: 11px; color: #6b7280; margin-top: 2px; }
+  .stamp-img { width: 180px; height: 110px; display: flex; align-items: flex-end; }
+  .stamp-img img { max-width: 160px; max-height: 110px; width: auto; height: auto; object-fit: contain; }
   .stamp-box { width: 180px; height: 90px; border: 1.5px dashed #94a3b8; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #94a3b8; text-align: center; padding: 8px; }
   .watermark { text-align: center; margin-top: 24px; padding-top: 12px; border-top: 1px solid #e2e8f0; font-size: 11px; color: #94a3b8; }
   @media print { body { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
@@ -204,7 +215,9 @@ function generatePrescriptionHTML(rx: any, opts: { autoPrint?: boolean } = {}) {
   </table>` : ''}
   ${rx.instructions ? `<div class="instructions">📝 <strong>Special Instructions:</strong> ${escapeHtml(rx.instructions)}</div>` : ''}
   <div class="footer">
-    <div class="stamp-box">Clinic Stamp</div>
+    ${opts.stampDataUri
+      ? `<div class="stamp-img"><img src="${opts.stampDataUri}" alt="Clinic stamp" /></div>`
+      : `<div class="stamp-box">Clinic Stamp</div>`}
     <div class="signature">
       ${signatureUrl
         ? `<img src="${escapeHtml(signatureUrl)}" alt="Doctor's signature" style="max-width:160px;max-height:50px;width:auto;height:auto;object-fit:contain;background:#fff;margin:0 auto 4px;display:block" />`

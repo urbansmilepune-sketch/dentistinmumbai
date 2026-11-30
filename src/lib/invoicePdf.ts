@@ -15,6 +15,7 @@
 // `new jsPDF()` throws "jsPDF is not a constructor" at runtime.
 import { jsPDF } from 'jspdf'
 import { getCityBySlug } from '@/config/cities'
+import { loadImageData, loadStampImage, fitImage } from '@/lib/pdfImage'
 
 // Currency is rendered as an ASCII "Rs." prefix on jsPDF's built-in Helvetica.
 // We previously embedded a Noto Sans subset to print the ₹ glyph (U+20B9, which
@@ -42,31 +43,9 @@ export type InvoiceDentist = {
   areas?: { name: string | null } | null
   clinic_logo_url?: string | null
   signature_url?: string | null
-}
-
-// Load a (Cloudinary) image URL into a PNG data URL plus its natural size so
-// jsPDF can embed it with a known format and a correct aspect ratio.
-// crossOrigin='anonymous' keeps the canvas untainted — Cloudinary delivery
-// sends Access-Control-Allow-Origin, so toDataURL won't throw. Resolves null
-// on any failure so a flaky logo never blocks the invoice download.
-function loadImageData(url: string): Promise<{ dataUrl: string; width: number; height: number } | null> {
-  return new Promise(resolve => {
-    const img = new Image()
-    img.crossOrigin = 'anonymous'
-    img.onload = () => {
-      try {
-        const canvas = document.createElement('canvas')
-        canvas.width = img.naturalWidth
-        canvas.height = img.naturalHeight
-        const ctx = canvas.getContext('2d')
-        if (!ctx) { resolve(null); return }
-        ctx.drawImage(img, 0, 0)
-        resolve({ dataUrl: canvas.toDataURL('image/png'), width: img.naturalWidth, height: img.naturalHeight })
-      } catch { resolve(null) }
-    }
-    img.onerror = () => resolve(null)
-    img.src = url
-  })
+  // Non-null when the clinic has uploaded a stamp (private; fetched via
+  // /api/dentist/stamp-image, so only works for the clinic's own session).
+  stamp_updated_at?: string | null
 }
 
 export type InvoiceItem = {
@@ -433,20 +412,37 @@ async function renderInvoicePdf(inv: Invoice, dentist: InvoiceDentist) {
   // ============================================================
   const SIG_Y = Math.min(cursorY + 70, PAGE_H - 80)
 
-  // Left: clinic stamp box (dashed) w=140 h=60
+  // Left: clinic stamp. With an uploaded stamp we print it (up to 140×64,
+  // bottom resting on the signature line); without one, the dashed
+  // placeholder box stays so the clinic can stamp the paper by hand.
   const STAMP_BOX_X = MARGIN
-  const STAMP_BOX_Y = SIG_Y - 60
   const STAMP_BOX_W = 140
-  const STAMP_BOX_H = 60
-  doc.setDrawColor(160, 160, 160)
-  doc.setLineWidth(1)
-  doc.setLineDashPattern([3, 3], 0)
-  doc.rect(STAMP_BOX_X, STAMP_BOX_Y, STAMP_BOX_W, STAMP_BOX_H)
-  doc.setLineDashPattern([], 0)
-  doc.setFont('helvetica', 'normal')
-  doc.setFontSize(9)
-  doc.setTextColor(150, 150, 150)
-  doc.text('Clinic Stamp', STAMP_BOX_X + STAMP_BOX_W / 2, STAMP_BOX_Y + STAMP_BOX_H / 2 + 3, { align: 'center' })
+  let stampDrawn = false
+  if (dentist.stamp_updated_at) {
+    try {
+      const stamp = await loadStampImage(dentist.stamp_updated_at)
+      if (stamp && stamp.width > 0 && stamp.height > 0) {
+        const { w, h } = fitImage(stamp, STAMP_BOX_W, 64)
+        doc.addImage(stamp.dataUrl, 'PNG', STAMP_BOX_X, SIG_Y - h, w, h)
+        stampDrawn = true
+      }
+    } catch (e) {
+      console.warn('Invoice stamp skipped:', e)
+    }
+  }
+  if (!stampDrawn) {
+    const STAMP_BOX_Y = SIG_Y - 60
+    const STAMP_BOX_H = 60
+    doc.setDrawColor(160, 160, 160)
+    doc.setLineWidth(1)
+    doc.setLineDashPattern([3, 3], 0)
+    doc.rect(STAMP_BOX_X, STAMP_BOX_Y, STAMP_BOX_W, STAMP_BOX_H)
+    doc.setLineDashPattern([], 0)
+    doc.setFont('helvetica', 'normal')
+    doc.setFontSize(9)
+    doc.setTextColor(150, 150, 150)
+    doc.text('Clinic Stamp', STAMP_BOX_X + STAMP_BOX_W / 2, STAMP_BOX_Y + STAMP_BOX_H / 2 + 3, { align: 'center' })
+  }
 
   // Right: signature line from x=400 to x=555
   const SIG_LINE_X1 = 400
