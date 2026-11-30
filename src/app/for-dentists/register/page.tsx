@@ -8,6 +8,7 @@ import { HONEYPOT_FIELD } from '@/lib/registrationGuards'
 import WhatsAppNumberPrompt, { resolveWhatsApp } from '@/components/WhatsAppNumberPrompt'
 import { getCityByDomain, isNationalHost, CITY_CONFIGS, DEFAULT_CITY, type CitySlug, type CityConfig } from '@/config/cities'
 import { captureRef } from '@/lib/inviteClient'
+import { trackCompleteRegistration } from '@/lib/metaPixel'
 
 type AreaStatus = 'idle' | 'loading' | 'ready' | 'error'
 
@@ -155,6 +156,7 @@ export default function RegisterPage() {
       })
       const data = await res.json()
       if (data.success && data.redirect) {
+        trackCompleteRegistration('city_register', city)
         // Restore the session on the client so the browser's
         // credential manager can offer to save the password.
         if (data.session?.access_token) {
@@ -171,6 +173,7 @@ export default function RegisterPage() {
       // auth account, so there's no session to hand back — sign-in happens by
       // clicking the emailed link. Show that instead of the generic error.
       if (data.success && data.notice) {
+        trackCompleteRegistration('city_register', city)
         setNotice(data.notice)
         setSubmitting(false)
         return

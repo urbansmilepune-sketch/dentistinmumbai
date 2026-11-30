@@ -14,6 +14,7 @@ import { useEffect, useRef, useState } from 'react'
 import { CITY_CONFIGS, type CitySlug } from '@/config/cities'
 import { HONEYPOT_FIELD } from '@/lib/registrationGuards'
 import { captureRef } from '@/lib/inviteClient'
+import { trackCompleteRegistration } from '@/lib/metaPixel'
 
 const SPECIALIZATIONS = [
   'General Dentist',
@@ -78,6 +79,7 @@ export default function JoinForm() {
         setState('error'); setErr(data?.error || 'Could not register right now')
         return
       }
+      trackCompleteRegistration('national_join')
       setSuccessMessage(data.message || 'Profile created.')
       setState('sent')
     } catch {

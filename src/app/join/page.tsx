@@ -3,6 +3,7 @@ import { nationalPreview } from '@/lib/sharePreview'
 import { NATIONAL_ORIGIN } from '@/config/cities'
 import NationalShell from '@/components/national/NationalShell'
 import JoinForm from './JoinForm'
+import MetaPixel from '@/components/MetaPixel'
 
 export const dynamic = 'force-dynamic'
 
@@ -28,6 +29,7 @@ export const metadata: Metadata = {
 export default function JoinPage() {
   return (
     <NationalShell badge="Claim profile">
+      <MetaPixel />
       <section style={{ padding: '48px 20px 20px', background: 'linear-gradient(180deg, #F8FAFC 0%, #fff 100%)' }}>
         <div style={{ maxWidth: 720, margin: '0 auto', textAlign: 'center' }}>
           <h1 style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 38, lineHeight: 1.15, color: '#0F1923', marginBottom: 12 }}>

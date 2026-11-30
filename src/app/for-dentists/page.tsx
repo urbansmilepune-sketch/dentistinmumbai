@@ -7,6 +7,7 @@ import TickerBar from './TickerBar'
 import ProgressBar from './ProgressBar'
 import HeroButtons from './HeroButtons'
 import RememberRef from '@/components/RememberRef'
+import MetaPixel from '@/components/MetaPixel'
 import NationalForDentists from '@/components/national/NationalForDentists'
 
 const UNLOCK_AT = 250
@@ -57,7 +58,7 @@ export default async function ForDentistsPage() {
   // dropdown that routes the dentist to their city's registration form.
   // Per-city /for-dentists stays unchanged for the 13 live city domains.
   if (h.get('x-is-national') === '1') {
-    return <><RememberRef /><NationalForDentists /></>
+    return <><RememberRef /><MetaPixel /><NationalForDentists /></>
   }
   const supabase = await createClient()
   const city = getCityBySlug(h.get('x-city-slug'))
@@ -145,6 +146,7 @@ export default async function ForDentistsPage() {
   return (
     <>
       <RememberRef />
+      <MetaPixel />
       {/* Ticker */}
       <TickerBar listedCount={listedCount} spotsLeft={spotsLeft} cityName={city.cityName} areaCount={areaNames.length} />
 
