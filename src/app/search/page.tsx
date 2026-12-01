@@ -13,6 +13,7 @@ import { haversineKm } from '@/lib/distance'
 import { normalizeSearchQuery, nameMatchesQuery, aliasedTreatmentSlugs } from '@/lib/searchNormalize'
 import { dentistCountLabel } from '@/lib/dentistCount'
 import { NAVY, NAVY_SOFT, TEAL } from '@/app/dentist/[slug]/profileTheme'
+import { logSearchMiss } from '@/lib/adminTracking'
 
 // headers()-based city resolution forces dynamic rendering, same as the area
 // and treatment pages.
@@ -191,6 +192,11 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const sortLabel = hasCoords ? SORT_LABELS.nearest : SORT_LABELS[sortBy] || SORT_LABELS.best
   const totalHits = matchedAreas.length + matchedTreatments.length + dentistList.length
   const hasAnything = totalHits > 0
+  // Admin Command centre: remember searches that found nothing (no filters
+  // applied, so it's real missing supply, not an over-narrow filter).
+  if (q && !hasAnything && !ratingFilter && !openNowFilter && !genderFilter && !verifiedFilter && !emiFilter) {
+    logSearchMiss(q, citySlug)
+  }
 
   return (
     <>

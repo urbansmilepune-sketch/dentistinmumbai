@@ -20,6 +20,7 @@
 //                                          message_channel='email'
 
 import { NextRequest, NextResponse } from 'next/server'
+import { withCronLog } from '@/lib/cronLog'
 import { createClient as createServiceClient } from '@supabase/supabase-js'
 import { loadRecallSendContext, sendRecallReminder } from '@/lib/recall'
 
@@ -34,7 +35,7 @@ function istTodayIso(): string {
   }).format(new Date())
 }
 
-export async function GET(request: NextRequest) {
+async function handler(request: NextRequest) {
   const authHeader = request.headers.get('authorization') || ''
   if (!process.env.CRON_SECRET || authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
@@ -94,3 +95,5 @@ export async function GET(request: NextRequest) {
     ok: true, today, eligible: dueIds.length, sent, failed, skipped, failures,
   })
 }
+
+export const GET = withCronLog('recalls', handler)

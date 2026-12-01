@@ -20,6 +20,7 @@
 // Required env: CRON_SECRET, NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY.
 
 import { NextRequest, NextResponse } from 'next/server'
+import { withCronLog } from '@/lib/cronLog'
 import { adminDb } from '@/lib/national'
 import { cleanName } from '@/lib/dentistName'
 import { PUSH_ALERTS_URL, REPLY_KINDS, istWeekday, readPrefs, summaryLine, type AlertKind } from '@/lib/networkAlerts'
@@ -36,7 +37,7 @@ const WA_MIN_GAP_MS = 3.5 * 86400000
 const WA_MIN_AGE_MS = 3 * 3600000
 const LOOKBACK_MS = 14 * 86400000
 
-export async function GET(request: NextRequest) {
+async function handler(request: NextRequest) {
   const authHeader = request.headers.get('authorization') || ''
   if (!process.env.CRON_SECRET || authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
@@ -139,3 +140,5 @@ export async function GET(request: NextRequest) {
 
   return NextResponse.json({ success: true, wa_live: waLive, push_live: pushLive, monday, dentists: people.length, ...out })
 }
+
+export const GET = withCronLog('activity-summary', handler)

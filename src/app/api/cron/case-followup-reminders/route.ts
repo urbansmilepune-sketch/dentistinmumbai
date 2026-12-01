@@ -16,6 +16,7 @@
 // Required env: CRON_SECRET, NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY.
 
 import { NextRequest, NextResponse } from 'next/server'
+import { withCronLog } from '@/lib/cronLog'
 import { NATIONAL_ORIGIN } from '@/config/cities'
 import { adminDb, AFTER_KINDS } from '@/lib/national'
 import { cleanName } from '@/lib/dentistName'
@@ -29,7 +30,7 @@ const MILESTONES = [12, 6, 3]
 const DAY = 86400000
 const MONTH_DAYS = 30.44
 
-export async function GET(request: NextRequest) {
+async function handler(request: NextRequest) {
   const authHeader = request.headers.get('authorization') || ''
   if (!process.env.CRON_SECRET || authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
@@ -99,3 +100,5 @@ export async function GET(request: NextRequest) {
     would_send: wouldSend, sent, failed, has_followup: hasFollowup, already_sent: alreadySent, no_phone: noPhone,
   })
 }
+
+export const GET = withCronLog('case-followup-reminders', handler)

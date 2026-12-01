@@ -3,6 +3,7 @@ import { createClient } from '@/lib/supabase/server'
 import { createClient as createServiceClient } from '@supabase/supabase-js'
 import AdminPageClient from './AdminPageClient'
 import { loadFirstCaseAdmin } from '@/lib/firstCase'
+import { loadCommandCentre, normalizePeriod } from '@/lib/adminCommandCentre'
 import { CITY_CONFIGS, type CitySlug } from '@/config/cities'
 import { completionPct, type CompletionFields } from '@/lib/profileCompletion'
 
@@ -16,7 +17,7 @@ function normalizeCityFilter(v: string | string[] | undefined): CitySlug | null 
   return Object.prototype.hasOwnProperty.call(CITY_CONFIGS, v) ? (v as CitySlug) : null
 }
 
-export default async function AdminPage({ searchParams }: { searchParams: Promise<{ city?: string }> }) {
+export default async function AdminPage({ searchParams }: { searchParams: Promise<{ city?: string; period?: string }> }) {
   const supabase = await createClient()
 
   // Admin gate. The user-bound `supabase` client is only used to resolve
@@ -795,6 +796,16 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   // plus a "First cases" list so the team can welcome them fast.
   const firstCases = await loadFirstCaseAdmin(adminClient)
 
+  // Command centre (admin home, 1 Dec 2026): needs-you-now, headline numbers
+  // vs the previous period, dentist journey, retention, sources, WhatsApp,
+  // money and site health. Best-effort: never throws.
+  const commandCentre = await loadCommandCentre(adminClient, {
+    period: normalizePeriod(sp.period), cityFilter, firstCases,
+  }).catch((err: unknown) => {
+    console.error('[admin] command centre failed', err)
+    return null
+  })
+
   return (
     <AdminPageClient
       stats={stats}
@@ -813,6 +824,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       pendingCases={pendingCases || []}
       openReports={openReports || []}
       firstCases={firstCases}
+      commandCentre={commandCentre}
     />
   )
 }

@@ -18,6 +18,7 @@
 //   var1 = number of items expiring soon
 //   var2 = number of items low on stock
 import { NextRequest, NextResponse } from 'next/server'
+import { withCronLog } from '@/lib/cronLog'
 import { createClient as createServiceClient } from '@supabase/supabase-js'
 import { sendSMS } from '@/lib/sms'
 
@@ -36,7 +37,7 @@ function isoPlusDays(days: number): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }
 
-export async function GET(request: NextRequest) {
+async function handler(request: NextRequest) {
   const authHeader = request.headers.get('authorization') || ''
   if (!process.env.CRON_SECRET || authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
@@ -107,3 +108,5 @@ export async function GET(request: NextRequest) {
 
   return NextResponse.json({ ok: true, dentists_alerted: alerting.length, sent, failed, skipped_no_phone: skippedNoPhone })
 }
+
+export const GET = withCronLog('inventory-alerts', handler)
