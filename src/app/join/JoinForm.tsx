@@ -56,6 +56,14 @@ export default function JoinForm() {
   // phone for 30 days, first touch wins. Sent with the signup so the new
   // dentist is credited to whoever brought them.
   useEffect(() => { captureRef() }, [])
+  // ?next=/ask (from a shared Ask DentistIn card): after signing in, land
+  // there instead of the profile. Same-site paths only. Read when the
+  // success box shows (always in the browser, after submit).
+  function nextPath(): string {
+    if (typeof window === 'undefined') return '/professional/me'
+    const n = new URLSearchParams(window.location.search).get('next') || ''
+    return n.startsWith('/') && !n.startsWith('//') ? n : '/professional/me'
+  }
 
   function set<K extends keyof typeof form>(k: K, v: string) {
     setForm(f => ({ ...f, [k]: v }))
@@ -97,7 +105,7 @@ export default function JoinForm() {
         <p style={{ fontSize: 14, color: '#166534', lineHeight: 1.7, marginBottom: 20 }}>
           {successMessage}
         </p>
-        <a href={`/for-dentists/login?next=/professional/me`}
+        <a href={`/for-dentists/login?next=${encodeURIComponent(nextPath())}`}
           style={{ display: 'inline-block', padding: '11px 22px', minHeight: 44, background: '#166534', color: '#fff', borderRadius: 8, fontSize: 14, fontWeight: 700, textDecoration: 'none' }}>
           Sign in to your profile →
         </a>

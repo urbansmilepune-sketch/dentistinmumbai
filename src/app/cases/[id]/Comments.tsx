@@ -12,6 +12,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import Avatar from '@/components/national/home/Avatar'
 import { alertWhen } from '@/components/national/AlertLine'
 import { drName } from '@/lib/dentistName'
+import ContentMenu from '@/components/national/ContentMenu'
 
 export interface CaseComment {
   id: string
@@ -205,6 +206,14 @@ export default function Comments({ caseId, caseAuthorId, caseAuthorName, initial
     }
   }
 
+  // Blocked a dentist from the "…" menu: their replies disappear here.
+  function hideAuthor(authorId: string) {
+    setComments(prev => {
+      const gone = new Set(prev.filter(c => c.dentist_id === authorId).map(c => c.id))
+      return prev.filter(c => !gone.has(c.id)).map(c => (c.parent_id && gone.has(c.parent_id) ? { ...c, parent_id: null } : c))
+    })
+  }
+
   async function remove(id: string) {
     setConfirmDel(null)
     const res = await fetch(`/api/case-comments/${id}`, { method: 'DELETE' })
@@ -268,6 +277,11 @@ export default function Comments({ caseId, caseAuthorId, caseAuthorName, initial
               <button type="button" onClick={() => setReplyTo({ topId, id: c.id, name })} style={{ ...act, color: '#1D4ED8' }}>
                 Reply
               </button>
+            )}
+            {currentDentist && !isOwn && c.dentist_id && (
+              <span style={{ marginLeft: 'auto' }}>
+                <ContentMenu reportUrl={`/api/case-comments/${c.id}/report`} what="comment" authorId={c.dentist_id} authorName={c.dentist?.name} onBlocked={hideAuthor} />
+              </span>
             )}
             {isOwn && (confirmDel === c.id ? (
               <span style={{ fontSize: 12.5, color: '#B91C1C', fontWeight: 700 }}>

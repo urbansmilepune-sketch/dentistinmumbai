@@ -8,6 +8,7 @@ import { adminDb, getViewerDentist, isMissingColumnError } from '@/lib/national'
 import { askDentistIn, looksIdentifying } from '@/lib/askDentistIn'
 import { AIUnavailableError } from '@/lib/anthropic'
 import { checkAiRateLimit, logAiUsage } from '@/lib/aiUsage'
+import { canUseDentistTools, loadVerifyInfo } from '@/lib/verification'
 
 export const maxDuration = 60
 
@@ -21,6 +22,11 @@ export async function POST(request: NextRequest) {
   if (question.length > 500) return NextResponse.json({ error: 'Keep the question under 500 characters.' }, { status: 400 })
   if (looksIdentifying(question)) {
     return NextResponse.json({ error: 'Please remove phone numbers, emails or ID numbers. Ask about the clinical problem only.' }, { status: 400 })
+  }
+
+  // Dentists only: verified, or registration number on file (1 Dec 2026).
+  if (!canUseDentistTools(await loadVerifyInfo(viewer.id))) {
+    return NextResponse.json({ error: 'Add your State Dental Council registration number first.', verify: true }, { status: 403 })
   }
 
   const limit = await checkAiRateLimit(viewer.id)

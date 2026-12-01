@@ -314,3 +314,91 @@ export function inviteCard(p: { name: string; photo: string | null; line: string
     format,
   )
 }
+
+// ── Ask DentistIn answer card (1 Dec 2026) ────────────────────────────
+// The question, the one-line research answer and the source count, plus
+// who shared it (their verified badge if we checked their registration).
+// Questions can't carry patient details: /api/ask refuses phone numbers,
+// emails and ID numbers, and the AI refuses patient-identifying questions.
+
+function clipWords(s: string, max: number): string {
+  const t = s.replace(/\s+/g, ' ').trim()
+  if (t.length <= max) return t
+  const cut = t.slice(0, max - 1)
+  return cut.slice(0, Math.max(cut.lastIndexOf(' '), max - 20)).replace(/[,;:.\s]+$/, '') + '…'
+}
+
+export interface ShareAsk {
+  question: string
+  short: string
+  sources: number
+  answered: boolean
+  sharer: { name: string; photo: string | null; verified: boolean } | null
+}
+
+export async function loadAskForShare(id: string, byCode: string | null): Promise<ShareAsk | null> {
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return null
+  const db = adminDb()
+  const { data: row } = await db.from('ask_questions').select('question, status, answer, source_count').eq('id', id).maybeSingle()
+  if (!row || (row.status !== 'answered' && row.status !== 'no_evidence')) return null
+  let sharer: ShareAsk['sharer'] = null
+  if (byCode && /^[A-Z0-9]{4,12}$/.test(byCode)) {
+    const { data: d } = await db.from('dentists').select('name, profile_photo, is_verified, is_active').eq('invite_code', byCode).maybeSingle()
+    if (d && (d as any).is_active !== false) {
+      sharer = { name: drName((d as any).name), photo: await safePhoto((d as any).profile_photo), verified: !!(d as any).is_verified }
+    }
+  }
+  const a = (row.answer || {}) as { short?: string }
+  return {
+    question: String(row.question || ''),
+    short: row.status === 'answered' ? String(a.short || '') : '',
+    sources: Number(row.source_count) || 0,
+    answered: row.status === 'answered',
+    sharer,
+  }
+}
+
+export function askCard(c: ShareAsk, format: CardFormat): Promise<ImageResponse> {
+  const story = format === 'story'
+  const k = story ? 1.5 : 1
+  const answer = c.answered ? c.short : 'No strong evidence found. Colleagues weigh in instead.'
+  return respond(
+    <div style={{ display: 'flex', flexDirection: 'column', width: '100%', height: '100%', background: INK, color: '#fff', padding: story ? 96 : 56 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Brand size={32 * k} />
+        <Pill text="Ask DentistIn" bg={BLUE} color="#fff" size={20 * k} />
+      </div>
+      <div style={{ display: 'flex', fontSize: (c.question.length > 90 ? 38 : 46) * k, fontWeight: 800, lineHeight: 1.18, marginTop: story ? 200 : 34 }}>
+        {clip(c.question, story ? 160 : 120)}
+      </div>
+      <div style={{ display: 'flex', flexDirection: 'column', background: PANEL, borderRadius: 18, padding: `${20 * k}px ${24 * k}px`, marginTop: 24 * k, borderLeft: `${6 * k}px solid #93C5FD` }}>
+        <div style={{ display: 'flex', fontSize: 18 * k, color: '#93C5FD', fontWeight: 800 }}>{c.answered ? `RESEARCH ANSWER · ${c.sources} PUBMED SOURCE${c.sources === 1 ? '' : 'S'}` : 'RESEARCH ANSWER'}</div>
+        <div style={{ display: 'flex', fontSize: 27 * k, lineHeight: 1.35, marginTop: 8 }}>{clipWords(answer, story ? 280 : 175)}</div>
+      </div>
+      <div style={{ display: 'flex', flexGrow: 1 }} />
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 20 }}>
+        {c.sharer ? (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+            <Avatar photo={c.sharer.photo} initials={initialsOf(c.sharer.name)} size={64 * k} />
+            <div style={{ display: 'flex', flexDirection: 'column' }}>
+              <div style={{ display: 'flex', fontSize: 26 * k, fontWeight: 800 }}>{clip(`Shared by ${c.sharer.name}`, 40)}</div>
+              {c.sharer.verified ? (
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 * k, fontSize: 20 * k, color: '#93C5FD', marginTop: 4 }}>
+                  <svg width={22 * k} height={22 * k} viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#3B82F6" /><path d="M6.5 12.5l3.5 3.5 7.5-8" stroke="#fff" strokeWidth="2.6" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                  <span>Verified dentist</span>
+                </div>
+              ) : (
+                <div style={{ display: 'flex', fontSize: 20 * k, color: SOFT, marginTop: 2 }}>dentistinindia.in</div>
+              )}
+            </div>
+          </div>
+        ) : (
+          <div style={{ display: 'flex', fontSize: 22 * k, color: SOFT }}>Cited answers for verified dentists</div>
+        )}
+        {!story && <div style={{ display: 'flex', fontSize: 20, color: SOFT }}>Free · dentistinindia.in/ask</div>}
+      </div>
+      {story && <div style={{ display: 'flex', fontSize: 32, color: SOFT, marginTop: 64 }}>Ask your own at dentistinindia.in/ask</div>}
+    </div>,
+    format,
+  )
+}

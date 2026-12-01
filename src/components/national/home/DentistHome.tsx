@@ -126,6 +126,7 @@ export default async function DentistHome({ data }: { data: DentistHomeData }) {
           <ClinicLink page="profile" style={{ ...ghost, width: '100%' }}>Edit profile</ClinicLink>
           <Link href={`/professional/${me.slug}`} style={ghost}>Public page</Link>
         </div>
+        <Link href="/account" style={{ fontSize: 13, fontWeight: 600, color: '#64748B', textDecoration: 'none' }}>Account settings</Link>
       </div>
       {invite && code && (
         <InviteBox dentistId={me.id} code={code} sent={invite.sent} joined={invite.joined}

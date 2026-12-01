@@ -11,6 +11,7 @@ import { summaryText } from '@/lib/caseSummary'
 import { NATIONAL_ORIGIN } from '@/config/cities'
 import Avatar from '@/components/national/home/Avatar'
 import { alertWhen } from '@/components/national/AlertLine'
+import { loadBlockedIds } from '@/lib/blocks'
 
 export const dynamic = 'force-dynamic'
 
@@ -97,7 +98,9 @@ export default async function CaseLibraryPage({ searchParams }: { searchParams: 
   if (byDentist) query = query.eq('dentist_id', byDentist.id)
   if (keyword) query = query.ilike('title', `%${keyword.replace(/[%_]/g, '')}%`)
   const { data: rows } = await query
-  let cases = (rows || []) as Array<Record<string, any>>
+  // Hide cases by dentists the viewer blocked (1 Dec 2026).
+  const blocked = await loadBlockedIds(db, viewer.id)
+  let cases = ((rows || []) as Array<Record<string, any>>).filter(c => !blocked.has(c.dentist_id))
 
   const ids = cases.map(c => c.id)
   const thumbs = new Map<string, string>()

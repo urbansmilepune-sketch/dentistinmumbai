@@ -7,6 +7,8 @@ import { createClient as createServiceClient } from '@supabase/supabase-js'
 import NationalShell from '@/components/national/NationalShell'
 import { getSpecialty } from '@/lib/dentalSpecialties'
 import ReportButton from './ReportButton'
+import ContentMenu from '@/components/national/ContentMenu'
+import { loadBlockedIds } from '@/lib/blocks'
 import Comments from './Comments'
 import ShareButton from '@/components/national/ShareButton'
 import { NATIONAL_ORIGIN } from '@/config/cities'
@@ -24,6 +26,8 @@ import { recordCaseView } from '@/lib/weeklyActivity'
 import { expertHeadline } from '@/lib/expertProfile'
 import Avatar from '@/components/national/home/Avatar'
 import type { AskAnswer } from '@/lib/askDentistIn'
+import { loadAskedFor } from '@/lib/opinions'
+import AskColleagues from '@/components/national/AskColleagues'
 
 export const dynamic = 'force-dynamic'
 
@@ -229,6 +233,26 @@ export default async function CaseDetailPage({ params }: { params: Promise<{ id:
     line: me ? [expertHeadline(me as any, []), (me as any).clinic_name, cityNameOf((me as any).city)].filter(Boolean).join(' · ') : '',
   }
 
+  // Blocked dentists (store requirement, 1 Dec 2026): a case by someone
+  // the viewer blocked is hidden, and so are their replies.
+  const blocked = await loadBlockedIds(adminClient, viewer.id)
+  if (blocked.has(data.row.dentist_id) && !isOwner) {
+    return (
+      <NationalShell badge="Case">
+        <main style={{ maxWidth: 560, margin: '0 auto', padding: '48px 16px 64px' }}>
+          <div style={{ ...ui.card, padding: 24, display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <h1 style={{ ...ui.h1, fontSize: 22 }}>This case is hidden</h1>
+            <p style={ui.sub}>You blocked {drName(data.row.dentists?.name)}, so their cases, posts and comments are hidden for you.</p>
+            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+              <Link href="/cases" style={ui.btn}>Back to cases</Link>
+              <Link href="/account" style={ui.btnGhost}>Manage blocked dentists</Link>
+            </div>
+          </div>
+        </main>
+      </NationalShell>
+    )
+  }
+
   const { data: commentsRows } = await adminClient
     .from('case_comments')
     .select('*, dentist:dentist_id(name, slug, city, specialties, top_skills, clinic_name, profile_photo, is_verified)')
@@ -237,7 +261,11 @@ export default async function CaseDetailPage({ params }: { params: Promise<{ id:
     .limit(200)
 
   // Helpful marks (table from the national v1 SQL; empty until it runs).
-  const commentIds = (commentsRows || []).map((c: any) => c.id as string)
+  // Drop blocked dentists' replies; answers under them move up a level.
+  const hiddenIds = new Set((commentsRows || []).filter((c: any) => blocked.has(c.dentist_id)).map((c: any) => c.id as string))
+  const visibleRows = (commentsRows || []).filter((c: any) => !hiddenIds.has(c.id))
+    .map((c: any) => (c.parent_id && hiddenIds.has(c.parent_id) ? { ...c, parent_id: null } : c))
+  const commentIds = visibleRows.map((c: any) => c.id as string)
   const helpfulBy = new Map<string, string[]>()
   if (commentIds.length) {
     const { data: marks, error: marksErr } = await adminClient
@@ -257,7 +285,7 @@ export default async function CaseDetailPage({ params }: { params: Promise<{ id:
     .map(n => ({ id: n.question_id as string, q: n.ask_questions?.question as string, status: n.ask_questions?.status as string, a: n.ask_questions?.answer as AskAnswer | null }))
     .filter(n => n.status === 'answered' && n.a?.short)
 
-  const comments = (commentsRows || []).map((c: any) => {
+  const comments = visibleRows.map((c: any) => {
     const who = helpfulBy.get(c.id) || []
     const d = c.dentist
     return {
@@ -302,6 +330,11 @@ export default async function CaseDetailPage({ params }: { params: Promise<{ id:
     const caseId = data.row.id, authorId = data.row.dentist_id as string, viewerId = viewer.id
     afterResponse(() => recordCaseView(caseId, viewerId, authorId))
   }
+
+  // Ask colleagues for an opinion (1 Dec 2026): the author's panel. Null
+  // (hidden) until the opinions SQL runs.
+  const canAskColleagues = isAuthor && (data.row.status === 'approved' || inReview) && data.row.discussion_enabled !== false
+  const asked = canAskColleagues ? await loadAskedFor(viewer.id, { caseId: data.row.id }) : null
 
   const spec = getSpecialty(data.row.specialty)
   const before    = data.photos.filter(p => p.kind === 'before')
@@ -470,6 +503,8 @@ export default async function CaseDetailPage({ params }: { params: Promise<{ id:
 
         {/* Discussion sits right under the case itself (30 Nov 2026), so
             dentists see who answered before the treatment details below. */}
+        {asked && <AskColleagues caseId={data.row.id} asked={asked} open={false} />}
+
         {(data.row.status === 'approved' || inReview) && (
           <Comments
             caseId={data.row.id}
@@ -531,7 +566,12 @@ export default async function CaseDetailPage({ params }: { params: Promise<{ id:
           <span style={{ fontSize: 12, color: '#94A3B8' }}>
             Posted {new Date(data.row.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
           </span>
-          <ReportButton caseId={data.row.id} signedIn={!!user?.email} />
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+            <ReportButton caseId={data.row.id} signedIn={!!user?.email} />
+            {!isAuthor && (
+              <ContentMenu reportUrl={`/api/cases/${data.row.id}/report`} what="case" authorId={data.row.dentist_id} authorName={data.row.dentists?.name} reloadOnBlock label="Report or block" />
+            )}
+          </span>
         </div>
       </main>
     </NationalShell>
