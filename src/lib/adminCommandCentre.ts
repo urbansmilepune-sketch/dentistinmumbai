@@ -91,12 +91,16 @@ export interface CommandCentre {
 /**
  * A Supabase builder is single-use, so each call builds a fresh
  * `.from(table)`: one head request for the count, then parallel pages of
- * 1000 rows (the PostgREST cap).
+ * 1000 rows (the PostgREST cap), in a stable newest-first order.
  */
 function q(db: SupabaseClient, table: string, cols: string, filters: (b: any) => any) {
   return {
     count: () => filters(db.from(table).select(cols, { count: 'exact', head: true })),
-    page: (from: number, to: number) => filters(db.from(table).select(cols)).range(from, to),
+    // Paging needs a fixed order, or Postgres may hand back overlapping or
+    // missing rows across pages (busy tables like analytics_events). Newest
+    // first, so a capped read keeps the current period. A filter's own
+    // .order() still comes first; this is only the tie-breaker.
+    page: (from: number, to: number) => filters(db.from(table).select(cols)).order('created_at', { ascending: false }).range(from, to),
   }
 }
 
