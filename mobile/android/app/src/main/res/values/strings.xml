@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">DentistIn</string>
+    <string name="title_activity_main">DentistIn</string>
+    <string name="package_name">in.dentistinindia.app</string>
+    <string name="custom_url_scheme">in.dentistinindia.app</string>
+</resources>

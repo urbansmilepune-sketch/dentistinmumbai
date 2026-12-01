@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 import { getCityByDomain, isNationalHost, cityBrandName, CITY_CONFIGS, DEFAULT_CITY, type CityConfig } from '@/config/cities'
 import AppleSignInButton from '@/components/AppleSignInButton'
+import { useInApp } from '@/lib/inApp'
 
 type LoginMethod = 'otp' | 'password' | 'magic'
 
@@ -13,6 +14,7 @@ export default function LoginForm() {
   // password. Password is the only other surfaced method; magic link was
   // removed from the UI (handleMagicLink is kept for internal use only).
   const [method, setMethod] = useState<LoginMethod>('otp')
+  const inApp = useInApp()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPass, setShowPass] = useState(false)
@@ -462,6 +464,8 @@ async function handleGoogle() {
             </form>
           )}
 
+          {/* Google and Apple are hidden in the store app (Google blocks sign-in in app web views). */}
+          {!inApp && (<>
           {/* Divider */}
           <div style={{ display: 'flex', alignItems: 'center', gap: 12, margin: '20px 0' }}>
             <div style={{ flex: 1, height: 1, background: 'var(--border)' }} />
@@ -483,6 +487,7 @@ async function handleGoogle() {
             {gLoading ? 'Redirecting...' : 'Sign in with Google'}
           </button>
           <div style={{ marginTop: 10 }}><AppleSignInButton next={nextParam} /></div>
+          </>)}
 
           <p style={{ textAlign: 'center', fontSize: 13, color: 'var(--muted)', marginTop: 24 }}>
             New to {brandLeftPretty}?{' '}
