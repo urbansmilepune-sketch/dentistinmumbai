@@ -15,9 +15,10 @@ export async function POST(request: NextRequest) {
   // to=week: the Monday "Your week" recap opens /week.
   const toRaw = String(form?.get('to') || '')
   // to=first-case: the first-case nudge opens /first-case.
-  const to = toRaw === 'alerts' || toRaw === 'week' || toRaw === 'first-case' ? toRaw : null
+  // to=consultants: visiting-consultant WhatsApp messages open /consultants/requests.
+  const to = toRaw === 'alerts' || toRaw === 'week' || toRaw === 'first-case' ? toRaw : toRaw === 'consultants' ? 'consultants/requests' : null
   const back = (err: boolean) => NextResponse.redirect(new URL(
-    err ? `/wa/${encodeURIComponent(token)}?error=1${to ? `&to=${to}` : ''}` : (to ? `/${to}` : '/cases/new'),
+    err ? `/wa/${encodeURIComponent(token)}?error=1${to ? `&to=${toRaw}` : ''}` : (to ? `/${to}` : '/cases/new'),
     request.url,
   ), 303)
 
