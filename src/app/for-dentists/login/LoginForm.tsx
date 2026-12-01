@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 import { getCityByDomain, isNationalHost, cityBrandName, CITY_CONFIGS, DEFAULT_CITY, type CityConfig } from '@/config/cities'
+import AppleSignInButton from '@/components/AppleSignInButton'
 
 type LoginMethod = 'otp' | 'password' | 'magic'
 
@@ -481,6 +482,7 @@ async function handleGoogle() {
             </svg>
             {gLoading ? 'Redirecting...' : 'Sign in with Google'}
           </button>
+          <div style={{ marginTop: 10 }}><AppleSignInButton next={nextParam} /></div>
 
           <p style={{ textAlign: 'center', fontSize: 13, color: 'var(--muted)', marginTop: 24 }}>
             New to {brandLeftPretty}?{' '}

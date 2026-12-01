@@ -104,6 +104,38 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ success: true, whatsapp })
   }
 
+  // ── Comment reports (1 Dec 2026): resolve / dismiss, or remove the
+  //    comment (which also closes every open report on it). ─────────────
+  if (payload.comment_report_id && ['resolve', 'dismiss', 'remove'].includes(payload.action)) {
+    const reportId = String(payload.comment_report_id)
+    if (payload.action === 'remove') {
+      const { data: rep } = await admin.from('case_comment_reports').select('comment_id').eq('id', reportId).maybeSingle()
+      if (!rep) return NextResponse.json({ error: 'Report not found' }, { status: 404 })
+      const { data: cm } = await admin.from('case_comments').select('case_id').eq('id', rep.comment_id).maybeSingle()
+      // Mark first: deleting the comment cascades its reports away.
+      await admin.from('case_comment_reports').update({ status: 'resolved' }).eq('comment_id', rep.comment_id)
+      const { error } = await admin.from('case_comments').delete().eq('id', rep.comment_id)
+      if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+      if (cm?.case_id) {
+        const { count } = await admin.from('case_comments').select('id', { count: 'exact', head: true }).eq('case_id', cm.case_id)
+        await admin.from('cases').update({ comment_count: count ?? 0 }).eq('id', cm.case_id)
+      }
+      return NextResponse.json({ success: true })
+    }
+    const { error } = await admin.from('case_comment_reports')
+      .update({ status: payload.action === 'resolve' ? 'resolved' : 'dismissed' }).eq('id', reportId)
+    if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+    return NextResponse.json({ success: true })
+  }
+
+  // ── Account deletion request done (clinic side closed) ───────────────
+  if (payload.deletion_id && payload.action === 'deletion_done') {
+    const { error } = await admin.from('account_deletion_requests')
+      .update({ status: 'done', completed_at: new Date().toISOString() }).eq('id', String(payload.deletion_id))
+    if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+    return NextResponse.json({ success: true })
+  }
+
   // ── Report resolve / dismiss ─────────────────────────────────────────
   if (payload.report_id && (payload.action === 'resolve' || payload.action === 'dismiss')) {
     const reportId = String(payload.report_id)
