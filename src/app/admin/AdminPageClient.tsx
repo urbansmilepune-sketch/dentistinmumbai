@@ -9,6 +9,7 @@ import OutreachTab from './OutreachTab'
 import VisitLogsTab from './VisitLogsTab'
 import ArticlesTab from './ArticlesTab'
 import EventsTab from './EventsTab'
+import VerifyTab from './VerifyTab'
 import CommandCentre from './CommandCentre'
 import CoverEyesModal, { type CoverPhoto } from './CoverEyesModal'
 import SendBackModal from './SendBackModal'
@@ -2045,6 +2046,11 @@ export default function AdminPageClient({ stats, dentists, registrations, appoin
         {/* EVENTS — dentistinindia.in events + courses review, Featured payments, monthly search. */}
         {section === 'events' && (
           <EventsTab />
+        )}
+
+        {/* VERIFY — verified dentist badge queue (1 Dec 2026). */}
+        {section === 'verify' && (
+          <VerifyTab />
         )}
 
         {/* ARTICLES — dentist-submitted article review queue (pending first). */}
