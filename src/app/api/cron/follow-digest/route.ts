@@ -17,6 +17,7 @@
 // plus the WhatsApp env in src/lib/whatsapp.ts when enabled.
 
 import { NextRequest, NextResponse } from 'next/server'
+import { withCronLog } from '@/lib/cronLog'
 import { NATIONAL_ORIGIN } from '@/config/cities'
 import { adminDb } from '@/lib/national'
 import { cleanName } from '@/lib/dentistName'
@@ -27,7 +28,7 @@ import { sendFollowDigestWhatsApp, whatsAppEnabled } from '@/lib/whatsapp'
 export const dynamic = 'force-dynamic'
 export const maxDuration = 300
 
-export async function GET(request: NextRequest) {
+async function handler(request: NextRequest) {
   const authHeader = request.headers.get('authorization') || ''
   if (!process.env.CRON_SECRET || authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
@@ -82,3 +83,5 @@ export async function GET(request: NextRequest) {
     would_send: wouldSend, sent, failed, skipped_recent: skippedRecent, nothing_new: nothingNew, no_phone: noPhone,
   })
 }
+
+export const GET = withCronLog('follow-digest', handler)

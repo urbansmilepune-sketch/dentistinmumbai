@@ -9,6 +9,8 @@ import OutreachTab from './OutreachTab'
 import VisitLogsTab from './VisitLogsTab'
 import ArticlesTab from './ArticlesTab'
 import EventsTab from './EventsTab'
+import CommandCentre from './CommandCentre'
+import type { CommandCentre as CommandCentreData } from '@/lib/adminCommandCentre'
 import AutoRefresh from '@/components/AutoRefresh'
 import { CITY_CONFIGS, cityOrigin, getCityBySlug } from '@/config/cities'
 
@@ -211,6 +213,8 @@ interface DentistActivity {
 }
 
 interface AdminPageClientProps {
+  /** Admin home data (null if the loader crashed). */
+  commandCentre: CommandCentreData | null
   stats: any
   dentists: any[]
   registrations: any[]
@@ -913,7 +917,7 @@ function CasesModerationTab({ initialPending, initialReports, firstCases, onToas
   )
 }
 
-export default function AdminPageClient({ stats, dentists, registrations, appointments, enquiries, reviews, areas, foundingConfig, analytics, cityFilter, commsDentists, dentistHealth, dentistActivity, pendingCases, openReports, firstCases }: AdminPageClientProps) {
+export default function AdminPageClient({ stats, dentists, registrations, appointments, enquiries, reviews, areas, foundingConfig, analytics, cityFilter, commsDentists, dentistHealth, dentistActivity, pendingCases, openReports, firstCases, commandCentre }: AdminPageClientProps) {
   const [section, setSection] = useState('dashboard')
   const [dentistList, setDentistList] = useState(dentists)
   const [reviewList, setReviewList] = useState(reviews)
@@ -1126,94 +1130,26 @@ export default function AdminPageClient({ stats, dentists, registrations, appoin
           CSS at the bottom — table zebra, table hover, etc. */}
       <div className="admin-main admin-content" style={{ flex: 1, marginLeft: 240, padding: '32px 36px', minWidth: 0 }}>
 
-        {/* DASHBOARD */}
+        {/* DASHBOARD: Command centre (1 Dec 2026) */}
         {section === 'dashboard' && (
-          <div>
-            <PageHeader
-              title="Overview"
-              subtitle="Welcome back. Here's what's happening across the platform today."
-              actions={<AutoRefresh />}
+          commandCentre ? (
+            <CommandCentre
+              data={commandCentre}
+              citySelect={<><CityFilterDropdown value={cityFilter} /><AutoRefresh /></>}
+              onNavigate={setSection}
             />
-
-            {/* Founding counter */}
-            <div style={{ background: 'linear-gradient(135deg, #003F7A, #0057A8)', borderRadius: 16, padding: '24px', marginBottom: 24, color: '#fff' }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 16 }}>
-                <div>
-                  <p style={{ fontSize: 13, color: 'rgba(255,255,255,0.7)', marginBottom: 4 }}>🏅 Founding Member Progress</p>
-                  <div style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 36 }}>{stats.dentistCount} <span style={{ fontSize: 18, fontWeight: 400, color: 'rgba(255,255,255,0.6)' }}>/ 250</span></div>
-                </div>
-                <div style={{ textAlign: 'right' }}>
-                  <div style={{ fontSize: 28, fontWeight: 800, color: '#FBBF24' }}>{stats.foundingPct.toFixed(0)}%</div>
-                  <div style={{ fontSize: 13, color: 'rgba(255,255,255,0.7)' }}>{250 - stats.dentistCount} spots left</div>
-                </div>
+          ) : (
+            <div>
+              <PageHeader title="Command centre" actions={<AutoRefresh />} />
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: 16, marginBottom: 16 }}>
+                <StatCard icon="📆" label="Bookings Today" value={stats.bookingsToday ?? 0} color="var(--green)" />
+                <StatCard icon="🦷" label="Active Dentists" value={stats.dentistCount} color="var(--blue)" />
+                <StatCard icon="📋" label="Pending Registrations" value={stats.registrationCount} color="#F59E0B" />
+                <StatCard icon="⭐" label="Reviews Pending" value={stats.reviewPendingCount} color="var(--orange)" />
               </div>
-              <div style={{ marginTop: 16, height: 8, background: 'rgba(255,255,255,0.15)', borderRadius: 4, overflow: 'hidden' }}>
-                <div style={{ height: '100%', background: 'linear-gradient(90deg, #F59E0B, #FBBF24)', borderRadius: 4, width: `${stats.foundingPct}%`, transition: 'width 0.5s' }} />
-              </div>
+              <p style={{ fontSize: 13, color: 'var(--muted)' }}>The full Command centre could not load just now. Refresh in a minute.</p>
             </div>
-
-            {/* Stat cards */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: 16, marginBottom: 28 }}>
-              <StatCard icon="📆" label="Bookings Today" value={stats.bookingsToday ?? 0} color="var(--green)" />
-              <StatCard icon="🆕" label="New Registrations Today" value={stats.newRegistrationsToday ?? 0} color="#F59E0B" />
-              <StatCard icon="🦷" label="Active Dentists" value={stats.dentistCount} color="var(--blue)" />
-              <StatCard icon="📋" label="Pending Registrations" value={stats.registrationCount} color="#F59E0B" />
-              <StatCard icon="📅" label="Total Appointments" value={stats.appointmentCount} color="var(--green)" />
-              <StatCard icon="⭐" label="Reviews Pending" value={stats.reviewPendingCount} color="var(--orange)" />
-              <StatCard icon="💬" label="Enquiries" value={stats.enquiryCount} color="var(--blue)" />
-            </div>
-
-            {/* Recent registrations */}
-            {registrations.slice(0, 5).length > 0 && (
-              <div style={{ background: '#fff', border: `1px solid ${CARD_BORDER}`, borderRadius: 16, boxShadow: CARD_SHADOW, overflow: 'hidden', marginBottom: 24 }}>
-                <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <h3 style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: 16 }}>Latest Registrations</h3>
-                  <button onClick={() => setSection('registrations')} style={{ fontSize: 13, color: 'var(--blue)', fontWeight: 600, background: 'none', border: 'none', cursor: 'pointer' }}>View all →</button>
-                </div>
-                <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-                  <thead><tr>{['Name', 'Clinic', 'Area', 'Status', 'Date'].map(h => <th key={h} style={tableHeaderStyle}>{h}</th>)}</tr></thead>
-                  <tbody>
-                    {registrations.slice(0, 5).map(r => (
-                      <tr key={r.id}>
-                        <td style={tableCellStyle}><div style={{ fontWeight: 600 }}>{r.name}</div><div style={{ fontSize: 11, color: 'var(--muted)' }}>{r.ref_no}</div></td>
-                        <td style={tableCellStyle}>{r.clinic_name}</td>
-                        <td style={tableCellStyle}>{r.area}</td>
-                        <td style={tableCellStyle}>
-                          <div style={{ display: 'flex', flexDirection: 'column', gap: 4, alignItems: 'flex-start' }}>
-                            <Badge status={r.status} />
-                            {r.status === 'approved' && <ApprovalSourceBadge autoApproved={!!r.auto_approved} />}
-                          </div>
-                        </td>
-                        <td style={tableCellStyle}>{new Date(r.created_at).toLocaleDateString('en-IN')}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-
-            {/* Recent reviews pending */}
-            {reviews.filter(r => r.status === 'pending').slice(0, 3).length > 0 && (
-              <div style={{ background: '#fff', border: `1px solid ${CARD_BORDER}`, borderRadius: 16, boxShadow: CARD_SHADOW, overflow: 'hidden' }}>
-                <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <h3 style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: 16 }}>⭐ Reviews Awaiting Approval</h3>
-                  <button onClick={() => setSection('reviews')} style={{ fontSize: 13, color: 'var(--blue)', fontWeight: 600, background: 'none', border: 'none', cursor: 'pointer' }}>View all →</button>
-                </div>
-                {reviews.filter(r => r.status === 'pending').slice(0, 3).map(r => (
-                  <div key={r.id} style={{ padding: '14px 20px', borderTop: '1px solid var(--border)', display: 'flex', gap: 12, alignItems: 'center' }}>
-                    <div style={{ flex: 1 }}>
-                      <div style={{ fontWeight: 600, fontSize: 14 }}>{r.patient_name} <span style={{ color: '#F59E0B' }}>{'★'.repeat(r.rating)}</span></div>
-                      <div style={{ fontSize: 13, color: 'var(--muted)' }}>{r.review_text?.slice(0, 80)}...</div>
-                    </div>
-                    <div style={{ display: 'flex', gap: 6 }}>
-                      <button onClick={() => reviewAction(r.id, 'approved')} style={{ padding: '7px 14px', background: '#DCFCE7', color: '#166534', border: '1px solid #BBF7D0', borderRadius: 8, fontSize: 12, fontWeight: 600, cursor: 'pointer', fontFamily: 'var(--font-body)', whiteSpace: 'nowrap' }}>✓ Approve</button>
-                      <button onClick={() => reviewAction(r.id, 'rejected')} style={{ padding: '7px 14px', background: '#FEE2E2', color: '#991B1B', border: '1px solid #FECACA', borderRadius: 8, fontSize: 12, fontWeight: 600, cursor: 'pointer', fontFamily: 'var(--font-body)', whiteSpace: 'nowrap' }}>✕ Reject</button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
+          )
         )}
 
         {/* ANALYTICS */}

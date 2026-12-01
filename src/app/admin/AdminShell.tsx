@@ -10,30 +10,35 @@ import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { getCityByDomain, CITY_CONFIGS, DEFAULT_CITY, type CityConfig } from '@/config/cities'
 
-// Nav order matches the redesign brief: the six "core" tabs (Overview,
-// Dentists, Registrations, Reviews, Communications, Analytics) lead, with
-// operational tabs (Appointments, Enquiries, Areas, Blog, Settings) trailing.
+// Nav grouped into Look / Do / Manage (Command centre, 1 Dec 2026).
 // `id` keys mirror the section state keys in AdminPageClient — don't rename
 // without updating both sides.
-const NAV_ITEMS = [
-  { id: 'dashboard',      label: 'Overview',       icon: '📊' },
-  { id: 'dentists',       label: 'Dentists',       icon: '🦷' },
-  { id: 'registrations',  label: 'Registrations',  icon: '📋' },
-  { id: 'reviews',        label: 'Reviews',        icon: '⭐' },
-  { id: 'communications', label: 'Communications', icon: '📣' },
-  { id: 'outreach',       label: 'Outreach',       icon: '📧' },
-  { id: 'visit-logs',     label: 'Visit Logs',     icon: '🗒️' },
-  { id: 'analytics',      label: 'Analytics',      icon: '📈' },
-  { id: 'dentist-health', label: 'Dentist Health', icon: '🩺' },
-  { id: 'cases',          label: 'Cases',          icon: '🦷' },
-  { id: 'events',         label: 'Events',         icon: '🎟️' },
-  { id: 'articles',       label: 'Articles',       icon: '✍️' },
-  { id: 'appointments',   label: 'Appointments',   icon: '📅' },
-  { id: 'enquiries',      label: 'Enquiries',      icon: '💬' },
-  { id: 'areas',          label: 'Areas',          icon: '📍' },
-  { id: 'blog',           label: 'Blog',           icon: '✍️' },
-  { id: 'settings',       label: 'Settings',       icon: '⚙️' },
+const NAV_GROUPS: { title: string; items: { id: string; label: string; icon: string }[] }[] = [
+  { title: 'Look', items: [
+    { id: 'dashboard',      label: 'Command centre', icon: '🧭' },
+    { id: 'analytics',      label: 'Analytics',      icon: '📈' },
+    { id: 'dentist-health', label: 'Dentist Health', icon: '🩺' },
+  ] },
+  { title: 'Do', items: [
+    { id: 'registrations',  label: 'Registrations',  icon: '📋' },
+    { id: 'reviews',        label: 'Reviews',        icon: '⭐' },
+    { id: 'cases',          label: 'Cases',          icon: '🦷' },
+    { id: 'events',         label: 'Events',         icon: '🎟️' },
+    { id: 'appointments',   label: 'Appointments',   icon: '📅' },
+    { id: 'enquiries',      label: 'Enquiries',      icon: '💬' },
+  ] },
+  { title: 'Manage', items: [
+    { id: 'dentists',       label: 'Dentists',       icon: '🦷' },
+    { id: 'communications', label: 'Communications', icon: '📣' },
+    { id: 'outreach',       label: 'Outreach',       icon: '📧' },
+    { id: 'visit-logs',     label: 'Visit Logs',     icon: '🗒️' },
+    { id: 'articles',       label: 'Articles',       icon: '✍️' },
+    { id: 'blog',           label: 'Blog',           icon: '✍️' },
+    { id: 'areas',          label: 'Areas',          icon: '📍' },
+    { id: 'settings',       label: 'Settings',       icon: '⚙️' },
+  ] },
 ]
+const NAV_ITEMS = NAV_GROUPS.flatMap(g => g.items)
 
 interface AdminShellProps {
   activeSection: string
@@ -76,7 +81,10 @@ export default function AdminShell({ activeSection, onSectionChange, stats }: Ad
           reads as "selected" without the heavy filled-pill treatment that
           made the old dark sidebar feel cramped. */}
       <nav style={{ flex: 1, padding: '12px 8px', overflowY: 'auto' }}>
-        {NAV_ITEMS.map(item => {
+        {NAV_GROUPS.map(group => (
+          <div key={group.title} style={{ marginBottom: 10 }}>
+            <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#64748B', padding: '4px 12px 6px' }}>{group.title}</div>
+        {group.items.map(item => {
           const active = activeSection === item.id
           return (
             <button
@@ -112,6 +120,8 @@ export default function AdminShell({ activeSection, onSectionChange, stats }: Ad
             </button>
           )
         })}
+          </div>
+        ))}
       </nav>
 
       {/* Logout */}

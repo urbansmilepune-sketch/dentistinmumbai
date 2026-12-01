@@ -4,6 +4,7 @@
 // Also sends due "rate your visit" review requests (src/lib/reviewRequests.ts,
 // needs REVIEW_REQUESTS_ENABLED=true as well).
 import { NextRequest, NextResponse } from 'next/server'
+import { withCronLog } from '@/lib/cronLog'
 import { runWhatsAppReminders } from '@/lib/whatsappReminders'
 import { sendDueReviewRequests } from '@/lib/reviewRequests'
 import { adminClient } from '@/lib/messageLog'
@@ -11,7 +12,7 @@ import { adminClient } from '@/lib/messageLog'
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60
 
-export async function GET(request: NextRequest) {
+async function handler(request: NextRequest) {
   const authHeader = request.headers.get('authorization') || ''
   if (!process.env.CRON_SECRET || authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
@@ -26,3 +27,5 @@ export async function GET(request: NextRequest) {
   }
   return NextResponse.json({ ok: true, ...result, reviewRequests })
 }
+
+export const GET = withCronLog('whatsapp-reminders', handler)

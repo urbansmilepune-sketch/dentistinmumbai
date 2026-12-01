@@ -14,6 +14,7 @@
 //   NEXT_PUBLIC_SITE_URL        — base for the unsubscribe URL (optional;
 //                                 falls back to dentistinmumbai.in)
 import { NextRequest, NextResponse } from 'next/server'
+import { withCronLog } from '@/lib/cronLog'
 import { createClient as createServiceClient } from '@supabase/supabase-js'
 import { sendProfileReminderEmail } from '@/lib/email'
 import { CITY_CONFIGS } from '@/config/cities'
@@ -37,7 +38,7 @@ type DentistRow = {
   city: string | null
 }
 
-export async function GET(request: NextRequest) {
+async function handler(request: NextRequest) {
   // Vercel cron sends `Authorization: Bearer <CRON_SECRET>`. Reject anything
   // else so the endpoint can't be triggered from the public internet.
   const authHeader = request.headers.get('authorization') || ''
@@ -127,3 +128,5 @@ export async function GET(request: NextRequest) {
 
   return NextResponse.json({ ok: true, eligible: rows.length, sent, failures: failures.length })
 }
+
+export const GET = withCronLog('profile-reminder', handler)

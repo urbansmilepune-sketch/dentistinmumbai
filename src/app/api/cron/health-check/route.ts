@@ -18,6 +18,7 @@
 //   NEXT_PUBLIC_SITE_URL      — origin for the internal WhatsApp POST
 //                                (optional; falls back to dentistinmumbai.in)
 import { NextRequest, NextResponse } from 'next/server'
+import { withCronLog } from '@/lib/cronLog'
 import { createClient as createServiceClient } from '@supabase/supabase-js'
 import { Resend } from 'resend'
 
@@ -30,7 +31,7 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.dentistinmumba
 
 type CheckResult = { name: string; ok: boolean; error?: string; detail?: unknown }
 
-export async function GET(request: NextRequest) {
+async function handler(request: NextRequest) {
   // Vercel cron sends `Authorization: Bearer <CRON_SECRET>`. Reject anything
   // else so the endpoint can't be triggered from the public internet.
   const authHeader = request.headers.get('authorization') || ''
@@ -149,3 +150,5 @@ function escapeHtml(s: string): string {
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;')
 }
+
+export const GET = withCronLog('health-check', handler)

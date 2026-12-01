@@ -15,6 +15,7 @@
 //   var2 = clinic name
 
 import { NextRequest, NextResponse } from 'next/server'
+import { withCronLog } from '@/lib/cronLog'
 import { adminClient, patientHasMessageSince, sendSMSAndLog } from '@/lib/messageLog'
 
 export const dynamic = 'force-dynamic'
@@ -53,7 +54,7 @@ interface PatientRow {
   dentists: { clinic_name: string | null; name: string | null } | null
 }
 
-export async function GET(request: NextRequest) {
+async function handler(request: NextRequest) {
   const authHeader = request.headers.get('authorization') || ''
   if (!process.env.CRON_SECRET || authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
@@ -118,3 +119,5 @@ export async function GET(request: NextRequest) {
 
   return NextResponse.json({ ok: true, todayMD, eligible: rows.length, sent, failed, skipped })
 }
+
+export const GET = withCronLog('birthday-wishes', handler)

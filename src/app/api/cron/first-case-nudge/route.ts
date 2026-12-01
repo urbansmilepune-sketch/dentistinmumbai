@@ -17,6 +17,7 @@
 // Needs the SQL in first-case/1-run-in-supabase.sql (two dentists columns).
 
 import { NextRequest, NextResponse } from 'next/server'
+import { withCronLog } from '@/lib/cronLog'
 import { adminDb } from '@/lib/national'
 import { cleanName } from '@/lib/dentistName'
 import { readPrefs } from '@/lib/networkAlerts'
@@ -34,7 +35,7 @@ const MAX_PER_RUN = 300
 
 type Row = { id: string; name: string | null; phone: string | null; whatsapp: string | null; network_claimed_at: string; network_alert_prefs: unknown; first_case_nudges: number | null; first_case_nudge_at: string | null }
 
-export async function GET(request: NextRequest) {
+async function handler(request: NextRequest) {
   const authHeader = request.headers.get('authorization') || ''
   if (!process.env.CRON_SECRET || authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
@@ -106,3 +107,5 @@ export async function GET(request: NextRequest) {
 
   return NextResponse.json({ success: true, live, ...out })
 }
+
+export const GET = withCronLog('first-case-nudge', handler)

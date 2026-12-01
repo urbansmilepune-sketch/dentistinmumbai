@@ -5,12 +5,13 @@
 // Required env (in addition to what /lib/appointmentReminders.ts requires):
 //   CRON_SECRET — Vercel cron auth (Bearer header)
 import { NextRequest, NextResponse } from 'next/server'
+import { withCronLog } from '@/lib/cronLog'
 import { runAppointmentReminders } from '@/lib/appointmentReminders'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60
 
-export async function GET(request: NextRequest) {
+async function handler(request: NextRequest) {
   const authHeader = request.headers.get('authorization') || ''
   if (!process.env.CRON_SECRET || authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
@@ -18,3 +19,5 @@ export async function GET(request: NextRequest) {
   const result = await runAppointmentReminders('day_of')
   return NextResponse.json({ ok: true, ...result })
 }
+
+export const GET = withCronLog('appointment-reminders-morning', handler)

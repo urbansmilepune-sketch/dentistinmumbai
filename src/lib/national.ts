@@ -11,6 +11,7 @@ import { createClient as createServiceClient, type SupabaseClient } from '@supab
 import { createClient } from '@/lib/supabase/server'
 import { CITY_CONFIGS } from '@/config/cities'
 import { cleanName } from '@/lib/dentistName'
+import { logIndiaVisit } from '@/lib/adminTracking'
 
 export function adminDb(): SupabaseClient {
   return createServiceClient(
@@ -52,6 +53,8 @@ export async function getViewerDentist(): Promise<ViewerDentist | null> {
     .eq('email', user.email)
     .single()
   if (!data) return null
+  // Admin Command centre: one 'india_visit' per dentist per day.
+  logIndiaVisit(data.id)
   return {
     id: data.id, name: data.name, slug: data.slug, email: data.email, city: data.city,
     is_active: !!data.is_active, is_verified: !!data.is_verified,

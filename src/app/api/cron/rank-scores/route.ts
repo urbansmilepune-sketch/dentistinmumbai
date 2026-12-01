@@ -15,6 +15,7 @@
 //   NEXT_PUBLIC_SUPABASE_URL
 //   SUPABASE_SERVICE_ROLE_KEY   — bypass RLS for cross-dentist reads/writes
 import { NextRequest, NextResponse } from 'next/server'
+import { withCronLog } from '@/lib/cronLog'
 import { createClient as createServiceClient } from '@supabase/supabase-js'
 
 export const dynamic = 'force-dynamic'
@@ -91,7 +92,7 @@ function recencyScore(lastAppointmentAt: string | null): number {
   return 0
 }
 
-export async function GET(request: NextRequest) {
+async function handler(request: NextRequest) {
   // Vercel cron sends `Authorization: Bearer <CRON_SECRET>`. Reject anything
   // else so the endpoint can't be triggered from the public internet.
   const authHeader = request.headers.get('authorization') || ''
@@ -217,3 +218,5 @@ export async function GET(request: NextRequest) {
     failures: failures.slice(0, 20), // cap so a wholesale outage doesn't blow up the response
   })
 }
+
+export const GET = withCronLog('rank-scores', handler)

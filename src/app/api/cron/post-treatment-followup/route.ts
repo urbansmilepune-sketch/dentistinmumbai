@@ -21,6 +21,7 @@
 //   var3 = clinic phone
 
 import { NextRequest, NextResponse } from 'next/server'
+import { withCronLog } from '@/lib/cronLog'
 import { adminClient, appointmentHasMessageOfType, sendSMSAndLog } from '@/lib/messageLog'
 
 export const dynamic = 'force-dynamic'
@@ -51,7 +52,7 @@ interface ApptRow {
   patients: { opt_out_communications: boolean | null } | null
 }
 
-export async function GET(request: NextRequest) {
+async function handler(request: NextRequest) {
   const authHeader = request.headers.get('authorization') || ''
   if (!process.env.CRON_SECRET || authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
@@ -116,3 +117,5 @@ export async function GET(request: NextRequest) {
 
   return NextResponse.json({ ok: true, yesterday, eligible: rows.length, sent, failed, skipped })
 }
+
+export const GET = withCronLog('post-treatment-followup', handler)
