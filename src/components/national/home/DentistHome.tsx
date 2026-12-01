@@ -134,6 +134,13 @@ export default async function DentistHome({ data }: { data: DentistHomeData }) {
 
   const mid = (
     <>
+      {data.sentBack.map(c => (
+        <Link key={c.id} href={c.href} style={{ display: 'block', background: '#FEE2E2', border: '1px solid #FECACA', color: '#991B1B', borderRadius: 14, padding: '14px 16px', textDecoration: 'none', fontSize: 13, lineHeight: 1.5 }}>
+          <span style={{ display: 'block', fontWeight: 800, fontSize: 15 }}>New photos needed</span>
+          Your case &ldquo;{c.title}&rdquo; is hidden for now.{c.reason ? ` ${c.reason}` : ''}
+          <span style={{ display: 'inline-block', marginTop: 8, padding: '8px 14px', background: '#fff', borderRadius: 10, fontWeight: 700 }}>Replace photos</span>
+        </Link>
+      ))}
       {needsFirstCase && <FirstCaseCard cityName={me.cityName} />}
       {week && (
         <WeekCard week={week} dentistId={me.id} inviteLink={inviteLink}

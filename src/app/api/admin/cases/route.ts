@@ -2,6 +2,9 @@
 // Two action shapes supported:
 //   { case_id, action: 'approve' }
 //   { case_id, action: 'reject', reason }
+//   { case_id, action: 'send_back', reason }   (1 Dec 2026: unpublish and
+//      ask the dentist for new photos; in-app notice + phone alert, WhatsApp
+//      only when CASE_SENDBACK_WHATSAPP_ENABLED=true after Meta approval)
 // And for case reports:
 //   { report_id, action: 'resolve' | 'dismiss' }
 //
@@ -13,6 +16,12 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { createClient as createServiceClient } from '@supabase/supabase-js'
+import { after } from 'next/server'
+import { NATIONAL_ORIGIN } from '@/config/cities'
+import { casePath } from '@/lib/caseSlug'
+import { cleanName } from '@/lib/dentistName'
+import { notifyNetwork } from '@/lib/push'
+import { sendCaseNewPhotosWhatsApp, whatsAppEnabled } from '@/lib/whatsapp'
 
 const admin = createServiceClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -40,9 +49,59 @@ export async function POST(request: NextRequest) {
     const update: Record<string, unknown> = payload.action === 'approve'
       ? { status: 'approved', rejected_reason: null }
       : { status: 'rejected', rejected_reason: typeof payload.reason === 'string' ? payload.reason.slice(0, 1000) : null }
-    const { error } = await admin.from('cases').update(update).eq('id', caseId)
+    // Approving (again) clears the "sent back" flag. Before the privacy SQL
+    // runs that column doesn't exist, so fall back to the plain update.
+    let { error } = await admin.from('cases').update({ ...update, sent_back_at: null }).eq('id', caseId)
+    if (error && /sent_back_at/.test(error.message)) ({ error } = await admin.from('cases').update(update).eq('id', caseId))
     if (error) return NextResponse.json({ error: error.message }, { status: 500 })
     return NextResponse.json({ success: true })
+  }
+
+  // ── Send back for new photos ─────────────────────────────────────────
+  // Hides the case from everyone but its author (status 'rejected') and
+  // flags it as sent back, so the author sees "New photos needed" with a
+  // Replace photos button. Nothing is deleted.
+  if (payload.case_id && payload.action === 'send_back') {
+    const caseId = String(payload.case_id)
+    const reason = typeof payload.reason === 'string' ? payload.reason.trim().slice(0, 500) : ''
+    if (!reason) return NextResponse.json({ error: 'Add a reason for the dentist' }, { status: 400 })
+    const { data: c, error } = await admin
+      .from('cases')
+      .update({ status: 'rejected', rejected_reason: reason, sent_back_at: new Date().toISOString() })
+      .eq('id', caseId)
+      .select('id, title, dentist_id, dentists!dentist_id(name, phone, whatsapp, city)')
+      .maybeSingle()
+    if (error) {
+      const hint = /sent_back_at/.test(error.message) ? 'Run case-photo-privacy/2-run-in-supabase.sql first.' : error.message
+      return NextResponse.json({ error: hint }, { status: 500 })
+    }
+    if (!c) return NextResponse.json({ error: 'Case not found' }, { status: 404 })
+    const d = (c as any).dentists || {}
+    const link = `${NATIONAL_ORIGIN}${casePath({ id: c.id, title: c.title, city: d.city })}`
+    let whatsapp: 'off' | 'sent' | 'failed' | 'no_phone' = 'off'
+    after(async () => {
+      await notifyNetwork(c.dentist_id as string, {
+        title: 'New photos needed',
+        body: `Your case "${c.title}" is hidden until you replace the photos.`,
+        url: casePath({ id: c.id, title: c.title, city: d.city }),
+        tag: `case-sent-back-${c.id}`,
+      })
+    })
+    if (process.env.CASE_SENDBACK_WHATSAPP_ENABLED === 'true' && whatsAppEnabled()) {
+      const phone = d.whatsapp || d.phone
+      if (!phone) whatsapp = 'no_phone'
+      else {
+        const res = await sendCaseNewPhotosWhatsApp({
+          dentistPhone: phone,
+          firstName: cleanName(d.name).split(' ')[0] || 'Doctor',
+          caseTitle: String(c.title).slice(0, 80),
+          reason: reason.slice(0, 200),
+          link,
+        })
+        whatsapp = res.success ? 'sent' : 'failed'
+      }
+    }
+    return NextResponse.json({ success: true, whatsapp })
   }
 
   // ── Report resolve / dismiss ─────────────────────────────────────────

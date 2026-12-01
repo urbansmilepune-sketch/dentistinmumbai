@@ -35,8 +35,8 @@ const KIND_LABEL: Record<Kind, string> = {
 }
 
 const KIND_HINT: Record<Kind, string> = {
-  before: 'Intraoral photos, smile photos, face photos',
-  after: 'Intraoral photos, smile photos, face photos',
+  before: 'Intraoral and smile photos (eyes covered if the face shows)',
+  after: 'Intraoral and smile photos (eyes covered if the face shows)',
   xray_before: 'OPG, CBCT, periapical X-rays',
   xray_after: 'OPG, CBCT, periapical X-rays showing outcome',
 }
@@ -460,6 +460,10 @@ export default function CaseForm({ dentistName, isVerified, initialPhotos = [], 
       {/* Section 2 — Pre-treatment photos */}
       <section style={sectionStyle}>
         <h2 style={sectionHeadingStyle}>Pre-Treatment Photos</h2>
+        {/* Privacy reminder (1 Dec 2026, case-photo-privacy mockup). */}
+        <div style={{ background: '#FEF3C7', color: '#78350F', borderRadius: 10, padding: '10px 12px', fontSize: 13, fontWeight: 600, lineHeight: 1.5, marginBottom: 14 }}>
+          Keep patients unidentifiable: crop to the mouth or teeth, cover the eyes, and hide names or IDs on X-rays.
+        </div>
         {PRE_KINDS.map(renderKindBlock)}
         {uploadErrIn(PRE_KINDS)}
       </section>
@@ -587,7 +591,7 @@ export default function CaseForm({ dentistName, isVerified, initialPhotos = [], 
 
       <label style={{ display: 'flex', gap: 10, alignItems: 'flex-start', padding: 14, borderRadius: 12, background: '#ECFDF5', border: '1px solid #A7F3D0', fontSize: 14, lineHeight: 1.5, color: '#065F46', marginBottom: 14 }}>
         <input type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)} style={{ width: 20, height: 20, marginTop: 2, flexShrink: 0 }} />
-        <span>The patient agreed to share these images for teaching, and no face, name or phone number is visible in any photo or X-ray.</span>
+        <span>The patient agreed to share these images for teaching (a parent agreed, for a child), and no face, name or phone number is visible in any photo or X-ray.</span>
       </label>
 
       {submitErr && <div style={{ color: '#DC2626', fontSize: 13, marginBottom: 12, fontWeight: 600 }}>{submitErr}</div>}

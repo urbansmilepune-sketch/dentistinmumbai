@@ -10,6 +10,8 @@ import VisitLogsTab from './VisitLogsTab'
 import ArticlesTab from './ArticlesTab'
 import EventsTab from './EventsTab'
 import CommandCentre from './CommandCentre'
+import CoverEyesModal, { type CoverPhoto } from './CoverEyesModal'
+import SendBackModal from './SendBackModal'
 import type { CommandCentre as CommandCentreData } from '@/lib/adminCommandCentre'
 import AutoRefresh from '@/components/AutoRefresh'
 import { CITY_CONFIGS, cityOrigin, getCityBySlug } from '@/config/cities'
@@ -241,6 +243,9 @@ interface AdminPageClientProps {
    *  case + dentist + first photo so the tab renders without extra
    *  client-side fetches. */
   pendingCases: any[]
+  /** Approved cases (newest 200) and cases sent back for new photos. */
+  liveCases: any[]
+  sentBackCases: any[]
   openReports: any[]
   /** New dentists' first cases (27 Nov 2026). */
   firstCases: { pendingFirstIds: string[]; waiting: FirstCaseAdminRow[] }
@@ -750,12 +755,14 @@ function DentistHealthTab({ dentists, activity, cityFilter }: { dentists: Dentis
 
 interface CasesModerationProps {
   initialPending: any[]
+  initialLive: any[]
+  initialSentBack: any[]
   initialReports: any[]
   firstCases: { pendingFirstIds: string[]; waiting: FirstCaseAdminRow[] }
   onToast: (variant: 'success' | 'error' | 'info', message: string) => void
 }
 
-function CasesModerationTab({ initialPending, initialReports, firstCases, onToast }: CasesModerationProps) {
+function CasesModerationTab({ initialPending, initialLive, initialSentBack, initialReports, firstCases, onToast }: CasesModerationProps) {
   // First cases go to the top of the review queue: a new dentist waiting on
   // their first case is the one most likely to give up.
   const firstIds = new Set(firstCases.pendingFirstIds)
@@ -765,15 +772,62 @@ function CasesModerationTab({ initialPending, initialReports, firstCases, onToas
   const [reports, setReports] = useState<any[]>(initialReports)
   const [busy, setBusy] = useState<string | null>(null)
   const [rejectTarget, setRejectTarget] = useState<{ id: string; title: string } | null>(null)
+  // Live / sent-back lists + the two privacy actions (1 Dec 2026).
+  const [live, setLive] = useState<any[]>(initialLive)
+  const [sentBack, setSentBack] = useState<any[]>(initialSentBack)
+  const [liveQuery, setLiveQuery] = useState('')
+  const [sendBackTarget, setSendBackTarget] = useState<any | null>(null)
+  const [coverTarget, setCoverTarget] = useState<any | null>(null)
 
-  async function approveCase(id: string) {
+  async function performSendBack(reason: string) {
+    const c = sendBackTarget
+    if (!c) return
+    setBusy(c.id)
+    const res = await fetch('/api/admin/cases', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ case_id: c.id, action: 'send_back', reason }) })
+    const d = await res.json().catch(() => ({}))
+    setBusy(null)
+    if (!res.ok) { onToast('error', d?.error || 'Could not send the case back.'); return }
+    setSendBackTarget(null)
+    setPending(p => p.filter(x => x.id !== c.id))
+    setLive(l => l.filter(x => x.id !== c.id))
+    setSentBack(s => [{ ...c, rejected_reason: reason, sent_back_at: new Date().toISOString() }, ...s.filter(x => x.id !== c.id)])
+    onToast('success', d?.whatsapp === 'sent' ? 'Case hidden. Dentist told in the app and on WhatsApp.' : 'Case hidden. Dentist will see the message in the app.')
+  }
+
+  function onPhotoSaved(caseId: string, photoId: string, url: string) {
+    const patch = (rows: any[]) => rows.map(c => (c.id !== caseId ? c : { ...c, case_photos: (c.case_photos || []).map((p: any) => (p.id === photoId ? { ...p, url } : p)) }))
+    setPending(patch); setLive(patch); setSentBack(patch)
+    setCoverTarget((t: any) => (t && t.id === caseId ? { ...t, case_photos: (t.case_photos || []).map((p: any) => (p.id === photoId ? { ...p, url } : p)) } : t))
+  }
+
+  const actionBtn = (bg: string, fg: string, border: string, id: string): React.CSSProperties => ({ padding: '7px 12px', minHeight: 32, background: bg, color: fg, border: `1px solid ${border}`, borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: busy === id ? 'wait' : 'pointer', fontFamily: 'var(--font-body)' })
+  function privacyButtons(c: any) {
+    const hasPhotos = (c.case_photos || []).length > 0
+    return (
+      <>
+        {hasPhotos && <button onClick={() => setCoverTarget(c)} disabled={busy === c.id} style={actionBtn('#0F172A', '#fff', '#0F172A', c.id)}>Cover eyes</button>}
+        <button onClick={() => setSendBackTarget(c)} disabled={busy === c.id} style={actionBtn('#FEE2E2', '#991B1B', '#FECACA', c.id)}>Send back for new photos</button>
+      </>
+    )
+  }
+  const liveShown = live.filter(c => {
+    const q = liveQuery.trim().toLowerCase()
+    if (!q) return true
+    return String(c.title || '').toLowerCase().includes(q) || String(c.dentists?.name || '').toLowerCase().includes(q)
+  })
+
+  async function approveCase(id: string): Promise<boolean> {
     setBusy(id)
     const res = await fetch('/api/admin/cases', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ case_id: id, action: 'approve' }) })
     setBusy(null)
-    if (!res.ok) { onToast('error', 'Could not approve case.'); return }
+    if (!res.ok) { onToast('error', 'Could not approve case.'); return false }
+    const approved = [...pending, ...sentBack].find(c => c.id === id)
+    if (approved) setLive(l => [approved, ...l.filter(c => c.id !== id)])
+    setSentBack(s => s.filter(c => c.id !== id))
     setPending(p => p.filter(c => c.id !== id))
     setWelcomed(w => w.map(c => (c.id === id ? { ...c, status: 'approved' } : c)))
     onToast('success', 'Case approved and live.')
+    return true
   }
 
   async function performReject(reason: string) {
@@ -862,14 +916,65 @@ function CasesModerationTab({ initialPending, initialReports, firstCases, onToas
                 </div>
                 <div style={{ fontSize: 11, color: '#94A3B8', marginTop: 2 }}>Submitted {new Date(c.created_at).toLocaleDateString('en-IN')}</div>
               </div>
-              <div style={{ display: 'flex', gap: 6 }}>
+              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', justifyContent: 'flex-end', maxWidth: 360 }}>
                 <a href={`https://dentistinindia.in/cases/${c.id}`} target="_blank" rel="noopener noreferrer" style={{ padding: '7px 12px', minHeight: 32, background: '#fff', border: '1px solid #E2E8F0', borderRadius: 8, fontSize: 12, fontWeight: 600, color: '#475569', textDecoration: 'none' }}>Preview</a>
+                {privacyButtons(c)}
                 <button onClick={() => approveCase(c.id)} disabled={busy === c.id} style={{ padding: '7px 12px', minHeight: 32, background: '#DCFCE7', color: '#166534', border: '1px solid #BBF7D0', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: busy === c.id ? 'wait' : 'pointer', fontFamily: 'var(--font-body)' }}>✓ Approve</button>
                 <button onClick={() => setRejectTarget({ id: c.id, title: c.title })} disabled={busy === c.id} style={{ padding: '7px 12px', minHeight: 32, background: '#FEE2E2', color: '#991B1B', border: '1px solid #FECACA', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: busy === c.id ? 'wait' : 'pointer', fontFamily: 'var(--font-body)' }}>✕ Reject</button>
               </div>
             </div>
           )
         })}
+      </div>
+
+      <SectionTitle>
+        Live cases <span style={{ fontSize: 12, color: 'var(--muted)', fontWeight: 500 }}>· {live.length}{live.length >= 200 ? '+' : ''} · cover eyes or send back a case that is already public</span>
+      </SectionTitle>
+      <input value={liveQuery} onChange={e => setLiveQuery(e.target.value)} placeholder="Search by case title or dentist"
+        style={{ width: '100%', maxWidth: 420, padding: '9px 12px', fontSize: 16, border: '1px solid #E2E8F0', borderRadius: 10, marginBottom: 10, fontFamily: 'var(--font-body)' }} />
+      <div style={{ background: '#fff', border: `1px solid ${CARD_BORDER}`, borderRadius: 16, boxShadow: CARD_SHADOW, overflow: 'hidden', marginBottom: 28, maxHeight: 640, overflowY: 'auto' }}>
+        {liveShown.length === 0 ? (
+          <div style={{ padding: '24px', textAlign: 'center', color: 'var(--muted)', fontSize: 14 }}>{live.length ? 'No live case matches.' : 'No live cases.'}</div>
+        ) : liveShown.map((c, i) => {
+          const thumb = firstThumb(c.case_photos)
+          return (
+            <div key={c.id} style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center', padding: '12px 18px', borderTop: i > 0 ? '1px solid var(--border)' : 'none' }}>
+              <div style={{ width: 64, height: 48, borderRadius: 8, overflow: 'hidden', background: '#F1F5F9', flex: 'none' }}>
+                {thumb && <img src={thumb} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
+              </div>
+              <div style={{ flex: '1 1 220px', minWidth: 0 }}>
+                <div style={{ fontWeight: 700, fontSize: 14, color: 'var(--text)' }}>{c.title}</div>
+                <div style={{ fontSize: 12, color: 'var(--muted)' }}>Dr. {c.dentists?.name || '—'}{c.dentists?.city ? ' · ' + c.dentists.city : ''} · {(c.case_photos || []).length} photos · {new Date(c.created_at).toLocaleDateString('en-IN')}</div>
+              </div>
+              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                <a href={`https://dentistinindia.in/cases/${c.id}`} target="_blank" rel="noopener noreferrer" style={{ padding: '7px 12px', minHeight: 32, background: '#fff', border: '1px solid #E2E8F0', borderRadius: 8, fontSize: 12, fontWeight: 600, color: '#475569', textDecoration: 'none' }}>Preview</a>
+                {privacyButtons(c)}
+              </div>
+            </div>
+          )
+        })}
+      </div>
+
+      <SectionTitle>
+        Sent back for new photos <span style={{ fontSize: 12, color: 'var(--muted)', fontWeight: 500 }}>· {sentBack.length} · hidden until the dentist replaces the photos, then they come back to Pending review</span>
+      </SectionTitle>
+      <div style={{ background: '#fff', border: `1px solid ${CARD_BORDER}`, borderRadius: 16, boxShadow: CARD_SHADOW, overflow: 'hidden', marginBottom: 28 }}>
+        {sentBack.length === 0 ? (
+          <div style={{ padding: '24px', textAlign: 'center', color: 'var(--muted)', fontSize: 14 }}>Nothing sent back.</div>
+        ) : sentBack.map((c, i) => (
+          <div key={c.id} style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center', padding: '12px 18px', borderTop: i > 0 ? '1px solid var(--border)' : 'none' }}>
+            <div style={{ flex: '1 1 260px', minWidth: 0 }}>
+              <div style={{ fontWeight: 700, fontSize: 14, color: 'var(--text)' }}>{c.title}</div>
+              <div style={{ fontSize: 12, color: 'var(--muted)' }}>Dr. {c.dentists?.name || '—'}{c.sent_back_at ? ' · sent back ' + new Date(c.sent_back_at).toLocaleDateString('en-IN') : ''}</div>
+              {c.rejected_reason && <div style={{ fontSize: 12, color: '#991B1B', marginTop: 2 }}>{c.rejected_reason}</div>}
+            </div>
+            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+              <a href={`https://dentistinindia.in/cases/${c.id}`} target="_blank" rel="noopener noreferrer" style={{ padding: '7px 12px', minHeight: 32, background: '#fff', border: '1px solid #E2E8F0', borderRadius: 8, fontSize: 12, fontWeight: 600, color: '#475569', textDecoration: 'none' }}>Open</a>
+              {(c.case_photos || []).length > 0 && <button onClick={() => setCoverTarget(c)} style={actionBtn('#0F172A', '#fff', '#0F172A', c.id)}>Cover eyes</button>}
+              <button onClick={() => approveCase(c.id)} disabled={busy === c.id} style={actionBtn('#DCFCE7', '#166534', '#BBF7D0', c.id)}>✓ Approve again</button>
+            </div>
+          </div>
+        ))}
       </div>
 
       <SectionTitle>
@@ -900,6 +1005,19 @@ function CasesModerationTab({ initialPending, initialReports, firstCases, onToas
         ))}
       </div>
 
+      {sendBackTarget && (
+        <SendBackModal title={sendBackTarget.title} busy={busy === sendBackTarget.id} onCancel={() => setSendBackTarget(null)} onConfirm={performSendBack} />
+      )}
+      {coverTarget && (
+        <CoverEyesModal
+          title={coverTarget.title}
+          photos={(coverTarget.case_photos || []) as CoverPhoto[]}
+          onClose={() => setCoverTarget(null)}
+          onSaved={(photoId, url) => onPhotoSaved(coverTarget.id, photoId, url)}
+          onToast={onToast}
+        />
+      )}
+
       {rejectTarget && (
         <ConfirmModal
           title={`Reject case: ${rejectTarget.title}`}
@@ -917,7 +1035,7 @@ function CasesModerationTab({ initialPending, initialReports, firstCases, onToas
   )
 }
 
-export default function AdminPageClient({ stats, dentists, registrations, appointments, enquiries, reviews, areas, foundingConfig, analytics, cityFilter, commsDentists, dentistHealth, dentistActivity, pendingCases, openReports, firstCases, commandCentre }: AdminPageClientProps) {
+export default function AdminPageClient({ stats, dentists, registrations, appointments, enquiries, reviews, areas, foundingConfig, analytics, cityFilter, commsDentists, dentistHealth, dentistActivity, pendingCases, liveCases, sentBackCases, openReports, firstCases, commandCentre }: AdminPageClientProps) {
   const [section, setSection] = useState('dashboard')
   const [dentistList, setDentistList] = useState(dentists)
   const [reviewList, setReviewList] = useState(reviews)
@@ -1616,6 +1734,8 @@ export default function AdminPageClient({ stats, dentists, registrations, appoin
         {section === 'cases' && (
           <CasesModerationTab
             initialPending={pendingCases}
+            initialLive={liveCases}
+            initialSentBack={sentBackCases}
             initialReports={openReports}
             firstCases={firstCases}
             onToast={pushToast}

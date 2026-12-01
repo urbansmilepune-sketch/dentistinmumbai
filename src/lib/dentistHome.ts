@@ -57,6 +57,8 @@ export interface DentistHomeData {
     /** Cases live or in review. 0 = show the "post your first case" card. */
     liveCases: number
   }
+  /** My cases admin sent back for new photos (1 Dec 2026). */
+  sentBack: { id: string; title: string; href: string; reason: string | null }[]
   followingIds: string[]
   feed: FeedItem[]
   postsEnabled: boolean
@@ -217,13 +219,15 @@ export async function loadDentistHome(dentistId: string): Promise<DentistHomeDat
 
   const following = await followedIds(db, dentist.id)
   const stats = await loadExpertStats(dentist)
-  const [followingCount, feed, event, suggestions, clinic, liveCases] = await Promise.all([
+  const [followingCount, feed, event, suggestions, clinic, liveCases, sentBackRes] = await Promise.all([
     db.from('dentist_follows').select('id', { count: 'exact', head: true }).eq('follower_id', dentist.id),
     loadFeed(db, { id: dentist.id, city: dentist.city ?? null, specialty: stats.topSpecialties[0]?.slug ?? null }),
     loadEvent(db, dentist.city),
     loadSuggestions(db, dentist.id, dentist.city, following),
     loadClinic(db, dentist),
     liveCaseCount(dentist.id, db),
+    // Needs the case-photo-privacy SQL; until then the error leaves this empty.
+    db.from('cases').select('id, title, rejected_reason').eq('dentist_id', dentist.id).eq('status', 'rejected').not('sent_back_at', 'is', null).limit(5),
   ])
 
   const cityName = cityNameOf(dentist.city)
@@ -237,6 +241,10 @@ export async function loadDentistHome(dentistId: string): Promise<DentistHomeDat
       cases: stats.caseCount, followers: stats.followerCount, following: followingCount.count ?? 0,
       helpful: stats.helpfulCount, setup: setupPct(dentist), liveCases,
     },
+    sentBack: (sentBackRes.error ? [] : sentBackRes.data || []).map((c: any) => ({
+      id: c.id, title: c.title, reason: c.rejected_reason || null,
+      href: casePath({ id: c.id, title: c.title, city: dentist.city }) + '#replace-photos',
+    })),
     followingIds: following,
     feed: feed.items,
     postsEnabled: feed.postsEnabled,

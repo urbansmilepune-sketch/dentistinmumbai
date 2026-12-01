@@ -13,6 +13,7 @@ import { NATIONAL_ORIGIN } from '@/config/cities'
 import DentistsOnly from '@/components/national/DentistsOnly'
 import BeforeAfter from './BeforeAfter'
 import FollowUpAdder from './FollowUpAdder'
+import ReplacePhotos from './ReplacePhotos'
 import LikeButton from './LikeButton'
 import FollowButton from '@/components/national/FollowButton'
 import { getViewerDentist, cityNameOf, ui } from '@/lib/national'
@@ -185,6 +186,7 @@ export default async function CaseDetailPage({ params }: { params: Promise<{ id:
   const { data: { user } } = await supabase.auth.getUser()
   const isOwner = user?.email && data.row.dentists?.email && user.email.toLowerCase() === data.row.dentists.email.toLowerCase()
   const inReview = data.row.status === 'pending'
+  const sentBack = data.row.status === 'rejected' && !!(data.row as any).sent_back_at
   const viewer = await getViewerDentist()
   if (data.row.status !== 'approved' && !isOwner && !(inReview && viewer)) notFound()
 
@@ -316,7 +318,17 @@ export default async function CaseDetailPage({ params }: { params: Promise<{ id:
     <NationalShell badge="Case">
       <main style={{ maxWidth: 980, margin: '0 auto', padding: '32px 20px 64px' }}>
         {/* Status banner for owner-only views */}
-        {isOwner && data.row.status !== 'approved' && (
+        {/* Sent back by admin for new photos (1 Dec 2026): reason + replace. */}
+        {isOwner && sentBack && (
+          <>
+            <div style={{ background: '#FEE2E2', border: '1px solid #FECACA', color: '#991B1B', borderRadius: 12, padding: '12px 16px', marginBottom: 16, fontSize: 13, lineHeight: 1.55 }}>
+              <div style={{ fontWeight: 800, fontSize: 14, marginBottom: 2 }}>New photos needed</div>
+              This case is hidden for now.{(data.row as any).rejected_reason ? ` ${(data.row as any).rejected_reason}` : ' Please upload new photos with the patient\u2019s face covered or cropped out.'} Replies and likes are kept.
+            </div>
+            <ReplacePhotos caseId={data.row.id} photos={data.photos.map(p => ({ id: p.id, url: p.url, kind: p.kind }))} />
+          </>
+        )}
+        {isOwner && !sentBack && data.row.status !== 'approved' && (
           <div style={{ background: data.row.status === 'rejected' ? '#FEE2E2' : '#FEF3C7', border: `1px solid ${data.row.status === 'rejected' ? '#FECACA' : '#FDE68A'}`, color: data.row.status === 'rejected' ? '#991B1B' : '#92400E', borderRadius: 12, padding: '12px 16px', marginBottom: 20, fontSize: 13, fontWeight: 600 }}>
             {data.row.status === 'rejected' ? 'This case was not approved.' : 'In review. Dentists can see and reply to this case now. It goes on your public profile and Google once our team checks it, usually the same day.'}
           </div>
