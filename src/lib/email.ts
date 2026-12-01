@@ -1306,3 +1306,23 @@ export async function sendPatientChangedAppointmentToDentist(data: {
     `,
   })
 }
+
+// "Delete my account" (store requirement, 1 Dec 2026): tells the team to
+// finish the clinic side within 7 days. Network content is already gone.
+export async function sendAccountDeletionAdminAlert(data: { name: string; email: string; reason: string; city?: string | null }) {
+  const esc = (s: string) => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string))
+  return resend.emails.send({
+    from: getCityFrom(null, { national: true }),
+    to: ADMIN_EMAIL,
+    subject: `Account deletion request: ${data.name || data.email}`,
+    html: `
+      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; color: #0F1923;">
+        <h2 style="margin: 0 0 12px;">Account deletion request</h2>
+        <p><b>${esc(data.name || '')}</b> (${esc(data.email)})${data.city ? `, ${esc(data.city)}` : ''} asked to delete their DentistIn account.</p>
+        <p>Their cases, comments, posts, likes and follows were removed straight away and they were signed out.</p>
+        <p><b>To do within 7 days:</b> offer an export of their clinic's patient records, then close the clinic account and its login. Mark it done in Admin &gt; Clinical Cases.</p>
+        ${data.reason ? `<p style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:10px 12px;">Reason: ${esc(data.reason)}</p>` : ''}
+      </div>
+    `,
+  })
+}

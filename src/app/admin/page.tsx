@@ -299,6 +299,22 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     applyCity(adminClient.from('dentist_registrations').select('created_at').gte('created_at', eightWeeksAgoIso).limit(10000)),
   ])
 
+  // Store-safety queues (1 Dec 2026). Empty until the store-safety SQL runs.
+  const [commentReportsRes, deletionRes] = await Promise.all([
+    adminClient.from('case_comment_reports')
+      .select('id, reason, created_at, comment_id, reporter:reporter_dentist_id(name, slug), comment:comment_id(content, case_id, author:dentist_id(name, slug), case:case_id(title))')
+      .eq('status', 'open').order('created_at', { ascending: true }).limit(50),
+    adminClient.from('account_deletion_requests')
+      .select('id, email, dentist_name, reason, created_at').eq('status', 'pending').order('created_at', { ascending: true }).limit(50),
+  ])
+  const commentReports = (commentReportsRes.error ? [] : (commentReportsRes.data || []) as any[]).map(r => ({
+    id: r.id, kind: 'comment', reason: r.reason, created_at: r.created_at, reporter: r.reporter,
+    case_id: r.comment?.case_id || null,
+    case: { title: r.comment?.case?.title || 'Case', dentist: r.comment?.author || null },
+    comment_text: r.comment?.content || '',
+  }))
+  const deletionRequests = deletionRes.error ? [] : (deletionRes.data || [])
+
   const dc = dentistCount || 0
   const stats = {
     dentistCount: dc,
@@ -833,7 +849,8 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       dentistHealth={dentistHealth}
       dentistActivity={dentistActivity}
       pendingCases={pendingCases || []}
-      openReports={openReports || []}
+      openReports={[...(openReports || []), ...commentReports]}
+      deletionRequests={deletionRequests}
       liveCases={liveCases || []}
       sentBackCases={sentBackCases}
       firstCases={firstCases}

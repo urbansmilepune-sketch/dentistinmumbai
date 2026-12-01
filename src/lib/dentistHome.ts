@@ -23,6 +23,7 @@ import { setupPct } from '@/lib/setupSteps'
 import { GBP_ADDED_EVENT } from '@/lib/googleBooking'
 import { placeLabel } from '@/lib/eventCountries'
 import { firstCaseByAuthor, liveCaseCount, FIRST_CASE_PIN_HOURS, PENDING_FEED_DAYS } from '@/lib/firstCase'
+import { loadBlockedIds } from '@/lib/blocks'
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -101,10 +102,12 @@ async function loadFeed(db: SupabaseClient, viewer: FeedViewer): Promise<{ items
       .eq('status', 'live').order('created_at', { ascending: false }).limit(40),
   ])
   const postsEnabled = !postsRes.error
-  const cases = [...((casesRes.data || []) as any[]), ...((pendingRes.data || []) as any[])]
+  // Blocked dentists' cases, posts and replies are hidden (1 Dec 2026).
+  const blocked = await loadBlockedIds(db, viewer.id)
+  const cases = [...((casesRes.data || []) as any[]), ...((pendingRes.data || []) as any[])].filter(c => !blocked.has(c.dentist_id))
   const firstByAuthor = await firstCaseByAuthor(cases.map(c => c.dentist_id), db)
   const pinSince = Date.now() - FIRST_CASE_PIN_HOURS * 3600000
-  const posts = (postsRes.error ? [] : postsRes.data || []) as any[]
+  const posts = ((postsRes.error ? [] : postsRes.data || []) as any[]).filter(p => !blocked.has(p.dentist_id))
 
   const photos = new Map<string, string[]>()
   const followed = new Set<string>()
@@ -123,10 +126,11 @@ async function loadFeed(db: SupabaseClient, viewer: FeedViewer): Promise<{ items
   const withReplies = posts.filter(p => (p.reply_count || 0) > 0).map(p => p.id)
   if (withReplies.length) {
     const { data, error } = await db.from('network_post_replies')
-      .select('id, post_id, body, created_at, dentists(id, name, slug, city, profile_photo)')
+      .select('id, post_id, body, created_at, dentist_id, dentists(id, name, slug, city, profile_photo)')
       .in('post_id', withReplies).order('created_at', { ascending: true }).limit(500)
     if (!error) {
       for (const r of (data || []) as any[]) {
+        if (blocked.has(r.dentist_id)) continue
         const list = replies.get(r.post_id) || []
         list.push({ id: r.id, body: r.body, author: author(r.dentists), createdAt: r.created_at })
         replies.set(r.post_id, list)

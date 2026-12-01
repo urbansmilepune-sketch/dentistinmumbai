@@ -247,6 +247,8 @@ interface AdminPageClientProps {
   liveCases: any[]
   sentBackCases: any[]
   openReports: any[]
+  /** "Delete my account" requests waiting on the clinic side (1 Dec 2026). */
+  deletionRequests: any[]
   /** New dentists' first cases (27 Nov 2026). */
   firstCases: { pendingFirstIds: string[]; waiting: FirstCaseAdminRow[] }
 }
@@ -758,11 +760,12 @@ interface CasesModerationProps {
   initialLive: any[]
   initialSentBack: any[]
   initialReports: any[]
+  initialDeletions: any[]
   firstCases: { pendingFirstIds: string[]; waiting: FirstCaseAdminRow[] }
   onToast: (variant: 'success' | 'error' | 'info', message: string) => void
 }
 
-function CasesModerationTab({ initialPending, initialLive, initialSentBack, initialReports, firstCases, onToast }: CasesModerationProps) {
+function CasesModerationTab({ initialPending, initialLive, initialSentBack, initialReports, initialDeletions, firstCases, onToast }: CasesModerationProps) {
   // First cases go to the top of the review queue: a new dentist waiting on
   // their first case is the one most likely to give up.
   const firstIds = new Set(firstCases.pendingFirstIds)
@@ -770,6 +773,7 @@ function CasesModerationTab({ initialPending, initialLive, initialSentBack, init
     [...initialPending].sort((a, b) => Number(firstIds.has(b.id)) - Number(firstIds.has(a.id))))
   const [welcomed, setWelcomed] = useState<FirstCaseAdminRow[]>(firstCases.waiting)
   const [reports, setReports] = useState<any[]>(initialReports)
+  const [deletions, setDeletions] = useState<any[]>(initialDeletions)
   const [busy, setBusy] = useState<string | null>(null)
   const [rejectTarget, setRejectTarget] = useState<{ id: string; title: string } | null>(null)
   // Live / sent-back lists + the two privacy actions (1 Dec 2026).
@@ -842,13 +846,24 @@ function CasesModerationTab({ initialPending, initialLive, initialSentBack, init
     onToast('success', 'Case rejected.')
   }
 
-  async function resolveReport(id: string, action: 'resolve' | 'dismiss') {
+  async function resolveReport(id: string, action: 'resolve' | 'dismiss' | 'remove') {
     setBusy(id)
-    const res = await fetch('/api/admin/cases', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ report_id: id, action }) })
+    const r0 = reports.find(rep => rep.id === id)
+    const body = r0?.kind === 'comment' ? { comment_report_id: id, action } : { report_id: id, action }
+    const res = await fetch('/api/admin/cases', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
     setBusy(null)
     if (!res.ok) { onToast('error', 'Could not update report.'); return }
     setReports(r => r.filter(rep => rep.id !== id))
-    onToast('success', action === 'resolve' ? 'Report resolved.' : 'Report dismissed.')
+    onToast('success', action === 'remove' ? 'Comment removed.' : action === 'resolve' ? 'Report resolved.' : 'Report dismissed.')
+  }
+
+  async function deletionDone(id: string) {
+    setBusy(id)
+    const res = await fetch('/api/admin/cases', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ deletion_id: id, action: 'deletion_done' }) })
+    setBusy(null)
+    if (!res.ok) { onToast('error', 'Could not update the request.'); return }
+    setDeletions(d => d.filter(x => x.id !== id))
+    onToast('success', 'Marked as done.')
   }
 
   function firstThumb(photos: any[] | undefined | null): string | null {
@@ -987,7 +1002,7 @@ function CasesModerationTab({ initialPending, initialLive, initialSentBack, init
           <div key={r.id} style={{ padding: '14px 18px', borderTop: i > 0 ? '1px solid var(--border)' : 'none', display: 'grid', gridTemplateColumns: '1fr auto', gap: 14, alignItems: 'flex-start' }}>
             <div>
               <div style={{ fontWeight: 700, fontSize: 14 }}>
-                {r.case?.title || 'Case'}{r.case?.dentist?.name ? <span style={{ color: '#64748B', fontWeight: 500 }}> · by Dr. {r.case.dentist.name}</span> : null}
+                {r.kind === 'comment' ? 'Comment on: ' : ''}{r.case?.title || 'Case'}{r.case?.dentist?.name ? <span style={{ color: '#64748B', fontWeight: 500 }}> · {r.kind === 'comment' ? 'comment' : ''} by Dr. {r.case.dentist.name}</span> : null}
               </div>
               <div style={{ fontSize: 11, color: '#94A3B8', marginBottom: 6 }}>
                 Reported by Dr. {r.reporter?.name || '—'} · {new Date(r.created_at).toLocaleDateString('en-IN')}
@@ -995,12 +1010,36 @@ function CasesModerationTab({ initialPending, initialLive, initialSentBack, init
               <div style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.55, background: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: 8, padding: '8px 12px' }}>
                 {r.reason}
               </div>
+              {r.kind === 'comment' && r.comment_text && (
+                <div style={{ fontSize: 13, color: '#334155', lineHeight: 1.55, marginTop: 6, borderLeft: '3px solid #CBD5E1', paddingLeft: 10, whiteSpace: 'pre-wrap' }}>&ldquo;{r.comment_text}&rdquo;</div>
+              )}
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
               <a href={`https://dentistinindia.in/cases/${r.case_id}`} target="_blank" rel="noopener noreferrer" style={{ padding: '7px 12px', minHeight: 32, background: '#fff', border: '1px solid #E2E8F0', borderRadius: 8, fontSize: 12, fontWeight: 600, color: '#475569', textDecoration: 'none', textAlign: 'center' }}>View case</a>
+              {r.kind === 'comment' && (
+                <button onClick={() => resolveReport(r.id, 'remove')} disabled={busy === r.id} style={{ padding: '7px 12px', minHeight: 32, background: '#FEE2E2', color: '#991B1B', border: '1px solid #FECACA', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: busy === r.id ? 'wait' : 'pointer', fontFamily: 'var(--font-body)' }}>Remove comment</button>
+              )}
               <button onClick={() => resolveReport(r.id, 'resolve')} disabled={busy === r.id} style={{ padding: '7px 12px', minHeight: 32, background: '#DCFCE7', color: '#166534', border: '1px solid #BBF7D0', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: busy === r.id ? 'wait' : 'pointer', fontFamily: 'var(--font-body)' }}>Resolve</button>
               <button onClick={() => resolveReport(r.id, 'dismiss')} disabled={busy === r.id} style={{ padding: '7px 12px', minHeight: 32, background: '#F1F5F9', color: '#475569', border: '1px solid #E2E8F0', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: busy === r.id ? 'wait' : 'pointer', fontFamily: 'var(--font-body)' }}>Dismiss</button>
             </div>
+          </div>
+        ))}
+      </div>
+
+      <SectionTitle>
+        Account deletion requests <span style={{ fontSize: 12, color: 'var(--muted)', fontWeight: 500 }}>· {deletions.length}</span>
+      </SectionTitle>
+      <div style={{ background: '#fff', border: `1px solid ${CARD_BORDER}`, borderRadius: 16, boxShadow: CARD_SHADOW, overflow: 'hidden', marginBottom: 28 }}>
+        {deletions.length === 0 ? (
+          <div style={{ padding: '24px', textAlign: 'center', color: 'var(--muted)', fontSize: 14 }}>No pending requests.</div>
+        ) : deletions.map((d, i) => (
+          <div key={d.id} style={{ padding: '14px 18px', borderTop: i > 0 ? '1px solid var(--border)' : 'none', display: 'grid', gridTemplateColumns: '1fr auto', gap: 14, alignItems: 'flex-start' }}>
+            <div>
+              <div style={{ fontWeight: 700, fontSize: 14 }}>{d.dentist_name || d.email} <span style={{ color: '#64748B', fontWeight: 500 }}>· {d.email}</span></div>
+              <div style={{ fontSize: 11, color: '#94A3B8', marginBottom: 4 }}>Asked {new Date(d.created_at).toLocaleDateString('en-IN')} · network content already removed</div>
+              <div style={{ fontSize: 13, color: 'var(--text-secondary)' }}>To do: offer an export of their patient records, then close the clinic account and login.{d.reason ? ` Reason: ${d.reason}` : ''}</div>
+            </div>
+            <button onClick={() => deletionDone(d.id)} disabled={busy === d.id} style={{ padding: '7px 12px', minHeight: 32, background: '#DCFCE7', color: '#166534', border: '1px solid #BBF7D0', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: busy === d.id ? 'wait' : 'pointer', fontFamily: 'var(--font-body)' }}>Mark done</button>
           </div>
         ))}
       </div>
@@ -1035,7 +1074,7 @@ function CasesModerationTab({ initialPending, initialLive, initialSentBack, init
   )
 }
 
-export default function AdminPageClient({ stats, dentists, registrations, appointments, enquiries, reviews, areas, foundingConfig, analytics, cityFilter, commsDentists, dentistHealth, dentistActivity, pendingCases, liveCases, sentBackCases, openReports, firstCases, commandCentre }: AdminPageClientProps) {
+export default function AdminPageClient({ stats, dentists, registrations, appointments, enquiries, reviews, areas, foundingConfig, analytics, cityFilter, commsDentists, dentistHealth, dentistActivity, pendingCases, liveCases, sentBackCases, openReports, deletionRequests, firstCases, commandCentre }: AdminPageClientProps) {
   const [section, setSection] = useState('dashboard')
   const [dentistList, setDentistList] = useState(dentists)
   const [reviewList, setReviewList] = useState(reviews)
@@ -1737,6 +1776,7 @@ export default function AdminPageClient({ stats, dentists, registrations, appoin
             initialLive={liveCases}
             initialSentBack={sentBackCases}
             initialReports={openReports}
+            initialDeletions={deletionRequests || []}
             firstCases={firstCases}
             onToast={pushToast}
           />
