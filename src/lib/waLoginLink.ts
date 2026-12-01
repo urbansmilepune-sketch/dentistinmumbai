@@ -72,3 +72,9 @@ export function waFirstCaseLink(dentistId: string): string {
   const t = waLoginToken(dentistId)
   return t ? `${NATIONAL_ORIGIN}/wa/${t}?to=first-case` : `${NATIONAL_ORIGIN}/first-case`
 }
+
+/** Link in consultant WhatsApp messages: one tap signs in and opens /consultants/requests. */
+export function waConsultantsLink(dentistId: string): string {
+  const t = waLoginToken(dentistId)
+  return t ? `${NATIONAL_ORIGIN}/wa/${t}?to=consultants` : `${NATIONAL_ORIGIN}/consultants/requests`
+}

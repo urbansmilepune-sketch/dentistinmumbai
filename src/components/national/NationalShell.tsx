@@ -25,11 +25,15 @@ interface Props {
   children: React.ReactNode
 }
 
-const NAV = [
+const BASE_NAV = [
   { href: '/cases', label: 'Cases' },
   { href: '/events', label: 'Events' },
   { href: '/experts', label: 'Find an expert' },
 ]
+// "Consultants" (find a visiting consultant, 1 Dec 2026) shows once CONSULTANTS_ENABLED=true.
+const NAV = process.env.CONSULTANTS_ENABLED === 'true'
+  ? [...BASE_NAV, { href: '/consultants', label: 'Consultants' }]
+  : BASE_NAV
 
 export default function NationalShell({ badge, right, hideNav, children }: Props) {
   return (

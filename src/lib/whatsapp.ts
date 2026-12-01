@@ -30,6 +30,16 @@
 //                               "Stop event alerts" quick-reply button
 //                               (also need EVENT_ALERTS_ENABLED=true; created 26 Nov 2026,
 //                               not yet approved by Meta)
+//   consultant_request_new    → consultant, when a GP requests a visit (UTILITY, quick-reply
+//                               buttons Accept / Suggest another day / Can't this time)
+//                               {{1}} first name, {{2}} GP + clinic, {{3}} when, {{4}} what for, {{5}} link
+//   consultant_request_update → GP or consultant, when the other side answers
+//                               {{1}} first name, {{2}} other dentist, {{3}} update line, {{4}} link
+//   consultant_visit_reminder → GP + consultant, evening before an accepted visit
+//                               {{1}} first name, {{2}} other dentist, {{3}} when + where, {{4}} what for
+//   consultant_invite         → a dentist not on DentistIn, invited from the consultant pages (MARKETING)
+//                               {{1}} first name, {{2}} inviter, {{3}} why, {{4}} link
+//                               (all four also need CONSULTANTS_ENABLED=true; created 1 Dec 2026)
 //
 // Env:
 //   WHATSAPP_ENABLED        — must be "true" or nothing is sent (master switch)
@@ -58,6 +68,10 @@ export type WhatsAppTemplate =
   | 'network_your_week'
   | 'network_first_case_nudge'
   | 'case_new_photos_needed'
+  | 'consultant_request_new'
+  | 'consultant_request_update'
+  | 'consultant_visit_reminder'
+  | 'consultant_invite'
   | 'colleague_opinion_request'
 
 /** Number of {{n}} values each template expects. */
@@ -76,6 +90,10 @@ export const TEMPLATE_VALUE_COUNT: Record<WhatsAppTemplate, number> = {
   network_your_week: 3,
   network_first_case_nudge: 2,
   case_new_photos_needed: 4,
+  consultant_request_new: 5,
+  consultant_request_update: 4,
+  consultant_visit_reminder: 4,
+  consultant_invite: 4,
   colleague_opinion_request: 4,
 }
 

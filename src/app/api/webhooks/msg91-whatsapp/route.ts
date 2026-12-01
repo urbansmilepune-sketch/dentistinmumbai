@@ -38,6 +38,7 @@ import { cleanName } from '@/lib/dentistName'
 import { waCaseLink } from '@/lib/waLoginLink'
 import { sendWhatsAppText } from '@/lib/whatsapp'
 import { readPrefs } from '@/lib/networkAlerts'
+import { consultantsEnabled, handleConsultantWhatsApp } from '@/lib/consultants'
 
 export const dynamic = 'force-dynamic'
 // 300: the handler that answers an album may wait LINK_FALLBACK_MS for the
@@ -232,6 +233,19 @@ async function handleMessage(ctx: {
       ? 'Done. You will not get event alerts or activity summaries from DentistIn India any more. You can turn them back on at dentistinindia.in/alerts.'
       : 'Done. You will not get event alerts from DentistIn India any more.')
     return done(`event alerts off for ${ids.length} dentist row(s); ${r}`)
+  }
+
+  // Visiting consultants (1 Dec 2026): Accept / Suggest another day / Can't
+  // this time buttons, and the typed day after "Suggest another day".
+  // Only when CONSULTANTS_ENABLED=true; returns null for anything else.
+  if (text && !mediaUrl && consultantsEnabled()) {
+    const loose = `%${last10.split('').join('%')}%`
+    const { data: rows } = await db.from('dentists').select('id, phone, whatsapp, is_active').or(`phone.ilike.${loose},whatsapp.ilike.${loose}`).limit(20)
+    const d10 = (v: unknown) => String(v || '').replace(/\D/g, '').slice(-10)
+    const ids = ((rows || []) as Array<Record<string, any>>)
+      .filter(d => d.is_active !== false && (d10(d.phone) === last10 || d10(d.whatsapp) === last10)).map(d => d.id as string)
+    const outcome = await handleConsultantWhatsApp(ids, phone as string, text)
+    if (outcome) return done(outcome)
   }
 
   if (process.env.WHATSAPP_CASE_POSTING_ENABLED !== 'true') return done('ignored: WHATSAPP_CASE_POSTING_ENABLED is not true')

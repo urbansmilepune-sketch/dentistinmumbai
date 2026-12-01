@@ -7,6 +7,7 @@ import ClinicLink from './ClinicLink'
 import HomeColumns from './HomeColumns'
 import PostComposer from './PostComposer'
 import AskCard from './AskCard'
+import ConsultantsCard from './ConsultantsCard'
 import Feed from './Feed'
 import WeekCard from './WeekCard'
 import FirstCaseCard from './FirstCaseCard'
@@ -149,6 +150,7 @@ export default async function DentistHome({ data }: { data: DentistHomeData }) {
           inviteMessage={inviteLink ? inviteMessage(week, inviteLink) : ''} joined={invite?.joined ?? 0} />
       )}
       <AskCard />
+      {process.env.CONSULTANTS_ENABLED === 'true' && <ConsultantsCard />}
       <PostComposer me={{ name: me.name, photo: me.photo }} enabled={data.postsEnabled} />
       <Feed items={data.feed} meId={me.id} followingIds={data.followingIds}
         specialty={spec ? { slug: spec.slug, label: spec.label } : null} event={data.event} cityName={me.cityName} />
