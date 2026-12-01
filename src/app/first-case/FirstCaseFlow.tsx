@@ -396,7 +396,7 @@ export default function FirstCaseFlow({ first, cityName, inviteLink, whatsappAle
       )}
       <label htmlFor="fc-consent" style={{ display: 'flex', gap: 10, alignItems: 'flex-start', padding: '12px 14px', borderRadius: 12, background: '#FFFBEB', border: '1px solid #FDE68A', fontSize: 14, lineHeight: 1.5, cursor: 'pointer' }}>
         <input id="fc-consent" type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)} style={{ width: 20, height: 20, marginTop: 1, flexShrink: 0 }} />
-        <span>The patient agreed to share these photos. No face, name or phone number shows.</span>
+        <span>The patient (or a parent, for a child) agreed to share these photos. No face, name or phone number shows.</span>
       </label>
       {errBox}
       <button type="button" style={{ ...btn, opacity: posting ? 0.7 : 1, cursor: posting ? 'wait' : 'pointer' }} disabled={posting} onClick={post}>

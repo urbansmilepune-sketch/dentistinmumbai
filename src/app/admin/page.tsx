@@ -267,7 +267,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     //     it. The same `adminClient` already gates the admin login.
     adminClient
       .from('cases')
-      .select('id, title, specialty, complexity, created_at, dentists!dentist_id(name, slug, clinic_name, city), case_photos(url, kind, display_order)')
+      .select('id, title, specialty, complexity, created_at, dentists!dentist_id(name, slug, clinic_name, city), case_photos(id, url, kind, display_order)')
       .eq('status', 'pending')
       .order('created_at', { ascending: true })
       .limit(50),
@@ -796,6 +796,17 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   // plus a "First cases" list so the team can welcome them fast.
   const firstCases = await loadFirstCaseAdmin(adminClient)
 
+  // Live cases (newest 200) and cases sent back for new photos, so admin
+  // can cover eyes or send back a case that is already public (1 Dec 2026).
+  // sent_back_at needs case-photo-privacy/2-run-in-supabase.sql; before
+  // that the Sent back list is simply empty.
+  const caseCols = 'id, title, specialty, complexity, created_at, rejected_reason, dentists!dentist_id(name, slug, clinic_name, city), case_photos(id, url, kind, display_order)'
+  const [{ data: liveCases }, sentBackRes] = await Promise.all([
+    adminClient.from('cases').select(caseCols).eq('status', 'approved').order('created_at', { ascending: false }).limit(200),
+    adminClient.from('cases').select(caseCols + ', sent_back_at').eq('status', 'rejected').not('sent_back_at', 'is', null).order('sent_back_at', { ascending: false }).limit(100),
+  ])
+  const sentBackCases = sentBackRes.error ? [] : (sentBackRes.data || [])
+
   // Command centre (admin home, 1 Dec 2026): needs-you-now, headline numbers
   // vs the previous period, dentist journey, retention, sources, WhatsApp,
   // money and site health. Best-effort: never throws.
@@ -823,6 +834,8 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       dentistActivity={dentistActivity}
       pendingCases={pendingCases || []}
       openReports={openReports || []}
+      liveCases={liveCases || []}
+      sentBackCases={sentBackCases}
       firstCases={firstCases}
       commandCentre={commandCentre}
     />

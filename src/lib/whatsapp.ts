@@ -57,6 +57,7 @@ export type WhatsAppTemplate =
   | 'network_activity_summary'
   | 'network_your_week'
   | 'network_first_case_nudge'
+  | 'case_new_photos_needed'
 
 /** Number of {{n}} values each template expects. */
 export const TEMPLATE_VALUE_COUNT: Record<WhatsAppTemplate, number> = {
@@ -73,6 +74,7 @@ export const TEMPLATE_VALUE_COUNT: Record<WhatsAppTemplate, number> = {
   network_activity_summary: 3,
   network_your_week: 3,
   network_first_case_nudge: 2,
+  case_new_photos_needed: 4,
 }
 
 export type WhatsAppResult =
@@ -294,4 +296,9 @@ export async function sendWhatsAppText(phone: string | null | undefined, text: s
   } catch (err: any) {
     return { success: false, error: err?.message || 'Unknown error' }
   }
+}
+
+/** case_new_photos_needed: {{1}} first name, {{2}} case title, {{3}} reason, {{4}} link (admin "Send back for new photos"). */
+export function sendCaseNewPhotosWhatsApp(p: { dentistPhone: string; firstName: string; caseTitle: string; reason: string; link: string }) {
+  return sendWhatsAppTemplate(p.dentistPhone, 'case_new_photos_needed', [p.firstName, p.caseTitle, p.reason, p.link])
 }
