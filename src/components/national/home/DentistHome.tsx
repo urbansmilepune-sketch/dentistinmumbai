@@ -6,6 +6,7 @@ import Avatar from './Avatar'
 import ClinicLink from './ClinicLink'
 import HomeColumns from './HomeColumns'
 import PostComposer from './PostComposer'
+import AskCard from './AskCard'
 import Feed from './Feed'
 import WeekCard from './WeekCard'
 import FirstCaseCard from './FirstCaseCard'
@@ -48,7 +49,7 @@ export default async function DentistHome({ data }: { data: DentistHomeData }) {
   const header = (
     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
       <nav className="dh-hnav" aria-label="Main" style={{ display: 'flex', gap: 2 }}>
-        {[{ href: '/cases', l: 'Cases' }, { href: '/events', l: 'Events' }, { href: '/experts', l: 'Find an expert' }].map(n => (
+        {[{ href: '/ask', l: 'Ask' }, { href: '/cases', l: 'Cases' }, { href: '/events', l: 'Events' }, { href: '/experts', l: 'Find an expert' }].map(n => (
           <Link key={n.href} href={n.href} style={{ display: 'inline-flex', alignItems: 'center', minHeight: 44, padding: '0 10px', fontSize: 14, fontWeight: 600, color: '#334155', textDecoration: 'none' }}>{n.l}</Link>
         ))}
       </nav>
@@ -146,6 +147,7 @@ export default async function DentistHome({ data }: { data: DentistHomeData }) {
         <WeekCard week={week} dentistId={me.id} inviteLink={inviteLink}
           inviteMessage={inviteLink ? inviteMessage(week, inviteLink) : ''} joined={invite?.joined ?? 0} />
       )}
+      <AskCard />
       <PostComposer me={{ name: me.name, photo: me.photo }} enabled={data.postsEnabled} />
       <Feed items={data.feed} meId={me.id} followingIds={data.followingIds}
         specialty={spec ? { slug: spec.slug, label: spec.label } : null} event={data.event} cityName={me.cityName} />
