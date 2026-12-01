@@ -1,12 +1,21 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { headers } from 'next/headers'
-import { getCityBySlug, cityBrandName, cityBrandTld, cityOrigin } from '@/config/cities'
+import { getCityBySlug, cityBrandName, cityBrandTld, cityOrigin, NATIONAL_ORIGIN } from '@/config/cities'
+import NationalContact from '@/components/national/NationalContact'
+import { COMPANY } from '@/config/company'
 
 export const dynamic = 'force-dynamic'
 
 export async function generateMetadata(): Promise<Metadata> {
   const h = await headers()
+  if (h.get('x-is-national') === '1') {
+    return {
+      title: 'Contact Us',
+      description: `Contact DentistIn, operated by ${COMPANY.legalName}, Pune. Email ${COMPANY.email} or call ${COMPANY.phoneDisplay}.`,
+      alternates: { canonical: `${NATIONAL_ORIGIN}/contact` },
+    }
+  }
   const city = getCityBySlug(h.get('x-city-slug'))
   return {
     // Domain suffix comes from the root layout's title template.
@@ -18,6 +27,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function ContactPage() {
   const h = await headers()
+  if (h.get('x-is-national') === '1') return <NationalContact />
   const city = getCityBySlug(h.get('x-city-slug'))
 
   return (

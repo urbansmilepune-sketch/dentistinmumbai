@@ -2,21 +2,27 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { headers } from 'next/headers'
 import { getCityBySlug, cityBrandName, cityBrandTld, cityOrigin } from '@/config/cities'
+import { COMPANY, COMPANY_ADDRESS_ONE_LINE, legalSite } from '@/config/company'
+
+async function resolveSite() {
+  const h = await headers()
+  const city = getCityBySlug(h.get('x-city-slug'))
+  return legalSite(city, h.get('x-is-national') === '1', { name: cityBrandName(city), tld: cityBrandTld(city), origin: cityOrigin(city) })
+}
 
 export const dynamic = 'force-dynamic'
 
 export async function generateMetadata(): Promise<Metadata> {
-  const h = await headers()
-  const city = getCityBySlug(h.get('x-city-slug'))
+  const site = await resolveSite()
   return {
     // Domain suffix comes from the root layout's title template.
     title: 'Privacy Policy',
-    description: `Privacy Policy for ${city.domain} — how we collect, use and protect your data.`,
-    alternates: { canonical: `${cityOrigin(city)}/privacy` },
+    description: `Privacy Policy Policy for ${site.domain} — how we collect, use and protect your data.`,
+    alternates: { canonical: `${site.origin}/privacy` },
   }
 }
 
-function sectionsFor(domain: string) {
+function sectionsFor(domain: string, email: string) {
   return [
     {
       title: '1. Information We Collect',
@@ -40,7 +46,7 @@ function sectionsFor(domain: string) {
     },
     {
       title: '6. Your Rights',
-      content: `You have the right to: access the personal data we hold about you; request correction of incorrect data; request deletion of your data; opt out of marketing communications. To exercise any of these rights, contact us at admin@${domain}.`,
+      content: `You have the right to: access the personal data we hold about you; request correction of incorrect data; request deletion of your data; opt out of marketing communications. To exercise any of these rights, contact us at ${email}.`,
     },
     {
       title: '7. Third-Party Services',
@@ -52,15 +58,14 @@ function sectionsFor(domain: string) {
     },
     {
       title: '9. Contact',
-      content: `For any privacy-related questions, contact us at admin@${domain}.`,
+      content: `For any privacy-related questions, contact us at ${email}.`,
     },
   ]
 }
 
 export default async function PrivacyPage() {
-  const h = await headers()
-  const city = getCityBySlug(h.get('x-city-slug'))
-  const SECTIONS = sectionsFor(city.domain)
+  const site = await resolveSite()
+  const SECTIONS = sectionsFor(site.domain, site.email)
 
   return (
     <>
@@ -68,7 +73,7 @@ export default async function PrivacyPage() {
         <nav className="container" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: 68 }}>
           <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <div style={{ width: 36, height: 36, background: 'var(--blue)', borderRadius: 10, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontWeight: 800, fontFamily: 'var(--font-heading)', fontSize: 18 }}>D</div>
-            <span style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: 17 }}>{cityBrandName(city)}<span style={{ color: 'var(--blue)' }}>{cityBrandTld(city)}</span></span>
+            <span style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: 17 }}>{site.brandName}<span style={{ color: 'var(--blue)' }}>{site.brandTld}</span></span>
           </Link>
         </nav>
       </header>
@@ -82,7 +87,7 @@ export default async function PrivacyPage() {
 
           <div style={{ background: '#fff', border: '1px solid var(--border)', borderRadius: 16, padding: '48px' }}>
             <p style={{ fontSize: 15, color: 'var(--text-secondary)', lineHeight: 1.8, marginBottom: 32 }}>
-              {city.domain} is operated by Dentaura Prime LLP (&quot;we&quot;, &quot;our&quot;, &quot;us&quot;). This Privacy Policy explains how we collect, use, and protect your personal information when you use our platform.
+              {site.domain} is operated by Dentaura Prime LLP (&quot;we&quot;, &quot;our&quot;, &quot;us&quot;). This Privacy Policy explains how we collect, use, and protect your personal information when you use our platform.
             </p>
 
             {SECTIONS.map((section, i) => (
@@ -91,6 +96,12 @@ export default async function PrivacyPage() {
                 <p style={{ fontSize: 15, color: 'var(--text-secondary)', lineHeight: 1.8 }}>{section.content}</p>
               </div>
             ))}
+            <div style={{ marginTop: 8, paddingTop: 20, borderTop: '1px solid var(--border)', fontSize: 14, color: 'var(--text-secondary)', lineHeight: 1.8 }}>
+              <strong>{COMPANY.legalName}</strong><br />
+              {COMPANY_ADDRESS_ONE_LINE}<br />
+              <a href={`mailto:${site.email}`} style={{ color: 'var(--blue)' }}>{site.email}</a>
+              {site.national && <> · <a href={COMPANY.phoneHref} style={{ color: 'var(--blue)' }}>{COMPANY.phoneDisplay}</a></>}
+            </div>
           </div>
         </div>
       </main>
