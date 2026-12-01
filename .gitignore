@@ -58,3 +58,11 @@ src/lib/*.txt
 # generated outreach reports — contain PII, regenerate with scripts/segment_dentists.py
 dentist-outreach-segments.csv
 dentist-blank-fees.csv
+
+# Store app (mobile/): installed packages and Capacitor's copied web files
+/mobile/node_modules
+/mobile/android/app/src/main/assets/public
+/mobile/android/app/src/main/assets/capacitor.config.json
+/mobile/android/app/src/main/assets/capacitor.plugins.json
+/mobile/android/capacitor-cordova-android-plugins
+/mobile/android/app/src/main/res/xml/config.xml

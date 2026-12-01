@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 import AppleSignInButton from '@/components/AppleSignInButton'
+import { useInApp } from '@/lib/inApp'
 
 const BLUE = '#1D4ED8'
 const input: React.CSSProperties = {
@@ -30,6 +31,7 @@ export default function LoginBox() {
   const [password, setPassword] = useState('')
   const [digits, setDigits] = useState(['', '', '', '', '', ''])
   const [busy, setBusy] = useState(false)
+  const inApp = useInApp()
   const [error, setError] = useState('')
   const [resendIn, setResendIn] = useState(0)
   const boxes = useRef<Array<HTMLInputElement | null>>([])
@@ -178,6 +180,7 @@ export default function LoginBox() {
         </div>
       )}
 
+      {!inApp && (<>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, color: '#64748B', fontSize: 12.5 }}>
         <span style={{ flex: 1, height: 1, background: '#E2E8F0' }} />or<span style={{ flex: 1, height: 1, background: '#E2E8F0' }} />
       </div>
@@ -186,6 +189,7 @@ export default function LoginBox() {
         Continue with Google
       </button>
       <AppleSignInButton next="/" />
+      </>)}
     </div>
   )
 }
