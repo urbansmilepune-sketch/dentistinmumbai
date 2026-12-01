@@ -11,6 +11,7 @@
 // the share sheet straight after a tap, so it has to be ready by then.
 
 import { useEffect, useRef, useState } from 'react'
+import { isNativeApp, nativeShare } from '@/lib/appBridge'
 
 export interface ShareMenuProps {
   /** Public link being shared (always the dentistinindia.in URL). */
@@ -39,6 +40,16 @@ export default function ShareMenu({ url, whatsappText, tweetText, storyImageUrl,
   const [igNote, setIgNote] = useState<string | null>(null)
   const rootRef = useRef<HTMLDivElement | null>(null)
   const storyFile = useRef<File | null>(null)
+  // Store app: the phone's own share sheet instead of the Instagram picture
+  // (the app can't save files from a web page yet).
+  const [inApp, setInApp] = useState(false)
+  useEffect(() => { setInApp(isNativeApp()) }, [])
+
+  async function onNativeShare() {
+    onShare?.()
+    await nativeShare(whatsappText.includes(url) ? { text: whatsappText, url: '' } : { text: whatsappText, url })
+    setOpen(false)
+  }
 
   const whatsappHref = `https://wa.me/?text=${encodeURIComponent(whatsappText)}`
   const linkedinHref = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`
@@ -134,7 +145,9 @@ export default function ShareMenu({ url, whatsappText, tweetText, storyImageUrl,
           }}
         >
           <Item onClick={() => onChannel(whatsappHref)} icon="💚" label="WhatsApp" />
-          <Item onClick={onInstagram} icon="📸" label="Instagram story" />
+          {inApp
+            ? <Item onClick={onNativeShare} icon="📤" label="More apps…" />
+            : <Item onClick={onInstagram} icon="📸" label="Instagram story" />}
           <Item onClick={() => onChannel(linkedinHref)} icon="💼" label="LinkedIn" />
           <Item onClick={() => onChannel(twitterHref)} icon="🐦" label="Twitter / X" />
           <Item onClick={onCopy} icon="📋" label={copied ? 'Copied!' : 'Copy link'} highlight={copied} />

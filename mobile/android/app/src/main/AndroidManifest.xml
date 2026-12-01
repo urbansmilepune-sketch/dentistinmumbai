@@ -34,7 +34,86 @@
                 <data android:host="www.dentistinindia.in" />
             </intent-filter>
 
+            <!-- Clinic dashboard links on the city sites (WhatsApp booking
+                 alerts) open in the app too. Dentist pages only, so patient
+                 links on the same sites stay in the browser. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="dentistinagra.com" />
+                <data android:host="dentistinahmedabad.com" />
+                <data android:host="dentistinamritsar.com" />
+                <data android:host="dentistinbangalore.in" />
+                <data android:host="dentistinbhopal.com" />
+                <data android:host="dentistinbhubaneswar.com" />
+                <data android:host="dentistinbilaspur.in" />
+                <data android:host="dentistincalcutta.in" />
+                <data android:host="dentistinchandigarh.in" />
+                <data android:host="dentistinchennai.in" />
+                <data android:host="dentistincoimbatore.com" />
+                <data android:host="dentistincuttack.in" />
+                <data android:host="dentistindehradun.in" />
+                <data android:host="dentistindharamshala.in" />
+                <data android:host="dentistindore.com" />
+                <data android:host="dentistindurg.in" />
+                <data android:host="dentistinfaridabad.com" />
+                <data android:host="dentistinghaziabad.com" />
+                <data android:host="dentistingoa.in" />
+                <data android:host="dentistingurugram.in" />
+                <data android:host="dentistinguwahati.com" />
+                <data android:host="dentistingwalior.in" />
+                <data android:host="dentistinjabalpur.in" />
+                <data android:host="dentistinjalandhar.in" />
+                <data android:host="dentistinjammu.in" />
+                <data android:host="dentistinjamnagar.in" />
+                <data android:host="dentistinjamshedpur.in" />
+                <data android:host="dentistinkochi.com" />
+                <data android:host="dentistinkolhapur.in" />
+                <data android:host="dentistinkozhikode.com" />
+                <data android:host="dentistinmadurai.com" />
+                <data android:host="dentistinmangalore.com" />
+                <data android:host="dentistinmathura.in" />
+                <data android:host="dentistinmeerut.in" />
+                <data android:host="dentistinmohali.in" />
+                <data android:host="dentistinmumbai.in" />
+                <data android:host="dentistinmysore.com" />
+                <data android:host="dentistinnagpur.in" />
+                <data android:host="dentistinnashik.com" />
+                <data android:host="dentistinnavimumbai.in" />
+                <data android:host="dentistinnoida.in" />
+                <data android:host="dentistinpatiala.in" />
+                <data android:host="dentistinpatna.com" />
+                <data android:host="dentistinpune.in" />
+                <data android:host="dentistinraipur.com" />
+                <data android:host="dentistinrajkot.in" />
+                <data android:host="dentistinranchi.com" />
+                <data android:host="dentistinsambhajinagar.com" />
+                <data android:host="dentistinshimla.in" />
+                <data android:host="dentistinsiliguri.in" />
+                <data android:host="dentistinsrinagar.in" />
+                <data android:host="dentistinsurat.com" />
+                <data android:host="dentistinthane.com" />
+                <data android:host="dentistinthiruvananthapuram.com" />
+                <data android:host="dentistintrichy.com" />
+                <data android:host="dentistinudaipur.in" />
+                <data android:host="dentistinvadodara.in" />
+                <data android:host="dentistinvaranasi.com" />
+                <data android:host="dentistinvijayawada.com" />
+                <data android:host="dentistinvisakhapatnam.com" />
+                <data android:pathPrefix="/for-dentists" />
+            </intent-filter>
+
         </activity>
+
+        <!-- Phone alerts: small white tooth in the status bar, DentistIn blue. -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/ic_stat_notify" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_color"
+            android:resource="@color/notify_color" />
 
         <provider
             android:name="androidx.core.content.FileProvider"

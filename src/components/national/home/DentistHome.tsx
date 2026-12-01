@@ -11,6 +11,7 @@ import ConsultantsCard from './ConsultantsCard'
 import Feed from './Feed'
 import WeekCard from './WeekCard'
 import FirstCaseCard from './FirstCaseCard'
+import AppAlertsCard from '../AppAlertsCard'
 import { getOrCreateInviteCode, loadInviteStats } from '@/lib/invites'
 import { inviteMessage, loadWeek, weekCardHidden } from '@/lib/weeklyActivity'
 import { NATIONAL_ORIGIN } from '@/config/cities'
@@ -137,6 +138,7 @@ export default async function DentistHome({ data }: { data: DentistHomeData }) {
 
   const mid = (
     <>
+      <AppAlertsCard />
       {data.sentBack.map(c => (
         <Link key={c.id} href={c.href} style={{ display: 'block', background: '#FEE2E2', border: '1px solid #FECACA', color: '#991B1B', borderRadius: 14, padding: '14px 16px', textDecoration: 'none', fontSize: 13, lineHeight: 1.5 }}>
           <span style={{ display: 'block', fontWeight: 800, fontSize: 15 }}>New photos needed</span>

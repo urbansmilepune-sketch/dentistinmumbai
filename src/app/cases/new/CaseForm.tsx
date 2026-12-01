@@ -18,6 +18,7 @@ import { SPECIALTIES } from '@/lib/dentalSpecialties'
 import { MATERIAL_GROUPS } from '@/lib/dentalMaterials'
 import AiHelper, { type Result as AiResult } from './AiHelper'
 import type { CaseDraftData } from '@/lib/caseDraft'
+import { shrinkImage } from '@/lib/shrinkImage'
 
 type Kind = 'before' | 'after' | 'xray_before' | 'xray_after'
 
@@ -209,28 +210,36 @@ export default function CaseForm({ dentistName, isVerified, initialPhotos = [], 
     })
   }
 
-  async function handleFile(file: File, kind: Kind) {
+  // Several photos at once (1 Dec 2026): uploaded one after another, each
+  // shrunk on the phone first. Stops at the per-kind limit.
+  async function handleFiles(files: File[], kind: Kind) {
     setUploadErr(null)
-    if (photos.filter(p => p.kind === kind).length >= MAX_PER_KIND) {
+    const room = MAX_PER_KIND - photos.filter(p => p.kind === kind).length
+    if (room <= 0) {
       setUploadErr({ kind, msg: `Max ${MAX_PER_KIND} ${KIND_LABEL[kind].toLowerCase()} reached` })
       return
     }
+    const take = files.slice(0, room)
     setUploading(kind)
-    try {
-      const fd = new FormData()
-      fd.append('file', file)
-      fd.append('kind', kind)
-      const res = await fetch('/api/cases/upload-photo', { method: 'POST', body: fd })
-      const data = await res.json().catch(() => ({}))
-      if (!res.ok || !data?.url) {
-        setUploadErr({ kind, msg: data?.error || 'Upload failed' })
-      } else {
-        setPhotos(prev => [...prev, { url: data.url as string, kind, caption: '' }])
+    let failed = 0
+    let lastErr = ''
+    for (const original of take) {
+      try {
+        const file = await shrinkImage(original)
+        const fd = new FormData()
+        fd.append('file', file)
+        fd.append('kind', kind)
+        const res = await fetch('/api/cases/upload-photo', { method: 'POST', body: fd })
+        const data = await res.json().catch(() => ({}))
+        if (!res.ok || !data?.url) { failed++; lastErr = data?.error || 'Upload failed' }
+        else setPhotos(prev => [...prev, { url: data.url as string, kind, caption: '' }])
+      } catch {
+        failed++; lastErr = 'Network error — please try again.'
       }
-    } catch {
-      setUploadErr({ kind, msg: 'Network error — please try again.' })
     }
     setUploading(null)
+    if (failed) setUploadErr({ kind, msg: failed === take.length ? lastErr : `${failed} of ${take.length} photos failed: ${lastErr}` })
+    else if (files.length > take.length) setUploadErr({ kind, msg: `Only ${take.length} added: max ${MAX_PER_KIND} ${KIND_LABEL[kind].toLowerCase()}` })
   }
 
   function removePhoto(idx: number) {
@@ -329,7 +338,7 @@ export default function CaseForm({ dentistName, isVerified, initialPhotos = [], 
             <label style={labelStyle}>{KIND_LABEL[kind]}</label>
             <p style={{ fontSize: 11, color: '#94A3B8' }}>{KIND_HINT[kind]} · max {MAX_PER_KIND}</p>
           </div>
-          <PhotoPicker kind={kind} disabled={uploading !== null || here.length >= MAX_PER_KIND} uploading={uploading === kind} onFile={handleFile} />
+          <PhotoPicker kind={kind} disabled={uploading !== null || here.length >= MAX_PER_KIND} uploading={uploading === kind} onFiles={handleFiles} />
         </div>
         {here.length > 0 && (
           <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
@@ -615,7 +624,7 @@ export default function CaseForm({ dentistName, isVerified, initialPhotos = [], 
   )
 }
 
-function PhotoPicker({ kind, disabled, uploading, onFile }: { kind: Kind; disabled: boolean; uploading: boolean; onFile: (file: File, kind: Kind) => void }) {
+function PhotoPicker({ kind, disabled, uploading, onFiles }: { kind: Kind; disabled: boolean; uploading: boolean; onFiles: (files: File[], kind: Kind) => void }) {
   const ref = useRef<HTMLInputElement>(null)
   return (
     <>
@@ -627,10 +636,11 @@ function PhotoPicker({ kind, disabled, uploading, onFile }: { kind: Kind; disabl
         ref={ref}
         type="file"
         accept="image/*"
+        multiple
         hidden
         onChange={e => {
-          const f = e.target.files?.[0]
-          if (f) onFile(f, kind)
+          const list = Array.from(e.target.files || [])
+          if (list.length) onFiles(list, kind)
           if (ref.current) ref.current.value = ''
         }}
       />

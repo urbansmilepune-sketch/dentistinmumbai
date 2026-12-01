@@ -1,6 +1,11 @@
 # Builds the DentistIn for Dentists Android app (mobile/) whenever it
-# changes, or on demand from the Actions tab. Download the test APK from the
-# run's "Artifacts" section and install it on an Android phone.
+# changes, or on demand from the Actions tab.
+#  - Always: a test APK (Artifacts: dentistin-app-debug-apk) to install on a phone.
+#  - When the signing secrets exist: the signed Play Store bundle
+#    (Artifacts: dentistin-app-release-aab) to upload in Play Console.
+#  - When GOOGLE_SERVICES_JSON exists: phone alerts (Firebase) are built in.
+# Secrets live in GitHub > Settings > Secrets and variables > Actions; see
+# mobile/README.md.
 name: Android app
 
 on:
@@ -11,6 +16,7 @@ on:
   pull_request:
     paths:
       - 'mobile/**'
+      - '.github/workflows/android-app.yml'
   workflow_dispatch:
 
 jobs:
@@ -19,6 +25,11 @@ jobs:
     defaults:
       run:
         working-directory: mobile
+    env:
+      APP_VERSION_CODE: ${{ github.run_number }}
+      APP_VERSION_NAME: 1.0.${{ github.run_number }}
+      GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -31,7 +42,20 @@ jobs:
           distribution: temurin
           java-version: 21
       - run: npm ci
+
+      - name: Phone alerts (Firebase), if set up
+        run: |
+          if [ -n "$GOOGLE_SERVICES_JSON" ]; then
+            printf '%s' "$GOOGLE_SERVICES_JSON" > android/app/google-services.json
+            # Tells the website this build can do alerts (src/lib/appBridge.ts).
+            node -e "const f='capacitor.config.json';const c=require('./'+f);c.android.appendUserAgent=c.android.appendUserAgent.replace(')','; push)');require('fs').writeFileSync(f,JSON.stringify(c,null,2))"
+            echo "Alerts: on"
+          else
+            echo "Alerts: off (no GOOGLE_SERVICES_JSON secret yet)"
+          fi
+
       - run: npx cap sync android
+
       - name: Build test APK
         working-directory: mobile/android
         run: |
@@ -42,3 +66,27 @@ jobs:
           name: dentistin-app-debug-apk
           path: mobile/android/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 14
+
+      - name: Build signed Play Store bundle, if signing is set up
+        id: release
+        working-directory: mobile/android
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "Signing not set up yet (no ANDROID_KEYSTORE_BASE64 secret). Skipping."
+            exit 0
+          fi
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+          export ANDROID_KEYSTORE_FILE="$RUNNER_TEMP/upload.jks"
+          ./gradlew bundleRelease --no-daemon
+          rm -f "$RUNNER_TEMP/upload.jks"
+          echo "built=true" >> "$GITHUB_OUTPUT"
+      - if: steps.release.outputs.built == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: dentistin-app-release-aab
+          path: mobile/android/app/build/outputs/bundle/release/app-release.aab
+          retention-days: 30
