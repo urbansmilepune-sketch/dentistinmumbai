@@ -2,6 +2,7 @@ import { createClient as createServiceClient } from '@supabase/supabase-js'
 import { LIVE_CITY_CONFIGS } from '@/config/cities'
 import { COMING_SOON_CITIES } from '@/config/citiesNational'
 import NationalShell from './NationalShell'
+import { COMPANY } from '@/config/company'
 
 // National /about. Server-rendered — fetches live platform numbers
 // (total dentists, total patients, total appointments) via the service-
@@ -146,13 +147,18 @@ export default async function NationalAbout() {
           <div style={{ background: '#fff', border: '1px solid #E2E8F0', borderRadius: 16, padding: '28px 32px', textAlign: 'center' }}>
             <SectionTitle>Get in touch</SectionTitle>
             <p style={{ fontSize: 14, color: '#475569', lineHeight: 1.6, marginBottom: 14 }}>
-              For partnership, press, or general enquiries:
+              DentistIn is owned and operated by <strong>{COMPANY.legalName}</strong>,{' '}
+              {COMPANY.addressLines.join(', ')}.
+            </p>
+            <p style={{ fontSize: 14, color: '#475569', lineHeight: 1.6, marginBottom: 14 }}>
+              For partnership, press, or general enquiries, email us or call{' '}
+              <a href={COMPANY.phoneHref} style={{ color: '#1D4ED8', fontWeight: 700 }}>{COMPANY.phoneDisplay}</a>:
             </p>
             <a
-              href="mailto:hello@dentistinindia.in"
+              href={`mailto:${COMPANY.email}`}
               style={{ display: 'inline-block', padding: '11px 22px', minHeight: 44, background: '#1D4ED8', color: '#fff', borderRadius: 8, fontFamily: 'var(--font-body)', fontSize: 14, fontWeight: 700, textDecoration: 'none' }}
             >
-              hello@dentistinindia.in
+              {COMPANY.email}
             </a>
           </div>
         </div>

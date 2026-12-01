@@ -2,17 +2,23 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { headers } from 'next/headers'
 import { getCityBySlug, cityBrandName, cityBrandTld, cityOrigin } from '@/config/cities'
+import { COMPANY, COMPANY_ADDRESS_ONE_LINE, legalSite } from '@/config/company'
+
+async function resolveSite() {
+  const h = await headers()
+  const city = getCityBySlug(h.get('x-city-slug'))
+  return legalSite(city, h.get('x-is-national') === '1', { name: cityBrandName(city), tld: cityBrandTld(city), origin: cityOrigin(city) })
+}
 
 export const dynamic = 'force-dynamic'
 
 export async function generateMetadata(): Promise<Metadata> {
-  const h = await headers()
-  const city = getCityBySlug(h.get('x-city-slug'))
+  const site = await resolveSite()
   return {
     // Domain suffix comes from the root layout's title template.
     title: 'Terms of Use',
-    description: `Terms of Use for ${city.domain} — rules governing your use of our dental directory platform.`,
-    alternates: { canonical: `${cityOrigin(city)}/terms` },
+    description: `Terms of Use for ${site.domain} — rules governing your use of our dental directory platform.`,
+    alternates: { canonical: `${site.origin}/terms` },
   }
 }
 
@@ -24,7 +30,7 @@ function sectionsFor(cityName: string, domain: string) {
     { title: '4. Dentist Responsibilities', content: 'Dental professionals listed on our platform agree to: maintain valid State Dental Council registration at all times; provide accurate clinic information including fees, hours, and services; respond to patient enquiries in a timely and professional manner; not engage in misleading advertising or false claims on their profile.' },
     { title: '5. Appointments and Bookings', content: `Appointments made through ${domain} are requests that must be confirmed by the clinic. We are not responsible for missed, cancelled, or rescheduled appointments. Any disputes about appointments are between the patient and the clinic directly.` },
     { title: '6. Reviews and Content', content: 'Reviews submitted to our platform must be genuine patient experiences. We reserve the right to moderate, edit, or remove reviews that violate our community guidelines, contain false information, or are submitted in bad faith. Dentists may not submit reviews for their own clinics.' },
-    { title: '7. Intellectual Property', content: `All content on ${domain} including text, design, logos, and code is owned by Dentaura Prime LLP. You may not reproduce, distribute, or create derivative works without explicit written permission.` },
+    { title: '7. Intellectual Property', content: `All content on ${domain} including text, design, logos, and code is owned by ${COMPANY.legalName}. You may not reproduce, distribute, or create derivative works without explicit written permission.` },
     { title: '8. Limitation of Liability', content: `${domain} is provided "as is". We make no warranties about the accuracy, completeness, or availability of information. We are not liable for any damages arising from your use of the platform, including treatment outcomes, appointment failures, or data loss.` },
     { title: '9. Governing Law', content: 'These Terms are governed by the laws of India. Any disputes shall be subject to the exclusive jurisdiction of courts in Pune, Maharashtra.' },
     { title: '10. Changes to Terms', content: 'We reserve the right to update these Terms at any time. Continued use of the platform after changes constitutes acceptance. We will notify registered users of material changes by email.' },
@@ -32,9 +38,8 @@ function sectionsFor(cityName: string, domain: string) {
 }
 
 export default async function TermsPage() {
-  const h = await headers()
-  const city = getCityBySlug(h.get('x-city-slug'))
-  const SECTIONS = sectionsFor(city.cityName, city.domain)
+  const site = await resolveSite()
+  const SECTIONS = sectionsFor(site.area, site.domain)
 
   return (
     <>
@@ -42,7 +47,7 @@ export default async function TermsPage() {
         <nav className="container" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: 68 }}>
           <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <div style={{ width: 36, height: 36, background: 'var(--blue)', borderRadius: 10, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontWeight: 800, fontFamily: 'var(--font-heading)', fontSize: 18 }}>D</div>
-            <span style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: 17 }}>{cityBrandName(city)}<span style={{ color: 'var(--blue)' }}>{cityBrandTld(city)}</span></span>
+            <span style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: 17 }}>{site.brandName}<span style={{ color: 'var(--blue)' }}>{site.brandTld}</span></span>
           </Link>
         </nav>
       </header>
@@ -61,6 +66,12 @@ export default async function TermsPage() {
                 <p style={{ fontSize: 15, color: 'var(--text-secondary)', lineHeight: 1.8 }}>{section.content}</p>
               </div>
             ))}
+            <div style={{ marginTop: 8, paddingTop: 20, borderTop: '1px solid var(--border)', fontSize: 14, color: 'var(--text-secondary)', lineHeight: 1.8 }}>
+              <strong>{COMPANY.legalName}</strong><br />
+              {COMPANY_ADDRESS_ONE_LINE}<br />
+              <a href={`mailto:${site.email}`} style={{ color: 'var(--blue)' }}>{site.email}</a>
+              {site.national && <> · <a href={COMPANY.phoneHref} style={{ color: 'var(--blue)' }}>{COMPANY.phoneDisplay}</a></>}
+            </div>
           </div>
         </div>
       </main>

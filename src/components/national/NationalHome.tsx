@@ -1,4 +1,5 @@
 import { cookies } from 'next/headers'
+import { COMPANY } from '@/config/company'
 import { redirect } from 'next/navigation'
 import { NATIONAL_ORIGIN } from '@/config/cities'
 import { getViewerDentist } from '@/lib/national'
@@ -37,7 +38,7 @@ export default async function NationalHome() {
   const jsonLd = {
     '@context': 'https://schema.org',
     '@graph': [
-      { '@type': 'Organization', '@id': `${NATIONAL_ORIGIN}/#organization`, name: 'DentistIn', url: NATIONAL_ORIGIN, logo: `${NATIONAL_ORIGIN}/logo-india.webp`, address: { '@type': 'PostalAddress', addressCountry: 'IN' } },
+      { '@type': 'Organization', '@id': `${NATIONAL_ORIGIN}/#organization`, name: 'DentistIn', legalName: COMPANY.legalName, url: NATIONAL_ORIGIN, logo: `${NATIONAL_ORIGIN}/logo-india.webp`, email: COMPANY.email, telephone: COMPANY.phoneDisplay, address: { '@type': 'PostalAddress', streetAddress: COMPANY.street, addressLocality: COMPANY.locality, addressRegion: COMPANY.region, postalCode: COMPANY.postalCode, addressCountry: COMPANY.country } },
       { '@type': 'WebSite', '@id': `${NATIONAL_ORIGIN}/#website`, name: 'Dentist In India', url: NATIONAL_ORIGIN, publisher: { '@id': `${NATIONAL_ORIGIN}/#organization` }, inLanguage: 'en-IN' },
     ],
   }

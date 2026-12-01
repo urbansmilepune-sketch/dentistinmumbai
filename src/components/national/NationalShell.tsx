@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import BrandLogo from './BrandLogo'
 import AlertBell from './AlertBell'
+import { COMPANY, COMPANY_ADDRESS_ONE_LINE } from '@/config/company'
 
 // Shared header + footer for the dentistinindia.in dentist network.
 //
@@ -34,6 +35,13 @@ const BASE_NAV = [
 const NAV = process.env.CONSULTANTS_ENABLED === 'true'
   ? [...BASE_NAV, { href: '/consultants', label: 'Consultants' }]
   : BASE_NAV
+
+const FOOTER_LINKS = [
+  { href: '/about', label: 'About' },
+  { href: '/contact', label: 'Contact' },
+  { href: '/privacy', label: 'Privacy' },
+  { href: '/terms', label: 'Terms' },
+]
 
 export default function NationalShell({ badge, right, hideNav, children }: Props) {
   return (
@@ -74,7 +82,25 @@ export default function NationalShell({ badge, right, hideNav, children }: Props
             ))}
             <Link href="/cities" style={{ color: '#CBD5E1', textDecoration: 'none', fontWeight: 600 }}>All cities</Link>
           </div>
-          <div>© {new Date().getFullYear()} DentistIn. Book appointments on your city&apos;s DentistIn site.</div>
+          <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
+            {FOOTER_LINKS.map(n => (
+              <Link key={n.href} href={n.href} style={{ color: '#CBD5E1', textDecoration: 'none' }}>{n.label}</Link>
+            ))}
+          </div>
+        </div>
+        {/* Who runs the site. Keeps the domain visibly tied to the company
+            (Apple Developer org enrolment checks this). */}
+        <div style={{ maxWidth: 1200, margin: '16px auto 0', paddingTop: 16, borderTop: '1px solid #1E293B', lineHeight: 1.7 }}>
+          <div style={{ color: '#CBD5E1' }}>
+            DentistIn is operated by <strong style={{ color: '#fff' }}>{COMPANY.legalName}</strong>
+          </div>
+          <div>{COMPANY_ADDRESS_ONE_LINE}</div>
+          <div>
+            <a href={`mailto:${COMPANY.email}`} style={{ color: '#CBD5E1' }}>{COMPANY.email}</a>
+            {' · '}
+            <a href={COMPANY.phoneHref} style={{ color: '#CBD5E1' }}>{COMPANY.phoneDisplay}</a>
+          </div>
+          <div style={{ marginTop: 6 }}>© {new Date().getFullYear()} {COMPANY.legalName}. Book appointments on your city&apos;s DentistIn site.</div>
         </div>
       </footer>
     </div>
