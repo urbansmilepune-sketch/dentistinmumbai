@@ -23,6 +23,7 @@ import { summaryText } from '@/lib/caseSummary'
 import { recordCaseView } from '@/lib/weeklyActivity'
 import { expertHeadline } from '@/lib/expertProfile'
 import Avatar from '@/components/national/home/Avatar'
+import type { AskAnswer } from '@/lib/askDentistIn'
 
 export const dynamic = 'force-dynamic'
 
@@ -247,6 +248,15 @@ export default async function CaseDetailPage({ params }: { params: Promise<{ id:
       }
     }
   }
+  // Evidence notes attached from Ask DentistIn (1 Dec 2026). Empty until
+  // the ask_dentistin SQL runs.
+  const { data: noteRows, error: notesErr } = await adminClient.from('case_evidence_notes')
+    .select('id, question_id, ask_questions:question_id(question, status, answer)')
+    .eq('case_id', data.row.id).order('created_at', { ascending: true }).limit(10)
+  const evidenceNotes = notesErr ? [] : ((noteRows || []) as any[])
+    .map(n => ({ id: n.question_id as string, q: n.ask_questions?.question as string, status: n.ask_questions?.status as string, a: n.ask_questions?.answer as AskAnswer | null }))
+    .filter(n => n.status === 'answered' && n.a?.short)
+
   const comments = (commentsRows || []).map((c: any) => {
     const who = helpfulBy.get(c.id) || []
     const d = c.dentist
@@ -446,6 +456,17 @@ export default async function CaseDetailPage({ params }: { params: Promise<{ id:
         <PhotoGroup title="After Treatment — Clinical Photos" rows={after.filter(p => !p.months_after)} />
         <PhotoGroup title="Post-Treatment X-Ray / OPG" rows={xrayAfter.filter(p => !p.months_after)} />
         <ConclusionCard row={data.row} />
+
+        {evidenceNotes.map(n => (
+          <section key={n.id} style={{ background: '#EFF6FF', border: '1px solid #BFDBFE', borderRadius: 14, padding: 16, marginBottom: 18, display: 'flex', flexDirection: 'column', gap: 6 }}>
+            <div style={{ fontSize: 12.5, fontWeight: 700, color: '#1D4ED8' }}>Evidence note · from Ask DentistIn</div>
+            <div style={{ fontSize: 14, fontWeight: 700, color: '#0F1923' }}>{n.q}</div>
+            <p style={{ margin: 0, fontSize: 14.5, color: '#334155', lineHeight: 1.55 }}>{n.a!.short}</p>
+            <Link href={`/ask/${n.id}`} style={{ fontSize: 13, fontWeight: 700, color: '#1D4ED8', textDecoration: 'none' }}>
+              {n.a!.sources.length} source{n.a!.sources.length === 1 ? '' : 's'} · read the full answer →
+            </Link>
+          </section>
+        ))}
 
         {/* Discussion sits right under the case itself (30 Nov 2026), so
             dentists see who answered before the treatment details below. */}
