@@ -1,7 +1,9 @@
 'use client'
 
-// Buttons under an Ask DentistIn answer: Attach to my case, Ask colleagues
-// (posts a Question to the community feed), Helpful, Report a mistake.
+// Buttons under an Ask DentistIn answer: Attach to my case, Helpful,
+// Report a mistake. "Ask colleagues" moved to its own panel on 1 Dec 2026
+// (src/components/national/AskColleagues.tsx): tag colleagues incl.
+// non-members, and the question still goes on the feed.
 
 import { useState } from 'react'
 import Link from 'next/link'
@@ -19,7 +21,6 @@ export default function AnswerActions(props: {
   const [busy, setBusy] = useState(false)
   const [helpful, setHelpful] = useState(props.helpful)
   const [note, setNote] = useState('')
-  const [asked, setAsked] = useState(false)
 
   async function call(url: string, body: unknown, ok: string): Promise<boolean> {
     if (busy) return false
@@ -33,20 +34,10 @@ export default function AnswerActions(props: {
     finally { setBusy(false) }
   }
 
-  const colleaguesBody = props.answered
-    ? `${props.question}\n\nAsk DentistIn's research summary: ${props.short}\n\nWhat do you do in your practice? ${props.link}`
-    : `${props.question}\n\nI couldn't find strong research on this. What do you do in your practice?`
-
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
         {props.isOwner && props.answered && <button type="button" style={pri} onClick={() => { setPanel(panel === 'attach' ? null : 'attach'); setMsg(null) }}>Attach to my case</button>}
-        {props.isOwner && (
-          <button type="button" style={props.answered ? btn : pri} disabled={busy || asked}
-            onClick={async () => { if (await call('/api/network-posts', { kind: 'question', body: colleaguesBody.slice(0, 2000) }, 'Posted to dentists across India. Replies show in your feed and alerts.')) setAsked(true) }}>
-            {asked ? 'Asked colleagues ✓' : 'Ask colleagues'}
-          </button>
-        )}
         {props.isOwner && !props.answered && <Link href="/cases/new" style={{ ...btn, display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }}>Post as a case</Link>}
         {props.isOwner && props.answered && (
           <button type="button" style={btn} disabled={busy || helpful}

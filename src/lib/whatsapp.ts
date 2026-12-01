@@ -58,6 +58,7 @@ export type WhatsAppTemplate =
   | 'network_your_week'
   | 'network_first_case_nudge'
   | 'case_new_photos_needed'
+  | 'colleague_opinion_request'
 
 /** Number of {{n}} values each template expects. */
 export const TEMPLATE_VALUE_COUNT: Record<WhatsAppTemplate, number> = {
@@ -75,6 +76,7 @@ export const TEMPLATE_VALUE_COUNT: Record<WhatsAppTemplate, number> = {
   network_your_week: 3,
   network_first_case_nudge: 2,
   case_new_photos_needed: 4,
+  colleague_opinion_request: 4,
 }
 
 export type WhatsAppResult =
@@ -253,6 +255,15 @@ export function sendWeekRecapWhatsApp(p: { dentistPhone: string; firstName: stri
 /** network_first_case_nudge: {{1}} first name, {{2}} link (day 1 / day 5 after claiming, no case yet). */
 export function sendFirstCaseNudgeWhatsApp(p: { dentistPhone: string; firstName: string; link: string }) {
   return sendWhatsAppTemplate(p.dentistPhone, 'network_first_case_nudge', [p.firstName, p.link])
+}
+
+/**
+ * colleague_opinion_request (1 Dec 2026): {{1}} colleague's first name,
+ * {{2}} who asks ("Dr. Asha Rao from Pune"), {{3}} case title or question,
+ * {{4}} private reply link (/opinion/<token>).
+ */
+export function sendOpinionRequestWhatsApp(p: { phone: string; firstName: string; asker: string; topic: string; link: string }) {
+  return sendWhatsAppTemplate(p.phone, 'colleague_opinion_request', [p.firstName, p.asker, p.topic, p.link])
 }
 
 /** case_followup_reminder: {{1}} first name, {{2}} months, {{3}} case title, {{4}} link. */

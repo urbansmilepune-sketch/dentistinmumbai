@@ -24,7 +24,7 @@ import { drName } from '@/lib/dentistName'
 import { casePath } from '@/lib/caseSlug'
 import { notifyNetwork } from '@/lib/push'
 
-export type AlertKind = 'follow' | 'case_like' | 'case_comment' | 'post_reply' | 'helpful'
+export type AlertKind = 'follow' | 'case_like' | 'case_comment' | 'post_reply' | 'helpful' | 'opinion_request'
 const ONCE_PER_PERSON: AlertKind[] = ['follow', 'case_like', 'helpful']
 export const REPLY_KINDS: AlertKind[] = ['case_comment', 'post_reply']
 
@@ -318,6 +318,13 @@ export async function loadAlerts(dentistId: string, limit = 80, db: SupabaseClie
         text = `${who} marked your reply helpful on ${title}`
         href = caseHref
         break
+      case 'opinion_request': {
+        // "Ask colleagues" (1 Dec 2026). /opinions lists the private reply links.
+        const p = first.post_id ? postMap.get(first.post_id) : null
+        text = c ? `${who} asked for your opinion on ${title}` : `${who} asked for your opinion${p ? ` on "${clip(p.body, 60)}"` : ''}`
+        href = '/opinions'
+        break
+      }
       case 'post_reply': {
         const p = first.post_id ? postMap.get(first.post_id) : null
         text = `${who} replied to your ${p?.kind === 'update' ? 'update' : 'question'}${p ? ` "${clip(p.body, 60)}"` : ''}`
@@ -341,14 +348,16 @@ export async function loadAlerts(dentistId: string, limit = 80, db: SupabaseClie
 export function summaryLine(rows: Array<{ kind: AlertKind; case_id: string | null }>, caseTitles: Map<string, string>): string {
   const n = (k: AlertKind[]) => rows.filter(r => k.includes(r.kind)).length
   const follows = n(['follow']), likes = n(['case_like']), replies = n(['case_comment', 'post_reply']), helpful = n(['helpful'])
+  const asks = n(['opinion_request'])
   const parts: string[] = []
+  if (asks) parts.push(`${asks} request${asks === 1 ? '' : 's'} for your opinion`)
   if (follows) parts.push(`${follows} new follower${follows === 1 ? '' : 's'}`)
   if (likes) parts.push(`${likes} like${likes === 1 ? '' : 's'}`)
   if (replies) parts.push(`${replies} repl${replies === 1 ? 'y' : 'ies'}`)
   if (helpful) parts.push(`${helpful} helpful mark${helpful === 1 ? '' : 's'}`)
   if (!parts.length) return ''
   let line = parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`
-  const caseIds = Array.from(new Set(rows.filter(r => r.kind !== 'follow' && r.kind !== 'post_reply').map(r => r.case_id).filter(Boolean))) as string[]
+  const caseIds = Array.from(new Set(rows.filter(r => r.kind !== 'follow' && r.kind !== 'post_reply' && r.kind !== 'opinion_request').map(r => r.case_id).filter(Boolean))) as string[]
   const onlyCase = caseIds.length === 1 && !rows.some(r => r.kind === 'post_reply') ? caseTitles.get(caseIds[0]) : null
   if (onlyCase) line += ` on "${clip(onlyCase, 60)}"`
   return line

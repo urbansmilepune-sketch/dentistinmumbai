@@ -24,6 +24,8 @@ import { recordCaseView } from '@/lib/weeklyActivity'
 import { expertHeadline } from '@/lib/expertProfile'
 import Avatar from '@/components/national/home/Avatar'
 import type { AskAnswer } from '@/lib/askDentistIn'
+import { loadAskedFor } from '@/lib/opinions'
+import AskColleagues from '@/components/national/AskColleagues'
 
 export const dynamic = 'force-dynamic'
 
@@ -303,6 +305,11 @@ export default async function CaseDetailPage({ params }: { params: Promise<{ id:
     afterResponse(() => recordCaseView(caseId, viewerId, authorId))
   }
 
+  // Ask colleagues for an opinion (1 Dec 2026): the author's panel. Null
+  // (hidden) until the opinions SQL runs.
+  const canAskColleagues = isAuthor && (data.row.status === 'approved' || inReview) && data.row.discussion_enabled !== false
+  const asked = canAskColleagues ? await loadAskedFor(viewer.id, { caseId: data.row.id }) : null
+
   const spec = getSpecialty(data.row.specialty)
   const before    = data.photos.filter(p => p.kind === 'before')
   const after     = data.photos.filter(p => p.kind === 'after')
@@ -470,6 +477,8 @@ export default async function CaseDetailPage({ params }: { params: Promise<{ id:
 
         {/* Discussion sits right under the case itself (30 Nov 2026), so
             dentists see who answered before the treatment details below. */}
+        {asked && <AskColleagues caseId={data.row.id} asked={asked} open={false} />}
+
         {(data.row.status === 'approved' || inReview) && (
           <Comments
             caseId={data.row.id}

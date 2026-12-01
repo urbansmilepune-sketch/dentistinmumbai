@@ -207,7 +207,16 @@ async function handleMessage(ctx: {
     const { data: rows } = await db.from('dentists').select('id, phone, whatsapp').or(`phone.ilike.${loose},whatsapp.ilike.${loose}`).limit(20)
     const d10 = (v: unknown) => String(v || '').replace(/\D/g, '').slice(-10)
     const ids = ((rows || []) as Array<Record<string, any>>).filter(d => d10(d.phone) === last10 || d10(d.whatsapp) === last10).map(d => d.id as string)
-    if (!ids.length) return done(`stop: no dentist with number ending ${last10}`)
+    // A plain STOP from anyone (members or not, e.g. a colleague asked for
+    // an opinion) also goes on the WhatsApp STOP list (1 Dec 2026), which
+    // "Ask colleagues" always checks before sending.
+    if (/^\s*stop\s*[.!]?\s*$/i.test(text)) {
+      await db.from('whatsapp_opt_outs').upsert({ phone10: last10, source: 'whatsapp_stop' }, { onConflict: 'phone10' }).then(() => {}, () => {})
+    }
+    if (!ids.length) {
+      const r = /^\s*stop\s*[.!]?\s*$/i.test(text) ? await reply('Done. You will not get messages from DentistIn India any more.') : 'no reply'
+      return done(`stop: no dentist with number ending ${last10}; added to STOP list; ${r}`)
+    }
     const { error } = await db.from('dentists').update({ event_alerts_off: true }).in('id', ids)
     if (error) return done(`stop FAILED: ${error.message}`)
     // A plain STOP also turns off the activity summary and Monday digest
