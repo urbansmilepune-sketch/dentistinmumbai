@@ -1,0 +1,63 @@
+# Builds the new React Native dentist app (native-app/) whenever it changes,
+# or on demand from the Actions tab (Actions > Native app > Run workflow).
+# Output: Artifacts > dentistin-native-apk, a test APK to install on a phone.
+#
+# Optional repository variables (Settings > Secrets and variables > Actions >
+# Variables):
+#  - EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID: shows "Continue with Google" (the web
+#    OAuth client id the website's Google login uses in Supabase).
+#  - EXPO_PUBLIC_API_URL: defaults to https://dentistinindia.in.
+# The test APK is signed with the standard debug key (SHA-1
+# 5E:8F:16:06:2E:A3:CD:2C:4A:0D:54:78:76:BA:A6:F3:8C:AB:F6:25). Play Store
+# signing comes in the launch phase.
+name: Native app
+
+on:
+  push:
+    paths:
+      - 'native-app/**'
+      - '.github/workflows/native-app.yml'
+  pull_request:
+    paths:
+      - 'native-app/**'
+      - '.github/workflows/native-app.yml'
+  workflow_dispatch:
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: native-app
+    env:
+      APP_VERSION_CODE: ${{ github.run_number }}
+      APP_VERSION_NAME: 2.0.${{ github.run_number }}
+      EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID: ${{ vars.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID }}
+      EXPO_PUBLIC_API_URL: ${{ vars.EXPO_PUBLIC_API_URL }}
+      CI: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: native-app/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - name: Generate the Android project
+        run: npx expo prebuild --platform android --no-install
+      - name: Build test APK
+        working-directory: native-app/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dentistin-native-apk
+          path: native-app/android/app/build/outputs/apk/release/app-release.apk
+          retention-days: 14
