@@ -6,9 +6,14 @@
 // In a normal browser it renders nothing and does nothing.
 
 import { useEffect } from 'react'
-import { appPlatform, isNativeApp, onApp, registerIfAllowed } from '@/lib/appBridge'
+import { APP_TOKEN_EVENT, appPlatform, isNativeApp, onApp, registerIfAllowed } from '@/lib/appBridge'
 
 const APP_HOSTS = /^https:\/\/([a-z0-9-]+\.)*(dentistinindia\.in|dentistin[a-z]+\.(in|com))(\/|$)/i
+
+// The alerts card on the dentist home listens for this to show a problem.
+function tokenStatus(ok: boolean, message: string) {
+  window.dispatchEvent(new CustomEvent(APP_TOKEN_EVENT, { detail: { ok, message } }))
+}
 
 export default function AppBridge() {
   useEffect(() => {
@@ -18,7 +23,12 @@ export default function AppBridge() {
       fetch('/api/app/push-token', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ token: t.value, platform: appPlatform() }),
-      }).catch(() => {})
+      })
+        .then(async r => tokenStatus(r.ok, r.ok ? '' : ((await r.json().catch(() => ({})))?.error || `Could not save this phone (${r.status}).`)))
+        .catch(() => tokenStatus(false, 'Could not save this phone. Check the internet and reopen the app.'))
+    })
+    const offError = onApp('PushNotifications', 'registrationError', (e: { error?: string }) => {
+      tokenStatus(false, `This phone could not register for alerts${e?.error ? `: ${e.error}` : ''}.`)
     })
     const offTap = onApp('PushNotifications', 'pushNotificationActionPerformed', (a: { notification?: { data?: { url?: string } } }) => {
       const url = a?.notification?.data?.url
@@ -28,7 +38,7 @@ export default function AppBridge() {
     })
     // Phones that already allowed alerts refresh their token on each start.
     registerIfAllowed()
-    return () => { offToken(); offTap() }
+    return () => { offToken(); offError(); offTap() }
   }, [])
   return null
 }
