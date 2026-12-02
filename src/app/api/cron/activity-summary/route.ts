@@ -25,6 +25,7 @@ import { adminDb } from '@/lib/national'
 import { cleanName } from '@/lib/dentistName'
 import { PUSH_ALERTS_URL, REPLY_KINDS, istWeekday, readPrefs, summaryLine, type AlertKind } from '@/lib/networkAlerts'
 import { notifyNetwork, pushConfigured } from '@/lib/push'
+import { fcmConfigured } from '@/lib/fcm'
 import { sendActivitySummaryWhatsApp, whatsAppEnabled } from '@/lib/whatsapp'
 import { waAlertsLink } from '@/lib/waLoginLink'
 
@@ -44,7 +45,7 @@ async function handler(request: NextRequest) {
   }
   const dry = request.nextUrl.searchParams.get('dry') === '1'
   const waLive = !dry && process.env.ACTIVITY_WHATSAPP_ENABLED === 'true' && whatsAppEnabled()
-  const pushLive = !dry && pushConfigured()
+  const pushLive = !dry && (pushConfigured() || fcmConfigured())
   const db = adminDb()
   const now = Date.now()
 

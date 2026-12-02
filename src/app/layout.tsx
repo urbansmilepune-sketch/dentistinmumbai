@@ -5,6 +5,7 @@ import { CITY_CONFIGS, getCityBySlug, NATIONAL_HOST, NATIONAL_ORIGIN, LIVE_CITY_
 import { COMING_SOON_CITIES } from '@/config/citiesNational'
 import './globals.css'
 import { Analytics } from '@vercel/analytics/next'
+import AppBridge from '@/components/AppBridge'
 // SupportButton was previously mounted here for every route and gated its
 // own visibility via usePathname. That conditional kept tripping over
 // hydration edge cases and the button intermittently disappeared on
@@ -135,6 +136,7 @@ export default function RootLayout({
         {/* Vercel Analytics: page views + referrers (which Google searches land
             where). Cookie-free; turn it on in Vercel > Project > Analytics. */}
         <Analytics />
+        <AppBridge />
       </body>
     </html>
   )

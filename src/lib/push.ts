@@ -15,6 +15,22 @@
 import webpush from 'web-push'
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { slotLabel } from '@/lib/clinicSlots'
+import { notifyApp } from '@/lib/fcm'
+import { NATIONAL_ORIGIN, CITY_CONFIGS } from '@/config/cities'
+
+// Store app alerts need full URLs: clinic alerts open the dentist's city
+// site, network alerts open dentistinindia.in.
+function absolute(url: string, origin: string): string {
+  return /^https?:\/\//.test(url) ? url : `${origin}${url.startsWith('/') ? '' : '/'}${url}`
+}
+
+async function clinicOrigin(dentistId: string): Promise<string> {
+  try {
+    const { data } = await pushAdmin().from('dentists').select('city').eq('id', dentistId).maybeSingle()
+    const cfg = (CITY_CONFIGS as Record<string, { domain: string }>)[(data?.city as string) || '']
+    return cfg ? `https://${cfg.domain}` : NATIONAL_ORIGIN
+  } catch { return NATIONAL_ORIGIN }
+}
 
 export type PushKind = 'booking' | 'change' | 'review'
 export const PUSH_KINDS: PushKind[] = ['booking', 'change', 'review']
@@ -124,6 +140,19 @@ export async function notifyClinic(
   dentistId: string | null | undefined,
   kind: PushKind,
   msg: PushMessage,
+  opts: { staffToo?: boolean } = {},
+): Promise<void> {
+  // Store app (owner's phones) and web push run side by side.
+  const app = dentistId
+    ? clinicOrigin(dentistId).then(origin => notifyApp(dentistId, { ...msg, url: absolute(msg.url, origin) }))
+    : Promise.resolve(false)
+  await Promise.allSettled([app, notifyClinicWeb(dentistId, kind, msg, opts)])
+}
+
+async function notifyClinicWeb(
+  dentistId: string | null | undefined,
+  kind: PushKind,
+  msg: PushMessage,
   { staffToo = true }: { staffToo?: boolean } = {},
 ): Promise<void> {
   try {
@@ -169,6 +198,14 @@ export async function notifyClinic(
  * Returns true if at least one phone accepted it.
  */
 export async function notifyNetwork(dentistId: string, msg: PushMessage): Promise<boolean> {
+  const [app, web] = await Promise.all([
+    notifyApp(dentistId, { ...msg, url: absolute(msg.url, NATIONAL_ORIGIN) }),
+    notifyNetworkWeb(dentistId, msg),
+  ])
+  return app || web
+}
+
+async function notifyNetworkWeb(dentistId: string, msg: PushMessage): Promise<boolean> {
   try {
     if (!dentistId || !configure()) return false
     const db = pushAdmin()
