@@ -73,6 +73,7 @@ export type WhatsAppTemplate =
   | 'consultant_visit_reminder'
   | 'consultant_invite'
   | 'colleague_opinion_request'
+  | 'dentist_login_code'
 
 /** Number of {{n}} values each template expects. */
 export const TEMPLATE_VALUE_COUNT: Record<WhatsAppTemplate, number> = {
@@ -95,6 +96,7 @@ export const TEMPLATE_VALUE_COUNT: Record<WhatsAppTemplate, number> = {
   consultant_visit_reminder: 4,
   consultant_invite: 4,
   colleague_opinion_request: 4,
+  dentist_login_code: 1,
 }
 
 export type WhatsAppResult =
@@ -149,7 +151,7 @@ export async function sendWhatsAppTemplate(
   phone: string | null | undefined,
   template: WhatsAppTemplate,
   values: string[],
-  opts: { force?: boolean } = {},
+  opts: { force?: boolean; copyCode?: string } = {},
 ): Promise<WhatsAppResult> {
   if (!opts.force && !whatsAppEnabled()) {
     return { success: false, error: 'WHATSAPP_ENABLED is not "true"' }
@@ -163,10 +165,13 @@ export async function sendWhatsAppTemplate(
   if (!to) return { success: false, error: `invalid phone: ${phone ?? '(empty)'}` }
 
   const expected = TEMPLATE_VALUE_COUNT[template]
-  const components: Record<string, { type: 'text'; value: string }> = {}
+  const components: Record<string, { type: 'text'; value: string; subtype?: 'url' }> = {}
   for (let i = 0; i < expected; i++) {
     components[`body_${i + 1}`] = { type: 'text', value: cleanValue(values[i] ?? '') }
   }
+  // Authentication templates: Meta requires the code again for the
+  // "Copy code" button (MSG91 sends it as a url-subtype button value).
+  if (opts.copyCode) components.button_1 = { subtype: 'url', type: 'text', value: opts.copyCode }
 
   const body = {
     integrated_number: process.env.MSG91_WHATSAPP_NUMBER || DEFAULT_NUMBER,
@@ -282,6 +287,15 @@ export function sendFirstCaseNudgeWhatsApp(p: { dentistPhone: string; firstName:
  */
 export function sendOpinionRequestWhatsApp(p: { phone: string; firstName: string; asker: string; topic: string; link: string }) {
   return sendWhatsAppTemplate(p.phone, 'colleague_opinion_request', [p.firstName, p.asker, p.topic, p.link])
+}
+
+/**
+ * dentist_login_code (2 Dec 2026): Meta "Authentication" template with a
+ * Copy code button. {{1}} = the 6-digit code. Sent even when WHATSAPP_ENABLED
+ * is off, because WhatsApp login has its own switch.
+ */
+export function sendLoginCodeWhatsApp(p: { phone: string; code: string }) {
+  return sendWhatsAppTemplate(p.phone, 'dentist_login_code', [p.code], { force: true, copyCode: p.code })
 }
 
 /** case_followup_reminder: {{1}} first name, {{2}} months, {{3}} case title, {{4}} link. */

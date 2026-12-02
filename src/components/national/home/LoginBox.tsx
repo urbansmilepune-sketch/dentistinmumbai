@@ -2,7 +2,10 @@
 
 // Dentist login box on the dentistinindia.in home page (signed out).
 // Same sign-in routes as /for-dentists/login: a one-time email code (default),
-// password, or Google. After signing in the page reloads as the dentist home.
+// password, or Google. With NEXT_PUBLIC_WHATSAPP_LOGIN_ENABLED=true also a
+// WhatsApp code to the mobile number on the dentist's profile (2 Dec 2026),
+// the easiest way in from the store app, where Google sign-in can't run.
+// After signing in the page reloads as the dentist home.
 
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
@@ -19,13 +22,17 @@ const btn: React.CSSProperties = {
   width: '100%', minHeight: 48, borderRadius: 12, border: 'none', background: BLUE, color: '#fff',
   fontWeight: 700, fontSize: 15, cursor: 'pointer', fontFamily: 'var(--font-body)',
 }
+const WA_LOGIN = process.env.NEXT_PUBLIC_WHATSAPP_LOGIN_ENABLED === 'true'
+const WA_GREEN = '#128C4A'
 const linkBtn: React.CSSProperties = {
   background: 'none', border: 'none', padding: 0, color: BLUE, fontWeight: 700, fontSize: 13,
   cursor: 'pointer', fontFamily: 'var(--font-body)',
 }
 
 export default function LoginBox() {
-  const [mode, setMode] = useState<'otp' | 'password'>('otp')
+  const [mode, setMode] = useState<'otp' | 'password' | 'wa'>('otp')
+  const [phone, setPhone] = useState('')
+  const [sentTo, setSentTo] = useState<{ via: 'whatsapp' | 'sms'; phone: string } | null>(null)
   const [step, setStep] = useState<'email' | 'code'>('email')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -67,11 +74,27 @@ export default function LoginBox() {
     } catch { setError('Network error. Please try again.') } finally { setBusy(false) }
   }
 
+  async function sendWaCode(e?: React.FormEvent, via?: 'sms') {
+    e?.preventDefault()
+    const digits10 = phone.replace(/\D/g, '').slice(-10)
+    if (digits10.length !== 10) { setError('Enter your 10-digit mobile number.'); return }
+    setError(''); setBusy(true)
+    try {
+      const { ok, data } = await post('/api/auth/whatsapp-otp/send', { phone: digits10, via })
+      if (!ok) { setError(data?.error || 'Could not send the code. Please try again.'); return }
+      setSentTo({ via: data?.via === 'sms' ? 'sms' : 'whatsapp', phone: data?.phone || digits10 })
+      setStep('code'); setDigits(['', '', '', '', '', '']); setResendIn(30)
+      setTimeout(() => boxes.current[0]?.focus(), 50)
+    } catch { setError('Network error. Please try again.') } finally { setBusy(false) }
+  }
+
   async function verify() {
     if (code.length !== 6) { setError('Enter the full 6-digit code.'); return }
     setError(''); setBusy(true)
     try {
-      const { ok, data } = await post('/api/auth/email-otp/verify', { email: email.trim(), otp: code })
+      const { ok, data } = mode === 'wa'
+        ? await post('/api/auth/whatsapp-otp/verify', { phone: phone.replace(/\D/g, '').slice(-10), otp: code })
+        : await post('/api/auth/email-otp/verify', { email: email.trim(), otp: code })
       if (!ok || !data?.success) {
         setError(data?.error || 'That code did not work. Please try again.')
         setDigits(['', '', '', '', '', '']); setBusy(false)
@@ -125,6 +148,25 @@ export default function LoginBox() {
         <div role="alert" style={{ padding: '10px 12px', background: '#FEE2E2', border: '1px solid #FECACA', borderRadius: 10, fontSize: 13, color: '#991B1B' }}>{error}</div>
       )}
 
+      {WA_LOGIN && mode !== 'wa' && step === 'email' && (
+        <button type="button" onClick={() => { setMode('wa'); setError('') }} disabled={busy}
+          style={{ ...btn, background: WA_GREEN, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 }}>
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="#fff"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2l-.4-.2Z"/></svg>
+          Continue with WhatsApp
+        </button>
+      )}
+
+      {mode === 'wa' && step === 'email' && (
+        <form onSubmit={sendWaCode} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <label htmlFor="nh-phone" style={{ fontSize: 13, fontWeight: 700, color: '#334155' }}>Mobile number on your DentistIn profile</label>
+          <div style={{ display: 'flex', gap: 8, marginTop: -8 }}>
+            <span style={{ ...input, width: 'auto', display: 'flex', alignItems: 'center', color: '#475569', background: '#F8FAFC' }}>+91</span>
+            <input id="nh-phone" type="tel" inputMode="numeric" autoComplete="tel-national" value={phone} onChange={e => setPhone(e.target.value)} placeholder="98765 43210" style={input} />
+          </div>
+          <button type="submit" disabled={busy} style={{ ...btn, background: WA_GREEN, opacity: busy ? 0.7 : 1 }}>{busy ? 'Sending code…' : 'Send code on WhatsApp'}</button>
+        </form>
+      )}
+
       {mode === 'otp' && step === 'email' && (
         <form onSubmit={sendCode} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
           <label htmlFor="nh-email" style={{ fontSize: 13, fontWeight: 700, color: '#334155' }}>Email</label>
@@ -133,9 +175,13 @@ export default function LoginBox() {
         </form>
       )}
 
-      {mode === 'otp' && step === 'code' && (
+      {(mode === 'otp' || mode === 'wa') && step === 'code' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-          <p style={{ margin: 0, fontSize: 14, color: '#334155' }}>We sent a 6-digit code to <strong>{email}</strong></p>
+          <p style={{ margin: 0, fontSize: 14, color: '#334155' }}>
+            {mode === 'wa' && sentTo
+              ? <>We sent a 6-digit code {sentTo.via === 'sms' ? 'by SMS' : 'on WhatsApp'} to <strong>{sentTo.phone}</strong></>
+              : <>We sent a 6-digit code to <strong>{email}</strong></>}
+          </p>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6, minmax(0, 1fr))', gap: 8 }}>
             {digits.map((d, i) => (
               <input
@@ -153,10 +199,13 @@ export default function LoginBox() {
           </div>
           <button type="button" onClick={verify} disabled={busy} style={{ ...btn, opacity: busy ? 0.7 : 1 }}>{busy ? 'Signing in…' : 'Sign in'}</button>
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
-            <button type="button" style={linkBtn} onClick={() => { setStep('email'); setError('') }}>Use a different email</button>
-            <button type="button" style={{ ...linkBtn, color: resendIn > 0 ? '#94A3B8' : BLUE }} disabled={resendIn > 0 || busy} onClick={() => sendCode()}>
+            <button type="button" style={linkBtn} onClick={() => { setStep('email'); setError('') }}>{mode === 'wa' ? 'Use a different number' : 'Use a different email'}</button>
+            <button type="button" style={{ ...linkBtn, color: resendIn > 0 ? '#94A3B8' : BLUE }} disabled={resendIn > 0 || busy} onClick={() => (mode === 'wa' ? sendWaCode() : sendCode())}>
               {resendIn > 0 ? `Resend in ${resendIn}s` : 'Resend code'}
             </button>
+            {mode === 'wa' && sentTo?.via === 'whatsapp' && resendIn <= 0 && (
+              <button type="button" style={linkBtn} disabled={busy} onClick={() => sendWaCode(undefined, 'sms')}>Send by SMS instead</button>
+            )}
           </div>
         </div>
       )}
@@ -175,7 +224,7 @@ export default function LoginBox() {
       {step === 'email' && (
         <div style={{ textAlign: 'center' }}>
           <button type="button" style={linkBtn} onClick={() => { setMode(mode === 'otp' ? 'password' : 'otp'); setError('') }}>
-            {mode === 'otp' ? 'Sign in with password instead' : 'Get a login code instead'}
+            {mode === 'otp' ? 'Sign in with password instead' : 'Get an email login code instead'}
           </button>
         </div>
       )}
