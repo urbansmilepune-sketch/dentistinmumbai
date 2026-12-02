@@ -31,6 +31,9 @@ export function appHasPush(): boolean {
   return isNativeApp() && typeof navigator !== 'undefined' && /DentistInApp\/[^ ]*.*push/.test(navigator.userAgent)
 }
 
+/** Window event AppBridge fires after trying to save this phone's alert token. */
+export const APP_TOKEN_EVENT = 'din-app-token'
+
 export type AlertPermission = 'granted' | 'denied' | 'prompt' | 'unavailable'
 
 export async function alertPermission(): Promise<AlertPermission> {

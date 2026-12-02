@@ -62,7 +62,10 @@ function db(): SupabaseClient {
 }
 
 /** Sends to one app token. 'gone' = phone uninstalled the app or turned alerts off (row removed). */
-async function sendOne(client: SupabaseClient, a: ServiceAccount, row: { id: string; token: string }, msg: AppMessage): Promise<'sent' | 'gone' | 'failed'> {
+type SendResult = 'sent' | 'gone' | 'failed'
+let lastError = ''
+
+async function sendOne(client: SupabaseClient, a: ServiceAccount, row: { id: string; token: string }, msg: AppMessage): Promise<SendResult> {
   try {
     const res = await fetch(`https://fcm.googleapis.com/v1/projects/${a.project_id}/messages:send`, {
       method: 'POST',
@@ -85,9 +88,11 @@ async function sendOne(client: SupabaseClient, a: ServiceAccount, row: { id: str
       await client.from(APP_TOKEN_TABLE).delete().eq('id', row.id)
       return 'gone'
     }
-    console.error('[fcm] send failed', { status: res.status, code })
+    lastError = `Firebase said ${res.status} ${code || ''}`.trim()
+    console.error('[fcm] send failed', { status: res.status, code, message: err?.error?.message })
     return 'failed'
   } catch (e) {
+    lastError = `Could not reach Firebase: ${(e as Error)?.message}`
     console.error('[fcm] send threw', (e as Error)?.message)
     return 'failed'
   }
@@ -104,11 +109,54 @@ export async function notifyApp(dentistId: string | null | undefined, msg: AppMe
     if (!dentistId || !a) return false
     const client = db()
     const { data, error } = await client.from(APP_TOKEN_TABLE).select('id, token').eq('dentist_id', dentistId).limit(10)
-    if (error || !data?.length) return false
+    if (error) {
+      console.error('[fcm] token lookup failed', { code: error.code, message: error.message })
+      return false
+    }
+    if (!data?.length) return false
     const results = await Promise.allSettled((data as Array<{ id: string; token: string }>).map(r => sendOne(client, a, r, msg)))
     return results.some(r => r.status === 'fulfilled' && r.value === 'sent')
   } catch (e) {
     console.error('[fcm] notifyApp threw', (e as Error)?.message)
     return false
+  }
+}
+
+export type AppTestResult =
+  | { status: 'sent'; phones: number }
+  | { status: 'not_configured' | 'no_table' | 'no_phone' | 'failed'; message: string }
+
+/**
+ * "Send a test alert" in the app: sends to every phone of this dentist and
+ * says in plain words what went wrong, so a missing alert can be fixed
+ * without reading server logs.
+ */
+export async function testApp(dentistId: string): Promise<AppTestResult> {
+  const a = serviceAccount()
+  if (!a) return { status: 'not_configured', message: 'Alerts are not set up on the server yet (FCM_SERVICE_ACCOUNT missing or not valid in Vercel).' }
+  const client = db()
+  const { data, error } = await client.from(APP_TOKEN_TABLE).select('id, token').eq('dentist_id', dentistId).limit(10)
+  if (error) {
+    console.error('[fcm] test lookup failed', { code: error.code, message: error.message })
+    return { status: 'no_table', message: 'The app alerts table is missing. Run dentist-app/2-run-in-supabase.sql in Supabase.' }
+  }
+  if (!data?.length) return { status: 'no_phone', message: 'This phone is not saved for alerts yet. Close and reopen the app, then try again.' }
+  try {
+    await accessToken(a)
+  } catch (e) {
+    console.error('[fcm] test token exchange failed', (e as Error)?.message)
+    return { status: 'failed', message: `Google refused the Firebase key (${(e as Error)?.message}). Make a new private key in Firebase and paste it into FCM_SERVICE_ACCOUNT.` }
+  }
+  lastError = ''
+  const msg: AppMessage = { title: 'Alerts are working', body: 'You will get a ping like this for new bookings and replies.', url: 'https://dentistinindia.in/', tag: 'din-test' }
+  const results = await Promise.allSettled((data as Array<{ id: string; token: string }>).map(r => sendOne(client, a, r, msg)))
+  const sent = results.filter(r => r.status === 'fulfilled' && r.value === 'sent').length
+  if (sent) return { status: 'sent', phones: sent }
+  const gone = results.some(r => r.status === 'fulfilled' && r.value === 'gone')
+  return {
+    status: 'failed',
+    message: gone
+      ? 'Firebase did not recognise this phone. The app and the server key may be from different Firebase projects. Close and reopen the app, then try again.'
+      : lastError || 'Firebase did not accept the alert.',
   }
 }
