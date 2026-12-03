@@ -24,12 +24,13 @@ function absolute(url: string, origin: string): string {
   return /^https?:\/\//.test(url) ? url : `${origin}${url.startsWith('/') ? '' : '/'}${url}`
 }
 
-async function clinicOrigin(dentistId: string): Promise<string> {
+async function clinicOrigin(dentistId: string): Promise<{ origin: string; prefs: Record<string, unknown> }> {
   try {
-    const { data } = await pushAdmin().from('dentists').select('city').eq('id', dentistId).maybeSingle()
+    const { data } = await pushAdmin().from('dentists').select('city, network_alert_prefs').eq('id', dentistId).maybeSingle()
     const cfg = (CITY_CONFIGS as Record<string, { domain: string }>)[(data?.city as string) || '']
-    return cfg ? `https://${cfg.domain}` : NATIONAL_ORIGIN
-  } catch { return NATIONAL_ORIGIN }
+    const prefs = (data?.network_alert_prefs && typeof data.network_alert_prefs === 'object' ? data.network_alert_prefs : {}) as Record<string, unknown>
+    return { origin: cfg ? `https://${cfg.domain}` : NATIONAL_ORIGIN, prefs }
+  } catch { return { origin: NATIONAL_ORIGIN, prefs: {} } }
 }
 
 export type PushKind = 'booking' | 'change' | 'review'
@@ -144,7 +145,9 @@ export async function notifyClinic(
 ): Promise<void> {
   // Store app (owner's phones) and web push run side by side.
   const app = dentistId
-    ? clinicOrigin(dentistId).then(origin => notifyApp(dentistId, { ...msg, url: absolute(msg.url, origin) }))
+    ? clinicOrigin(dentistId).then(({ origin, prefs }) =>
+        // The dentist's switches in the app's Alert settings (on unless turned off).
+        prefs[`app_${kind}`] === false ? false : notifyApp(dentistId, { ...msg, url: absolute(msg.url, origin) }))
     : Promise.resolve(false)
   await Promise.allSettled([app, notifyClinicWeb(dentistId, kind, msg, opts)])
 }

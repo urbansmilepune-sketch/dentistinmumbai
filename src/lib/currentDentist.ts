@@ -40,11 +40,15 @@ export async function resolveCurrentDentist<T extends { id: string } = { id: str
   const { data: { user } } = await supabase.auth.getUser()
   if (!user?.email) return null
 
-  const { data: ownDentist } = await supabase
+  // Branch profiles can share one email: use the oldest (main) profile, the
+  // same as the app, instead of failing when more than one row matches.
+  const { data: ownRows } = await supabase
     .from('dentists')
     .select(selectFields)
     .eq('email', user.email)
-    .maybeSingle()
+    .order('created_at', { ascending: true })
+    .limit(1)
+  const ownDentist = ownRows?.[0]
   if (ownDentist) {
     return { ...(ownDentist as unknown as T), __staffRole: null }
   }

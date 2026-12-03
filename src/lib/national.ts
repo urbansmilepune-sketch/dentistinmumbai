@@ -47,11 +47,14 @@ export async function getViewerDentist(): Promise<ViewerDentist | null> {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user?.email) return null
-  const { data } = await supabase
+  const { data: rows } = await supabase
     .from('dentists')
     .select('id, name, slug, email, city, is_active, is_verified')
     .eq('email', user.email)
-    .single()
+    // Branch profiles can share one email: the oldest is the main profile.
+    .order('created_at', { ascending: true })
+    .limit(1)
+  const data = rows?.[0]
   if (!data) return null
   // Admin Command centre: one 'india_visit' per dentist per day.
   logIndiaVisit(data.id)

@@ -754,7 +754,9 @@ export default function PatientDetailPage() {
     const meds = (rx.medicines || []).map((m: any) => [m.name, m.dosage, m.duration].filter(Boolean).join(' ')).filter(Boolean)
     const phone = String(patient.phone || '').replace(/\D/g, '').slice(-10)
     const clinic = dentistMeta?.clinic_name || dentistMeta?.name || 'your clinic'
-    const link = typeof window !== 'undefined' ? `${window.location.origin}/api/prescriptions/pdf?id=${rx.id}` : `/api/prescriptions/pdf?id=${rx.id}`
+    // Medicines written out: the prescription page needs the dentist's
+    // sign-in, so a link to it would not open for the patient.
+    const rxText = [`Your prescription from ${clinic}:`, ...(rx.medicines || []).map((m: any) => `• ${[m.name, m.dosage, m.frequency, m.duration ? `for ${m.duration}` : '', m.instructions ? `(${m.instructions})` : ''].filter(Boolean).join(' ')}`), rx.instructions || ''].filter(Boolean).join('\n')
     return (
       <div key={rx.id} style={{ background: '#fff', border: '1px solid #E9D5FF', borderRadius: 10, padding: '8px 10px', fontSize: 13 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
@@ -762,7 +764,7 @@ export default function PatientDetailPage() {
           <b style={{ color: '#5B21B6' }}>{rx.template_used || 'Prescription'}</b>
           <span style={{ marginLeft: 'auto', display: 'flex', gap: 10 }}>
             <a href={`/api/prescriptions/pdf?id=${rx.id}`} target="_blank" rel="noopener noreferrer" style={{ ...linkBtn, fontSize: 12 }}>PDF</a>
-            {phone.length === 10 && <a href={`https://wa.me/91${phone}?text=${encodeURIComponent(`Your prescription from ${clinic}: ${link}`)}`} target="_blank" rel="noopener noreferrer" style={{ ...linkBtn, fontSize: 12, color: '#128C7E' }}>Send</a>}
+            {phone.length === 10 && <a href={`https://wa.me/91${phone}?text=${encodeURIComponent(rxText)}`} target="_blank" rel="noopener noreferrer" style={{ ...linkBtn, fontSize: 12, color: '#128C7E' }}>Send</a>}
           </span>
         </div>
         {meds.length > 0 && <div style={{ color: 'var(--text)', marginTop: 4 }}>{meds.join(', ')}</div>}

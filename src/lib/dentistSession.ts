@@ -23,7 +23,10 @@ export async function getDentistOwner(): Promise<DentistOwner | null> {
     .from('dentists')
     .select('id, email, slug, name, clinic_name, city')
     .eq('email', user.email)
-    .maybeSingle()
+    // Branch profiles can share one email: use the oldest (main) profile, the
+    // same as the app, instead of failing when more than one row matches.
+    .order('created_at', { ascending: true })
+    .limit(1)
 
-  return (data as DentistOwner) ?? null
+  return (data?.[0] as DentistOwner) ?? null
 }
