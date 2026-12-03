@@ -54,7 +54,7 @@ export default async function SetupPage() {
         )}
         {p && consultantsEnabled() && (
           <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', fontSize: 14 }}>
-            <Link href={`/consultants/${viewer.slug}`} style={{ color: '#1D4ED8', fontWeight: 700 }}>See How GPs See You ›</Link>
+            <Link href={`/consultants/${viewer.slug}`} style={{ color: '#1D4ED8', fontWeight: 700 }}>How GPs See You ›</Link>
             <Link href="/consultants/requests" style={{ color: '#1D4ED8', fontWeight: 700 }}>My Requests ›</Link>
           </div>
         )}

@@ -721,7 +721,7 @@ export default function PatientDetailPage() {
         )}
         <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
           <Link href={`/for-dentists/dashboard/visit/${patientId}`} style={{ flex: 1, textAlign: 'center', padding: 9, borderRadius: 10, fontWeight: 700, fontSize: 13, background: TEAL, color: NAVY, textDecoration: 'none' }}>Next Sitting</Link>
-          <Link href={`/for-dentists/dashboard/patients/${patientId}/treatment-plan`} style={{ flex: 1, textAlign: 'center', padding: 9, borderRadius: 10, fontWeight: 700, fontSize: 13, border: '1px solid #334155', color: '#fff', textDecoration: 'none' }}>View Plan</Link>
+          <Link href={`/for-dentists/dashboard/patients/${patientId}/treatment-plan`} style={{ flex: 1, textAlign: 'center', padding: 9, borderRadius: 10, fontWeight: 700, fontSize: 13, border: '1px solid #334155', color: '#fff', textDecoration: 'none' }}>Treatment Plan</Link>
         </div>
       </div>
     )
@@ -1330,7 +1330,7 @@ export default function PatientDetailPage() {
                     {r.id === 'consent' && (
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
                         <p style={{ fontSize: 13, color: 'var(--muted)', margin: 0 }}>Implant, extraction, RCT and whitening forms. The patient signs on screen.</p>
-                        <Link href={`/for-dentists/dashboard/patients/${patientId}/consent`} style={{ padding: '8px 14px', background: TEAL, color: '#fff', borderRadius: 8, fontWeight: 700, fontSize: 13, textDecoration: 'none' }}>Open Consent Forms</Link>
+                        <Link href={`/for-dentists/dashboard/patients/${patientId}/consent`} style={{ padding: '8px 14px', background: TEAL, color: '#fff', borderRadius: 8, fontWeight: 700, fontSize: 13, textDecoration: 'none' }}>Consent Forms</Link>
                       </div>
                     )}
                     {r.id === 'emr' && (
@@ -1349,7 +1349,7 @@ export default function PatientDetailPage() {
             </p>
             <Link href="/for-dentists/dashboard/lab-work"
               style={{ padding: '8px 14px', background: 'var(--blue)', color: '#fff', borderRadius: 8, fontWeight: 700, fontSize: 13, textDecoration: 'none' }}>
-              Open Lab Work Tracker →
+              Lab Work Tracker →
             </Link>
           </div>
           {labWork.length > 0 && (

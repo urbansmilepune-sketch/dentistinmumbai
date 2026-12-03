@@ -357,7 +357,7 @@ export default function ImageVault({ patientId, dentistId }: Props) {
                   {viewer && (
                     <a href={viewer} target="_blank" rel="noopener noreferrer"
                       style={{ fontSize: 11, color: 'var(--blue)', fontWeight: 600, textDecoration: 'none' }}>
-                      🧊 Open CBCT Viewer →
+                      🧊 CBCT Viewer →
                     </a>
                   )}
                   <div style={{ display: 'flex', gap: 6, marginTop: 6, flexWrap: 'wrap' }}>

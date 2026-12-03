@@ -179,7 +179,7 @@ export default async function AuthorPage() {
               <p style={{ fontSize: 13, color: 'var(--muted)', margin: '4px 0 0' }}>See the clinic listing on DentistIn Pune.</p>
             </div>
             <a href={clinicUrl} style={{ display: 'inline-block', padding: '11px 20px', background: TEAL, color: '#fff', borderRadius: 10, fontSize: 14, fontWeight: 700, textDecoration: 'none', whiteSpace: 'nowrap' }}>
-              View Clinic Profile →
+              Clinic Profile →
             </a>
           </div>
 

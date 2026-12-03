@@ -251,7 +251,7 @@ export default function DentistCard({ dentist: d, view }: DentistCardProps) {
             <span aria-hidden="true">📅</span> Book
           </Link>
         </div>
-        <Link href={`/dentist/${d.slug}`} className="dentist-cta-profile-link">View Full Profile →</Link>
+        <Link href={`/dentist/${d.slug}`} className="dentist-cta-profile-link">Full Profile →</Link>
       </div>
       <style>{`
         .dentist-cta-row {

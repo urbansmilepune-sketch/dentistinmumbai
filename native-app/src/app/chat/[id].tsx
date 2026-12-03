@@ -133,7 +133,7 @@ export default function Chat() {
     showActions({
       title: thread.other.name,
       options: [
-        { text: 'View Profile', onPress: () => openLink(webUrl(`/professional/${thread.other.slug}`)) },
+        { text: 'Profile', onPress: () => openLink(webUrl(`/professional/${thread.other.slug}`)) },
         ...(convId ? [{ text: thread.muted ? 'Turn alerts on for this chat' : 'Mute this chat', onPress: () => act(thread.muted ? 'unmute' : 'mute') }] : []),
         ...(convId ? [{ text: `Report ${thread.other.name}`, destructive: true, onPress: report }] : []),
         { text: `Block ${thread.other.name}`, destructive: true, onPress: block },

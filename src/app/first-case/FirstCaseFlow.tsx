@@ -276,7 +276,7 @@ export default function FirstCaseFlow({ first, cityName, inviteLink, whatsappAle
             <a href={share} target="_blank" rel="noopener" style={{ ...btn, background: '#25D366' }}>Send to a Colleague on WhatsApp</a>
           </section>
         )}
-        <Link href={`/cases/${posted.id}`} style={ghost}>See My Case</Link>
+        <Link href={`/cases/${posted.id}`} style={ghost}>My Case</Link>
         <Link href="/" style={{ textAlign: 'center', fontSize: 14, fontWeight: 700, color: '#1D4ED8', textDecoration: 'none', padding: 8 }}>Back to Home</Link>
       </div>
     )

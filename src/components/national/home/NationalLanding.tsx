@@ -96,8 +96,8 @@ export default function NationalLanding() {
           <div className="nh-strip">
             {[
               { t: 'Post a Case, Get Answers', b: 'X-rays, photos and one question. Dentists across India reply, and the best answers are marked helpful.', href: '/cases', cta: 'Browse Cases' },
-              { t: 'Build Your Name', b: 'Your cases and follow-ups become a public profile patients find when they search your name.', href: '/experts', cta: 'See Expert Profiles' },
-              { t: 'Events and Courses', b: 'Exhibitions, seminars, study clubs and hands-on courses across India in one calendar.', href: '/events', cta: 'See Events' },
+              { t: 'Build Your Name', b: 'Your cases and follow-ups become a public profile patients find when they search your name.', href: '/experts', cta: 'Expert Profiles' },
+              { t: 'Events and Courses', b: 'Exhibitions, seminars, study clubs and hands-on courses across India in one calendar.', href: '/events', cta: 'Events' },
             ].map(x => (
               <div key={x.t} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                 <h2 style={{ fontFamily: 'var(--font-heading)', fontSize: 15, fontWeight: 800, margin: 0, color: '#0F1923' }}>{x.t}</h2>

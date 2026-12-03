@@ -588,7 +588,7 @@ function BillingPageInner() {
                           the Patients tab. */}
                       {inv.patient_id ? (
                         <Link href={`/for-dentists/dashboard/patients/${inv.patient_id}`}
-                          title="Open the Patient's Full File"
+                          title="Patient's Full File"
                           style={{ fontWeight: 600, color: 'var(--blue)', textDecoration: 'none' }}>
                           👤 {inv.patients?.name}
                         </Link>

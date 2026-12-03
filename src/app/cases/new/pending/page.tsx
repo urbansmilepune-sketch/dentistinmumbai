@@ -28,7 +28,7 @@ export default function CasePendingPage() {
               Post Another →
             </Link>
             <Link href="/professional/me" style={{ padding: '11px 18px', minHeight: 44, background: '#fff', color: '#0F1923', border: '1px solid #E2E8F0', borderRadius: 8, fontSize: 13, fontWeight: 700, textDecoration: 'none' }}>
-              View My Profile
+              My Profile
             </Link>
           </div>
         </div>

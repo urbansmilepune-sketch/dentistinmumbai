@@ -74,7 +74,7 @@ export default async function ListingStatusPage({ params }: { params: Promise<{ 
         {featured && !paid && e.payment_status === 'pending' && e.payment_link_url && !rejected && (
           <a href={e.payment_link_url} style={{ ...ui.btn, width: '100%', marginBottom: 10 }}>Pay {rupees(e.amount_rupees || 0)} now</a>
         )}
-        {live && <Link href={`/events?e=${e.id}#ev-${e.id}`} style={{ ...ui.btnGhost, width: '100%' }}>See It on the Events Page</Link>}
+        {live && <Link href={`/events?e=${e.id}#ev-${e.id}`} style={{ ...ui.btnGhost, width: '100%' }}>Events Page</Link>}
         {!live && <Link href="/events" style={{ ...ui.btnGhost, width: '100%' }}>Back to Events</Link>}
       </main>
     </NationalShell>

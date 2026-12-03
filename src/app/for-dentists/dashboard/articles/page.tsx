@@ -108,7 +108,7 @@ export default function ArticlesListPage() {
                 {a.status === 'published' && liveUrl && (
                   <div style={{ marginTop: 12 }}>
                     <a href={liveUrl} target="_blank" rel="noopener noreferrer" style={{ fontSize: 13, color: 'var(--blue)', fontWeight: 600, textDecoration: 'none' }}>
-                      View Live Article →
+                      Live Article →
                     </a>
                   </div>
                 )}

@@ -1017,7 +1017,7 @@ function CasesModerationTab({ initialPending, initialLive, initialSentBack, init
               )}
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-              <a href={`https://dentistinindia.in/cases/${r.case_id}`} target="_blank" rel="noopener noreferrer" style={{ padding: '7px 12px', minHeight: 32, background: '#fff', border: '1px solid #E2E8F0', borderRadius: 8, fontSize: 12, fontWeight: 600, color: '#475569', textDecoration: 'none', textAlign: 'center' }}>View Case</a>
+              <a href={`https://dentistinindia.in/cases/${r.case_id}`} target="_blank" rel="noopener noreferrer" style={{ padding: '7px 12px', minHeight: 32, background: '#fff', border: '1px solid #E2E8F0', borderRadius: 8, fontSize: 12, fontWeight: 600, color: '#475569', textDecoration: 'none', textAlign: 'center' }}>Case</a>
               {r.kind === 'comment' && (
                 <button onClick={() => resolveReport(r.id, 'remove')} disabled={busy === r.id} style={{ padding: '7px 12px', minHeight: 32, background: '#FEE2E2', color: '#991B1B', border: '1px solid #FECACA', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: busy === r.id ? 'wait' : 'pointer', fontFamily: 'var(--font-body)' }}>Remove Comment</button>
               )}
@@ -1728,7 +1728,7 @@ export default function AdminPageClient({ stats, dentists, registrations, appoin
               <button
                 onClick={() => setSection('dentist-health')}
                 style={{ padding: '9px 16px', minHeight: 38, background: 'var(--blue)', color: '#fff', border: 'none', borderRadius: 8, fontSize: 13, fontWeight: 700, cursor: 'pointer', fontFamily: 'var(--font-body)' }}
-              >Open Dentist Health Tab →</button>
+              >Dentist Health →</button>
             </div>
 
             {/* ROW 11 — Outreach */}

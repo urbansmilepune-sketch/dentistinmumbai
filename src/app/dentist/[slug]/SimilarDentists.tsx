@@ -44,7 +44,7 @@ export default function SimilarDentists({ dentists }: { dentists: SimilarDentist
             {sd.consultation_fee ? (
               <div style={{ fontSize: 13, color: 'var(--muted)' }}>Consult: <strong style={{ color: NAVY }}>₹{sd.consultation_fee.toLocaleString('en-IN')}</strong></div>
             ) : null}
-            <span className="profile-similar-cta" aria-hidden>View Profile →</span>
+            <span className="profile-similar-cta" aria-hidden>Profile →</span>
           </Link>
         )
       })}

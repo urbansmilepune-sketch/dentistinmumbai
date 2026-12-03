@@ -534,7 +534,7 @@ export default function OnboardWizard() {
                     <p style={{ ...sub, fontSize: 13 }}>Steps 1 to 4 are the essentials patients look for (80%). Step 5 takes you to 100%.</p>
                   </div>
                   <button type="button" style={btn} onClick={() => go(steps.find(s => !s.done)?.step ?? DONE)}>
-                    {(() => { const n = steps.find(s => !s.done)?.step; return n ? `Start step ${n} of 5` : 'See My Profile' })()}
+                    {(() => { const n = steps.find(s => !s.done)?.step; return n ? `Start step ${n} of 5` : 'My Profile' })()}
                   </button>
                   <button type="button" style={{ ...textLink, alignSelf: 'center' }} onClick={finishLater}>Finish Later</button>
                 </div>
@@ -723,8 +723,8 @@ export default function OnboardWizard() {
                       <button type="button" style={btn} onClick={() => go(5)}>Finish Step 5</button>
                     </div>
                   )}
-                  {profileUrl && <a href={profileUrl} target="_blank" rel="noopener noreferrer" style={btnGhost}>View My Profile</a>}
-                  <button type="button" style={btnGhost} onClick={goDashboard}>Go to Dashboard</button>
+                  {profileUrl && <a href={profileUrl} target="_blank" rel="noopener noreferrer" style={btnGhost}>My Profile</a>}
+                  <button type="button" style={btnGhost} onClick={goDashboard}>Dashboard</button>
                 </div>
               )}
 
@@ -781,8 +781,8 @@ export default function OnboardWizard() {
                       <span>{s.label}</span><span>→</span>
                     </button>
                   ))}
-                  {profileUrl && <a href={profileUrl} target="_blank" rel="noopener noreferrer" style={btnGhost}>View My Profile</a>}
-                  <button type="button" style={btn} onClick={goDashboard}>Go to Dashboard</button>
+                  {profileUrl && <a href={profileUrl} target="_blank" rel="noopener noreferrer" style={btnGhost}>My Profile</a>}
+                  <button type="button" style={btn} onClick={goDashboard}>Dashboard</button>
                 </div>
               )}
             </div>

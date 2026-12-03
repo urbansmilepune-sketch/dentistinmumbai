@@ -319,7 +319,7 @@ export default function ConsentFormDetailPage() {
           <p style={{ color: 'var(--muted)', fontSize: 14 }}>No text content — this form was created with the in-person signature workflow.</p>
           <Link href={`/for-dentists/dashboard/patients/${form.appointment_id || ''}`}
             style={{ fontSize: 13, color: 'var(--blue)', fontWeight: 600 }}>
-            View on Patient Page →
+            Patient Page →
           </Link>
         </div>
       )}

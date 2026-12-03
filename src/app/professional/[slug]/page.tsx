@@ -213,7 +213,7 @@ export default async function ExpertProfilePage({ params }: { params: Promise<{ 
             <div style={{ fontWeight: 700 }}>You&apos;re signed in as a dentist</div>
             <div style={{ fontSize: 14, color: '#CBD5E1' }}>{answersCount} replies on other dentists&apos; cases.</div>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-              <Link href={`/cases?by=${d.slug}`} style={{ ...ui.btn, background: '#fff', color: '#0F1923' }}>{isOwner ? 'My Cases' : 'See Their Cases'}</Link>
+              <Link href={`/cases?by=${d.slug}`} style={{ ...ui.btn, background: '#fff', color: '#0F1923' }}>{isOwner ? 'My Cases' : 'Their Cases'}</Link>
               {isOwner && <Link href="/cases/new" style={ui.btn}>Post a Case</Link>}
             </div>
           </section>

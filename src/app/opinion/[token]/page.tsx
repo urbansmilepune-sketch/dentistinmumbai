@@ -37,7 +37,7 @@ export default async function OpinionPage({ params }: { params: Promise<{ token:
       <section style={{ ...ui.card, display: 'flex', flexDirection: 'column', gap: 10 }}>
         <h1 style={{ ...ui.h1, fontSize: 22 }}>This link is not valid any more</h1>
         <p style={ui.sub}>The case may have been removed. Dentists across India share real cases and second opinions on DentistIn India.</p>
-        <Link href="/join" style={ui.btn}>See DentistIn India</Link>
+        <Link href="/join" style={ui.btn}>DentistIn India</Link>
       </section>,
     )
   }
@@ -54,7 +54,7 @@ export default async function OpinionPage({ params }: { params: Promise<{ token:
     <>
       <p style={{ margin: 0, fontSize: 16, fontWeight: 800, color: '#166534' }}>Thank you. Your reply is posted under your name.</p>
       <p style={{ margin: 0, fontSize: 14, color: '#475569' }}>{v.asker.name} and other dentists can see it and mark it helpful.</p>
-      <Link href={`/for-dentists/login?next=${encodeURIComponent(topicHref)}`} style={ui.btnGhost}>See the Discussion</Link>
+      <Link href={`/for-dentists/login?next=${encodeURIComponent(topicHref)}`} style={ui.btnGhost}>Discussion</Link>
     </>
   )
   const afterPrivate = v.recipient.member ? (

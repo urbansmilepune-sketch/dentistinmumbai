@@ -195,7 +195,7 @@ export default async function DentistHome({ data }: { data: DentistHomeData }) {
           <ClinicLink page="calendar" style={quick}>Calendar</ClinicLink>
         </div>
         <ClinicLink page="home" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 8, minHeight: 46, borderRadius: 10, background: '#fff', color: '#0F766E', fontWeight: 800, fontSize: 15, border: 'none', width: '100%' }}>
-          Open Clinic Dashboard
+          Clinic Dashboard
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg>
         </ClinicLink>
         <div style={{ fontSize: 12, color: '#CCFBF1', textAlign: 'center' }}>Opens already signed in. No second login.</div>

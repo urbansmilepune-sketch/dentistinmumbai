@@ -74,7 +74,7 @@ export default function InviteForm({ role, defaultSpecialty }: { role: 'consulta
       {err && <p role="alert" style={{ margin: 0, fontSize: 13.5, color: '#991B1B' }}>{err}</p>}
       {done && (
         <p style={{ margin: 0, fontSize: 13.5, background: '#E8F7EE', color: '#166534', borderRadius: 10, padding: 10 }}>
-          {done.text} {done.href && <Link href={done.href} style={{ color: '#166534', fontWeight: 700 }}>See Profile</Link>}
+          {done.text} {done.href && <Link href={done.href} style={{ color: '#166534', fontWeight: 700 }}>Profile</Link>}
         </p>
       )}
     </form>

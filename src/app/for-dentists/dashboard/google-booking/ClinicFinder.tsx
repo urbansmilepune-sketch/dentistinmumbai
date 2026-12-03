@@ -183,7 +183,7 @@ export default function ClinicFinder({
       <div style={card}>
         <b style={{ fontSize: 14 }}>Your Google Listing</b>
         {place ? <ListingCard place={place} /> : <p style={{ margin: 0, fontSize: 13, color: 'var(--muted)' }}>Loading from Google…</p>}
-        {place && <a href={place.mapsUrl} target="_blank" rel="noopener noreferrer" style={btn('dark')}>Open My Google Listing ↗</a>}
+        {place && <a href={place.mapsUrl} target="_blank" rel="noopener noreferrer" style={btn('dark')}>My Google Listing ↗</a>}
         <button type="button" onClick={() => save(null)} disabled={busy} style={btn('plain')}>Change Clinic</button>
         {errorLine}
       </div>

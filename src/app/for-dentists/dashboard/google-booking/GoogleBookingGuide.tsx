@@ -167,11 +167,11 @@ export default function GoogleBookingGuide({
         </div>
         {linkedPlace ? (
           <a href={linkedPlace.mapsUrl} target="_blank" rel="noopener noreferrer" style={{ height: 46, borderRadius: 12, background: NAVY, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: 14, textDecoration: 'none' }}>
-            Open My Google Listing ↗
+            My Google Listing ↗
           </a>
         ) : (
           <a href="https://business.google.com/" target="_blank" rel="noopener noreferrer" style={{ height: 46, borderRadius: 12, border: `1.5px solid ${NAVY}`, color: NAVY, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: 14, textDecoration: 'none' }}>
-            Open Google Business Profile
+            Google Business Profile
           </a>
         )}
       </div>

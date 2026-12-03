@@ -50,7 +50,7 @@ export default async function WaCaseLinkPage({ params, searchParams }: {
         <div style={card}>
           {name && !failed ? (
             <>
-              <h1 style={{ fontSize: 22, fontWeight: 800, color: '#0F1923', marginBottom: 8 }}>{messages ? 'Read Your Message' : consultants ? 'See Your Consultant Requests' : week ? 'See Your Week on DentistIn India' : firstCase ? 'Post Your First Case' : alerts ? 'See Your DentistIn India Alerts' : 'Your WhatsApp photos are ready'}</h1>
+              <h1 style={{ fontSize: 22, fontWeight: 800, color: '#0F1923', marginBottom: 8 }}>{messages ? 'Read Your Message' : consultants ? 'Your Consultant Requests' : week ? 'Your Week on DentistIn India' : firstCase ? 'Post Your First Case' : alerts ? 'Your DentistIn India Alerts' : 'Your WhatsApp photos are ready'}</h1>
               <p style={{ fontSize: 14, color: '#475569', lineHeight: 1.6, marginBottom: 20 }}>
                 {messages ? `Continue as ${name} to read the private message from a colleague and reply.` : consultants ? `Continue as ${name} to see the request, X-rays and replies.` : week ? `Continue as ${name} to see who viewed your cases, followed you and replied this week.` : firstCase ? `Continue as ${name}. Add 1 to 4 photos and one line, and we fill in the rest.` : alerts ? `Continue as ${name} to see who followed you, liked your cases and replied.` : `Continue as ${name} to add the case details and patient consent.`}
               </p>
@@ -58,7 +58,7 @@ export default async function WaCaseLinkPage({ params, searchParams }: {
                 <input type="hidden" name="token" value={token} />
                 {alerts && <input type="hidden" name="to" value={dest} />}
                 {messages && chat && <input type="hidden" name="chat" value={chat} />}
-                <button type="submit" style={btn}>{messages ? 'Read Message' : consultants ? 'See My Requests' : week ? 'See My Week' : firstCase ? 'Post My First Case' : alerts ? 'See My Alerts' : 'Continue to My Case'}</button>
+                <button type="submit" style={btn}>{messages ? 'Read Message' : consultants ? 'My Requests' : week ? 'My Week' : firstCase ? 'Post My First Case' : alerts ? 'My Alerts' : 'Continue to My Case'}</button>
               </form>
             </>
           ) : (

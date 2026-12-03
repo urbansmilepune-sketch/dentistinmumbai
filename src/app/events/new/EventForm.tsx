@@ -80,7 +80,7 @@ export default function EventForm({ cities, coverageCities, counts, topics, defa
             ? `You chose Featured (${rupees(quote.total)}). We'll check the details and send you a payment link by email. It goes live once paid and approved.`
             : 'We’ll check the details, usually within a day, and email you when it’s live.'}
         </div>
-        {result?.id && <a href={`/events/listing/${result.id}`} style={{ display: 'inline-block', marginTop: 12, fontWeight: 700, color: '#065F46' }}>See Your Listing Status →</a>}
+        {result?.id && <a href={`/events/listing/${result.id}`} style={{ display: 'inline-block', marginTop: 12, fontWeight: 700, color: '#065F46' }}>Your Listing Status →</a>}
       </div>
     )
   }

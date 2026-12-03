@@ -608,7 +608,7 @@ export default async function AreaTreatmentPage({ params, searchParams }: { para
                 <Link href={`/area/${slug}`} style={{
                   display: 'block', textAlign: 'center', padding: '11px 16px', background: TEAL, color: '#fff',
                   borderRadius: 10, fontSize: 13, fontWeight: 700,
-                }}>View All Dentists →</Link>
+                }}>All Dentists →</Link>
               </div>
 
               {/* Top Rated */}

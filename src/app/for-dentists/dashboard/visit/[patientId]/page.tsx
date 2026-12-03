@@ -595,7 +595,7 @@ export default function VisitPage() {
         {billError && <div role="alert" style={{ color: '#991B1B', fontSize: 13 }}>{billError}</div>}
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
           <button type="button" onClick={downloadBill} style={{ border: `1px solid ${LINE}`, background: '#fff', borderRadius: 12, padding: 12, fontWeight: 700, color: NAVY, cursor: 'pointer', fontFamily: 'var(--font-body)', fontSize: 14 }}>Download Bill</button>
-          <Link href={`/for-dentists/dashboard/billing?patient_id=${patient.id}`} style={{ border: `1px solid ${LINE}`, borderRadius: 12, padding: 12, textAlign: 'center', fontWeight: 700, color: NAVY, textDecoration: 'none' }}>Open Billing</Link>
+          <Link href={`/for-dentists/dashboard/billing?patient_id=${patient.id}`} style={{ border: `1px solid ${LINE}`, borderRadius: 12, padding: 12, textAlign: 'center', fontWeight: 700, color: NAVY, textDecoration: 'none' }}>Billing</Link>
         </div>
       </div>
     ) : (
@@ -663,7 +663,7 @@ export default function VisitPage() {
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
           <Link href="/for-dentists/dashboard/visit" style={{ background: NAVY, color: '#fff', borderRadius: 12, padding: 12, textAlign: 'center', fontWeight: 700, textDecoration: 'none' }}>Next Patient</Link>
-          <Link href={`/for-dentists/dashboard/patients/${patient.id}`} style={{ border: `1px solid ${LINE}`, borderRadius: 12, padding: 12, textAlign: 'center', fontWeight: 700, color: NAVY, textDecoration: 'none' }}>Open Patient File</Link>
+          <Link href={`/for-dentists/dashboard/patients/${patient.id}`} style={{ border: `1px solid ${LINE}`, borderRadius: 12, padding: 12, textAlign: 'center', fontWeight: 700, color: NAVY, textDecoration: 'none' }}>Patient File</Link>
         </div>
       </div>
     )

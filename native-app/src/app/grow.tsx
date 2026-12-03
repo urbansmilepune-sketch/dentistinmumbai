@@ -56,7 +56,7 @@ export default function GrowScreen() {
                 </View>
                 <Text style={st.link} selectable numberOfLines={2}>{g.google.link}</Text>
                 <Button label="Share the Link and Steps" onPress={() => Share.share({ message: g.google.steps }).catch(() => {})} />
-                <Button label="Open Google Business Profile" kind="ghost" onPress={() => Linking.openURL('https://business.google.com/')} />
+                <Button label="Google Business Profile" kind="ghost" onPress={() => Linking.openURL('https://business.google.com/')} />
                 {g.google.added
                   ? <Button label="Added on Google ✓ (tap to undo)" kind="ghost" busy={busy} onPress={() => markAdded(false)} />
                   : <Button label="I’ve Added It on Google" kind="ghost" busy={busy} onPress={() => markAdded(true)} />}
@@ -73,7 +73,7 @@ export default function GrowScreen() {
                 <Text style={st.h}>Your Profile Link</Text>
                 <Text style={st.link} selectable numberOfLines={2}>{g.profileUrl}</Text>
                 <Button label="Share with Patients" onPress={() => Share.share({ message: `Book your visit with us: ${g.profileUrl}` }).catch(() => {})} />
-                <Button label="Open My Profile" kind="ghost" onPress={() => Linking.openURL(g.profileUrl)} />
+                <Button label="My Profile" kind="ghost" onPress={() => Linking.openURL(g.profileUrl)} />
               </Card>
             </>
           )}

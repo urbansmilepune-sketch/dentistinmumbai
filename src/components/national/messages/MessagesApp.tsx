@@ -409,7 +409,7 @@ function ChatPane({ meId, sel, wide, claimed, onBack, onOpened, onChanged }: {
             {menu === 'menu' && (
               <div style={{ display: 'flex', flexDirection: 'column' }}>
                 {[
-                  { label: 'View Profile', go: () => { window.location.href = `/professional/${o.slug}` } },
+                  { label: 'Profile', go: () => { window.location.href = `/professional/${o.slug}` } },
                   { label: thread.muted ? 'Turn alerts on for this chat' : 'Mute this chat', go: () => act(thread.muted ? 'unmute' : 'mute') },
                   { label: `Report ${o.name}`, go: () => setMenu('report'), red: true },
                   { label: `Block ${o.name}`, go: () => setMenu('block'), red: true },

@@ -217,7 +217,7 @@ export default function DashboardShell({ dentist, completionPct, staffRole = nul
       <div style={{ padding: 12, borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 2, flexShrink: 0 }}>
         <a href={`/dentist/${dentist.slug}`} target="_blank" rel="noopener noreferrer"
           style={{ padding: '8px 12px', borderRadius: 8, fontSize: 13, color: 'var(--muted)', textDecoration: 'none' }}>
-          View My Public Profile
+          My Public Profile
         </a>
         <BugReportButton />
         <button onClick={handleLogout}
@@ -286,7 +286,7 @@ export default function DashboardShell({ dentist, completionPct, staffRole = nul
         <div>
           <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--muted)', padding: '0 4px 6px' }}>Help</div>
           {card(<>
-            {moreRow('profile', <a href={`/dentist/${dentist.slug}`} target="_blank" rel="noopener noreferrer" style={rowStyle}>{rowText('View My Public Profile', 'See what patients see')}{chev}</a>, true)}
+            {moreRow('profile', <a href={`/dentist/${dentist.slug}`} target="_blank" rel="noopener noreferrer" style={rowStyle}>{rowText('My Public Profile', 'See what patients see')}{chev}</a>, true)}
             {moreRow('support', <a href={supportHref} target="_blank" rel="noopener noreferrer" style={rowStyle}>{rowText('Help and Support', 'Chat with the DentistIn team on WhatsApp')}{chev}</a>, false)}
             {moreRow('bug', <div style={{ padding: '6px 2px' }}><BugReportButton /></div>, false)}
             {moreRow('logout', <button type="button" onClick={handleLogout} style={rowStyle}>{rowText('Log Out', undefined, '#B91C1C')}</button>, false)}
@@ -358,7 +358,7 @@ export default function DashboardShell({ dentist, completionPct, staffRole = nul
             </a>
           )}
           <a href={`/dentist/${dentist.slug}`} target="_blank" rel="noopener noreferrer"
-            style={{ fontSize: 13, color: TEAL_DARK, fontWeight: 700, textDecoration: 'none' }}>View Profile</a>
+            style={{ fontSize: 13, color: TEAL_DARK, fontWeight: 700, textDecoration: 'none' }}>Profile</a>
           {avatar(32)}
         </div>
 

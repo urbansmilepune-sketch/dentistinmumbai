@@ -123,7 +123,7 @@ export default function DentistResultCard({ dentist: d, highlight = null, treatm
           <span className="drc-fee-amount">{d.consultation_fee ? `₹${d.consultation_fee.toLocaleString('en-IN')}` : 'Call for Price'}</span>
         </div>
         <div className="drc-cta-row">
-          <Link href={`/dentist/${d.slug}`} className="drc-cta drc-cta-secondary">View Profile</Link>
+          <Link href={`/dentist/${d.slug}`} className="drc-cta drc-cta-secondary">Profile</Link>
           <Link href={`/book/${d.slug}`} className="drc-cta drc-cta-primary" rel="nofollow">Book</Link>
         </div>
       </div>

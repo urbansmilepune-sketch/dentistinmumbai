@@ -126,7 +126,7 @@ export default function NewArticlePage() {
         <h1 style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 24, marginBottom: 8 }}>Submitted!</h1>
         <p style={{ fontSize: 15, color: 'var(--muted)', marginBottom: 24 }}>We&apos;ll review within 24 hours.</p>
         <div style={{ display: 'flex', gap: 10, justifyContent: 'center' }}>
-          <Link href="/for-dentists/dashboard/articles" style={{ padding: '11px 20px', background: 'var(--blue)', color: '#fff', borderRadius: 10, fontWeight: 700, fontSize: 14, textDecoration: 'none' }}>View My Articles</Link>
+          <Link href="/for-dentists/dashboard/articles" style={{ padding: '11px 20px', background: 'var(--blue)', color: '#fff', borderRadius: 10, fontWeight: 700, fontSize: 14, textDecoration: 'none' }}>My Articles</Link>
           <button onClick={() => router.refresh()} style={{ padding: '11px 20px', background: '#fff', color: 'var(--text)', border: '1px solid var(--border)', borderRadius: 10, fontWeight: 600, fontSize: 14, cursor: 'pointer', fontFamily: 'var(--font-body)' }}>Write Another</button>
         </div>
       </div>

@@ -58,7 +58,7 @@ function TodayCard({ data }: { data: HomeData }) {
         <Text style={st.todayBig}>{t.total ? 'All of today’s patients are seen' : 'No appointments today'}</Text>
       )}
       <View style={{ flexDirection: 'row', gap: 8, marginTop: 14 }}>
-        <Button label="Open Today" kind="teal" style={{ flex: 1 }} onPress={() => router.navigate('/clinic')} />
+        <Button label="Today" kind="teal" style={{ flex: 1 }} onPress={() => router.navigate('/clinic')} />
         <Button label="Post a Case" kind="onDark" onPress={() => router.push('/post')} />
       </View>
     </View>
@@ -275,7 +275,7 @@ export default function Home() {
     if (row.kind === 'events') return <EventsBlock events={row.events} full={row.full} />
     if (row.kind === 'cases-link') return (
       <Pressable style={[st.block, { alignItems: 'center' }]} onPress={() => { tap(); router.navigate('/cases') }}>
-        <Text style={st.secLink}>See All Cases by Specialty</Text>
+        <Text style={st.secLink}>All Cases by Specialty</Text>
       </Pressable>
     )
     const it = row.item

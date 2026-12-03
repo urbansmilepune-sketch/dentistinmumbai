@@ -75,7 +75,7 @@ export default function Feed({ items, meId, followingIds, specialty, event, city
               ? 'Nothing here yet. Follow dentists from their cases or from the suggestions, and their new posts show up here.'
               : 'No posts yet. Be the first to share a case.'}
           </p>
-          {tab === 'following' && <button type="button" style={act} onClick={() => setTab('all')}>See All of India</button>}
+          {tab === 'following' && <button type="button" style={act} onClick={() => setTab('all')}>All of India</button>}
         </div>
       )}
 
@@ -178,7 +178,7 @@ function QuickReplies({ caseId, href, firstName }: { caseId: string; href: strin
       {sent ? (
         <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', fontSize: 13.5, color: '#166534', fontWeight: 600 }}>
           Sent. Thanks for welcoming Dr. {firstName}.
-          <Link href={href} style={{ ...act, color: '#1D4ED8' }}>See the Case</Link>
+          <Link href={href} style={{ ...act, color: '#1D4ED8' }}>Case</Link>
         </div>
       ) : (
         <>
@@ -319,7 +319,7 @@ function RecCard({ it }: { it: Extract<FeedItem, { type: 'rec' }> }) {
       <p style={{ margin: 0, fontSize: 14.5, color: '#0F1923', lineHeight: 1.55, overflowWrap: 'anywhere' }}>&ldquo;{it.reason}&rdquo;</p>
       <div style={{ fontSize: 12.5, color: '#64748B' }}>{it.detail}</div>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', borderTop: '1px solid #E2E8F0', paddingTop: 10 }}>
-        <Link href={it.itemHref} style={act}>{it.itemKind === 'consultant' ? 'See Their Profile' : 'See Details'}</Link>
+        <Link href={it.itemHref} style={act}>{it.itemKind === 'consultant' ? 'Their Profile' : 'Details'}</Link>
         <Link href={`/professional/${it.author.slug}`} style={act}>Their Profile</Link>
       </div>
     </article>
@@ -344,7 +344,7 @@ function EventCard({ event, cityName }: { event: HomeEvent; cityName: string | n
         </div>
       </Link>
       <div style={{ display: 'flex', gap: 6, borderTop: '1px solid #E2E8F0', paddingTop: 10 }}>
-        <Link href="/events" style={act}>See Details</Link>
+        <Link href="/events" style={act}>Details</Link>
         <Link href="/events" style={act}>All Events</Link>
       </div>
     </article>

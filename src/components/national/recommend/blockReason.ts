@@ -22,7 +22,7 @@ export function blockReason(g: RecommendGate): BlockReason | null {
   if (g.access === 'pending') return {
     title: 'Your registration is being checked',
     body: `We are checking ${g.regNumber ? `number ${g.regNumber}` : 'your number'} on the State Dental Council register. This usually takes a day. You can recommend as soon as it is done.`,
-    cta: 'See My Status', href: '/verify',
+    cta: 'My Status', href: '/verify',
   }
   if (g.access === 'rejected') return {
     title: 'We could not confirm your registration',

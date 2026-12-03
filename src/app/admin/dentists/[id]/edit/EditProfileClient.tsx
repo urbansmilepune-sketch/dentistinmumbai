@@ -297,7 +297,7 @@ export default function EditProfileClient({ dentist, areas, allTreatments, denti
         <span style={{ padding: '4px 12px', borderRadius: 999, fontSize: 12, fontWeight: 700, background: completionBg, color: completionColor, border: `1px solid ${completionColor}33` }}>
           {completion}% complete
         </span>
-        <a href={publicUrl} target="_blank" rel="noopener noreferrer" style={{ fontSize: 13, color: '#1D4ED8', fontWeight: 600, textDecoration: 'none' }}>View Public Profile →</a>
+        <a href={publicUrl} target="_blank" rel="noopener noreferrer" style={{ fontSize: 13, color: '#1D4ED8', fontWeight: 600, textDecoration: 'none' }}>Public Profile →</a>
         <a href="/admin" style={{ fontSize: 13, color: '#64748B', fontWeight: 600, textDecoration: 'none' }}>← Back to Admin</a>
         <button onClick={handleSave} disabled={saving || uploading !== null}
           style={{ padding: '10px 22px', background: saving ? '#94A3B8' : 'var(--blue, #1D4ED8)', color: '#fff', border: 'none', borderRadius: 10, fontWeight: 700, fontSize: 14, cursor: saving || uploading ? 'not-allowed' : 'pointer', fontFamily: 'var(--font-body)' }}>

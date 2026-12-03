@@ -522,7 +522,7 @@ export default async function DashboardPage() {
               </Link>
             )
           })}
-          <Link href={`${D}/articles`} style={{ display: 'block', padding: '10px 16px', fontSize: 12.5, fontWeight: 700, color: TEAL_DARK, textDecoration: 'none' }}>See All Your Posts →</Link>
+          <Link href={`${D}/articles`} style={{ display: 'block', padding: '10px 16px', fontSize: 12.5, fontWeight: 700, color: TEAL_DARK, textDecoration: 'none' }}>All Your Posts →</Link>
         </div>
       )}
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, padding: 12, borderTop: hasPosts ? '1px solid var(--border)' : 'none' }}>
@@ -597,7 +597,7 @@ export default async function DashboardPage() {
       </div>
       <div style={{ padding: '0 12px 12px' }}>
         <Link href={`${D}/reviews`} style={{ minHeight: 44, display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 12, fontWeight: 700, fontSize: 14, textDecoration: 'none', background: freshReview ? TEAL : '#fff', color: freshReview ? '#04211D' : 'var(--text)', border: freshReview ? 'none' : '1.5px solid var(--border)' }}>
-          See and Reply to Reviews
+          Reviews
         </Link>
       </div>
     </section>

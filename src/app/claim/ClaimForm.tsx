@@ -77,7 +77,7 @@ export default function ClaimForm({ slug, options, initialSkills, initialLine, a
         </section>
         <div style={{ display: 'flex', justifyContent: 'center', gap: 18, flexWrap: 'wrap', fontSize: 14, fontWeight: 700 }}>
           <a href={share} target="_blank" rel="noopener" style={{ color: '#1D4ED8', textDecoration: 'none', padding: '8px 0' }}>Share My Profile</a>
-          <Link href={`/professional/${slug}`} style={{ color: '#1D4ED8', textDecoration: 'none', padding: '8px 0' }}>See My Profile</Link>
+          <Link href={`/professional/${slug}`} style={{ color: '#1D4ED8', textDecoration: 'none', padding: '8px 0' }}>My Profile</Link>
           <Link href="/" style={{ color: '#64748B', textDecoration: 'none', padding: '8px 0', fontWeight: 600 }}>Later</Link>
         </div>
       </div>

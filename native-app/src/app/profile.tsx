@@ -50,7 +50,7 @@ export default function ProfileScreen() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }} edges={['top', 'bottom']}>
-      <TopBar title="Clinic Profile" right={data?.publicUrl ? <BarIcon name="open-outline" label="See Your Public Page" onPress={() => Linking.openURL(data.publicUrl!)} /> : undefined} />
+      <TopBar title="Clinic Profile" right={data?.publicUrl ? <BarIcon name="open-outline" label="Your Public Page" onPress={() => Linking.openURL(data.publicUrl!)} /> : undefined} />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={{ padding: 12, gap: 12, paddingBottom: 24 }} keyboardShouldPersistTaps="handled">
           {error ? <Card><Text style={{ color: C.body }}>{error}</Text></Card> : !p || !data ? (
