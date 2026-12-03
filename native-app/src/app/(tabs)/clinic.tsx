@@ -160,6 +160,9 @@ export default function Clinic() {
               <Tool icon="star-outline" label="Reviews" onPress={() => router.push('/reviews')} />
               <Tool icon="time-outline" label="Hours" onPress={() => router.push('/hours')} />
               <Tool icon="pricetags-outline" label="Fees" onPress={() => router.push('/treatments')} />
+              <Tool icon="id-card-outline" label="Profile" onPress={() => router.push('/profile')} />
+              <Tool icon="images-outline" label="Photos" onPress={() => router.push('/photos')} />
+              <Tool icon="stats-chart-outline" label="Analytics" onPress={() => router.push('/analytics')} />
             </View>
             {dash && <Button label="Open the full dashboard" kind="ghost" onPress={() => Linking.openURL(dash)} />}
           </>
