@@ -43,7 +43,7 @@ export default function Me() {
             <Row label="Edit clinic profile" onPress={() => router.push('/profile')} />
             {data?.clinic.domain ? <Row label="My clinic website" value={data.clinic.domain} onPress={() => Linking.openURL(`https://${data.clinic.domain}`)} /> : null}
             <Row label="Invite a colleague" onPress={() => Share.share({ message: `I share cases and get opinions from dentists across India on DentistIn. Join me: ${webUrl('/claim')}` }).catch(() => {})} />
-            <Row label="Saved cases" onPress={() => open('/cases/saved')} />
+            <Row label="Saved cases" onPress={() => router.push('/saved')} />
             <Row label="Case drafts" value="On this phone" onPress={() => router.push('/drafts')} />
             <Row label="Alerts" onPress={() => router.push('/alerts')} />
             <Row label="Alert settings" onPress={() => router.push('/alert-settings')} />
@@ -60,7 +60,7 @@ export default function Me() {
           <Card style={{ paddingVertical: 2 }}>
             <Row label="Account and privacy" onPress={() => open('/account')} />
             <Row label="Help" onPress={() => open('/contact')} />
-            <Row label="Delete my account" onPress={() => open('/delete-account')} danger />
+            <Row label="Delete my account" onPress={() => router.push('/delete-account')} danger />
             <Row label="Sign out" onPress={async () => { await unregisterPush(); clearHomeMemory(); GoogleSignin.signOut().catch(() => {}); await signOut() }} danger last />
           </Card>
           <Text style={st.ver}>DentistIn {Constants.expoConfig?.version ?? ''}</Text>

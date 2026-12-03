@@ -51,6 +51,9 @@ export default function RootLayout() {
           <Stack.Screen name="drafts" />
           <Stack.Screen name="alerts" />
           <Stack.Screen name="alert-settings" />
+          <Stack.Screen name="saved" />
+          <Stack.Screen name="delete-account" />
+          <Stack.Screen name="case-photos/[id]" />
           <Stack.Screen name="ask/index" options={{ animation: 'slide_from_bottom' }} />
           <Stack.Screen name="ask/[id]" />
           <Stack.Screen name="colleagues" options={{ animation: 'slide_from_bottom' }} />
