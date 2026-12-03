@@ -1,0 +1,167 @@
+/* eslint-disable @typescript-eslint/no-explicit-any -- Supabase rows with optional SQL columns, same as the website case page */
+// GET /api/app/cases/[id]  (React Native app, Dec 2026)
+// One case for the app's case screen: text, photos, the discussion and the
+// viewer's like / save / follow state. Same access rules as the website's
+// case page (src/app/cases/[id]/page.tsx):
+// - approved cases: any signed-in dentist
+// - in review (pending): signed-in dentists
+// - rejected / sent back: the author only
+// - a case by someone the viewer blocked: hidden
+// [id] is the case UUID or the readable slug (alerts carry slugs).
+
+import { NextRequest, NextResponse, after } from 'next/server'
+import { appDentist, fail, serviceDb } from '@/lib/appApi'
+import { caseSlug, isCaseUuid, shortIdFromSlug, uuidRangeForShortId } from '@/lib/caseSlug'
+import { loadBlockedIds } from '@/lib/blocks'
+import { getSpecialty } from '@/lib/dentalSpecialties'
+import { cityNameOf } from '@/lib/national'
+import { drName } from '@/lib/dentistName'
+import { expertHeadline } from '@/lib/expertProfile'
+import { recordCaseView } from '@/lib/weeklyActivity'
+import { NATIONAL_ORIGIN } from '@/config/cities'
+
+export const dynamic = 'force-dynamic'
+
+const SELECT = '*, dentists!dentist_id(id, name, slug, clinic_name, city, profile_photo, is_verified)'
+
+export async function GET(request: NextRequest, ctx: { params: Promise<{ id: string }> }) {
+  const { id } = await ctx.params
+  const db = serviceDb()
+  const me = await appDentist(request, db)
+  if (!me) return fail('Please sign in again.', 401)
+
+  let row: any = null
+  if (isCaseUuid(id)) {
+    const { data } = await db.from('cases').select(SELECT).eq('id', id).maybeSingle()
+    row = data
+  } else {
+    const short = shortIdFromSlug(id)
+    if (short) {
+      const { from, to } = uuidRangeForShortId(short)
+      const { data } = await db.from('cases').select(SELECT).gte('id', from).lte('id', to).limit(20)
+      const rows = (data || []) as any[]
+      row = rows.find(r => caseSlug({ id: r.id, title: r.title, city: r.dentists?.city }) === id) || (rows.length === 1 ? rows[0] : null)
+    }
+  }
+  if (!row) return fail('This case was removed.', 404)
+
+  const isAuthor = row.dentist_id === me.id
+  const inReview = row.status === 'pending'
+  if (row.status !== 'approved' && !inReview && !isAuthor) return fail('This case was removed.', 404)
+
+  const blocked = await loadBlockedIds(db, me.id)
+  if (blocked.has(row.dentist_id) && !isAuthor) {
+    return NextResponse.json({ hidden: true, authorName: drName(row.dentists?.name) }, { headers: { 'Cache-Control': 'no-store' } })
+  }
+
+  const [photosRes, commentsRes, likeRes, saveRes, followRes, viewerRes] = await Promise.all([
+    db.from('case_photos').select('id, url, kind, caption, display_order, months_after').eq('case_id', row.id).order('display_order'),
+    db.from('case_comments')
+      .select('*, dentist:dentist_id(name, slug, city, specialties, top_skills, clinic_name, profile_photo, is_verified)')
+      .eq('case_id', row.id).order('created_at', { ascending: true }).limit(200),
+    db.from('case_likes').select('id').eq('case_id', row.id).eq('dentist_id', me.id).maybeSingle(),
+    db.from('case_saves').select('id').eq('case_id', row.id).eq('dentist_id', me.id).maybeSingle(),
+    isAuthor ? Promise.resolve({ data: null }) : db.from('dentist_follows').select('id').eq('follower_id', me.id).eq('following_id', row.dentist_id).maybeSingle(),
+    db.from('dentists').select('is_verified, is_active').eq('id', me.id).maybeSingle(),
+  ])
+
+  // Blocked dentists' replies are dropped; answers under them move up.
+  const raw = (commentsRes.data || []) as any[]
+  const hiddenIds = new Set(raw.filter(c => blocked.has(c.dentist_id)).map(c => c.id as string))
+  const visible = raw.filter(c => !hiddenIds.has(c.id)).map(c => (c.parent_id && hiddenIds.has(c.parent_id) ? { ...c, parent_id: null } : c))
+  const helpfulBy = new Map<string, string[]>()
+  if (visible.length) {
+    const { data: marks, error } = await db.from('case_comment_helpful').select('comment_id, dentist_id').in('comment_id', visible.map(c => c.id))
+    if (!error) for (const m of (marks || []) as Array<{ comment_id: string; dentist_id: string }>) {
+      helpfulBy.set(m.comment_id, [...(helpfulBy.get(m.comment_id) || []), m.dentist_id])
+    }
+  }
+  const comments = visible.map(c => {
+    const d = c.dentist
+    const who = helpfulBy.get(c.id) || []
+    return {
+      id: c.id as string,
+      parentId: (c.parent_id as string | null) ?? null,
+      body: String(c.content || ''),
+      kind: (c.kind as string) || 'comment',
+      createdAt: c.created_at as string,
+      mine: c.dentist_id === me.id,
+      byAuthor: c.dentist_id === row.dentist_id,
+      helpful: who.length,
+      markedByMe: who.includes(me.id),
+      markedByAuthor: who.includes(row.dentist_id),
+      author: {
+        id: c.dentist_id as string,
+        name: drName(d?.name),
+        slug: (d?.slug as string) || '',
+        photo: (d?.profile_photo as string) || null,
+        verified: !!d?.is_verified,
+        line: d ? [expertHeadline(d, []), d.clinic_name, cityNameOf(d.city)].filter(Boolean).join(' · ') : '',
+      },
+    }
+  })
+
+  if ((row.status === 'approved' || inReview) && !isAuthor) {
+    db.from('cases').update({ view_count: (row.view_count || 0) + 1 }).eq('id', row.id).then(() => {}, () => {})
+    after(() => recordCaseView(row.id, me.id, row.dentist_id))
+  }
+
+  const spec = getSpecialty(row.specialty)
+  const a = row.dentists
+  const slug = caseSlug({ id: row.id, title: row.title, city: a?.city })
+  const showNotes = !row.is_private_notes || isAuthor
+  return NextResponse.json({
+    id: row.id as string,
+    slug,
+    shareUrl: `${NATIONAL_ORIGIN}/cases/${slug}`,
+    status: row.status as string,
+    sentBack: row.status === 'rejected' && !!row.sent_back_at,
+    title: String(row.title || ''),
+    question: (row.question as string) || null,
+    specialty: row.specialty as string,
+    specialtyLabel: spec?.label || null,
+    specialtyColor: spec?.color || '#0F766E',
+    specialtyBg: spec?.bg || '#CCFBF1',
+    complexity: Number(row.complexity || 1),
+    createdAt: row.created_at as string,
+    author: {
+      id: row.dentist_id as string,
+      name: drName(a?.name),
+      slug: (a?.slug as string) || '',
+      photo: (a?.profile_photo as string) || null,
+      clinic: (a?.clinic_name as string) || null,
+      city: cityNameOf(a?.city),
+      verified: !!a?.is_verified,
+    },
+    isAuthor,
+    following: !!followRes.data,
+    liked: !!likeRes.data,
+    saved: !!saveRes.data,
+    likes: Number(row.like_count || 0),
+    canComment: !!viewerRes.data?.is_verified && row.discussion_enabled !== false && (row.status === 'approved' || inReview),
+    discussionOn: row.discussion_enabled !== false,
+    // Text sections, in the order the website shows them. Empty ones are left out.
+    sections: [
+      ['Description', row.description],
+      ['Chief complaint', row.chief_complaint],
+      ['Medical history', row.medical_history],
+      ['Diagnosis', row.diagnosis],
+      ['Treatment plan', row.treatment_plan_detail],
+      ['Outcome', row.outcome_summary],
+      ['Key learning', row.key_learning],
+      ['Clinical notes', showNotes ? row.clinical_notes : null],
+    ].filter(([, v]) => typeof v === 'string' && v.trim()).map(([label, body]) => ({ label, body: String(body).trim() })),
+    facts: [
+      row.patient_age != null ? `${row.patient_age} yrs` : null,
+      row.patient_gender || null,
+      row.num_sittings ? `${row.num_sittings} sittings` : null,
+      row.duration_weeks ? `${row.duration_weeks} weeks` : null,
+    ].filter(Boolean),
+    materials: Array.isArray(row.materials) ? row.materials : [],
+    photos: ((photosRes.data || []) as any[]).map(p => ({
+      id: p.id as string, url: p.url as string, kind: p.kind as string,
+      caption: (p.caption as string) || null, monthsAfter: (p.months_after as number) || null,
+    })),
+    comments,
+  }, { headers: { 'Cache-Control': 'no-store' } })
+}

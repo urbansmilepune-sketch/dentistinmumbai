@@ -4,6 +4,10 @@
 import type { ExpoConfig } from 'expo/config'
 
 const versionCode = Number(process.env.APP_VERSION_CODE || 1)
+// Firebase settings for phone alerts. CI writes ./google-services.json from
+// the GOOGLE_SERVICES_JSON secret (same Firebase project as the old app) and
+// sets GOOGLE_SERVICES_FILE. Without it the app still builds; alerts stay off.
+const googleServicesFile = process.env.GOOGLE_SERVICES_FILE || undefined
 
 const config: ExpoConfig = {
   name: 'DentistIn',
@@ -21,6 +25,7 @@ const config: ExpoConfig = {
   android: {
     package: 'in.dentistinindia.app',
     versionCode,
+    googleServicesFile,
     adaptiveIcon: {
       backgroundColor: '#0F172A',
       foregroundImage: './assets/android-icon-foreground.png',
@@ -39,8 +44,15 @@ const config: ExpoConfig = {
     'expo-image',
     ['expo-splash-screen', { image: './assets/splash-icon.png', imageWidth: 120, backgroundColor: '#0F172A' }],
     '@react-native-google-signin/google-signin',
+    ['expo-notifications', { icon: './assets/notification-icon.png', color: '#0F766E', defaultChannel: 'default' }],
+    ['expo-image-picker', {
+      photosPermission: 'DentistIn uses your photos to add case pictures and X-rays.',
+      cameraPermission: 'DentistIn uses the camera to take case photos.',
+      microphonePermission: false,
+    }],
   ],
   extra: {
+    pushReady: !!googleServicesFile,
     apiUrl: process.env.EXPO_PUBLIC_API_URL || 'https://dentistinindia.in',
   },
 }

@@ -10,8 +10,8 @@ This is the new native app for dentists, built with Expo (React Native). It repl
 
 | Phase | What dentists get | Rough time |
 |---|---|---|
-| **1 (this PR)** | Sign-in (mobile number code on WhatsApp/SMS, email code, Google), bottom tabs (Home, Cases, +, Clinic, Me), new Home (next patient, quick tiles, Following / All India feed), Cases with specialty chips, Clinic numbers, Me with profile and account. Opens instantly from the copy saved on the phone, with pull to refresh and loading placeholders. CI builds a test APK. | done |
-| 2 | Case detail inside the app (photos full screen, comments, like, save, share), Post a case with camera and multi-photo, drafts that work offline, Ask colleagues / Ask DentistIn, Alerts screen, phone alerts (FCM) | about 3 weeks |
+| **1** | Sign-in (mobile number code on WhatsApp/SMS, email code, Google), bottom tabs (Home, Cases, +, Clinic, Me), new Home (next patient, quick tiles, Following / All India feed), Cases with specialty chips, Clinic numbers, Me with profile and account. Opens instantly from the copy saved on the phone, with pull to refresh and loading placeholders. CI builds a test APK. | done |
+| **2 (this PR)** | Case screen inside the app (photos full screen, replies and answers, helpful, like, save, share, follow), Post a case with camera and up to 12 photos, drafts saved on the phone that work offline, Ask colleagues (WhatsApp, up to 3), Ask DentistIn with sources, Alerts screen, phone notifications that open the right screen | done |
 | 3 | Clinic tab in full: today's list, swipe Done / Move, accept booking requests, patient sheet (allergy first, dues, Start visit, Call, WhatsApp, Bill), walk-in, patients search | about 4 weeks |
 | 4 | Visit, prescription and bill screens, store polish, signed Play Store build replaces the Capacitor app, iPhone build on TestFlight then App Store | about 4 weeks |
 
@@ -32,8 +32,13 @@ New on the website: the routes under `/api/app/` only. The website sets a cookie
 - `POST /api/app/auth/refresh`: keeps the dentist signed in
 - `GET /api/app/home`: Home data plus today's next patient and unpaid total
 
+Phase 2 (Dec 2026):
+- `src/lib/supabase/server.ts` now also accepts the app's session token, but only when the request carries `X-DentistIn-App: native` plus `Authorization: Bearer …`. So the existing routes for like, save, comments, helpful, follow, photo upload, post case, alerts, Ask DentistIn, Ask colleagues and `/api/app/push-token` work for the app unchanged. Cron routes (which send `Bearer CRON_SECRET` without that header) and the website (cookies) behave as before.
+- `GET /api/app/cases/[id]`: one case for the app (id or readable slug), same access rules as the website case page.
+- `GET /api/app/ask/[id]`: an Ask DentistIn answer.
+- Phone notifications: CI writes `google-services.json` from the existing `GOOGLE_SERVICES_JSON` secret. The website already sends alerts to `dentist_app_tokens`.
+
 Still to add in later phases:
-- Phase 2: case detail, comments, like/save, post case with photo upload, alerts list, and a push-token route that accepts the app token
 - Phase 3: today's appointments, appointment status, booking accept/move, patient summary, patient search, walk-in
 - Phase 4: visits, prescriptions, invoices
 
@@ -45,6 +50,17 @@ Still to add in later phases:
 4. Sign in with your mobile number (code on WhatsApp) or your email.
 
 Sign-in only works once the `/api/app/` routes in this PR are live on dentistinindia.in, which happens when the PR is merged. They are new routes, so the website is not affected.
+
+## Test phase 2 (Android)
+
+Install the newest **dentistin-native-apk** the same way as above (uninstall the old one first if Android refuses).
+1. Allow notifications when asked.
+2. Home: tap a case. Photos open full screen and swipe. Like, save, share, follow, and reply (verified dentists).
+3. Tap **+ → Post a case**. Take a photo with the camera, add 2 from the gallery, tap a photo to mark it After or X-ray, fill title, specialty and consent, post.
+4. Turn on flight mode, start another case, go back. Open **+ → Drafts**: it is there. Turn flight mode off and post it.
+5. **+ → Ask DentistIn**: ask a question, see the answer with sources.
+6. On your own case: **Ask colleagues for an opinion**, pick a dentist, send.
+7. Bell on Home: alerts list. On the website, use Dashboard → Phone alerts → Send test: the alert arrives on the phone.
 
 ## Things that need Ashish
 

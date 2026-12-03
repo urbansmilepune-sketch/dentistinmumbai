@@ -47,7 +47,7 @@ function Tiles({ data }: { data: HomeData }) {
     { label: 'Today', value: <Text style={st.tileNum}>{data.today.total}</Text>, onPress: () => router.navigate('/clinic') },
     { label: 'Requests', value: <Text style={[st.tileNum, data.clinic.requests > 0 && { color: C.amberInk }]}>{data.clinic.requests}</Text>, tone: data.clinic.requests > 0 ? 'amber' : undefined, onPress: () => router.navigate('/clinic') },
     { label: 'Unpaid', value: <Text style={[st.tileNum, { fontSize: 15 }]}>{rupees(data.today.unpaidAmount)}</Text>, onPress: () => router.navigate('/clinic') },
-    { label: 'Ask', value: <Ionicons name="sparkles-outline" size={22} color={C.tealDark} />, onPress: () => Linking.openURL(webUrl('/ask')) },
+    { label: 'Ask', value: <Ionicons name="sparkles-outline" size={22} color={C.tealDark} />, onPress: () => router.push('/ask') },
   ]
   return (
     <View style={st.tiles}>
@@ -112,7 +112,7 @@ export default function Home() {
         <Pressable hitSlop={8} style={st.icon} onPress={() => { tap(); Linking.openURL(webUrl('/experts')) }} accessibilityLabel="Search dentists">
           <Ionicons name="search" size={22} color={C.ink} />
         </Pressable>
-        <Pressable hitSlop={8} style={st.icon} onPress={() => { tap(); Linking.openURL(webUrl('/alerts')) }} accessibilityLabel="Alerts">
+        <Pressable hitSlop={8} style={st.icon} onPress={() => { tap(); router.push('/alerts') }} accessibilityLabel="Alerts">
           <Ionicons name="notifications-outline" size={23} color={C.ink} />
           {data && data.clinic.requests > 0 ? <View style={st.dot}><Text style={st.dotText}>{data.clinic.requests}</Text></View> : null}
         </Pressable>

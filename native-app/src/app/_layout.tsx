@@ -1,10 +1,13 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { Stack } from 'expo-router'
+import * as Notifications from 'expo-notifications'
 import * as SplashScreen from 'expo-splash-screen'
 import { StatusBar } from 'expo-status-bar'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 import { loadSession, useAuth } from '../lib/auth'
 import { C } from '../lib/theme'
+import { registerPush, urlOf } from '../lib/push'
+import { openLink } from '../lib/links'
 
 SplashScreen.preventAutoHideAsync().catch(() => {})
 
@@ -12,6 +15,20 @@ export default function RootLayout() {
   const { loaded, signedIn } = useAuth()
   useEffect(() => { loadSession() }, [])
   useEffect(() => { if (loaded) SplashScreen.hideAsync().catch(() => {}) }, [loaded])
+
+  // Phone alerts: register once signed in; a tapped alert opens its screen.
+  useEffect(() => { if (signedIn) registerPush(true) }, [signedIn])
+  const response = Notifications.useLastNotificationResponse()
+  const handled = useRef<string | null>(null)
+  useEffect(() => {
+    const url = urlOf(response)
+    const id = response?.notification.request.identifier ?? null
+    if (!signedIn || !url || !id || handled.current === id) return
+    handled.current = id
+    // Let the tabs mount first so Back returns to Home.
+    setTimeout(() => openLink(url), 300)
+    Notifications.clearLastNotificationResponse()
+  }, [response, signedIn])
   if (!loaded) return null
 
   return (
@@ -24,6 +41,13 @@ export default function RootLayout() {
             name="create"
             options={{ presentation: 'formSheet', sheetAllowedDetents: 'fitToContents', sheetGrabberVisible: true, sheetCornerRadius: 22, contentStyle: { backgroundColor: '#fff' } }}
           />
+          <Stack.Screen name="case/[id]" />
+          <Stack.Screen name="post" options={{ animation: 'slide_from_bottom' }} />
+          <Stack.Screen name="drafts" />
+          <Stack.Screen name="alerts" />
+          <Stack.Screen name="ask/index" options={{ animation: 'slide_from_bottom' }} />
+          <Stack.Screen name="ask/[id]" />
+          <Stack.Screen name="colleagues" options={{ animation: 'slide_from_bottom' }} />
         </Stack.Protected>
         <Stack.Protected guard={!signedIn}>
           <Stack.Screen name="login" options={{ animation: 'fade' }} />

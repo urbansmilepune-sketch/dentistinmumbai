@@ -9,7 +9,8 @@ export class ApiError extends Error {
 
 async function call<T>(path: string, init: RequestInit, token?: string): Promise<{ status: number; body: T & { error?: string } }> {
   const headers: Record<string, string> = { Accept: 'application/json', 'X-DentistIn-App': 'native' }
-  if (init.body) headers['Content-Type'] = 'application/json'
+  // FormData (photo uploads) sets its own multipart Content-Type.
+  if (typeof init.body === 'string') headers['Content-Type'] = 'application/json'
   if (token) headers.Authorization = `Bearer ${token}`
   let res: Response
   try {
@@ -53,6 +54,11 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   }
   if (r.status >= 400) throw new ApiError(r.body.error || 'Something went wrong. Please try again.', r.status)
   return r.body
+}
+
+/** Signed-in JSON POST/DELETE helper. */
+export function send<T>(path: string, data?: unknown, method: 'POST' | 'DELETE' | 'PATCH' = 'POST'): Promise<T> {
+  return api<T>(path, { method, body: data === undefined ? undefined : JSON.stringify(data) })
 }
 
 /** Request before sign-in (login codes). */
