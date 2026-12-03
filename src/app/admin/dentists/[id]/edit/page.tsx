@@ -40,7 +40,7 @@ export default async function AdminDentistEditPage({ params }: { params: Promise
       <div style={{ padding: 40, fontFamily: 'var(--font-body)' }}>
         <h1 style={{ fontSize: 22, fontWeight: 800, marginBottom: 8 }}>Dentist not found</h1>
         <p style={{ color: '#64748B', marginBottom: 16 }}>No dentist exists with id <code>{id}</code>.</p>
-        <a href="/admin" style={{ color: '#1D4ED8', fontWeight: 600 }}>← Back to admin</a>
+        <a href="/admin" style={{ color: '#1D4ED8', fontWeight: 600 }}>← Back to Admin</a>
       </div>
     )
   }

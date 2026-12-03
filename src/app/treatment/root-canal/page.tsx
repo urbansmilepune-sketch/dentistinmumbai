@@ -187,7 +187,7 @@ export default async function RootCanalPage() {
               variation depends on which tooth is being treated, the number of root canals in that tooth, and the clinic.
             </p>
             <table style={{ width: '100%', borderCollapse: 'collapse', marginBottom: 16 }}>
-              <thead><tr><th style={th}>Tooth type</th><th style={th}>Typical RCT cost in {C}</th></tr></thead>
+              <thead><tr><th style={th}>Tooth Type</th><th style={th}>Typical RCT cost in {C}</th></tr></thead>
               <tbody>
                 {toothCosts.map(([k, v]) => (
                   <tr key={k}><td style={td}>{k}</td><td style={td}>{v}</td></tr>
@@ -210,7 +210,7 @@ export default async function RootCanalPage() {
             {feeAreas.length > 0 ? (
               <>
                 <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-                  <thead><tr><th style={th}>Area</th><th style={th}>RCT fee range</th><th style={th}>Dentists with published fees</th></tr></thead>
+                  <thead><tr><th style={th}>Area</th><th style={th}>RCT Fee Range</th><th style={th}>Dentists with Published Fees</th></tr></thead>
                   <tbody>
                     {feeAreas.map(a => (
                       <tr key={a.slug}>
@@ -257,13 +257,13 @@ export default async function RootCanalPage() {
           <div style={card}>
             <h2 style={h2}>Single-Sitting vs Multi-Sitting RCT</h2>
             <p style={p}>This is the question most {C} patients ask when booking.</p>
-            <p style={{ ...p, marginBottom: 8 }}><strong>Single-sitting RCT</strong> completes the entire procedure in one visit of 60–90 minutes. It is suitable when:</p>
+            <p style={{ ...p, marginBottom: 8 }}><strong>Single-Sitting RCT</strong> completes the entire procedure in one visit of 60–90 minutes. It is suitable when:</p>
             <ul style={{ margin: '0 0 16px', paddingLeft: 20, color: 'var(--text-secondary)', fontSize: 15, lineHeight: 1.9 }}>
               <li>The infection is mild to moderate</li>
               <li>The tooth has straightforward root canal anatomy</li>
               <li>There is no active abscess draining</li>
             </ul>
-            <p style={{ ...p, marginBottom: 8 }}><strong>Multi-sitting RCT</strong> takes 2–3 visits over 1–2 weeks. It is recommended when:</p>
+            <p style={{ ...p, marginBottom: 8 }}><strong>Multi-Sitting RCT</strong> takes 2–3 visits over 1–2 weeks. It is recommended when:</p>
             <ul style={{ margin: '0 0 16px', paddingLeft: 20, color: 'var(--text-secondary)', fontSize: 15, lineHeight: 1.9 }}>
               <li>The tooth has severe infection or a dental abscess</li>
               <li>The root canals are complex or curved (common in molars)</li>
@@ -287,7 +287,7 @@ export default async function RootCanalPage() {
             </p>
             <p style={{ ...p, fontWeight: 600, color: NAVY, marginBottom: 10 }}>Crown costs in {C}:</p>
             <table style={{ width: '100%', borderCollapse: 'collapse', marginBottom: 16 }}>
-              <thead><tr><th style={th}>Crown type</th><th style={th}>Typical cost in {C}</th></tr></thead>
+              <thead><tr><th style={th}>Crown Type</th><th style={th}>Typical cost in {C}</th></tr></thead>
               <tbody>
                 {crownCosts.map(([k, v]) => (
                   <tr key={k}><td style={td}>{k}</td><td style={td}>{v}</td></tr>
@@ -308,8 +308,8 @@ export default async function RootCanalPage() {
               Root canal treatment has a reputation for being painful that is largely outdated. The procedure is
               performed under <strong>local anaesthesia</strong> — the area is numb before any instrument touches the tooth.
             </p>
-            <p style={p}><strong>During the procedure:</strong> you should feel pressure but not pain. If you feel sharp pain, tell your dentist immediately — you may need more anaesthetic.</p>
-            <p style={p}><strong>After the procedure:</strong> some soreness and mild sensitivity for 2–3 days is normal as the surrounding tissue settles. Over-the-counter pain relief (ibuprofen or paracetamol) is usually sufficient. Severe or worsening pain after 3 days warrants a follow-up call to your dentist.</p>
+            <p style={p}><strong>During the Procedure:</strong> you should feel pressure but not pain. If you feel sharp pain, tell your dentist immediately — you may need more anaesthetic.</p>
+            <p style={p}><strong>After the Procedure:</strong> some soreness and mild sensitivity for 2–3 days is normal as the surrounding tissue settles. Over-the-counter pain relief (ibuprofen or paracetamol) is usually sufficient. Severe or worsening pain after 3 days warrants a follow-up call to your dentist.</p>
             <p style={{ ...p, marginBottom: 0 }}>Most patients who have had RCT describe the experience as no worse than getting a filling.</p>
           </div>
 
@@ -319,13 +319,13 @@ export default async function RootCanalPage() {
             <p style={p}>If a dentist recommends extraction instead of RCT, it is worth asking whether saving the tooth is possible. Reasons a dentist may recommend extraction:</p>
             <ul style={{ margin: '0 0 16px', paddingLeft: 20, color: 'var(--text-secondary)', fontSize: 15, lineHeight: 1.9 }}>
               <li>The tooth is not restorable (too little tooth structure left for a crown)</li>
-              <li>Severe bone loss around the root</li>
+              <li>Severe Bone Loss Around the Root</li>
               <li>A vertical root fracture (the root is cracked lengthwise)</li>
             </ul>
             <p style={p}>If none of these apply, saving the natural tooth is almost always the better long-term decision. A missing tooth:</p>
             <ul style={{ margin: 0, paddingLeft: 20, color: 'var(--text-secondary)', fontSize: 15, lineHeight: 1.9 }}>
               <li>Causes neighbouring teeth to drift over months and years</li>
-              <li>Reduces chewing efficiency</li>
+              <li>Reduces Chewing Efficiency</li>
               <li>Eventually requires a dental implant (₹25,000–₹60,000) or bridge (₹15,000–₹25,000) to replace — far more expensive than RCT + crown</li>
             </ul>
           </div>

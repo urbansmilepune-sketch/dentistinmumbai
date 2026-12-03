@@ -333,7 +333,7 @@ export default async function PcmcPage() {
           {/* Treatment fees across PCMC */}
           {treatmentRows.length > 0 && (
             <div style={{ ...card, marginBottom: 28 }}>
-              <h2 style={h2}>Treatment fees in Pimpri-Chinchwad</h2>
+              <h2 style={h2}>Treatment Fees in Pimpri-Chinchwad</h2>
               <p style={{ fontSize: 13.5, color: 'var(--muted)', marginBottom: 14 }}>
                 Starting fees PCMC dentists publish on their profiles. Updates by itself.
               </p>
@@ -389,7 +389,7 @@ export default async function PcmcPage() {
           {/* Area by area — one line of live facts per locality */}
           {subAreas.length > 0 && (
             <div style={{ ...card, marginTop: 40 }}>
-              <h2 style={h2}>Dentists in each PCMC area</h2>
+              <h2 style={h2}>Dentists in Each PCMC Area</h2>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
                 {subAreas.map(a => {
                   const bits: string[] = []
@@ -414,13 +414,13 @@ export default async function PcmcPage() {
 
           {/* FAQ */}
           <div style={{ marginTop: 40 }}>
-            <h2 style={h2}>Questions patients ask</h2>
+            <h2 style={h2}>Questions Patients Ask</h2>
             <AreaFAQAccordion items={faqs} />
           </div>
 
           {/* SEO content */}
           <div style={{ ...card, marginTop: 40 }}>
-            <h2 style={h2}>Finding a dentist in Pimpri-Chinchwad (PCMC)</h2>
+            <h2 style={h2}>Finding a Dentist in Pimpri-Chinchwad (PCMC)</h2>
             <p style={{ fontSize: 15, color: 'var(--text-secondary)', lineHeight: 1.8, marginBottom: 16 }}>
               Pimpri-Chinchwad is Pune&apos;s twin city{areaListText ? `, spanning ${areaListText}` : ''}. Whether you need a
               routine check-up, a family dental clinic, braces or dental implants in PCMC, this page brings every

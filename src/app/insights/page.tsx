@@ -115,7 +115,7 @@ async function renderArticles(sp: { topic?: string; city?: string }) {
       {/* City filter — only cities that actually have published articles. */}
       {citiesWithArticles.length > 0 && (
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
-          <CityChip label="All cities" href={articlesHref(topic, undefined)} active={!activeCity} />
+          <CityChip label="All Cities" href={articlesHref(topic, undefined)} active={!activeCity} />
           {citiesWithArticles.map(c => (
             <CityChip
               key={c.citySlug}
@@ -268,7 +268,7 @@ function ArticleCardView({ card, href, subtitle }: { card: ArticleCard; href: st
         </div>
       </div>
 
-      <span style={{ fontSize: 13, fontWeight: 700, color: TEAL_DARK }}>Read article →</span>
+      <span style={{ fontSize: 13, fontWeight: 700, color: TEAL_DARK }}>Read Article →</span>
     </Link>
   )
 }

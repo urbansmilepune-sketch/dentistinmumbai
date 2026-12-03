@@ -10,17 +10,17 @@ export default function DentistsOnly({ next, title }: { next: string; title?: st
     <NationalShell>
       <main style={{ maxWidth: 560, margin: '0 auto', padding: '48px 16px 64px' }}>
         <div style={{ ...ui.card, padding: 28, display: 'flex', flexDirection: 'column', gap: 14 }}>
-          <span style={ui.pill('#EFF6FF', '#1D4ED8')}>For dentists only</span>
+          <span style={ui.pill('#EFF6FF', '#1D4ED8')}>For Dentists Only</span>
           <h1 style={{ ...ui.h1, fontSize: 24 }}>{title || 'The case library is for dentists'}</h1>
           <p style={ui.sub}>
             Clinical photos, X-rays and discussion are shared only between registered dentists. Sign in with the same email you use on your city DentistIn site.
           </p>
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-            <Link href={`/for-dentists/login?next=${encodeURIComponent(next)}`} style={ui.btn}>Sign in</Link>
-            <Link href="/for-dentists/register" style={ui.btnGhost}>Join free</Link>
+            <Link href={`/for-dentists/login?next=${encodeURIComponent(next)}`} style={ui.btn}>Sign In</Link>
+            <Link href="/for-dentists/register" style={ui.btnGhost}>Join Free</Link>
           </div>
           <p style={{ fontSize: 13, color: '#475569', margin: 0 }}>
-            Looking for a dentist? <Link href="/experts" style={{ color: '#1D4ED8', fontWeight: 700 }}>Find an expert</Link> instead.
+            Looking for a dentist? <Link href="/experts" style={{ color: '#1D4ED8', fontWeight: 700 }}>Find an Expert</Link> instead.
           </p>
         </div>
       </main>

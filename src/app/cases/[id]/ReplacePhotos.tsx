@@ -8,7 +8,7 @@ import { useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 
 type Photo = { id: string; url: string; kind: string }
-const KIND: Record<string, string> = { before: 'Before', after: 'After', xray_before: 'X-ray before', xray_after: 'X-ray after' }
+const KIND: Record<string, string> = { before: 'Before', after: 'After', xray_before: 'X-Ray Before', xray_after: 'X-Ray After' }
 
 async function upload(file: File, kind: string): Promise<string> {
   const fd = new FormData()
@@ -77,7 +77,7 @@ export default function ReplacePhotos({ caseId, photos }: { caseId: string; phot
 
   return (
     <div id="replace-photos" style={{ background: '#fff', border: '1px solid #FECACA', borderRadius: 14, padding: 16, marginBottom: 24 }}>
-      <div style={{ fontWeight: 800, fontSize: 16, color: '#0F1923', marginBottom: 8 }}>Replace photos</div>
+      <div style={{ fontWeight: 800, fontSize: 16, color: '#0F1923', marginBottom: 8 }}>Replace Photos</div>
       <div style={{ background: '#FEF3C7', color: '#78350F', borderRadius: 10, padding: '10px 12px', fontSize: 13, fontWeight: 600, lineHeight: 1.5, marginBottom: 12 }}>
         Keep patients unidentifiable: crop to the mouth or teeth, cover the eyes, and hide names or IDs on X-rays.
       </div>
@@ -110,7 +110,7 @@ export default function ReplacePhotos({ caseId, photos }: { caseId: string; phot
         <select value={addKind} onChange={e => setAddKind(e.target.value)} style={{ minHeight: 40, borderRadius: 10, border: '1px solid #CBD5E1', padding: '0 10px', fontSize: 16, fontFamily: 'var(--font-body)', background: '#fff' }}>
           {Object.entries(KIND).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
         </select>
-        <button type="button" disabled={!!busy} onClick={() => pick(null, addKind)} style={btn()}>{busy === 'add' ? 'Uploading…' : '+ Add a photo'}</button>
+        <button type="button" disabled={!!busy} onClick={() => pick(null, addKind)} style={btn()}>{busy === 'add' ? 'Uploading…' : '+ Add a Photo'}</button>
       </div>
       <input ref={fileRef} type="file" accept="image/*" hidden onChange={e => { const f = e.target.files?.[0]; if (f) onFile(f); if (fileRef.current) fileRef.current.value = '' }} />
       <label style={{ display: 'flex', gap: 10, alignItems: 'flex-start', marginTop: 14, fontSize: 14, lineHeight: 1.5, color: '#065F46', background: '#ECFDF5', border: '1px solid #A7F3D0', borderRadius: 12, padding: 12 }}>
@@ -119,7 +119,7 @@ export default function ReplacePhotos({ caseId, photos }: { caseId: string; phot
       </label>
       {msg && <div style={{ color: '#B91C1C', fontSize: 13, fontWeight: 600, marginTop: 10 }}>{msg}</div>}
       <button type="button" disabled={!!busy} onClick={submit} style={{ ...btn(true), marginTop: 12, minHeight: 46, width: '100%' }}>
-        {busy === 'submit' ? 'Sending…' : 'Send for review'}
+        {busy === 'submit' ? 'Sending…' : 'Send for Review'}
       </button>
       <div style={{ fontSize: 12, color: '#64748B', marginTop: 6 }}>Our team checks it again, usually the same day. Replies and likes stay on the case.</div>
     </div>

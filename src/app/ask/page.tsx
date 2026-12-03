@@ -62,7 +62,7 @@ export default async function AskPage({ searchParams }: { searchParams: Promise<
         )}
         {(mine || []).length > 0 && (
           <section style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-            <h2 style={{ ...ui.h2, marginBottom: 4 }}>Your questions</h2>
+            <h2 style={{ ...ui.h2, marginBottom: 4 }}>Your Questions</h2>
             {(mine || []).map((m: any) => (
               <Link key={m.id} href={`/ask/${m.id}`} style={{ ...ui.card, padding: 12, textDecoration: 'none', color: '#0F1923', fontSize: 14.5, display: 'flex', justifyContent: 'space-between', gap: 12 }}>
                 <span style={{ minWidth: 0 }}>{m.question}</span>

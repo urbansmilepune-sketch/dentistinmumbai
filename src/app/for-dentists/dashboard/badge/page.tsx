@@ -74,7 +74,7 @@ export default function BadgePage() {
   return (
     <div style={{ maxWidth: 720 }}>
       <h1 style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 24, color: NAVY, marginBottom: 4 }}>
-        Get your badge
+        Get Your Badge
       </h1>
       <p style={{ fontSize: 14, color: 'var(--muted)', marginBottom: 24 }}>
         Show patients you&apos;re verified on {brand}. Add the badge to your clinic website, or share your
@@ -114,7 +114,7 @@ export default function BadgePage() {
       {/* Embed code */}
       <div style={card}>
         <h2 style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: 16, color: NAVY, marginBottom: 6 }}>
-          Add it to your website
+          Add It to Your Website
         </h2>
         <p style={{ fontSize: 13, color: 'var(--muted)', marginBottom: 14 }}>
           Paste this HTML anywhere on your clinic site — footer, homepage, or contact page.
@@ -132,7 +132,7 @@ export default function BadgePage() {
         />
         <div style={{ marginTop: 12 }}>
           <button type="button" onClick={() => copy(embedCode, 'embed')} style={btnPrimary}>
-            {copied === 'embed' ? '✓ Copied!' : '📋 Copy embed code'}
+            {copied === 'embed' ? '✓ Copied!' : '📋 Copy Embed Code'}
           </button>
         </div>
       </div>
@@ -160,7 +160,7 @@ export default function BadgePage() {
               background: '#fff', color: NAVY, border: '1px solid var(--border)', borderRadius: 8,
             }}
           >
-            {copied === 'link' ? '✓ Copied' : 'Copy link'}
+            {copied === 'link' ? '✓ Copied' : 'Copy Link'}
           </button>
         </div>
         <a href={waUrl} target="_blank" rel="noopener noreferrer" style={{ ...btnPrimary, background: '#25D366' }}>

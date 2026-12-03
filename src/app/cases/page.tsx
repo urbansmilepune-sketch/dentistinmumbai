@@ -45,7 +45,7 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
   const sp = await searchParams
   const spec = getSpecialty(sp.s)
   const page = pageNum(sp.p)
-  const label = spec ? `${spec.label} cases` : 'Dental case library'
+  const label = spec ? `${spec.label} cases` : 'Dental Case Library'
   const title = `${label} from dentists across India${page > 1 ? ` (page ${page})` : ''} | DentistIn India`
   const description = spec
     ? `Real ${spec.label.toLowerCase()} cases treated and shared by verified dentists across India. See who treated each case, where, and how it turned out.`
@@ -171,12 +171,12 @@ export default async function CaseLibraryPage({ searchParams }: { searchParams: 
       <main style={ui.page}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, flexWrap: 'wrap', marginBottom: 16 }}>
           <div>
-            <h1 style={ui.h1}>{byDentist ? `Cases by ${drName(byDentist.name)}` : 'Case library'}</h1>
+            <h1 style={ui.h1}>{byDentist ? `Cases by ${drName(byDentist.name)}` : 'Case Library'}</h1>
             <p style={ui.sub}>Real cases from dentists across India. Ask, answer, and come back for the follow-ups.</p>
           </div>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            <Link href="/cases/drafts" style={ui.btnGhost}>My drafts</Link>
-            <Link href="/cases/new" style={ui.btn}>Post a case</Link>
+            <Link href="/cases/drafts" style={ui.btnGhost}>My Drafts</Link>
+            <Link href="/cases/new" style={ui.btn}>Post a Case</Link>
           </div>
         </div>
 
@@ -184,7 +184,7 @@ export default async function CaseLibraryPage({ searchParams }: { searchParams: 
           {specialty && <input type="hidden" name="s" value={specialty} />}
           {filter && <input type="hidden" name="f" value={filter} />}
           {byDentist && <input type="hidden" name="by" value={byDentist.slug} />}
-          <label htmlFor="case-q" style={{ position: 'absolute', left: -9999 }}>Search cases</label>
+          <label htmlFor="case-q" style={{ position: 'absolute', left: -9999 }}>Search Cases</label>
           <input id="case-q" name="q" defaultValue={keyword} placeholder="Search, e.g. molar implant bone graft"
             style={{ flex: 1, minWidth: 0, minHeight: 46, padding: '0 14px', borderRadius: 10, border: '1px solid #CBD5E1', fontSize: 15, fontFamily: 'var(--font-body)' }} />
           <button type="submit" style={ui.btnGhost}>Search</button>
@@ -205,7 +205,7 @@ export default async function CaseLibraryPage({ searchParams }: { searchParams: 
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 16 }}>
           <Link href={link({ f: filter === 'following' ? undefined : 'following' })} style={ui.chip(filter === 'following')}>Following{following.length ? ` · ${following.length}` : ''}</Link>
           <Link href={link({ f: filter === 'discussed' ? undefined : 'discussed' })} style={ui.chip(filter === 'discussed')}>Being discussed</Link>
-          <Link href={link({ f: filter === 'open' ? undefined : 'open' })} style={ui.chip(filter === 'open')}>Needs an answer</Link>
+          <Link href={link({ f: filter === 'open' ? undefined : 'open' })} style={ui.chip(filter === 'open')}>Needs an Answer</Link>
           <Link href={link({ f: filter === 'followup' ? undefined : 'followup' })} style={ui.chip(filter === 'followup')}>Has follow-up</Link>
           {byDentist && <Link href={link({ by: undefined })} style={ui.chip(true)}>{drName(byDentist.name)} ✕</Link>}
         </div>
@@ -219,7 +219,7 @@ export default async function CaseLibraryPage({ searchParams }: { searchParams: 
                 ? 'You are not following anyone yet. Tap Follow on a dentist’s case or profile to see their new cases here.'
                 : 'No cases match yet. Be the first to share one.'}
             </p>
-            <Link href="/cases/new" style={ui.btn}>Post a case</Link>
+            <Link href="/cases/new" style={ui.btn}>Post a Case</Link>
           </div>
         ) : (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 12 }}>
@@ -289,7 +289,7 @@ async function PublicCaseLibrary({ specialty, page }: { specialty: string | null
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
-    name: spec ? `${spec.label} cases` : 'Dental case library',
+    name: spec ? `${spec.label} cases` : 'Dental Case Library',
     url: pageUrl,
     isPartOf: { '@type': 'WebSite', name: 'Dentist In India', url: NATIONAL_ORIGIN },
     mainEntity: {
@@ -309,7 +309,7 @@ async function PublicCaseLibrary({ specialty, page }: { specialty: string | null
       <main style={ui.page}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, flexWrap: 'wrap', marginBottom: 16 }}>
           <div>
-            <h1 style={ui.h1}>{spec ? `${spec.label} cases` : 'Dental case library'}</h1>
+            <h1 style={ui.h1}>{spec ? `${spec.label} cases` : 'Dental Case Library'}</h1>
             <p style={ui.sub}>Real cases treated and shared by dentists across India. See who treated each one and where.</p>
           </div>
           <Link href={`/for-dentists/login?next=${encodeURIComponent(publicHref(specialty, page))}`} style={ui.btnGhost}>I&apos;m a dentist, sign in</Link>
@@ -351,7 +351,7 @@ async function PublicCaseLibrary({ specialty, page }: { specialty: string | null
                       By <Link href={`/professional/${d.slug}`} style={{ color: '#1D4ED8', fontWeight: 700, textDecoration: 'none' }}>{drName(d.name)}</Link>
                     </span>
                   )}
-                  <Link href={href} style={{ fontSize: 13, fontWeight: 700, color: '#1D4ED8', textDecoration: 'none', marginTop: 'auto' }}>Read case →</Link>
+                  <Link href={href} style={{ fontSize: 13, fontWeight: 700, color: '#1D4ED8', textDecoration: 'none', marginTop: 'auto' }}>Read Case →</Link>
                 </article>
               )
             })}
@@ -371,7 +371,7 @@ async function PublicCaseLibrary({ specialty, page }: { specialty: string | null
         <section style={{ ...ui.card, padding: 20, background: '#F8FAFC', marginTop: 24, display: 'flex', flexDirection: 'column', gap: 12 }}>
           <p style={{ ...ui.sub, fontSize: 14 }}>Clinical photos, X-rays and the discussion between dentists are shared only with registered dentists.</p>
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-            <Link href="/experts" style={ui.btn}>Find an expert</Link>
+            <Link href="/experts" style={ui.btn}>Find an Expert</Link>
             <Link href="/for-dentists/register" style={ui.btnGhost}>I&apos;m a dentist, join free</Link>
           </div>
         </section>

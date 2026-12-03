@@ -30,14 +30,14 @@ export default function SavedCases() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }} edges={['top']}>
-      <TopBar title="Saved cases" />
+      <TopBar title="Saved Cases" />
       <FlatList
         data={list ?? []}
         keyExtractor={c => c.id}
         contentContainerStyle={{ padding: 12, gap: 8, paddingBottom: 28 }}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load() }} colors={[C.tealDark]} />}
         ListEmptyComponent={
-          error ? <Card style={{ gap: 10 }}><Text style={{ color: C.body }}>{error}</Text><Button label="Try again" kind="ghost" onPress={load} /></Card>
+          error ? <Card style={{ gap: 10 }}><Text style={{ color: C.body }}>{error}</Text><Button label="Try Again" kind="ghost" onPress={load} /></Card>
             : !list ? <View style={{ gap: 8 }}>{[0, 1, 2].map(i => <Skeleton key={i} style={{ height: 76, borderRadius: R.card }} />)}</View>
             : <Card style={{ alignItems: 'center', gap: 8, paddingVertical: 26 }}>
                 <Ionicons name="bookmark-outline" size={32} color={C.faint} />

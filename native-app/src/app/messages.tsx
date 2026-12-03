@@ -84,7 +84,7 @@ export default function Messages() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }} edges={['top', 'bottom']}>
-      <TopBar title="Message patients" />
+      <TopBar title="Message Patients" />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={{ padding: 12, gap: 12, paddingBottom: 24 }} keyboardShouldPersistTaps="handled">
           <Card style={{ gap: 10 }}>
@@ -105,7 +105,7 @@ export default function Messages() {
             <Text style={st.h}>To</Text>
             <View style={st.wrap}>
               <Chip label="Patients I pick" on={to === 'selected'} onPress={() => setTo('selected')} />
-              <Chip label="All patients" on={to === 'all'} onPress={() => setTo('all')} />
+              <Chip label="All Patients" on={to === 'all'} onPress={() => setTo('all')} />
             </View>
             {to === 'selected' ? (
               <>
@@ -124,7 +124,7 @@ export default function Messages() {
             ) : <Text style={st.sub}>Every patient with a {channel === 'email' ? 'email address' : 'mobile number'}, except those who asked not to get messages.</Text>}
           </Card>
         </ScrollView>
-        <View style={st.foot}><Button label={channel === 'email' ? 'Send email' : 'Get WhatsApp messages ready'} busy={busy} onPress={go} /></View>
+        <View style={st.foot}><Button label={channel === 'email' ? 'Send Email' : 'Get WhatsApp Messages Ready'} busy={busy} onPress={go} /></View>
       </KeyboardAvoidingView>
     </SafeAreaView>
   )

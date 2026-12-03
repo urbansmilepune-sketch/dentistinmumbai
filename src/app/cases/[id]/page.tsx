@@ -245,8 +245,8 @@ export default async function CaseDetailPage({ params }: { params: Promise<{ id:
             <h1 style={{ ...ui.h1, fontSize: 22 }}>This case is hidden</h1>
             <p style={ui.sub}>You blocked {drName(data.row.dentists?.name)}, so their cases, posts and comments are hidden for you.</p>
             <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-              <Link href="/cases" style={ui.btn}>Back to cases</Link>
-              <Link href="/account" style={ui.btnGhost}>Manage blocked dentists</Link>
+              <Link href="/cases" style={ui.btn}>Back to Cases</Link>
+              <Link href="/account" style={ui.btnGhost}>Manage Blocked Dentists</Link>
             </div>
           </div>
         </main>
@@ -366,7 +366,7 @@ export default async function CaseDetailPage({ params }: { params: Promise<{ id:
         {isOwner && sentBack && (
           <>
             <div style={{ background: '#FEE2E2', border: '1px solid #FECACA', color: '#991B1B', borderRadius: 12, padding: '12px 16px', marginBottom: 16, fontSize: 13, lineHeight: 1.55 }}>
-              <div style={{ fontWeight: 800, fontSize: 14, marginBottom: 2 }}>New photos needed</div>
+              <div style={{ fontWeight: 800, fontSize: 14, marginBottom: 2 }}>New Photos Needed</div>
               This case is hidden for now.{(data.row as any).rejected_reason ? ` ${(data.row as any).rejected_reason}` : ' Please upload new photos with the patient\u2019s face covered or cropped out.'} Replies and likes are kept.
             </div>
             <ReplacePhotos caseId={data.row.id} photos={data.photos.map(p => ({ id: p.id, url: p.url, kind: p.kind }))} />
@@ -447,7 +447,7 @@ export default async function CaseDetailPage({ params }: { params: Promise<{ id:
             <span style={{ minWidth: 0 }}>
               <b>{discussers.length} dentist{discussers.length === 1 ? '' : 's'}</b>
               {discussCities.length ? ` from ${discussCities.slice(0, 3).join(', ')}` : ''} {discussers.length === 1 ? 'is' : 'are'} discussing this case
-              <span style={{ color: '#1D4ED8', fontWeight: 700 }}> · Read replies ↓</span>
+              <span style={{ color: '#1D4ED8', fontWeight: 700 }}> · Read Replies ↓</span>
             </span>
           </a>
         )}
@@ -458,7 +458,7 @@ export default async function CaseDetailPage({ params }: { params: Promise<{ id:
             conclusion. */}
         {question && (
           <section style={{ background: '#FFFBEB', border: '1px solid #FDE68A', borderRadius: 14, padding: 18, marginBottom: 18 }}>
-            <div style={{ fontSize: 12, fontWeight: 700, color: '#92400E', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: 6 }}>Question to other dentists</div>
+            <div style={{ fontSize: 12, fontWeight: 700, color: '#92400E', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: 6 }}>Question to Other Dentists</div>
             <p style={{ fontSize: 17, fontWeight: 700, color: '#0F1923', margin: 0, lineHeight: 1.45 }}>{question}</p>
           </section>
         )}
@@ -496,7 +496,7 @@ export default async function CaseDetailPage({ params }: { params: Promise<{ id:
 
         {evidenceNotes.map(n => (
           <section key={n.id} style={{ background: '#EFF6FF', border: '1px solid #BFDBFE', borderRadius: 14, padding: 16, marginBottom: 18, display: 'flex', flexDirection: 'column', gap: 6 }}>
-            <div style={{ fontSize: 12.5, fontWeight: 700, color: '#1D4ED8' }}>Evidence note · from Ask DentistIn</div>
+            <div style={{ fontSize: 12.5, fontWeight: 700, color: '#1D4ED8' }}>Evidence Note · From Ask DentistIn</div>
             <div style={{ fontSize: 14, fontWeight: 700, color: '#0F1923' }}>{n.q}</div>
             <p style={{ margin: 0, fontSize: 14.5, color: '#334155', lineHeight: 1.55 }}>{n.a!.short}</p>
             <Link href={`/ask/${n.id}`} style={{ fontSize: 13, fontWeight: 700, color: '#1D4ED8', textDecoration: 'none' }}>
@@ -533,10 +533,10 @@ export default async function CaseDetailPage({ params }: { params: Promise<{ id:
         {(costLine || data.row.duration_weeks) && (
           <section style={{ background: '#fff', border: '1px solid #E2E8F0', borderRadius: 14, padding: 24, marginBottom: 18, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 18 }}>
             {costLine && (
-              <Fact label="Total cost" value={costLine} />
+              <Fact label="Total Cost" value={costLine} />
             )}
             {data.row.duration_weeks && (
-              <Fact label="Treatment duration" value={`${data.row.duration_weeks} week${data.row.duration_weeks === 1 ? '' : 's'}`} />
+              <Fact label="Treatment Duration" value={`${data.row.duration_weeks} week${data.row.duration_weeks === 1 ? '' : 's'}`} />
             )}
           </section>
         )}
@@ -544,7 +544,7 @@ export default async function CaseDetailPage({ params }: { params: Promise<{ id:
         {/* Materials */}
         {data.row.materials && data.row.materials.length > 0 && (
           <section style={{ background: '#fff', border: '1px solid #E2E8F0', borderRadius: 14, padding: 24, marginBottom: 18 }}>
-            <h2 style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 16, color: '#0F1923', marginBottom: 12 }}>Materials used</h2>
+            <h2 style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 16, color: '#0F1923', marginBottom: 12 }}>Materials Used</h2>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
               {data.row.materials.map(m => (
                 <span key={m} style={{ fontSize: 12, padding: '4px 10px', background: '#EFF6FF', color: '#1D4ED8', borderRadius: 999, fontWeight: 600 }}>{m}</span>
@@ -574,7 +574,7 @@ export default async function CaseDetailPage({ params }: { params: Promise<{ id:
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
             <ReportButton caseId={data.row.id} signedIn={!!user?.email} />
             {!isAuthor && (
-              <ContentMenu reportUrl={`/api/cases/${data.row.id}/report`} what="case" authorId={data.row.dentist_id} authorName={data.row.dentists?.name} reloadOnBlock label="Report or block" />
+              <ContentMenu reportUrl={`/api/cases/${data.row.id}/report`} what="case" authorId={data.row.dentist_id} authorName={data.row.dentists?.name} reloadOnBlock label="Report or Block" />
             )}
           </span>
         </div>
@@ -626,15 +626,15 @@ function PatientIntroCard({ row }: { row: CaseRow }) {
   const hasText = !!(row.chief_complaint || row.medical_history)
   return (
     <section style={templateCardStyle}>
-      <h2 style={templateHeadingStyle}>👤 Patient introduction</h2>
+      <h2 style={templateHeadingStyle}>👤 Patient Introduction</h2>
       {(row.patient_age || row.patient_gender) && (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 18, marginBottom: hasText ? 18 : 0 }}>
           {row.patient_age ? <Fact label="Age" value={`${row.patient_age} years`} /> : null}
           {row.patient_gender ? <Fact label="Gender" value={row.patient_gender} /> : null}
         </div>
       )}
-      {row.chief_complaint && <LabeledText label="Chief complaint" text={row.chief_complaint} />}
-      {row.medical_history && <LabeledText label="Medical history" text={row.medical_history} />}
+      {row.chief_complaint && <LabeledText label="Chief Complaint" text={row.chief_complaint} />}
+      {row.medical_history && <LabeledText label="Medical History" text={row.medical_history} />}
     </section>
   )
 }
@@ -646,8 +646,8 @@ function DiagnosisCard({ row }: { row: CaseRow }) {
     <section style={templateCardStyle}>
       <h2 style={templateHeadingStyle}>🔬 Diagnosis &amp; treatment plan</h2>
       {row.diagnosis && <LabeledText label="Diagnosis" text={row.diagnosis} />}
-      {row.treatment_plan_detail && <LabeledText label="Treatment plan" text={row.treatment_plan_detail} />}
-      {row.num_sittings ? <Fact label="Number of sittings" value={String(row.num_sittings)} /> : null}
+      {row.treatment_plan_detail && <LabeledText label="Treatment Plan" text={row.treatment_plan_detail} />}
+      {row.num_sittings ? <Fact label="Number of Sittings" value={String(row.num_sittings)} /> : null}
     </section>
   )
 }
@@ -666,7 +666,7 @@ function ConclusionCard({ row }: { row: CaseRow }) {
   const hasText = !!(row.outcome_summary || row.key_learning)
   return (
     <section style={templateCardStyle}>
-      <h2 style={templateHeadingStyle}>✅ Dentist conclusion</h2>
+      <h2 style={templateHeadingStyle}>✅ Dentist Conclusion</h2>
       {row.patient_satisfaction && (
         <div style={{ marginBottom: hasText ? 16 : 0 }}>
           <span style={{ fontSize: 12, fontWeight: 700, padding: '4px 12px', borderRadius: 999, background: badge?.bg ?? '#F1F5F9', color: badge?.color ?? '#475569' }}>
@@ -674,8 +674,8 @@ function ConclusionCard({ row }: { row: CaseRow }) {
           </span>
         </div>
       )}
-      {row.outcome_summary && <LabeledText label="Outcome summary" text={row.outcome_summary} />}
-      {row.key_learning && <LabeledText label="Key learning" text={row.key_learning} />}
+      {row.outcome_summary && <LabeledText label="Outcome Summary" text={row.outcome_summary} />}
+      {row.key_learning && <LabeledText label="Key Learning" text={row.key_learning} />}
     </section>
   )
 }

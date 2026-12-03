@@ -31,9 +31,9 @@ export const BIO_MIN = 50
 export function setupSteps(d: SetupFields): SetupStep[] {
   return [
     { step: 1, key: 'photo', label: 'Photo', minutes: '30 sec', neededToGoLive: true, done: !!d.profile_photo },
-    { step: 2, key: 'registration', label: 'Registration number', minutes: '1 min', neededToGoLive: true, done: !!(d.mci_number && d.mci_number.trim()) },
+    { step: 2, key: 'registration', label: 'Registration Number', minutes: '1 min', neededToGoLive: true, done: !!(d.mci_number && d.mci_number.trim()) },
     { step: 3, key: 'location', label: 'Clinic on Google Maps', minutes: '30 sec', neededToGoLive: true, done: !!d.maps_embed },
-    { step: 4, key: 'fee', label: 'Fee and treatments', minutes: '45 sec', neededToGoLive: true, done: !!d.consultation_fee && Number(d.consultation_fee) > 0 },
+    { step: 4, key: 'fee', label: 'Fee and Treatments', minutes: '45 sec', neededToGoLive: true, done: !!d.consultation_fee && Number(d.consultation_fee) > 0 },
     { step: 5, key: 'about', label: 'About you and hours', minutes: '1 min', neededToGoLive: false, done: !!(d.bio && d.bio.trim().length >= BIO_MIN) },
   ]
 }

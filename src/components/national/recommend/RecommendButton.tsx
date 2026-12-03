@@ -105,7 +105,7 @@ export default function RecommendButton({ itemType, itemId, itemTitle, noun, gat
           <div style={{ background: '#fff', width: '100%', maxWidth: 520, maxHeight: '92vh', overflowY: 'auto', borderRadius: '18px 18px 0 0', padding: '18px 16px calc(18px + env(safe-area-inset-bottom, 0px))', display: 'flex', flexDirection: 'column', gap: 16, fontFamily: 'var(--font-body)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10 }}>
               <div style={{ minWidth: 0 }}>
-                <div style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 18 }}>{mine ? 'Your recommendation' : `Recommend this ${noun}`}</div>
+                <div style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 18 }}>{mine ? 'Your Recommendation' : `Recommend this ${noun}`}</div>
                 <div style={{ fontSize: 14, color: '#475569', overflowWrap: 'anywhere' }}>{itemTitle}</div>
               </div>
               <button type="button" onClick={() => setOpen(false)} aria-label="Close" style={{ border: 'none', background: 'none', fontSize: 22, lineHeight: 1, cursor: 'pointer', color: '#475569', padding: 4 }}>×</button>
@@ -139,12 +139,12 @@ export default function RecommendButton({ itemType, itemId, itemTitle, noun, gat
 
             <button type="button" onClick={save} disabled={busy}
               style={{ minHeight: 48, borderRadius: 10, border: 'none', background: '#0F766E', color: '#fff', fontWeight: 700, fontSize: 15.5, cursor: busy ? 'wait' : 'pointer', fontFamily: 'var(--font-body)', opacity: busy ? 0.7 : 1 }}>
-              {busy ? 'Saving…' : mine ? 'Save changes' : 'Post recommendation'}
+              {busy ? 'Saving…' : mine ? 'Save Changes' : 'Post Recommendation'}
             </button>
             {mine && (
               <button type="button" onClick={withdraw} disabled={busy}
                 style={{ minHeight: 40, borderRadius: 10, border: '1px solid #E2E8F0', background: '#fff', color: '#991B1B', fontWeight: 600, fontSize: 14, cursor: 'pointer', fontFamily: 'var(--font-body)' }}>
-                Withdraw my recommendation
+                Withdraw My Recommendation
               </button>
             )}
           </div>

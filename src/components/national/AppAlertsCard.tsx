@@ -69,7 +69,7 @@ export default function AppAlertsCard() {
       <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 15, color: '#0F1923' }}>
-            {perm === 'granted' ? 'Alerts are on' : 'Turn on alerts'}
+            {perm === 'granted' ? 'Alerts are on' : 'Turn On Alerts'}
           </div>
           <div style={{ fontSize: 13, color: '#475569', lineHeight: 1.45 }}>
             {perm === 'denied'
@@ -80,7 +80,7 @@ export default function AppAlertsCard() {
           </div>
         </div>
         {perm === 'prompt' && button('Allow', turnOn)}
-        {perm === 'granted' && button('Send test', test)}
+        {perm === 'granted' && button('Send Test', test)}
       </div>
       {note && (
         <div style={{ marginTop: 10, fontSize: 13, lineHeight: 1.45, color: note.ok ? '#1E3A8A' : '#B91C1C' }}>{note.text}</div>

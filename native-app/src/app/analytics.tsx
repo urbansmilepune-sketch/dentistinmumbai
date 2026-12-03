@@ -30,10 +30,10 @@ export default function Analytics() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }} edges={['top']}>
-      <TopBar title="Profile analytics" />
+      <TopBar title="Profile Analytics" />
       <ScrollView contentContainerStyle={{ padding: 12, gap: 12, paddingBottom: 28 }}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load() }} colors={[C.tealDark]} />}>
-        {error && !data ? <Card style={{ gap: 10 }}><Text style={{ color: C.body }}>{error}</Text><Button label="Try again" kind="ghost" onPress={load} /></Card>
+        {error && !data ? <Card style={{ gap: 10 }}><Text style={{ color: C.body }}>{error}</Text><Button label="Try Again" kind="ghost" onPress={load} /></Card>
           : !data ? [0, 1, 2].map(i => <Skeleton key={i} style={{ height: 120, borderRadius: R.card }} />) : (
           <>
             <View style={st.total}>

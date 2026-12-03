@@ -301,7 +301,7 @@ export default function PatientsPage() {
           <p style={{ color: 'var(--muted)', marginBottom: 16, fontSize: 14 }}>
             {search || filter !== 'all' ? 'Try a different search or filter.' : 'Add your first patient to get started.'}
           </p>
-          {!search && filter === 'all' && <button onClick={() => setShowAdd(true)} style={{ padding: '11px 22px', background: TEAL, color: '#fff', border: 'none', borderRadius: 10, fontWeight: 700, cursor: 'pointer', fontFamily: 'var(--font-body)' }}>Add first patient</button>}
+          {!search && filter === 'all' && <button onClick={() => setShowAdd(true)} style={{ padding: '11px 22px', background: TEAL, color: '#fff', border: 'none', borderRadius: 10, fontWeight: 700, cursor: 'pointer', fontFamily: 'var(--font-body)' }}>Add First Patient</button>}
         </div>
       ) : (
         <div style={{ maxWidth: 760, margin: '0 auto', background: '#fff', border: '1px solid var(--border)', borderRadius: 16, overflow: 'hidden' }}>
@@ -321,7 +321,7 @@ export default function PatientsPage() {
                   <span style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
                     <b style={{ fontSize: 15, color: 'var(--text)' }}>{p.name}</b>
                     {p.allergies && <span title={`Allergy: ${p.allergies}`} style={{ fontSize: 11, fontWeight: 700, color: '#991B1B', background: '#FEE2E2', borderRadius: 999, padding: '1px 7px' }}>Allergy</span>}
-                    {!p.allergies && p.medical_history && <span title={p.medical_history} style={{ fontSize: 11, fontWeight: 700, color: '#92400E', background: '#FEF3C7', borderRadius: 999, padding: '1px 7px' }}>Medical history</span>}
+                    {!p.allergies && p.medical_history && <span title={p.medical_history} style={{ fontSize: 11, fontWeight: 700, color: '#92400E', background: '#FEF3C7', borderRadius: 999, padding: '1px 7px' }}>Medical History</span>}
                   </span>
                   {sub && <span style={{ display: 'block', fontSize: 12, color: 'var(--muted)' }}>{sub}</span>}
                   <span style={{ display: 'block', fontSize: 12, color: today ? TEAL_DARK : 'var(--text)', fontWeight: today ? 700 : 400, marginTop: 1 }}>

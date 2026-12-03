@@ -42,7 +42,7 @@ export default function AdminLoginPage() {
           </div>
           {error && <div style={{ padding: '10px 14px', background: '#FEE2E2', borderRadius: 8, fontSize: 13, color: '#991B1B', marginBottom: 16 }}>{error}</div>}
           <button onClick={handleLogin} disabled={loading} style={{ width: '100%', padding: 13, background: '#0057A8', color: '#fff', border: 'none', borderRadius: 10, fontWeight: 700, fontSize: 15, cursor: loading ? 'not-allowed' : 'pointer', opacity: loading ? 0.7 : 1 }}>
-            {loading ? 'Logging in...' : 'Login to Admin'}
+            {loading ? 'Logging In...' : 'Login to Admin'}
           </button>
         </div>
       </div>

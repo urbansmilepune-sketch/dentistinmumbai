@@ -88,7 +88,7 @@ export default function MedicineNameInput({ value, onChange, onPick, history, pl
           fontFamily: 'var(--font-body)', textAlign: 'left',
         }}>
           {!value.trim() && (
-            <li aria-hidden style={{ padding: '6px 10px 4px', fontSize: 11, fontWeight: 700, color: MUTED, textTransform: 'uppercase', letterSpacing: 0.4 }}>Your usual medicines</li>
+            <li aria-hidden style={{ padding: '6px 10px 4px', fontSize: 11, fontWeight: 700, color: MUTED, textTransform: 'uppercase', letterSpacing: 0.4 }}>Your Usual Medicines</li>
           )}
           {matches.map((m, i) => {
             const on = i === active

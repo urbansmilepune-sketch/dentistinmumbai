@@ -37,14 +37,14 @@ export const USED_HOW: Record<ItemType, Array<{ key: string; label: string }>> =
   ],
   // Products (step 2): at least 3 months of use before recommending.
   product: [
-    { key: 'used_6m', label: 'Over 6 months' },
+    { key: 'used_6m', label: 'Over 6 Months' },
     { key: 'used_under_6m', label: '3 to 6 months' },
   ],
 }
 
 export const CONNECTIONS: Array<{ key: Connection; label: string; shown: string }> = [
   { key: 'none', label: 'None', shown: 'No connection' },
-  { key: 'samples', label: 'Free seat, samples or discount', shown: 'Got a discount or free seat' },
+  { key: 'samples', label: 'Free Seat, Samples or Discount', shown: 'Got a discount or free seat' },
   { key: 'speaker', label: 'I teach, speak or work with them', shown: 'Teaches or works with them' },
   { key: 'paid', label: 'They pay me', shown: 'Paid by them' },
 ]

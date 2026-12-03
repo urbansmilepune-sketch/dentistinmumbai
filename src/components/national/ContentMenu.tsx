@@ -98,7 +98,7 @@ export default function ContentMenu({ reportUrl, what, authorId, authorName, onB
                 <textarea id="cm-reason" value={reason} onChange={e => setReason(e.target.value)} rows={3} maxLength={1000} autoFocus
                   style={{ width: '100%', padding: 10, border: '1px solid #CBD5E1', borderRadius: 10, fontSize: 16, fontFamily: 'var(--font-body)', resize: 'vertical' }} />
                 {err && <div role="alert" style={{ fontSize: 13, color: '#991B1B' }}>{err}</div>}
-                <button type="submit" disabled={busy} style={{ ...primary('#B91C1C'), opacity: busy ? 0.6 : 1 }}>{busy ? 'Sending…' : 'Send report'}</button>
+                <button type="submit" disabled={busy} style={{ ...primary('#B91C1C'), opacity: busy ? 0.6 : 1 }}>{busy ? 'Sending…' : 'Send Report'}</button>
                 <button type="button" onClick={() => setStep('menu')} style={{ ...row, justifyContent: 'center', borderBottom: 'none' }}>Back</button>
               </form>
             )}

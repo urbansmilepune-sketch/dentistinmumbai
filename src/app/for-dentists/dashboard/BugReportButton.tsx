@@ -83,7 +83,7 @@ export default function BugReportButton() {
     <>
       <button onClick={openModal}
         style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 12px', borderRadius: 8, fontSize: 13, color: 'var(--muted)', background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'var(--font-body)', width: '100%', textAlign: 'left' }}>
-        Report a problem
+        Report a Problem
       </button>
 
       {open && (
@@ -91,7 +91,7 @@ export default function BugReportButton() {
           <div onClick={() => setOpen(false)} style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.5)' }} />
           <div role="dialog" aria-modal="true" aria-label="Report a bug"
             style={{ position: 'relative', background: '#fff', borderRadius: 14, padding: 24, width: '100%', maxWidth: 480, boxShadow: '0 12px 40px rgba(0,0,0,0.18)', maxHeight: '90vh', overflowY: 'auto' }}>
-            <div style={{ fontSize: 18, fontWeight: 700, fontFamily: 'var(--font-heading)', marginBottom: 4 }}>Report a bug</div>
+            <div style={{ fontSize: 18, fontWeight: 700, fontFamily: 'var(--font-heading)', marginBottom: 4 }}>Report a Bug</div>
             <div style={{ fontSize: 13, color: 'var(--muted)', marginBottom: 16 }}>
               We&apos;ll include the page and browser details below. No patient information is collected.
             </div>
@@ -122,7 +122,7 @@ export default function BugReportButton() {
                 />
 
                 <div style={{ marginTop: 14, padding: 12, background: 'var(--bg)', borderRadius: 10, fontSize: 12, color: 'var(--muted)' }}>
-                  <div style={{ fontWeight: 600, color: 'var(--text-secondary)', marginBottom: 6 }}>Attached automatically</div>
+                  <div style={{ fontWeight: 600, color: 'var(--text-secondary)', marginBottom: 6 }}>Attached Automatically</div>
                   <div style={{ wordBreak: 'break-all', marginBottom: 6 }}><strong>Page:</strong> {snapshot?.pageUrl}</div>
                   <pre style={{ margin: 0, whiteSpace: 'pre-wrap', wordBreak: 'break-all', fontFamily: 'var(--font-body)' }}>{browserSummary}</pre>
                 </div>
@@ -136,7 +136,7 @@ export default function BugReportButton() {
                   </button>
                   <button onClick={submit} disabled={!description.trim() || submitting}
                     style={{ height: 40, padding: '0 18px', background: 'var(--blue)', color: '#fff', border: 'none', borderRadius: 10, fontWeight: 700, fontSize: 14, cursor: !description.trim() || submitting ? 'not-allowed' : 'pointer', opacity: !description.trim() || submitting ? 0.6 : 1, fontFamily: 'var(--font-body)' }}>
-                    {submitting ? 'Sending…' : 'Send report'}
+                    {submitting ? 'Sending…' : 'Send Report'}
                   </button>
                 </div>
               </>

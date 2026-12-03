@@ -39,7 +39,7 @@ export default function HeroButtons({ listedCount, areaNames, orange, large, cit
             border: '1.5px solid rgba(255,255,255,0.3)', borderRadius: 12,
             fontFamily: 'var(--font-body)', fontWeight: 600, cursor: 'pointer',
             display: 'flex', alignItems: 'center',
-          }}>See How It Works ↓</a>
+          }}>How It Works ↓</a>
         )}
       </div>
 

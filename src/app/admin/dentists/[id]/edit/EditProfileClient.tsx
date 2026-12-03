@@ -297,11 +297,11 @@ export default function EditProfileClient({ dentist, areas, allTreatments, denti
         <span style={{ padding: '4px 12px', borderRadius: 999, fontSize: 12, fontWeight: 700, background: completionBg, color: completionColor, border: `1px solid ${completionColor}33` }}>
           {completion}% complete
         </span>
-        <a href={publicUrl} target="_blank" rel="noopener noreferrer" style={{ fontSize: 13, color: '#1D4ED8', fontWeight: 600, textDecoration: 'none' }}>View public profile →</a>
-        <a href="/admin" style={{ fontSize: 13, color: '#64748B', fontWeight: 600, textDecoration: 'none' }}>← Back to admin</a>
+        <a href={publicUrl} target="_blank" rel="noopener noreferrer" style={{ fontSize: 13, color: '#1D4ED8', fontWeight: 600, textDecoration: 'none' }}>Public Profile →</a>
+        <a href="/admin" style={{ fontSize: 13, color: '#64748B', fontWeight: 600, textDecoration: 'none' }}>← Back to Admin</a>
         <button onClick={handleSave} disabled={saving || uploading !== null}
           style={{ padding: '10px 22px', background: saving ? '#94A3B8' : 'var(--blue, #1D4ED8)', color: '#fff', border: 'none', borderRadius: 10, fontWeight: 700, fontSize: 14, cursor: saving || uploading ? 'not-allowed' : 'pointer', fontFamily: 'var(--font-body)' }}>
-          {saving ? 'Saving…' : 'Save changes'}
+          {saving ? 'Saving…' : 'Save Changes'}
         </button>
       </div>
 
@@ -319,9 +319,9 @@ export default function EditProfileClient({ dentist, areas, allTreatments, denti
       {/* 1 — Basic info */}
       <Section n={1} title="Basic Info">
         <Grid>
-          <Field label="Clinic name"><input value={form.clinic_name} onChange={e => set('clinic_name', e.target.value)} style={inputStyle} /></Field>
-          <Field label="Doctor name"><input value={form.name} onChange={e => set('name', e.target.value)} style={inputStyle} /></Field>
-          <Field label="Slug (read-only)" hint="Changing the slug would break existing links; edit via a redirect migration instead.">
+          <Field label="Clinic Name"><input value={form.clinic_name} onChange={e => set('clinic_name', e.target.value)} style={inputStyle} /></Field>
+          <Field label="Doctor Name"><input value={form.name} onChange={e => set('name', e.target.value)} style={inputStyle} /></Field>
+          <Field label="Slug (Read-Only)" hint="Changing the slug would break existing links; edit via a redirect migration instead.">
             <input value={dentist.slug || ''} readOnly disabled style={{ ...inputStyle, background: '#F1F5F9', color: '#94A3B8', cursor: 'not-allowed' }} />
           </Field>
           <Field label="Tier">
@@ -331,7 +331,7 @@ export default function EditProfileClient({ dentist, areas, allTreatments, denti
           </Field>
         </Grid>
         <div style={{ marginTop: 16 }}>
-          <Toggle checked={form.is_active} onChange={v => set('is_active', v)} label={form.is_active ? 'Active (listed publicly)' : 'Inactive (hidden)'} />
+          <Toggle checked={form.is_active} onChange={v => set('is_active', v)} label={form.is_active ? 'Active (Listed Publicly)' : 'Inactive (Hidden)'} />
         </div>
       </Section>
 
@@ -344,8 +344,8 @@ export default function EditProfileClient({ dentist, areas, allTreatments, denti
           <Grid>
             <Field label="Qualification(s)"><input value={form.qualifications} onChange={e => set('qualifications', e.target.value)} placeholder="BDS, MDS" style={inputStyle} /></Field>
             <Field label="Specialties" hint="Comma-separated"><input value={form.specialties} onChange={e => set('specialties', e.target.value)} placeholder="Orthodontics, Implantology" style={inputStyle} /></Field>
-            <Field label="Registration number"><input value={form.mci_number} onChange={e => set('mci_number', e.target.value)} style={inputStyle} /></Field>
-            <Field label="Experience (years)"><input type="number" min={0} value={form.experience_years} onChange={e => set('experience_years', e.target.value)} style={inputStyle} /></Field>
+            <Field label="Registration Number"><input value={form.mci_number} onChange={e => set('mci_number', e.target.value)} style={inputStyle} /></Field>
+            <Field label="Experience (Years)"><input type="number" min={0} value={form.experience_years} onChange={e => set('experience_years', e.target.value)} style={inputStyle} /></Field>
             <Field label="Gender">
               <select value={form.gender} onChange={e => set('gender', e.target.value)} style={selectStyle}>
                 <option value="">—</option>
@@ -370,7 +370,7 @@ export default function EditProfileClient({ dentist, areas, allTreatments, denti
           </Field>
           <Field label="Phone"><input value={form.phone} onChange={e => set('phone', e.target.value)} style={inputStyle} /></Field>
           <Field label="WhatsApp"><input value={form.whatsapp} onChange={e => set('whatsapp', e.target.value)} placeholder="10-digit number" style={inputStyle} /></Field>
-          <Field label="Email (read-only)" hint="Linked to the login account; edit via account tools.">
+          <Field label="Email (Read-Only)" hint="Linked to the login account; edit via account tools.">
             <input value={dentist.email || ''} readOnly disabled style={{ ...inputStyle, background: '#F1F5F9', color: '#94A3B8', cursor: 'not-allowed' }} />
           </Field>
         </Grid>
@@ -378,7 +378,7 @@ export default function EditProfileClient({ dentist, areas, allTreatments, denti
           <Field label="Address"><textarea value={form.address} onChange={e => set('address', e.target.value)} rows={2} style={{ ...inputStyle, resize: 'vertical' }} /></Field>
         </div>
         <div style={{ marginTop: 16 }}>
-          <Field label="Google Maps link or embed" hint="Paste a Google Maps link, a Search URL, or a full <iframe> embed. Normalised automatically on save.">
+          <Field label="Google Maps Link or Embed" hint="Paste a Google Maps link, a Search URL, or a full <iframe> embed. Normalised automatically on save.">
             <textarea value={form.maps_embed} onChange={e => set('maps_embed', e.target.value)} rows={3} style={{ ...inputStyle, resize: 'vertical', fontFamily: 'monospace', fontSize: 12 }} />
           </Field>
         </div>
@@ -394,23 +394,23 @@ export default function EditProfileClient({ dentist, areas, allTreatments, denti
       <Section n={4} title="Photos">
         <div style={{ display: 'flex', gap: 28, flexWrap: 'wrap' }}>
           <div>
-            <label style={labelStyle}>Profile photo</label>
+            <label style={labelStyle}>Profile Photo</label>
             <div style={{ width: 120, height: 120, borderRadius: '50%', overflow: 'hidden', background: '#F1F5F9', border: '1px solid #E2E8F0', marginBottom: 10, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               {profilePhoto ? <img src={profilePhoto} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <span style={{ fontSize: 30 }}>👤</span>}
             </div>
             <input ref={profileInputRef} type="file" accept="image/*" style={{ display: 'none' }} onChange={e => { const f = e.target.files?.[0]; if (f) uploadPhoto('profile', f); e.target.value = '' }} />
             <button onClick={() => profileInputRef.current?.click()} disabled={uploading !== null} style={{ padding: '7px 14px', borderRadius: 8, border: '1px solid #E2E8F0', background: '#fff', fontSize: 13, fontWeight: 600, cursor: uploading ? 'wait' : 'pointer', fontFamily: 'var(--font-body)' }}>
-              {uploading === 'profile' ? 'Uploading…' : 'Upload new'}
+              {uploading === 'profile' ? 'Uploading…' : 'Upload New'}
             </button>
           </div>
           <div style={{ flex: 1, minWidth: 260 }}>
-            <label style={labelStyle}>Cover photo</label>
+            <label style={labelStyle}>Cover Photo</label>
             <div style={{ width: '100%', height: 120, borderRadius: 10, overflow: 'hidden', background: '#F1F5F9', border: '1px solid #E2E8F0', marginBottom: 10, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               {coverPhoto ? <img src={coverPhoto} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <span style={{ fontSize: 30 }}>🖼️</span>}
             </div>
             <input ref={coverInputRef} type="file" accept="image/*" style={{ display: 'none' }} onChange={e => { const f = e.target.files?.[0]; if (f) uploadPhoto('cover', f); e.target.value = '' }} />
             <button onClick={() => coverInputRef.current?.click()} disabled={uploading !== null} style={{ padding: '7px 14px', borderRadius: 8, border: '1px solid #E2E8F0', background: '#fff', fontSize: 13, fontWeight: 600, cursor: uploading ? 'wait' : 'pointer', fontFamily: 'var(--font-body)' }}>
-              {uploading === 'cover' ? 'Uploading…' : 'Upload new'}
+              {uploading === 'cover' ? 'Uploading…' : 'Upload New'}
             </button>
           </div>
         </div>
@@ -480,14 +480,14 @@ export default function EditProfileClient({ dentist, areas, allTreatments, denti
       {/* 8 — Admin controls */}
       <Section n={8} title="Admin Controls" subtitle="No is_featured or internal_notes columns exist on this schema — “featured” is handled via the Tier field above.">
         <Grid>
-          <Field label="Consultation fee (₹)"><input type="number" min={0} value={form.consultation_fee} onChange={e => set('consultation_fee', e.target.value)} style={inputStyle} /></Field>
+          <Field label="Consultation Fee (₹)"><input type="number" min={0} value={form.consultation_fee} onChange={e => set('consultation_fee', e.target.value)} style={inputStyle} /></Field>
         </Grid>
       </Section>
 
       <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
         <button onClick={handleSave} disabled={saving || uploading !== null}
           style={{ padding: '11px 28px', background: saving ? '#94A3B8' : 'var(--blue, #1D4ED8)', color: '#fff', border: 'none', borderRadius: 10, fontWeight: 700, fontSize: 14, cursor: saving || uploading ? 'not-allowed' : 'pointer', fontFamily: 'var(--font-body)' }}>
-          {saving ? 'Saving…' : 'Save changes'}
+          {saving ? 'Saving…' : 'Save Changes'}
         </button>
       </div>
     </div>

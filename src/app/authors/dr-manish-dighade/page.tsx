@@ -150,7 +150,7 @@ export default async function AuthorPage() {
               treatment content. All implant-related pages — including dental implants, full mouth implants, and clear
               aligners — are reviewed and approved by Dr. Dighade before publication.
             </p>
-            <p style={{ ...p, fontWeight: 700, color: NAVY, marginBottom: 8 }}>What medical review means on DentistIn:</p>
+            <p style={{ ...p, fontWeight: 700, color: NAVY, marginBottom: 8 }}>What Medical Review Means on DentistIn:</p>
             <ul style={{ margin: 0, paddingLeft: 20, color: 'var(--text-secondary)', fontSize: 15, lineHeight: 1.9 }}>
               <li>Clinical accuracy of procedure descriptions verified against current dental practice</li>
               <li>Fee ranges cross-checked against real patient data from verified Pune clinics</li>
@@ -179,7 +179,7 @@ export default async function AuthorPage() {
               <p style={{ fontSize: 13, color: 'var(--muted)', margin: '4px 0 0' }}>See the clinic listing on DentistIn Pune.</p>
             </div>
             <a href={clinicUrl} style={{ display: 'inline-block', padding: '11px 20px', background: TEAL, color: '#fff', borderRadius: 10, fontSize: 14, fontWeight: 700, textDecoration: 'none', whiteSpace: 'nowrap' }}>
-              View clinic profile →
+              Clinic Profile →
             </a>
           </div>
 

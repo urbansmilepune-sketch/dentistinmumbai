@@ -48,7 +48,7 @@ async function fetchPlace(apiKey: string, placeId: string, sessionToken?: string
   const p = await res.json()
   return {
     id: p.id || placeId,
-    name: p.displayName?.text || 'Your clinic',
+    name: p.displayName?.text || 'Your Clinic',
     address: p.formattedAddress || '',
     rating: typeof p.rating === 'number' ? p.rating : null,
     reviews: typeof p.userRatingCount === 'number' ? p.userRatingCount : null,
@@ -99,7 +99,7 @@ export default function ClinicFinder({
       .then(p => { if (!cancelled) { setPlace(p); onPlaceChange(p) } })
       .catch(() => {
         if (cancelled) return
-        const fallback: GooglePlace = { id: initialPlaceId, name: 'Your Google listing', address: '', rating: null, reviews: null, mapsUrl: googleListingUrl(initialPlaceId) }
+        const fallback: GooglePlace = { id: initialPlaceId, name: 'Your Google Listing', address: '', rating: null, reviews: null, mapsUrl: googleListingUrl(initialPlaceId) }
         setPlace(fallback); onPlaceChange(fallback)
       })
     return () => { cancelled = true }
@@ -181,10 +181,10 @@ export default function ClinicFinder({
   if (mode === 'linked') {
     return (
       <div style={card}>
-        <b style={{ fontSize: 14 }}>Your Google listing</b>
+        <b style={{ fontSize: 14 }}>Your Google Listing</b>
         {place ? <ListingCard place={place} /> : <p style={{ margin: 0, fontSize: 13, color: 'var(--muted)' }}>Loading from Google…</p>}
-        {place && <a href={place.mapsUrl} target="_blank" rel="noopener noreferrer" style={btn('dark')}>Open my Google listing ↗</a>}
-        <button type="button" onClick={() => save(null)} disabled={busy} style={btn('plain')}>Change clinic</button>
+        {place && <a href={place.mapsUrl} target="_blank" rel="noopener noreferrer" style={btn('dark')}>My Google Listing ↗</a>}
+        <button type="button" onClick={() => save(null)} disabled={busy} style={btn('plain')}>Change Clinic</button>
         {errorLine}
       </div>
     )
@@ -196,7 +196,7 @@ export default function ClinicFinder({
         <b style={{ fontSize: 16, fontFamily: 'var(--font-heading)' }}>Is this your clinic?</b>
         <ListingCard place={place} strong />
         <button type="button" onClick={() => save(place)} disabled={busy} style={btn('primary')}>{busy ? 'Saving…' : 'Yes, this is my clinic'}</button>
-        <button type="button" onClick={() => { setMode('search'); setPlace(null) }} disabled={busy} style={btn('plain')}>Pick a different one</button>
+        <button type="button" onClick={() => { setMode('search'); setPlace(null) }} disabled={busy} style={btn('plain')}>Pick a Different One</button>
         {errorLine}
       </div>
     )
@@ -208,17 +208,17 @@ export default function ClinicFinder({
         <span style={{ justifySelf: 'start', background: '#FEF3C7', color: '#92400E', fontSize: 11, fontWeight: 700, padding: '3px 8px', borderRadius: 6 }}>Not on Google yet</span>
         <b style={{ fontSize: 16, fontFamily: 'var(--font-heading)' }}>Your clinic needs a Google listing first</b>
         <p style={{ margin: 0, fontSize: 13, color: 'var(--muted)', lineHeight: 1.45 }}>Patients search &quot;dentist near me&quot; on Google Maps. Without a listing they can&apos;t find you there. It&apos;s free and takes about 10 minutes, plus a Google check that can take a few days.</p>
-        <a href="https://business.google.com/create" target="_blank" rel="noopener noreferrer" style={btn('dark')}>Create free Google listing ↗</a>
-        <a href={whatsAppHref} target="_blank" rel="noopener noreferrer" style={{ ...btn('plain'), background: '#25D366', borderColor: '#25D366', color: '#fff' }}>Send me the steps on WhatsApp</a>
+        <a href="https://business.google.com/create" target="_blank" rel="noopener noreferrer" style={btn('dark')}>Create Free Google Listing ↗</a>
+        <a href={whatsAppHref} target="_blank" rel="noopener noreferrer" style={{ ...btn('plain'), background: '#25D366', borderColor: '#25D366', color: '#fff' }}>Send Me the Steps on WhatsApp</a>
         <p style={{ margin: 0, fontSize: 12, color: 'var(--muted)' }}>Come back here after Google approves it and we&apos;ll add the Book button.</p>
-        <button type="button" onClick={() => setMode('search')} style={btn('plain')}>Search again</button>
+        <button type="button" onClick={() => setMode('search')} style={btn('plain')}>Search Again</button>
       </div>
     )
   }
 
   return (
     <div style={card}>
-      <b style={{ fontSize: 16, fontFamily: 'var(--font-heading)' }}>Find your clinic on Google</b>
+      <b style={{ fontSize: 16, fontFamily: 'var(--font-heading)' }}>Find Your Clinic on Google</b>
       <p style={{ margin: 0, fontSize: 13, color: 'var(--muted)' }}>Type your clinic name and area, then pick it from the list.</p>
       <input
         id="gbp-clinic-search"

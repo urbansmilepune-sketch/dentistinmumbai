@@ -51,7 +51,7 @@ export default function NewPost() {
         Alert.alert('Photo', (e as Error).message)
       }
     }
-    showActions({ title: 'Add a photo', message: 'Hide patient names and faces.', options: [{ text: 'Take a photo', onPress: () => take('camera') }, { text: 'Choose from gallery', onPress: () => take('library') }] })
+    showActions({ title: 'Add a Photo', message: 'Hide patient names and faces.', options: [{ text: 'Take a Photo', onPress: () => take('camera') }, { text: 'Choose From Gallery', onPress: () => take('library') }] })
   }
   // Home's Photo button opens the picker straight away.
   useEffect(() => { if (params.photo && !asked.current) { asked.current = true; addPhoto() } })
@@ -97,7 +97,7 @@ export default function NewPost() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: '#fff' }} edges={['top', 'bottom']}>
-      <TopBar title="New post" />
+      <TopBar title="New Post" />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={{ padding: 16, gap: 14 }} keyboardShouldPersistTaps="handled">
           <Text style={st.label}>Topic</Text>
@@ -136,7 +136,7 @@ export default function NewPost() {
               ))}
               {options.length < 4 && (
                 <Pressable onPress={() => { tap(); setOptions(list => [...list, '']) }} hitSlop={6}>
-                  <Text style={st.add}>+ Add a choice</Text>
+                  <Text style={st.add}>+ Add a Choice</Text>
                 </Pressable>
               )}
             </View>

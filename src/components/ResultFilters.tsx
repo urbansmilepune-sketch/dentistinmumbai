@@ -86,13 +86,13 @@ export default function ResultFilters({ basePath }: Props) {
       <div className="rfl-row" role="group" aria-label="Sort dentists">
         <button className={`rfl-pill ${hasCoords ? 'rfl-on' : ''}`} onClick={hasCoords ? clearLocation : requestLocation} disabled={locating}>
           <MapPinIcon size={14} color={hasCoords ? '#fff' : TEAL} />
-          {locating ? 'Locating…' : hasCoords ? 'Nearest · clear' : 'Use my location'}
+          {locating ? 'Locating…' : hasCoords ? 'Nearest · Clear' : 'Use My Location'}
         </button>
         <button className={`rfl-pill ${openActive ? 'rfl-on' : ''}`} onClick={() => toggle('open')}>
-          <ClockIcon size={14} color={openActive ? '#fff' : TEAL} /> Open now
+          <ClockIcon size={14} color={openActive ? '#fff' : TEAL} /> Open Now
         </button>
         <button className={`rfl-pill ${sort === 'rating' ? 'rfl-on' : ''}`} onClick={() => setSort('rating')}>
-          <StarIcon size={14} color={sort === 'rating' ? '#fff' : '#F59E0B'} /> Top rated
+          <StarIcon size={14} color={sort === 'rating' ? '#fff' : '#F59E0B'} /> Top Rated
         </button>
         <button className={`rfl-pill ${sort === 'fee' ? 'rfl-on' : ''}`} onClick={() => setSort('fee')}>
           <span className="rfl-rupee">₹</span> Lowest fee
@@ -101,7 +101,7 @@ export default function ResultFilters({ basePath }: Props) {
 
       <div className="rfl-row" role="group" aria-label="Filter dentists">
         <button className={`rfl-pill ${genderActive ? 'rfl-on' : ''}`} onClick={() => toggle('gender', 'female')}>
-          <GenderFemaleIcon size={14} color={genderActive ? '#fff' : TEAL} /> Female dentist
+          <GenderFemaleIcon size={14} color={genderActive ? '#fff' : TEAL} /> Female Dentist
         </button>
         <button className={`rfl-pill ${verifiedActive ? 'rfl-on' : ''}`} onClick={() => toggle('verified')}>
           <ShieldCheckIcon size={14} color={verifiedActive ? '#fff' : TEAL} /> Verified

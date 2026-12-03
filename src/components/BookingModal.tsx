@@ -243,7 +243,7 @@ export default function BookingModal({ isOpen, onClose, dentist, treatments }: B
           {/* STEP 2: Date */}
           {step === 2 && (
             <div>
-              <h3 style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: 16, marginBottom: 16 }}>Pick a date</h3>
+              <h3 style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: 16, marginBottom: 16 }}>Pick a Date</h3>
 
               {/* Calendar */}
               <div style={{ background: 'var(--bg)', borderRadius: 14, padding: '16px', border: '1px solid var(--border)' }}>
@@ -300,7 +300,7 @@ export default function BookingModal({ isOpen, onClose, dentist, treatments }: B
           {step === 3 && selectedDate && (
             <div>
               <h3 style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: 16, marginBottom: 4 }}>
-                Pick a time slot
+                Pick a Time Slot
               </h3>
               <p style={{ fontSize: 13, color: 'var(--muted)', marginBottom: 20 }}>
                 {selectedDate.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}
@@ -309,7 +309,7 @@ export default function BookingModal({ isOpen, onClose, dentist, treatments }: B
               {availableSlots.length === 0 ? (
                 <div style={{ textAlign: 'center', padding: '40px 20px', background: 'var(--bg)', borderRadius: 12 }}>
                   <p style={{ color: 'var(--muted)' }}>No slots available on this day.</p>
-                  <button onClick={() => setStep(2)} style={{ marginTop: 12, color: 'var(--blue)', fontWeight: 600, background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'var(--font-body)' }}>← Choose another date</button>
+                  <button onClick={() => setStep(2)} style={{ marginTop: 12, color: 'var(--blue)', fontWeight: 600, background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'var(--font-body)' }}>← Choose Another Date</button>
                 </div>
               ) : (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>

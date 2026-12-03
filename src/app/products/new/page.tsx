@@ -10,7 +10,7 @@ import { PRODUCT_CATEGORIES } from '@/lib/products'
 import AddProductForm from './AddProductForm'
 
 export const dynamic = 'force-dynamic'
-export const metadata: Metadata = { title: 'Recommend a product | DentistIn India', robots: { index: false, follow: false } }
+export const metadata: Metadata = { title: 'Recommend a Product | DentistIn India', robots: { index: false, follow: false } }
 
 // Step 1 of recommending a product that may not be listed yet: find it, or
 // add it (name, brand, category). Then the product page opens the
@@ -24,7 +24,7 @@ export default async function NewProductPage() {
     <NationalShell>
       <main style={{ ...ui.page, maxWidth: 560 }}>
         <Link href="/products" style={{ fontSize: 14, color: '#1D4ED8', fontWeight: 600, textDecoration: 'none' }}>‹ Products</Link>
-        <h1 style={{ ...ui.h1, marginTop: 10 }}>Recommend a product</h1>
+        <h1 style={{ ...ui.h1, marginTop: 10 }}>Recommend a Product</h1>
         <p style={{ ...ui.sub, marginBottom: 16 }}>A material, instrument, machine or software you have used for at least 3 months.</p>
         {!blocked
           ? <AddProductForm categories={PRODUCT_CATEGORIES} />

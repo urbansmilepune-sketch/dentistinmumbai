@@ -65,7 +65,7 @@ export default function ForgotPasswordPage() {
         ) : (
           <div style={{ textAlign: 'center' }}>
             <div style={{ fontSize: 56, marginBottom: 16 }}>📧</div>
-            <h2 style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 22, marginBottom: 8 }}>Check your email</h2>
+            <h2 style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 22, marginBottom: 8 }}>Check Your Email</h2>
             <p style={{ color: 'var(--muted)', fontSize: 14, lineHeight: 1.7, marginBottom: 24 }}>
               We've sent a password reset link to <strong>{email}</strong>. Check your inbox and click the link to reset your password.
             </p>

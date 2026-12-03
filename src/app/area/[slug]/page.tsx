@@ -594,7 +594,7 @@ export default async function AreaPage({ params, searchParams }: { params: Promi
               {indexedNearbyAreas.length > 0 && (
                 <div style={{ marginTop: 48 }}>
                   <h2 style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 20, marginBottom: 16 }}>
-                    Explore dentists in nearby areas
+                    Explore Dentists in Nearby Areas
                   </h2>
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
                     {indexedNearbyAreas.map(a => (
@@ -716,7 +716,7 @@ export default async function AreaPage({ params, searchParams }: { params: Promi
                   TreatmentNavTabs above, which point at area×treatment. */}
               {(treatments || []).length > 0 && (
                 <div style={{ background: '#fff', border: '1px solid #E2E8F0', borderRadius: 16, padding: '20px' }}>
-                  <h3 style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: 15, color: NAVY, marginBottom: 14 }}>Popular treatments</h3>
+                  <h3 style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: 15, color: NAVY, marginBottom: 14 }}>Popular Treatments</h3>
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                     {(treatments || []).map(t => (
                       <Link key={t.slug} href={`/treatment/${t.slug}`} style={{

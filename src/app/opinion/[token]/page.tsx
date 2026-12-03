@@ -37,7 +37,7 @@ export default async function OpinionPage({ params }: { params: Promise<{ token:
       <section style={{ ...ui.card, display: 'flex', flexDirection: 'column', gap: 10 }}>
         <h1 style={{ ...ui.h1, fontSize: 22 }}>This link is not valid any more</h1>
         <p style={ui.sub}>The case may have been removed. Dentists across India share real cases and second opinions on DentistIn India.</p>
-        <Link href="/join" style={ui.btn}>See DentistIn India</Link>
+        <Link href="/join" style={ui.btn}>DentistIn India</Link>
       </section>,
     )
   }
@@ -54,20 +54,20 @@ export default async function OpinionPage({ params }: { params: Promise<{ token:
     <>
       <p style={{ margin: 0, fontSize: 16, fontWeight: 800, color: '#166534' }}>Thank you. Your reply is posted under your name.</p>
       <p style={{ margin: 0, fontSize: 14, color: '#475569' }}>{v.asker.name} and other dentists can see it and mark it helpful.</p>
-      <Link href={`/for-dentists/login?next=${encodeURIComponent(topicHref)}`} style={ui.btnGhost}>See the discussion</Link>
+      <Link href={`/for-dentists/login?next=${encodeURIComponent(topicHref)}`} style={ui.btnGhost}>Discussion</Link>
     </>
   )
   const afterPrivate = v.recipient.member ? (
     <>
       <p style={{ margin: 0, fontSize: 16, fontWeight: 800, color: '#166534' }}>Thank you. {v.asker.name} has your opinion.</p>
       <p style={{ margin: 0, fontSize: 14, color: '#475569' }}>Only {v.asker.name} can see it, because we haven&apos;t verified your registration yet. Verified dentists&apos; replies show publicly with their name and earn helpful marks.</p>
-      <Link href="/for-dentists/login?next=%2Fverify" style={ui.btn}>Get my verified badge</Link>
+      <Link href="/for-dentists/login?next=%2Fverify" style={ui.btn}>Get My Verified Badge</Link>
     </>
   ) : (
     <>
       <p style={{ margin: 0, fontSize: 16, fontWeight: 800, color: '#166534' }}>Thank you. {v.asker.name} has your opinion.</p>
       <p style={{ margin: 0, fontSize: 14, color: '#475569' }}>Join DentistIn India free to see other dentists&apos; replies, get credit for your answers, and ask colleagues about your own cases. Ask DentistIn gives cited research answers too.</p>
-      <Link href={joinHref} style={ui.btn}>Join free (5 minutes)</Link>
+      <Link href={joinHref} style={ui.btn}>Join Free (5 Minutes)</Link>
     </>
   )
 
@@ -93,7 +93,7 @@ export default async function OpinionPage({ params }: { params: Promise<{ token:
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 8 }}>
               {v.caseTopic.photos.map((p, i) => (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img key={i} src={p.url} alt={p.kind.includes('xray') ? 'X-ray' : 'Clinical photo'} style={{ width: '100%', aspectRatio: '4 / 3', objectFit: 'cover', borderRadius: 10, border: '1px solid #E2E8F0' }} />
+                <img key={i} src={p.url} alt={p.kind.includes('xray') ? 'X-ray' : 'Clinical Photo'} style={{ width: '100%', aspectRatio: '4 / 3', objectFit: 'cover', borderRadius: 10, border: '1px solid #E2E8F0' }} />
               ))}
             </div>
           )}
@@ -104,7 +104,7 @@ export default async function OpinionPage({ params }: { params: Promise<{ token:
 
       {v.askTopic && a && (
         <section style={{ ...ui.card, display: 'flex', flexDirection: 'column', gap: 10 }}>
-          <span style={ui.pill('#EFF6FF', '#1D4ED8')}>Ask DentistIn question</span>
+          <span style={ui.pill('#EFF6FF', '#1D4ED8')}>Ask DentistIn Question</span>
           <h1 style={{ ...ui.h1, fontSize: 22, margin: 0 }}>{v.askTopic.question}</h1>
           {v.askTopic.answered ? (
             <>

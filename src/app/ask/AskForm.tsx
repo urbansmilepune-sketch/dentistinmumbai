@@ -35,13 +35,13 @@ export default function AskForm({ initial, examples }: { initial: string; exampl
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
       <form onSubmit={e => { e.preventDefault(); ask(q) }} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-        <label htmlFor="ask-q" style={{ fontSize: 14, fontWeight: 700, color: '#0F1923' }}>Your clinical question</label>
+        <label htmlFor="ask-q" style={{ fontSize: 14, fontWeight: 700, color: '#0F1923' }}>Your Clinical Question</label>
         <textarea id="ask-q" value={q} onChange={e => setQ(e.target.value)} rows={3} maxLength={500} disabled={busy}
           placeholder="e.g. Are antibiotics needed for irreversible pulpitis without swelling?"
           style={{ width: '100%', fontSize: 16, padding: 12, borderRadius: 12, border: '1.5px solid #1D4ED8', fontFamily: 'var(--font-body)', resize: 'vertical', boxSizing: 'border-box' }} />
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
           <button type="submit" disabled={busy} style={{ minHeight: 46, padding: '0 20px', borderRadius: 10, border: 'none', background: busy ? '#93A8E8' : '#1D4ED8', color: '#fff', fontWeight: 700, fontSize: 15, cursor: busy ? 'default' : 'pointer', fontFamily: 'var(--font-body)' }}>
-            {busy ? 'Reading the research…' : 'Ask'}
+            {busy ? 'Reading the Research…' : 'Ask'}
           </button>
           <span style={{ fontSize: 12.5, color: '#64748B' }}>No patient names, phone numbers or photos.</span>
         </div>
@@ -50,7 +50,7 @@ export default function AskForm({ initial, examples }: { initial: string; exampl
       </form>
       {!busy && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-          <span style={{ fontSize: 12.5, fontWeight: 600, color: '#64748B' }}>Try one</span>
+          <span style={{ fontSize: 12.5, fontWeight: 600, color: '#64748B' }}>Try One</span>
           {examples.map(ex => (
             <button key={ex} type="button" onClick={() => { setQ(ex); ask(ex) }}
               style={{ textAlign: 'left', padding: '10px 12px', borderRadius: 10, border: '1px solid #E2E8F0', background: '#F8FAFC', color: '#0F1923', fontSize: 14, cursor: 'pointer', fontFamily: 'var(--font-body)' }}>

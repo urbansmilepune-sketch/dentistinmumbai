@@ -50,7 +50,7 @@ export default function PlanSelector({ defaultPlan }: Props = {}) {
         {/* Free */}
         <PlanCard
           name="Free" color="#6B7280" price="₹0" periodLabel="forever"
-          features={['Full clinic profile', 'Booking system', 'Patient reviews', 'Google Maps', 'WhatsApp button', 'Basic analytics']}
+          features={['Full clinic profile', 'Booking system', 'Patient Reviews', 'Google Maps', 'WhatsApp button', 'Basic analytics']}
           footer={<CurrentPill />}
         />
 

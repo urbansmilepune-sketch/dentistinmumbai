@@ -60,7 +60,7 @@ export default function CitiesGrid({ stateBlocks }: Props) {
                       <span style={{ fontSize: 10, padding: '2px 6px', borderRadius: 10, background: '#DCFCE7', color: '#166534', fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase' }}>Live</span>
                     </div>
                     <div style={{ fontSize: 12, color: '#1D4ED8', fontWeight: 600 }}>
-                      Find a dentist →
+                      Find a Dentist →
                     </div>
                   </a>
                 ) : (
@@ -81,7 +81,7 @@ export default function CitiesGrid({ stateBlocks }: Props) {
                       <span style={{ fontSize: 10, padding: '2px 6px', borderRadius: 10, background: '#F1F5F9', color: '#475569', fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase' }}>Soon</span>
                     </div>
                     <div style={{ fontSize: 12, color: '#1D4ED8', fontWeight: 600 }}>
-                      Notify me →
+                      Notify Me →
                     </div>
                   </button>
                 )

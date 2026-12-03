@@ -301,7 +301,7 @@ function CityFilterBar({ cityFilter, label }: { cityFilter: string | null; label
   return (
     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', marginBottom: 20, padding: '10px 14px', background: '#fff', border: '1px solid var(--border)', borderRadius: 10 }}>
       <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-        🌆 {label || 'City filter'}
+        🌆 {label || 'City Filter'}
       </span>
       <CityFilterDropdown value={cityFilter} />
     </div>
@@ -414,11 +414,11 @@ function Badge({ status }: { status: string }) {
 function ApprovalSourceBadge({ autoApproved }: { autoApproved: boolean }) {
   return autoApproved ? (
     <span style={{ padding: '2px 8px', borderRadius: 20, fontSize: 10, fontWeight: 600, background: '#DBEAFE', color: '#1D4ED8', border: '1px solid #BFDBFE', whiteSpace: 'nowrap' }}>
-      ⚡ Auto-approved
+      ⚡ Auto-Approved
     </span>
   ) : (
     <span style={{ padding: '2px 8px', borderRadius: 20, fontSize: 10, fontWeight: 600, background: '#F3F4F6', color: '#374151', border: '1px solid #E5E7EB', whiteSpace: 'nowrap' }}>
-      👤 Manually approved
+      👤 Manually Approved
     </span>
   )
 }
@@ -565,15 +565,15 @@ function DentistHealthTab({ dentists, activity, cityFilter }: { dentists: Dentis
         title="Dentist Health"
         subtitle="Dashboard activity + at-risk signals across the active roster. Spot dentists who've gone quiet or never logged in, see which features get used, and nudge them back before they churn."
       />
-      <CityFilterBar cityFilter={cityFilter} label="Scope to city" />
+      <CityFilterBar cityFilter={cityFilter} label="Scope to City" />
 
       {/* ───────── SECTION 1 — Activity overview ───────── */}
       <SectionTitle>Activity overview <span style={{ fontSize: 12, color: 'var(--muted)', fontWeight: 500 }}>· dashboard logins</span></SectionTitle>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(190px, 1fr))', gap: 16, marginBottom: 28 }}>
-        <StatCard icon="🧑‍⚕️" label="Total active dentists" value={activity.cards.totalActive} color="var(--blue)" />
-        <StatCard icon="✅" label="Logged in · last 7 days" value={activity.cards.loggedIn7d} color="var(--green)" />
-        <StatCard icon="🗓️" label="Logged in · last 30 days" value={activity.cards.loggedIn30d} color="#0EA5E9" />
-        <StatCard icon="🚫" label="Never used dashboard" value={activity.cards.neverUsed} color="#64748B" />
+        <StatCard icon="🧑‍⚕️" label="Total Active Dentists" value={activity.cards.totalActive} color="var(--blue)" />
+        <StatCard icon="✅" label="Logged In · Last 7 Days" value={activity.cards.loggedIn7d} color="var(--green)" />
+        <StatCard icon="🗓️" label="Logged In · Last 30 Days" value={activity.cards.loggedIn30d} color="#0EA5E9" />
+        <StatCard icon="🚫" label="Never Used Dashboard" value={activity.cards.neverUsed} color="#64748B" />
         <StatCard icon="😴" label="Not logged in · 30+ days" value={activity.cards.notLoggedIn30plus} color="#DC2626" />
       </div>
 
@@ -656,20 +656,20 @@ function DentistHealthTab({ dentists, activity, cityFilter }: { dentists: Dentis
       {/* ───────── Existing: profile & booking risk roster ───────── */}
       <SectionTitle>Profile &amp; booking risk <span style={{ fontSize: 12, color: 'var(--muted)', fontWeight: 500 }}>· completion + engagement gaps</span></SectionTitle>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 16, marginBottom: 20 }}>
-        <StatCard icon="🧑‍⚕️" label="Active dentists" value={dentists.length} color="var(--blue)" />
-        <StatCard icon="⚠️" label="At risk" value={totalAtRisk} color="#DC2626" />
+        <StatCard icon="🧑‍⚕️" label="Active Dentists" value={dentists.length} color="var(--blue)" />
+        <StatCard icon="⚠️" label="At Risk" value={totalAtRisk} color="#DC2626" />
         <StatCard icon="📉" label="0 bookings · 30d" value={zeroBookings} color="#DC2626" />
         <StatCard icon="🧩" label="Incomplete < 60%" value={incomplete} color="#F59E0B" />
       </div>
 
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 16, padding: '10px 14px', background: '#fff', border: '1px solid var(--border)', borderRadius: 10 }}>
         <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: '0.06em', marginRight: 8 }}>Sort</span>
-        <button onClick={() => setSort('risk')}   style={sortPillStyle(sort === 'risk')}>Most at risk</button>
-        <button onClick={() => setSort('recent')} style={sortPillStyle(sort === 'recent')}>Recently joined</button>
+        <button onClick={() => setSort('risk')}   style={sortPillStyle(sort === 'risk')}>Most at Risk</button>
+        <button onClick={() => setSort('recent')} style={sortPillStyle(sort === 'recent')}>Recently Joined</button>
         <button onClick={() => setSort('alpha')}  style={sortPillStyle(sort === 'alpha')}>Alphabetical</button>
         <span style={{ width: 1, height: 18, background: '#E2E8F0', margin: '0 6px' }} />
         <button onClick={() => setAtRiskOnly(v => !v)} style={sortPillStyle(atRiskOnly)}>
-          {atRiskOnly ? '✓ At-risk only' : 'Show all dentists'}
+          {atRiskOnly ? '✓ At-Risk Only' : 'Show All Dentists'}
         </button>
         <div style={{ flex: 1 }} />
         <span style={{ fontSize: 12, color: 'var(--muted)' }}>{list.length} shown</span>
@@ -811,8 +811,8 @@ function CasesModerationTab({ initialPending, initialLive, initialSentBack, init
     const hasPhotos = (c.case_photos || []).length > 0
     return (
       <>
-        {hasPhotos && <button onClick={() => setCoverTarget(c)} disabled={busy === c.id} style={actionBtn('#0F172A', '#fff', '#0F172A', c.id)}>Cover eyes</button>}
-        <button onClick={() => setSendBackTarget(c)} disabled={busy === c.id} style={actionBtn('#FEE2E2', '#991B1B', '#FECACA', c.id)}>Send back for new photos</button>
+        {hasPhotos && <button onClick={() => setCoverTarget(c)} disabled={busy === c.id} style={actionBtn('#0F172A', '#fff', '#0F172A', c.id)}>Cover Eyes</button>}
+        <button onClick={() => setSendBackTarget(c)} disabled={busy === c.id} style={actionBtn('#FEE2E2', '#991B1B', '#FECACA', c.id)}>Send Back for New Photos</button>
       </>
     )
   }
@@ -894,9 +894,9 @@ function CasesModerationTab({ initialPending, initialLive, initialSentBack, init
                 <div style={{ fontWeight: 700, fontSize: 14, color: 'var(--text)' }}>{c.title}</div>
                 <div style={{ fontSize: 12, color: 'var(--muted)' }}>{c.dentistName}{c.city ? ' · ' + c.city : ''} · {hours < 48 ? `${hours}h ago` : `${Math.round(hours / 24)}d ago`}</div>
               </div>
-              <span style={{ fontSize: 12, fontWeight: 700, padding: '3px 9px', borderRadius: 999, background: c.status === 'approved' ? '#DCFCE7' : '#FEF3C7', color: c.status === 'approved' ? '#166534' : '#92400E' }}>{c.status === 'approved' ? 'Approved' : 'In review'}</span>
+              <span style={{ fontSize: 12, fontWeight: 700, padding: '3px 9px', borderRadius: 999, background: c.status === 'approved' ? '#DCFCE7' : '#FEF3C7', color: c.status === 'approved' ? '#166534' : '#92400E' }}>{c.status === 'approved' ? 'Approved' : 'In Review'}</span>
               <span style={{ fontSize: 12, fontWeight: 700, padding: '3px 9px', borderRadius: 999, background: c.replies ? '#EFF6FF' : '#FEE2E2', color: c.replies ? '#1E3A8A' : '#991B1B' }}>{c.replies ? `${c.replies} repl${c.replies === 1 ? 'y' : 'ies'}` : 'No reply yet'}</span>
-              <a href={`https://dentistinindia.in/cases/${c.id}`} target="_blank" rel="noopener noreferrer" style={{ padding: '7px 12px', minHeight: 32, background: '#fff', border: '1px solid #E2E8F0', borderRadius: 8, fontSize: 12, fontWeight: 600, color: '#475569', textDecoration: 'none' }}>Open and reply</a>
+              <a href={`https://dentistinindia.in/cases/${c.id}`} target="_blank" rel="noopener noreferrer" style={{ padding: '7px 12px', minHeight: 32, background: '#fff', border: '1px solid #E2E8F0', borderRadius: 8, fontSize: 12, fontWeight: 600, color: '#475569', textDecoration: 'none' }}>Open and Reply</a>
               {c.status !== 'approved' && (
                 <button onClick={() => approveCase(c.id)} disabled={busy === c.id} style={{ padding: '7px 12px', minHeight: 32, background: '#DCFCE7', color: '#166534', border: '1px solid #BBF7D0', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: busy === c.id ? 'wait' : 'pointer', fontFamily: 'var(--font-body)' }}>✓ Approve</button>
               )}
@@ -925,7 +925,7 @@ function CasesModerationTab({ initialPending, initialLive, initialSentBack, init
               </div>
               <div style={{ minWidth: 0 }}>
                 <div style={{ fontWeight: 700, fontSize: 14, color: 'var(--text)' }}>
-                  {firstIds.has(c.id) && <span style={{ fontSize: 11, fontWeight: 800, padding: '2px 8px', borderRadius: 999, background: '#FEF3C7', color: '#78350F', marginRight: 6 }}>First case</span>}
+                  {firstIds.has(c.id) && <span style={{ fontSize: 11, fontWeight: 800, padding: '2px 8px', borderRadius: 999, background: '#FEF3C7', color: '#78350F', marginRight: 6 }}>First Case</span>}
                   {c.title}
                 </div>
                 <div style={{ fontSize: 12, color: 'var(--muted)' }}>
@@ -987,8 +987,8 @@ function CasesModerationTab({ initialPending, initialLive, initialSentBack, init
             </div>
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
               <a href={`https://dentistinindia.in/cases/${c.id}`} target="_blank" rel="noopener noreferrer" style={{ padding: '7px 12px', minHeight: 32, background: '#fff', border: '1px solid #E2E8F0', borderRadius: 8, fontSize: 12, fontWeight: 600, color: '#475569', textDecoration: 'none' }}>Open</a>
-              {(c.case_photos || []).length > 0 && <button onClick={() => setCoverTarget(c)} style={actionBtn('#0F172A', '#fff', '#0F172A', c.id)}>Cover eyes</button>}
-              <button onClick={() => approveCase(c.id)} disabled={busy === c.id} style={actionBtn('#DCFCE7', '#166534', '#BBF7D0', c.id)}>✓ Approve again</button>
+              {(c.case_photos || []).length > 0 && <button onClick={() => setCoverTarget(c)} style={actionBtn('#0F172A', '#fff', '#0F172A', c.id)}>Cover Eyes</button>}
+              <button onClick={() => approveCase(c.id)} disabled={busy === c.id} style={actionBtn('#DCFCE7', '#166534', '#BBF7D0', c.id)}>✓ Approve Again</button>
             </div>
           </div>
         ))}
@@ -1017,9 +1017,9 @@ function CasesModerationTab({ initialPending, initialLive, initialSentBack, init
               )}
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-              <a href={`https://dentistinindia.in/cases/${r.case_id}`} target="_blank" rel="noopener noreferrer" style={{ padding: '7px 12px', minHeight: 32, background: '#fff', border: '1px solid #E2E8F0', borderRadius: 8, fontSize: 12, fontWeight: 600, color: '#475569', textDecoration: 'none', textAlign: 'center' }}>View case</a>
+              <a href={`https://dentistinindia.in/cases/${r.case_id}`} target="_blank" rel="noopener noreferrer" style={{ padding: '7px 12px', minHeight: 32, background: '#fff', border: '1px solid #E2E8F0', borderRadius: 8, fontSize: 12, fontWeight: 600, color: '#475569', textDecoration: 'none', textAlign: 'center' }}>Case</a>
               {r.kind === 'comment' && (
-                <button onClick={() => resolveReport(r.id, 'remove')} disabled={busy === r.id} style={{ padding: '7px 12px', minHeight: 32, background: '#FEE2E2', color: '#991B1B', border: '1px solid #FECACA', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: busy === r.id ? 'wait' : 'pointer', fontFamily: 'var(--font-body)' }}>Remove comment</button>
+                <button onClick={() => resolveReport(r.id, 'remove')} disabled={busy === r.id} style={{ padding: '7px 12px', minHeight: 32, background: '#FEE2E2', color: '#991B1B', border: '1px solid #FECACA', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: busy === r.id ? 'wait' : 'pointer', fontFamily: 'var(--font-body)' }}>Remove Comment</button>
               )}
               <button onClick={() => resolveReport(r.id, 'resolve')} disabled={busy === r.id} style={{ padding: '7px 12px', minHeight: 32, background: '#DCFCE7', color: '#166534', border: '1px solid #BBF7D0', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: busy === r.id ? 'wait' : 'pointer', fontFamily: 'var(--font-body)' }}>Resolve</button>
               <button onClick={() => resolveReport(r.id, 'dismiss')} disabled={busy === r.id} style={{ padding: '7px 12px', minHeight: 32, background: '#F1F5F9', color: '#475569', border: '1px solid #E2E8F0', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: busy === r.id ? 'wait' : 'pointer', fontFamily: 'var(--font-body)' }}>Dismiss</button>
@@ -1041,7 +1041,7 @@ function CasesModerationTab({ initialPending, initialLive, initialSentBack, init
               <div style={{ fontSize: 11, color: '#94A3B8', marginBottom: 4 }}>Asked {new Date(d.created_at).toLocaleDateString('en-IN')} · network content already removed</div>
               <div style={{ fontSize: 13, color: 'var(--text-secondary)' }}>To do: offer an export of their patient records, then close the clinic account and login.{d.reason ? ` Reason: ${d.reason}` : ''}</div>
             </div>
-            <button onClick={() => deletionDone(d.id)} disabled={busy === d.id} style={{ padding: '7px 12px', minHeight: 32, background: '#DCFCE7', color: '#166534', border: '1px solid #BBF7D0', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: busy === d.id ? 'wait' : 'pointer', fontFamily: 'var(--font-body)' }}>Mark done</button>
+            <button onClick={() => deletionDone(d.id)} disabled={busy === d.id} style={{ padding: '7px 12px', minHeight: 32, background: '#DCFCE7', color: '#166534', border: '1px solid #BBF7D0', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: busy === d.id ? 'wait' : 'pointer', fontFamily: 'var(--font-body)' }}>Mark Done</button>
           </div>
         ))}
       </div>
@@ -1063,7 +1063,7 @@ function CasesModerationTab({ initialPending, initialLive, initialSentBack, init
         <ConfirmModal
           title={`Reject case: ${rejectTarget.title}`}
           description="The dentist will see this case as 'rejected' in their portfolio. The reason below is stored for audit but not currently emailed."
-          confirmLabel="Reject case"
+          confirmLabel="Reject Case"
           confirmVariant="danger"
           requireReason
           reasonLabel="Reason for rejection"
@@ -1299,7 +1299,7 @@ export default function AdminPageClient({ stats, dentists, registrations, appoin
             />
           ) : (
             <div>
-              <PageHeader title="Command centre" actions={<AutoRefresh />} />
+              <PageHeader title="Command Centre" actions={<AutoRefresh />} />
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: 16, marginBottom: 16 }}>
                 <StatCard icon="📆" label="Bookings Today" value={stats.bookingsToday ?? 0} color="var(--green)" />
                 <StatCard icon="🦷" label="Active Dentists" value={stats.dentistCount} color="var(--blue)" />
@@ -1315,7 +1315,7 @@ export default function AdminPageClient({ stats, dentists, registrations, appoin
         {section === 'analytics' && (
           <div>
             <PageHeader title="Analytics" subtitle="Platform health, revenue, engagement, and growth — all in one place." />
-            <CityFilterBar cityFilter={cityFilter} label="Scope metrics to city" />
+            <CityFilterBar cityFilter={cityFilter} label="Scope Metrics to City" />
 
             {/* CITY OVERVIEW — always all-cities, regardless of the filter above. */}
             <SectionTitle>City Overview <span style={{ fontSize: 12, color: 'var(--muted)', fontWeight: 500 }}>· every city, all-time</span></SectionTitle>
@@ -1420,7 +1420,7 @@ export default function AdminPageClient({ stats, dentists, registrations, appoin
               />
               <MetricCard
                 icon="⚠️"
-                label="Churn Risk · 7 days"
+                label="Churn Risk · 7 Days"
                 value={(analytics.churnRisk7d as any[]).length}
                 sub={(analytics.churnRisk7d as any[]).length > 0 ? 'Tier expires within a week' : 'No imminent expiries'}
                 color={(analytics.churnRisk7d as any[]).length > 0 ? '#DC2626' : 'var(--muted)'}
@@ -1494,7 +1494,7 @@ export default function AdminPageClient({ stats, dentists, registrations, appoin
                 const stages: { label: string; value: number; color: string }[] = [
                   { label: 'Registered this week', value: f.registeredThisWeek, color: 'var(--blue)' },
                   { label: 'Approved this week',   value: f.approvedThisWeek,   color: '#00A878' },
-                  { label: 'Pending approval',     value: f.pending,            color: '#F59E0B' },
+                  { label: 'Pending Approval',     value: f.pending,            color: '#F59E0B' },
                   { label: 'Rejected this week',   value: f.rejectedThisWeek,   color: '#DC2626' },
                 ]
                 const maxVal = Math.max(1, ...stages.map(s => s.value))
@@ -1728,7 +1728,7 @@ export default function AdminPageClient({ stats, dentists, registrations, appoin
               <button
                 onClick={() => setSection('dentist-health')}
                 style={{ padding: '9px 16px', minHeight: 38, background: 'var(--blue)', color: '#fff', border: 'none', borderRadius: 8, fontSize: 13, fontWeight: 700, cursor: 'pointer', fontFamily: 'var(--font-body)' }}
-              >Open Dentist Health tab →</button>
+              >Dentist Health →</button>
             </div>
 
             {/* ROW 11 — Outreach */}
@@ -2030,7 +2030,7 @@ export default function AdminPageClient({ stats, dentists, registrations, appoin
                       // appointment, a link the dentist sent by hand, or the
                       // open OTP form on the profile.
                       const src = (r as any).verified_visit
-                        ? { label: 'Verified visit (appointment or saved visit)', color: '#0F766E' }
+                        ? { label: 'Verified Visit (Appointment or Saved Visit)', color: '#0F766E' }
                         : (r as any).review_request_id
                           ? { label: 'Link sent by the dentist, no appointment', color: '#B45309' }
                           : { label: 'Phone OTP on profile, no booking found', color: '#B45309' }
@@ -2145,7 +2145,7 @@ export default function AdminPageClient({ stats, dentists, registrations, appoin
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px', background: 'var(--bg)', borderRadius: 10 }}>
                     <div>
                       <div style={{ fontWeight: 600, fontSize: 14 }}>Pricing Page</div>
-                      <div style={{ fontSize: 12, color: 'var(--muted)' }}>Current status</div>
+                      <div style={{ fontSize: 12, color: 'var(--muted)' }}>Current Status</div>
                     </div>
                     <span style={{ padding: '4px 14px', borderRadius: 20, fontSize: 12, fontWeight: 600, background: foundingConfig?.pricing_visible ? '#DCFCE7' : '#FEE2E2', color: foundingConfig?.pricing_visible ? '#166534' : '#991B1B' }}>
                       {foundingConfig?.pricing_visible ? 'Visible' : 'Hidden'}
@@ -2250,7 +2250,7 @@ export default function AdminPageClient({ stats, dentists, registrations, appoin
         <ConfirmModal
           title={`Delete Dr. ${deleteTarget.name}?`}
           description={`Are you sure you want to delete Dr. ${deleteTarget.name}? This will permanently remove their profile, all patient data, appointments, and invoices. This cannot be undone.`}
-          confirmLabel="Delete permanently"
+          confirmLabel="Delete Permanently"
           confirmVariant="danger"
           onCancel={() => setDeleteTarget(null)}
           onConfirm={() => performDeleteDentist(deleteTarget.id, deleteTarget.name)}

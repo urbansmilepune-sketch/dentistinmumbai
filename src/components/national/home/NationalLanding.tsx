@@ -77,13 +77,13 @@ export default function NationalLanding() {
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14, minWidth: 0 }}>
-          <h2 style={{ fontFamily: 'var(--font-heading)', fontSize: 13, fontWeight: 800, letterSpacing: '0.08em', textTransform: 'uppercase', margin: 0, color: '#334155' }}>Dentist login</h2>
+          <h2 style={{ fontFamily: 'var(--font-heading)', fontSize: 13, fontWeight: 800, letterSpacing: '0.08em', textTransform: 'uppercase', margin: 0, color: '#334155' }}>Dentist Login</h2>
           <LoginBox />
           <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start', padding: '16px 18px', background: '#FEF3C7', border: '1px solid #FDE68A', borderRadius: 14 }}>
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#78350F" strokeWidth="2" aria-hidden="true" style={{ flex: 'none', marginTop: 2 }}><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4 4-6 8-6s8 2 8 6" /><path d="M19 3v4M21 5h-4" /></svg>
             <p style={{ margin: 0, fontSize: 13.5, color: '#78350F', lineHeight: 1.5 }}>
               <strong style={{ display: 'block', fontSize: 15, color: '#0F1923', marginBottom: 2 }}>
-                Not a user yet? <Link href="/claim" style={{ color: '#1D4ED8' }}>Register your profile</Link>
+                Not a user yet? <Link href="/claim" style={{ color: '#1D4ED8' }}>Register Your Profile</Link>
               </strong>
               Already listed on a DentistIn city site? Your profile is waiting. Claim it in 2 minutes, free.
             </p>
@@ -95,9 +95,9 @@ export default function NationalLanding() {
         <div style={{ maxWidth: 1104, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 22 }}>
           <div className="nh-strip">
             {[
-              { t: 'Post a case, get answers', b: 'X-rays, photos and one question. Dentists across India reply, and the best answers are marked helpful.', href: '/cases', cta: 'Browse cases' },
-              { t: 'Build your name', b: 'Your cases and follow-ups become a public profile patients find when they search your name.', href: '/experts', cta: 'See expert profiles' },
-              { t: 'Events and courses', b: 'Exhibitions, seminars, study clubs and hands-on courses across India in one calendar.', href: '/events', cta: 'See events' },
+              { t: 'Post a Case, Get Answers', b: 'X-rays, photos and one question. Dentists across India reply, and the best answers are marked helpful.', href: '/cases', cta: 'Browse Cases' },
+              { t: 'Build Your Name', b: 'Your cases and follow-ups become a public profile patients find when they search your name.', href: '/experts', cta: 'Expert Profiles' },
+              { t: 'Events and Courses', b: 'Exhibitions, seminars, study clubs and hands-on courses across India in one calendar.', href: '/events', cta: 'Events' },
             ].map(x => (
               <div key={x.t} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                 <h2 style={{ fontFamily: 'var(--font-heading)', fontSize: 15, fontWeight: 800, margin: 0, color: '#0F1923' }}>{x.t}</h2>
@@ -108,7 +108,7 @@ export default function NationalLanding() {
           </div>
           {/* Crawlable links to every city domain (discovery layer). */}
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
-            <span style={{ fontSize: 13, fontWeight: 700, marginRight: 6, color: '#0F1923' }}>Book a dentist:</span>
+            <span style={{ fontSize: 13, fontWeight: 700, marginRight: 6, color: '#0F1923' }}>Book a Dentist:</span>
             {allCities.map(c => (
               <a key={c.citySlug} href={`https://${c.domain}`} style={{ display: 'inline-flex', alignItems: 'center', minHeight: 34, padding: '0 12px', borderRadius: 999, border: '1px solid #CBD5E1', background: '#fff', fontSize: 13, color: '#0F1923', textDecoration: 'none' }}>
                 {c.cityName}

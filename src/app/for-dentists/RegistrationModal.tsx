@@ -180,7 +180,7 @@ export default function RegistrationModal({ isOpen, onClose, foundingNumber, are
               <div>
                 <label style={labelStyle}>Area in {cityName} *</label>
                 <select value={form.area} onChange={e => update('area', e.target.value)} style={{ ...inputStyle, cursor: 'pointer', appearance: 'none' as any }}>
-                  <option value="">Select your area</option>
+                  <option value="">Select Your Area</option>
                   {areas.map(a => <option key={a} value={a}>{a}</option>)}
                 </select>
               </div>
@@ -188,7 +188,7 @@ export default function RegistrationModal({ isOpen, onClose, foundingNumber, are
               <div>
                 <label style={labelStyle}>Qualification *</label>
                 <select value={form.qualification} onChange={e => update('qualification', e.target.value)} style={{ ...inputStyle, cursor: 'pointer', appearance: 'none' as any }}>
-                  <option value="">Select qualification</option>
+                  <option value="">Select Qualification</option>
                   {QUALIFICATIONS.map(q => <option key={q} value={q}>{q}</option>)}
                 </select>
               </div>

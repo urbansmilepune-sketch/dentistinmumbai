@@ -70,12 +70,12 @@ export default function RecentApptActions({ appointmentId, status, variant = 'co
   return (
     <div style={{ display: 'inline-flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
       <button onClick={() => patch('confirmed')} disabled={busy !== null}
-        title="Confirm appointment"
+        title="Confirm Appointment"
         style={{ padding: '5px 10px', background: '#DBEAFE', color: '#1D4ED8', border: 'none', borderRadius: 6, fontSize: 11, fontWeight: 600, cursor: busy ? 'wait' : 'pointer', fontFamily: 'var(--font-body)' }}>
         {busy === 'confirm' ? '…' : '✓ Confirm'}
       </button>
       <button onClick={() => patch('cancelled')} disabled={busy !== null}
-        title="Decline appointment"
+        title="Decline Appointment"
         style={{ padding: '5px 10px', background: '#FEE2E2', color: '#991B1B', border: 'none', borderRadius: 6, fontSize: 11, fontWeight: 600, cursor: busy ? 'wait' : 'pointer', fontFamily: 'var(--font-body)' }}>
         {busy === 'cancel' ? '…' : '✕ Decline'}
       </button>

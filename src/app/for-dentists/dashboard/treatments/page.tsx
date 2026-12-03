@@ -198,7 +198,7 @@ export default function TreatmentsPage() {
                 {editingId === dt.id ? (
                   <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
                     <div style={{ width: 90 }}>
-                      <div style={{ fontSize: 10, color: 'var(--muted)', marginBottom: 2 }}>Fee from (₹)</div>
+                      <div style={{ fontSize: 10, color: 'var(--muted)', marginBottom: 2 }}>Fee From (₹)</div>
                       <input type="number" value={editForm.fee_from} onChange={e => setEditForm(f => ({ ...f, fee_from: e.target.value }))} placeholder="5000" style={inputStyle} />
                     </div>
                     <div style={{ width: 90 }}>
@@ -206,7 +206,7 @@ export default function TreatmentsPage() {
                       <input type="number" value={editForm.fee_to} onChange={e => setEditForm(f => ({ ...f, fee_to: e.target.value }))} placeholder="15000" style={inputStyle} />
                     </div>
                     <div style={{ width: 80 }}>
-                      <div style={{ fontSize: 10, color: 'var(--muted)', marginBottom: 2 }}>Duration (min)</div>
+                      <div style={{ fontSize: 10, color: 'var(--muted)', marginBottom: 2 }}>Duration (Min)</div>
                       <input type="number" value={editForm.duration_mins} onChange={e => setEditForm(f => ({ ...f, duration_mins: e.target.value }))} placeholder="60" style={inputStyle} />
                     </div>
                     <div style={{ display: 'flex', gap: 6 }}>
@@ -219,7 +219,7 @@ export default function TreatmentsPage() {
                     <span style={{ fontSize: 13, color: dt.fee_from ? 'var(--blue)' : 'var(--muted)', fontWeight: dt.fee_from ? 600 : 400 }}>
                       {dt.fee_from && dt.fee_to ? `₹${dt.fee_from}–₹${dt.fee_to}` : dt.fee_from ? `From ₹${dt.fee_from}` : 'No fee set'}
                     </span>
-                    <button onClick={() => startEdit(dt)} style={{ padding: '5px 10px', background: 'var(--bg)', color: 'var(--blue)', border: '1px solid var(--border)', borderRadius: 6, fontSize: 11, fontWeight: 600, cursor: 'pointer', fontFamily: 'var(--font-body)' }}>Edit fees</button>
+                    <button onClick={() => startEdit(dt)} style={{ padding: '5px 10px', background: 'var(--bg)', color: 'var(--blue)', border: '1px solid var(--border)', borderRadius: 6, fontSize: 11, fontWeight: 600, cursor: 'pointer', fontFamily: 'var(--font-body)' }}>Edit Fees</button>
                     <button onClick={() => removeTreatment(dt.id)} disabled={removing === dt.id} style={{ padding: '5px 10px', background: '#FEE2E2', color: '#991B1B', border: 'none', borderRadius: 6, fontSize: 11, fontWeight: 600, cursor: 'pointer', fontFamily: 'var(--font-body)' }}>
                       {removing === dt.id ? '...' : 'Remove'}
                     </button>

@@ -136,7 +136,7 @@ export default function MessagesApp({ meId, initial }: { meId: string; initial: 
         {inboxLoaded && list.length === 0 && (
           <div style={{ padding: '28px 18px', color: MUTE, fontSize: 14, lineHeight: 1.6 }}>
             {tab === 'chats'
-              ? <>No chats yet. Open any dentist&apos;s profile or a case and tap <b>Message</b> to start one. <Link href="/experts" style={{ color: BLUE, fontWeight: 700, textDecoration: 'none' }}>Find a dentist</Link></>
+              ? <>No chats yet. Open any dentist&apos;s profile or a case and tap <b>Message</b> to start one. <Link href="/experts" style={{ color: BLUE, fontWeight: 700, textDecoration: 'none' }}>Find a Dentist</Link></>
               : 'No message requests. When a dentist you haven’t talked to messages you, it waits here.'}
           </div>
         )}
@@ -308,7 +308,7 @@ function ChatPane({ meId, sel, wide, claimed, onBack, onOpened, onChanged }: {
           <Avatar p={o} size={38} />
           <span style={{ minWidth: 0 }}>
             <span style={{ display: 'block', fontWeight: 800, fontSize: 15, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-              {o.name}{o.verified && <span title="Registration checked" style={{ marginLeft: 6, fontSize: 10.5, fontWeight: 800, padding: '1px 6px', borderRadius: 6, background: '#DCFCE7', color: '#166534', verticalAlign: 2 }}>✓ Verified</span>}
+              {o.name}{o.verified && <span title="Registration Checked" style={{ marginLeft: 6, fontSize: 10.5, fontWeight: 800, padding: '1px 6px', borderRadius: 6, background: '#DCFCE7', color: '#166534', verticalAlign: 2 }}>✓ Verified</span>}
             </span>
             <span style={{ display: 'block', fontSize: 12.5, color: MUTE, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{o.line}</span>
           </span>
@@ -342,7 +342,7 @@ function ChatPane({ meId, sel, wide, claimed, onBack, onOpened, onChanged }: {
                 <a href={m.case.href} style={{ alignSelf: m.mine ? 'flex-end' : 'flex-start', width: 'min(300px, 82%)', background: '#fff', border: `1px solid ${LINE}`, borderRadius: 14, overflow: 'hidden', textDecoration: 'none', color: INK }}>
                   {m.case.photo && <img src={m.case.photo} alt="" style={{ width: '100%', height: 120, objectFit: 'cover', display: 'block' }} />}
                   <span style={{ display: 'block', padding: '8px 11px', fontSize: 13.5 }}>
-                    <b style={{ display: 'block', color: BLUE, fontSize: 12 }}>Shared a case</b>{m.case.title}
+                    <b style={{ display: 'block', color: BLUE, fontSize: 12 }}>Shared a Case</b>{m.case.title}
                     <span style={{ display: 'block', fontSize: 11, color: '#94A3B8', marginTop: 2 }}>{when(m.at)}</span>
                   </span>
                 </a>
@@ -381,18 +381,18 @@ function ChatPane({ meId, sel, wide, claimed, onBack, onOpened, onChanged }: {
             <button type="button" onClick={() => act('accept')} style={{ minHeight: 44, borderRadius: 10, border: 'none', background: BLUE, color: '#fff', fontWeight: 700, fontSize: 15, cursor: 'pointer', fontFamily: 'var(--font-body)' }}>Accept</button>
             <div style={{ display: 'flex', gap: 8 }}>
               <button type="button" onClick={() => act('ignore')} style={{ flex: 1, minHeight: 42, borderRadius: 10, border: '1px solid #CBD5E1', background: '#fff', color: INK, fontWeight: 700, fontSize: 14, cursor: 'pointer', fontFamily: 'var(--font-body)' }}>Ignore</button>
-              <button type="button" onClick={() => setMenu('report')} style={{ flex: 1, minHeight: 42, borderRadius: 10, border: 'none', background: '#FEE2E2', color: '#B91C1C', fontWeight: 700, fontSize: 14, cursor: 'pointer', fontFamily: 'var(--font-body)' }}>Block or report</button>
+              <button type="button" onClick={() => setMenu('report')} style={{ flex: 1, minHeight: 42, borderRadius: 10, border: 'none', background: '#FEE2E2', color: '#B91C1C', fontWeight: 700, fontSize: 14, cursor: 'pointer', fontFamily: 'var(--font-body)' }}>Block or Report</button>
             </div>
           </div>
         ) : !claimed ? (
           <p style={{ margin: 0, fontSize: 14, textAlign: 'center', color: INK }}>
-            <Link href="/claim" style={{ color: BLUE, fontWeight: 700, textDecoration: 'none' }}>Claim your free profile</Link> to reply. It takes a minute.
+            <Link href="/claim" style={{ color: BLUE, fontWeight: 700, textDecoration: 'none' }}>Claim Your Free Profile</Link> to reply. It takes a minute.
           </p>
         ) : thread.invite?.needed && thread.status === 'new' && thread.invite.left <= 0 ? null : (
           <form onSubmit={e => { e.preventDefault(); send() }} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
             {warn && <div style={{ background: '#FEF3C7', color: '#92400E', fontSize: 12.5, borderRadius: 10, padding: '7px 10px' }}>{warn}</div>}
             <div style={{ display: 'flex', gap: 8, alignItems: 'flex-end' }}>
-              <button type="button" onClick={openShare} title="Share a case" aria-label="Share one of your cases" style={iconBtn}>＋</button>
+              <button type="button" onClick={openShare} title="Share a Case" aria-label="Share one of your cases" style={iconBtn}>＋</button>
               <textarea value={draft} onChange={e => setDraft(e.target.value.slice(0, 2000))} rows={1} placeholder="Message…"
                 onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && wide) { e.preventDefault(); send() } }}
                 style={{ flex: 1, minWidth: 0, resize: 'none', maxHeight: 140, minHeight: 42, padding: '10px 14px', borderRadius: 20, border: '1px solid #CBD5E1', fontSize: 16, fontFamily: 'var(--font-body)', lineHeight: 1.35, color: INK }} />
@@ -409,7 +409,7 @@ function ChatPane({ meId, sel, wide, claimed, onBack, onOpened, onChanged }: {
             {menu === 'menu' && (
               <div style={{ display: 'flex', flexDirection: 'column' }}>
                 {[
-                  { label: 'View profile', go: () => { window.location.href = `/professional/${o.slug}` } },
+                  { label: 'Profile', go: () => { window.location.href = `/professional/${o.slug}` } },
                   { label: thread.muted ? 'Turn alerts on for this chat' : 'Mute this chat', go: () => act(thread.muted ? 'unmute' : 'mute') },
                   { label: `Report ${o.name}`, go: () => setMenu('report'), red: true },
                   { label: `Block ${o.name}`, go: () => setMenu('block'), red: true },
@@ -442,15 +442,15 @@ function ChatPane({ meId, sel, wide, claimed, onBack, onOpened, onChanged }: {
             )}
             {menu === 'share' && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                <b style={{ fontSize: 16 }}>Share one of your cases</b>
+                <b style={{ fontSize: 16 }}>Share One of Your Cases</b>
                 <span style={{ fontSize: 13, color: MUTE }}>Photos stay inside the case, with faces covered and consent ticked.</span>
                 {myCases === null && <span style={{ fontSize: 14, color: MUTE, padding: '10px 0' }}>Loading…</span>}
                 {myCases && myCases.length === 0 && (
-                  <span style={{ fontSize: 14, color: '#334155', padding: '10px 0' }}>You haven&apos;t posted a case yet. <Link href="/cases/new" style={{ color: BLUE, fontWeight: 700, textDecoration: 'none' }}>Post a case</Link></span>
+                  <span style={{ fontSize: 14, color: '#334155', padding: '10px 0' }}>You haven&apos;t posted a case yet. <Link href="/cases/new" style={{ color: BLUE, fontWeight: 700, textDecoration: 'none' }}>Post a Case</Link></span>
                 )}
                 {(myCases || []).map(c => (
                   <button key={c.id} type="button" disabled={sending} onClick={() => send(c.id)} style={{ minHeight: 48, textAlign: 'left', background: 'none', border: 'none', borderBottom: '1px solid #F1F5F9', fontSize: 14.5, fontWeight: 600, color: INK, cursor: 'pointer', fontFamily: 'var(--font-body)' }}>
-                    {c.title}{c.status === 'pending' && <span style={{ marginLeft: 6, fontSize: 11.5, color: '#92400E' }}>In review</span>}
+                    {c.title}{c.status === 'pending' && <span style={{ marginLeft: 6, fontSize: 11.5, color: '#92400E' }}>In Review</span>}
                   </button>
                 ))}
               </div>
@@ -458,7 +458,7 @@ function ChatPane({ meId, sel, wide, claimed, onBack, onOpened, onChanged }: {
             {menu === 'done' && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                 <span style={{ fontSize: 15, color: INK, lineHeight: 1.55 }}>{doneText}</span>
-                <button type="button" onClick={() => { setMenu(null); onBack() }} style={{ minHeight: 46, borderRadius: 10, border: 'none', background: BLUE, color: '#fff', fontWeight: 700, fontSize: 15, cursor: 'pointer', fontFamily: 'var(--font-body)' }}>Back to messages</button>
+                <button type="button" onClick={() => { setMenu(null); onBack() }} style={{ minHeight: 46, borderRadius: 10, border: 'none', background: BLUE, color: '#fff', fontWeight: 700, fontSize: 15, cursor: 'pointer', fontFamily: 'var(--font-body)' }}>Back to Messages</button>
               </div>
             )}
           </div>

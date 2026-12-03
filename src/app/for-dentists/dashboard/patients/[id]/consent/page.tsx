@@ -22,11 +22,11 @@ const TEMPLATES: Record<FormType, FormTemplate> = {
     sections: [
       { heading: 'Procedure',
         body: 'I understand that the proposed treatment involves the surgical placement of one or more titanium dental implants in my jawbone to support a crown, bridge, or denture. The procedure may include local anaesthesia, soft-tissue incisions, drilling of the jawbone, and placement of implant fixtures. Depending on bone availability, the procedure may also involve bone grafting and/or sinus lift surgery, either before or during implant placement.' },
-      { heading: 'Risks and complications',
+      { heading: 'Risks and Complications',
         body: 'I have been informed that dental implant surgery carries risks including, but not limited to: post-operative pain, swelling, bruising and discomfort; infection of the surgical site; bleeding; injury to adjacent teeth, restorations, or nerves resulting in temporary or permanent numbness of the lip, chin, gums, cheek, or tongue; sinus complications when placing implants in the upper jaw; failure of the implant to integrate with the bone, requiring removal; and the possibility of additional procedures to address complications.' },
       { heading: 'Alternatives',
         body: 'I understand that alternatives to dental implants have been explained to me, including fixed dental bridges, removable partial dentures, complete dentures, and choosing not to replace the missing tooth or teeth. I have had the opportunity to ask questions about these alternatives and have chosen implant treatment.' },
-      { heading: 'Costs and aftercare',
+      { heading: 'Costs and Aftercare',
         body: 'The cost estimate has been discussed and agreed upon separately. I understand that the estimate covers planned treatment only; additional procedures arising from complications or revised clinical findings may incur further charges. I commit to following all post-operative instructions, attending all scheduled follow-up visits, and maintaining oral hygiene as advised.' },
     ],
     declaration: 'I have read and understood the information above. All my questions have been answered to my satisfaction. I voluntarily consent to the proposed implant treatment.',
@@ -36,7 +36,7 @@ const TEMPLATES: Record<FormType, FormTemplate> = {
     sections: [
       { heading: 'Procedure',
         body: 'I understand that the proposed treatment involves the surgical removal of one or more teeth under local anaesthesia. Depending on the position and condition of the tooth, the procedure may be a simple extraction or a surgical extraction involving incisions in the gum, removal of bone, and/or sectioning of the tooth.' },
-      { heading: 'Risks and complications',
+      { heading: 'Risks and Complications',
         body: 'I have been informed of the risks including, but not limited to: post-operative pain, swelling and bruising; prolonged bleeding; dry socket (alveolar osteitis); infection; damage to adjacent teeth, fillings, or crowns; fracture of the jaw (rare); injury to nerves causing temporary or permanent numbness of the lip, chin, gums, or tongue; sinus communication (for upper back teeth); and the possibility that a small piece of root may be left in place if its removal carries greater risk than benefit.' },
       { heading: 'Alternatives',
         body: 'Alternatives to extraction have been discussed including root canal treatment, periodontal treatment, crowning, or leaving the tooth in place with regular monitoring. I have chosen extraction after considering these options.' },
@@ -50,11 +50,11 @@ const TEMPLATES: Record<FormType, FormTemplate> = {
     sections: [
       { heading: 'Procedure',
         body: 'I understand that root canal treatment (endodontic therapy) involves removing the infected or damaged pulp tissue from inside the tooth, cleaning and shaping the root canal system, and filling the canals with an inert material. The tooth will then typically require a crown or a permanent filling to restore strength and function. Treatment may be completed over one or more visits.' },
-      { heading: 'Risks and complications',
+      { heading: 'Risks and Complications',
         body: 'I have been informed of potential risks including, but not limited to: persistent or recurring infection requiring re-treatment or surgery; instrument separation within the root canal; perforation of the root or floor of the tooth; post-treatment pain, swelling or discomfort; tooth discolouration; flare-up reactions; vertical root fracture necessitating extraction; and the small possibility that the treatment may not be successful and the tooth may need to be extracted.' },
       { heading: 'Alternatives',
         body: 'Alternatives to root canal treatment have been explained including extraction of the tooth (with or without subsequent replacement by an implant, bridge, or denture), and choosing not to treat the tooth at this time. I understand that an untreated infected tooth can lead to serious infection.' },
-      { heading: 'Post-treatment care',
+      { heading: 'Post-Treatment Care',
         body: 'I understand the treated tooth will be more brittle than a healthy tooth and is at risk of fracture until restored with a crown. I agree to complete the recommended permanent restoration within the timeframe advised by my dentist and to attend any follow-up reviews.' },
     ],
     declaration: 'I have read and understood the information above. All my questions have been answered. I voluntarily consent to root canal treatment of the tooth/teeth as discussed.',
@@ -64,9 +64,9 @@ const TEMPLATES: Record<FormType, FormTemplate> = {
     sections: [
       { heading: 'Procedure',
         body: 'I understand that teeth whitening (bleaching) uses peroxide-based agents to lighten the colour of natural teeth. Treatment may be performed in-office, at home with custom trays, or in combination. Existing crowns, veneers, fillings, and bonded restorations will not change colour and may need to be replaced after whitening to match the new shade if they are visible.' },
-      { heading: 'Risks and side effects',
+      { heading: 'Risks and Side Effects',
         body: 'I have been informed of common side effects including: tooth sensitivity to hot/cold/sweet, typically temporary; gum irritation if the bleaching agent contacts the soft tissues; uneven whitening due to existing stains, restorations, or developmental marks; and occasional sore throat or mild nausea if any solution is swallowed. I understand the final shade is not guaranteed and varies between patients.' },
-      { heading: 'Alternatives and outcomes',
+      { heading: 'Alternatives and Outcomes',
         body: 'Alternatives have been discussed including veneers, bonding, or no treatment. I understand whitening is not permanent — staining habits such as tea, coffee, red wine, and tobacco will cause the shade to relapse over time, and periodic touch-ups may be required. Whitening will not lighten teeth beyond their natural maximum brightness.' },
       { heading: 'Suitability',
         body: 'I confirm I am not pregnant or breastfeeding, am not allergic to peroxide-based products, and have informed the clinic of any tooth sensitivity, gum disease, exposed roots, cracks, or untreated decay that may affect treatment.' },
@@ -452,7 +452,7 @@ function ActiveForm({
       </div>
 
       <div style={{ marginBottom: 14 }}>
-        <label style={{ fontSize: 12, fontWeight: 600, display: 'block', marginBottom: 6 }}>Patient signature</label>
+        <label style={{ fontSize: 12, fontWeight: 600, display: 'block', marginBottom: 6 }}>Patient Signature</label>
         <SignaturePad ref={sigRef} onChange={onSignatureChange} />
       </div>
 

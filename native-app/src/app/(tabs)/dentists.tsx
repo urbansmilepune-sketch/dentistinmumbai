@@ -104,7 +104,7 @@ export default function Dentists() {
     <View style={st.invite}>
       <Text style={st.inviteTitle}>Colleague not here yet?</Text>
       <Text style={st.inviteSub}>Invite them on WhatsApp. It takes a minute to join.</Text>
-      <Button label="Invite a colleague" onPress={() => Share.share({ message: `I'm on DentistIn, where dentists across India share cases, lab tips and product advice. Join me: ${webUrl('/claim')}` }).catch(() => {})} />
+      <Button label="Invite a Colleague" onPress={() => Share.share({ message: `I'm on DentistIn, where dentists across India share cases, lab tips and product advice. Join me: ${webUrl('/claim')}` }).catch(() => {})} />
     </View>
   ) : null
 

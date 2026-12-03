@@ -14,7 +14,7 @@ import RequestActions, { type FeeState } from './RequestActions'
 export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
-  title: 'Consultant requests | Dentist In India',
+  title: 'Consultant Requests | Dentist In India',
   robots: { index: false, follow: false },
 }
 
@@ -39,7 +39,7 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
     return (
       <NationalShell badge="Consultants">
         <main style={{ ...ui.page, maxWidth: 640 }}>
-          <div style={ui.card}><p style={{ ...ui.sub, margin: 0 }}>Consultant requests open soon. <Link href="/consultants/setup" style={{ color: '#1D4ED8', fontWeight: 700 }}>List your visit days</Link></p></div>
+          <div style={ui.card}><p style={{ ...ui.sub, margin: 0 }}>Consultant requests open soon. <Link href="/consultants/setup" style={{ color: '#1D4ED8', fontWeight: 700 }}>List Your Visit Days</Link></p></div>
         </main>
       </NationalShell>
     )
@@ -81,14 +81,14 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
       <div style={{ background: '#F8FAFC', borderRadius: 12, padding: '10px 12px', fontSize: 13.5, display: 'flex', flexDirection: 'column', gap: 4 }}>
         <b style={{ fontSize: 13, color: '#475569' }}>Fee</b>
         <span>{f.lines.map(l => `${l.qty} × ${l.name} (${feeLabel(l)}${l.type === 'percent' && l.patient_fee ? ` of ₹${l.patient_fee.toLocaleString('en-IN')}` : ''})`).join(', ')}{f.visitCharge ? ` · visit ₹${f.visitCharge.toLocaleString('en-IN')}` : ''}</span>
-        {typeof r.listed_total === 'number' && <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>{side === 'consultant' ? 'Your fee' : 'Their fee'}</span><b>{money(r.listed_total, f.lines)}</b></div>}
+        {typeof r.listed_total === 'number' && <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>{side === 'consultant' ? 'Your Fee' : 'Their Fee'}</span><b>{money(r.listed_total, f.lines)}</b></div>}
         {hist.map((o, i) => (
           <div key={i} style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
             <span>{o.by_role === 'gp' ? `${who('gp')} asked` : `${who('consultant')} offered a new price`}{o.note ? <span style={{ color: '#64748B' }}> · “{o.note}”</span> : null}</span>
             <b>{money(o.total, f.lines)}</b>
           </div>
         ))}
-        {f.status === 'agreed' && typeof r.agreed_total === 'number' && <div style={{ display: 'flex', justifyContent: 'space-between', color: '#166534', fontWeight: 700 }}><span>✓ Fee agreed</span><span>{money(r.agreed_total, f.lines)}</span></div>}
+        {f.status === 'agreed' && typeof r.agreed_total === 'number' && <div style={{ display: 'flex', justifyContent: 'space-between', color: '#166534', fontWeight: 700 }}><span>✓ Fee Agreed</span><span>{money(r.agreed_total, f.lines)}</span></div>}
         {f.status === 'listed' && r.status === 'sent' && <span style={{ color: '#64748B' }}>{side === 'gp' ? 'You accepted their fee.' : 'They accepted your fee.'}</span>}
       </div>
     )
@@ -128,7 +128,7 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
     <NationalShell badge="Consultants">
       <main style={{ ...ui.page, maxWidth: 720, display: 'flex', flexDirection: 'column', gap: 18 }}>
         <div>
-          <h1 style={ui.h1}>Consultant requests</h1>
+          <h1 style={ui.h1}>Consultant Requests</h1>
           <p style={ui.sub}>Requests you sent and, if you visit clinics, requests sent to you.</p>
         </div>
 
@@ -141,8 +141,8 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
 
         {(isConsultant || incoming.length > 0) && (
           <section style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-            <h2 style={{ ...ui.h2, margin: 0 }}>Requests to you</h2>
-            {prof.data?.paused && <p style={{ ...ui.sub, margin: 0 }}>Your listing is paused. <Link href="/consultants/setup" style={{ color: '#1D4ED8', fontWeight: 700 }}>Turn it back on</Link></p>}
+            <h2 style={{ ...ui.h2, margin: 0 }}>Requests to You</h2>
+            {prof.data?.paused && <p style={{ ...ui.sub, margin: 0 }}>Your listing is paused. <Link href="/consultants/setup" style={{ color: '#1D4ED8', fontWeight: 700 }}>Turn It Back On</Link></p>}
             {incoming.length === 0 && <div style={ui.card}><p style={{ ...ui.sub, margin: 0 }}>No requests yet. Invite the clinics you already visit so they can book you here.</p></div>}
             {incoming.map(r => {
               const gp = byId.get(r.gp_id)
@@ -170,11 +170,11 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
         )}
 
         <section style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-          <h2 style={{ ...ui.h2, margin: 0 }}>Requests you sent</h2>
+          <h2 style={{ ...ui.h2, margin: 0 }}>Requests You Sent</h2>
           {sent.length === 0 && (
             <div style={ui.card}>
               <p style={{ ...ui.sub, margin: '0 0 10px' }}>You haven&apos;t requested a consultant yet.</p>
-              <Link href="/consultants" style={ui.btn}>Find a consultant</Link>
+              <Link href="/consultants" style={ui.btn}>Find a Consultant</Link>
             </div>
           )}
           {sent.map(r => {
@@ -192,7 +192,7 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
                 )}
                 {feeBlock(r, 'gp', drName(c?.name))}
                 {(r.status === 'accepted' || callTime(r)) && c?.num && <div style={{ fontSize: 14 }}>{callTime(r) ? 'Settle it on a call: ' : 'Their number: '}<b>{c.num}</b></div>}
-                {r.status === 'declined' && <Link href="/consultants" style={{ fontSize: 14, color: '#1D4ED8', fontWeight: 700 }}>Find another consultant ›</Link>}
+                {r.status === 'declined' && <Link href="/consultants" style={{ fontSize: 14, color: '#1D4ED8', fontWeight: 700 }}>Find Another Consultant ›</Link>}
                 <RequestActions id={r.id} side="gp" status={r.status} suggestedDay={r.suggested_day} rating={r.gp_rating} fee={feeOf(r)} otherName={drName(c?.name)} />
               </article>
             )

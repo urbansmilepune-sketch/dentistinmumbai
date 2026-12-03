@@ -33,7 +33,7 @@ export default function Treatments() {
     if (!data?.others.length) return Alert.alert('You already offer every treatment on the list.')
     tap()
     showActions({
-      title: 'Add a treatment',
+      title: 'Add a Treatment',
       options: data.others.map(t => ({ text: t.name, onPress: async () => {
         try { const r = await send<{ treatment: Offered }>('/api/app/treatments', { treatmentId: t.id }); await load(); setEdit({ id: r.treatment.id, from: '', to: '', min: '' }) }
         catch (e) { Alert.alert('Could not add', (e as Error).message) }
@@ -60,7 +60,7 @@ export default function Treatments() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }} edges={['top']}>
-      <TopBar title="Treatments & fees" right={<BarIcon name="add" label="Add a treatment" onPress={addOne} />} />
+      <TopBar title="Treatments & Fees" right={<BarIcon name="add" label="Add a Treatment" onPress={addOne} />} />
       <FlatList
         data={data?.offered ?? []}
         keyExtractor={t => t.id}
@@ -69,9 +69,9 @@ export default function Treatments() {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load() }} colors={[C.tealDark]} />}
         ListHeaderComponent={data ? <Text style={st.hint}>Fees fill in the bill after a visit and show on your profile. Tap one to change it.</Text> : null}
         ListEmptyComponent={
-          error ? <Card style={{ gap: 10 }}><Text style={{ color: C.body }}>{error}</Text><Button label="Try again" kind="ghost" onPress={load} /></Card>
+          error ? <Card style={{ gap: 10 }}><Text style={{ color: C.body }}>{error}</Text><Button label="Try Again" kind="ghost" onPress={load} /></Card>
             : !data ? <View style={{ gap: 8 }}>{[0, 1, 2, 3].map(i => <Skeleton key={i} style={{ height: 60, borderRadius: R.card }} />)}</View>
-            : <Card style={{ alignItems: 'center', gap: 10, paddingVertical: 22 }}><Text style={{ color: C.body, fontSize: 15 }}>No treatments added yet.</Text><Button label="Add a treatment" kind="ghost" onPress={addOne} /></Card>
+            : <Card style={{ alignItems: 'center', gap: 10, paddingVertical: 22 }}><Text style={{ color: C.body, fontSize: 15 }}>No treatments added yet.</Text><Button label="Add a Treatment" kind="ghost" onPress={addOne} /></Card>
         }
         renderItem={({ item: t }) => edit?.id === t.id ? (
           <Card style={{ gap: 10 }}>

@@ -33,7 +33,7 @@ export default function BookingSidebar({ dentist, cityDomain = 'dentistinmumbai.
         <div style={{ background: 'var(--blue)', padding: '16px 20px' }}>
           <p style={{ color: 'rgba(255,255,255,0.8)', fontSize: 12, marginBottom: 4 }}>Consultation Fee</p>
           <div style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 28, color: '#fff' }}>
-            {dentist.consultation_fee ? `₹${dentist.consultation_fee}` : 'Call for price'}
+            {dentist.consultation_fee ? `₹${dentist.consultation_fee}` : 'Call for Price'}
           </div>
           {dentist.emi_available && (
             <div style={{ fontSize: 12, color: 'rgba(255,255,255,0.8)', marginTop: 4 }}>✓ EMI Available</div>
@@ -80,10 +80,10 @@ export default function BookingSidebar({ dentist, cityDomain = 'dentistinmumbai.
       <div style={{ background: '#fff', border: '1px solid var(--border)', borderRadius: 16, padding: '20px' }}>
         <h4 style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: 14, marginBottom: 14 }}>Why Book Here?</h4>
         {[
-          { icon: '✅', text: 'Verified dentist' },
-          { icon: '🔒', text: 'Secure & private' },
+          { icon: '✅', text: 'Verified Dentist' },
+          { icon: '🔒', text: 'Secure & Private' },
           { icon: '💰', text: 'No booking fee' },
-          { icon: '📱', text: 'Instant confirmation' },
+          { icon: '📱', text: 'Instant Confirmation' },
         ].map(item => (
           <div key={item.text} style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10 }}>
             <span style={{ fontSize: 16 }}>{item.icon}</span>

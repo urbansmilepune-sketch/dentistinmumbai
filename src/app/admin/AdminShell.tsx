@@ -15,7 +15,7 @@ import { getCityByDomain, CITY_CONFIGS, DEFAULT_CITY, type CityConfig } from '@/
 // without updating both sides.
 const NAV_GROUPS: { title: string; items: { id: string; label: string; icon: string }[] }[] = [
   { title: 'Look', items: [
-    { id: 'dashboard',      label: 'Command centre', icon: '🧭' },
+    { id: 'dashboard',      label: 'Command Centre', icon: '🧭' },
     { id: 'analytics',      label: 'Analytics',      icon: '📈' },
     { id: 'dentist-health', label: 'Dentist Health', icon: '🩺' },
   ] },

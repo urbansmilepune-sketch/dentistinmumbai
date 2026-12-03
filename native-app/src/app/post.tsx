@@ -84,7 +84,7 @@ export default function PostCase() {
       title: 'This photo is',
       options: [
         ...PHOTO_KINDS.map(k => ({ text: k.label, onPress: () => set({ photos: d.photos.map((p, j) => (j === i ? { ...p, kind: k.kind, url: p.kind === k.kind ? p.url : undefined } : p)) }) })),
-        { text: 'Remove photo', destructive: true, onPress: () => { removePhotoFile(d.photos[i].uri); set({ photos: d.photos.filter((_, j) => j !== i) }) } },
+        { text: 'Remove Photo', destructive: true, onPress: () => { removePhotoFile(d.photos[i].uri); set({ photos: d.photos.filter((_, j) => j !== i) }) } },
       ],
     })
   }
@@ -130,11 +130,11 @@ export default function PostCase() {
     ])
   }
 
-  if (!d) return <SafeAreaView style={{ flex: 1, backgroundColor: '#fff' }}><TopBar title="Post a case" /></SafeAreaView>
+  if (!d) return <SafeAreaView style={{ flex: 1, backgroundColor: '#fff' }}><TopBar title="Post a Case" /></SafeAreaView>
 
   const question = (
     <View style={st.field}>
-      <Text style={st.label}>{askMode ? 'What do you want to ask?' : 'Question for other dentists (optional)'}</Text>
+      <Text style={st.label}>{askMode ? 'What do you want to ask?' : 'Question for Other Dentists (Optional)'}</Text>
       <TextInput value={d.question} onChangeText={t => set({ question: t })} maxLength={300} multiline
         placeholder="e.g. Would you extract 46 or try re-RCT?" placeholderTextColor={C.faint} style={[st.input, { minHeight: 70 }]} />
     </View>
@@ -143,7 +143,7 @@ export default function PostCase() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: '#fff' }} edges={['top', 'bottom']}>
       <TopBar
-        title={askMode ? 'Ask colleagues' : 'Post a case'}
+        title={askMode ? 'Ask Colleagues' : 'Post a Case'}
         right={!isEmpty(d) ? <Pressable onPress={discard} hitSlop={8} style={{ paddingHorizontal: 12 }}><Text style={{ color: C.red, fontWeight: '700' }}>Delete</Text></Pressable> : null}
       />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -152,7 +152,7 @@ export default function PostCase() {
           {askMode && question}
 
           <View style={st.field}>
-            <Text style={st.label}>Photos and X-rays</Text>
+            <Text style={st.label}>Photos and X-Rays</Text>
             <View style={st.grid}>
               {d.photos.map((p, i) => (
                 <Pressable key={p.uri} onPress={() => photoMenu(i)} style={st.cell}>
@@ -200,7 +200,7 @@ export default function PostCase() {
 
           <View style={st.switchRow}>
             <View style={{ flex: 1 }}>
-              <Text style={st.switchTitle}>Allow replies</Text>
+              <Text style={st.switchTitle}>Allow Replies</Text>
               <Text style={st.hint}>Verified dentists can comment on this case</Text>
             </View>
             <Switch value={d.discussion} onValueChange={v => set({ discussion: v })} trackColor={{ true: C.teal, false: C.line }} thumbColor="#fff" />
@@ -212,7 +212,7 @@ export default function PostCase() {
           </Pressable>
 
           {error && <Text style={st.err}>{error}</Text>}
-          <Button label={busy ?? (askMode ? 'Post and ask' : 'Post case')} busy={!!busy} onPress={publish} />
+          <Button label={busy ?? (askMode ? 'Post and Ask' : 'Post Case')} busy={!!busy} onPress={publish} />
           {busy && <Text style={[st.hint, { textAlign: 'center' }]}>{busy}…</Text>}
           <Text style={[st.hint, { textAlign: 'center' }]}>Saved on this phone as you type. Find it later under + then Drafts.</Text>
         </ScrollView>

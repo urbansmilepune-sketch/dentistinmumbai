@@ -254,8 +254,8 @@ export default function Comments({ caseId, caseAuthorId, caseAuthorName, initial
             {c.dentist?.slug
               ? <a href={`/professional/${c.dentist.slug}`} style={{ fontSize: 14, fontWeight: 800, color: '#0F1923', textDecoration: 'none' }}>{name}</a>
               : <span style={{ fontSize: 14, fontWeight: 800, color: '#0F1923' }}>{name}</span>}
-            {c.dentist?.is_verified && <span title="Registration checked" aria-label="Verified" style={{ display: 'inline-grid', placeItems: 'center', width: 16, height: 16, borderRadius: '50%', background: '#1D4ED8', color: '#fff', fontSize: 10, fontWeight: 800 }}>✓</span>}
-            {isAuthor && <span style={{ fontSize: 11, fontWeight: 800, padding: '2px 8px', borderRadius: 6, background: '#FEF3C7', color: '#92400E' }}>Case author</span>}
+            {c.dentist?.is_verified && <span title="Registration Checked" aria-label="Verified" style={{ display: 'inline-grid', placeItems: 'center', width: 16, height: 16, borderRadius: '50%', background: '#1D4ED8', color: '#fff', fontSize: 10, fontWeight: 800 }}>✓</span>}
+            {isAuthor && <span style={{ fontSize: 11, fontWeight: 800, padding: '2px 8px', borderRadius: 6, background: '#FEF3C7', color: '#92400E' }}>Case Author</span>}
             {!child && (c.kind || 'comment') !== 'comment' && (
               <span style={{ fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 6, background: k.bg, color: k.color }}>{k.label}</span>
             )}
@@ -282,7 +282,7 @@ export default function Comments({ caseId, caseAuthorId, caseAuthorName, initial
             )}
             {messagesOn && currentDentist && !isOwn && c.dentist?.slug && (
               <a href={`/messages/to/${c.dentist.slug}`} style={{ ...act, color: '#1D4ED8', textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }}>
-                Message privately
+                Message Privately
               </a>
             )}
             {currentDentist && !isOwn && c.dentist_id && (
@@ -294,7 +294,7 @@ export default function Comments({ caseId, caseAuthorId, caseAuthorName, initial
               <span style={{ fontSize: 12.5, color: '#B91C1C', fontWeight: 700 }}>
                 Delete for everyone?{' '}
                 <button type="button" onClick={() => remove(c.id)} style={{ ...act, color: '#B91C1C', textDecoration: 'underline' }}>Yes, delete</button>
-                <button type="button" onClick={() => setConfirmDel(null)} style={act}>Keep it</button>
+                <button type="button" onClick={() => setConfirmDel(null)} style={act}>Keep It</button>
               </span>
             ) : (
               <button type="button" onClick={() => setConfirmDel(c.id)} style={{ ...act, fontWeight: 600, color: '#94A3B8' }}>Delete</button>
@@ -313,7 +313,7 @@ export default function Comments({ caseId, caseAuthorId, caseAuthorName, initial
 
       {tops.length > 1 && (
         <div style={{ display: 'flex', gap: 6, overflowX: 'auto', paddingBottom: 4, marginBottom: 6 }}>
-          <button type="button" onClick={() => setTab('helpful')} style={chip(tab === 'helpful')}>Most helpful</button>
+          <button type="button" onClick={() => setTab('helpful')} style={chip(tab === 'helpful')}>Most Helpful</button>
           <button type="button" onClick={() => setTab('all')} style={chip(tab === 'all')}>Newest</button>
           <button type="button" onClick={() => setTab('question')} style={chip(tab === 'question')}>Questions</button>
           <button type="button" onClick={() => setTab('suggestion')} style={chip(tab === 'suggestion')}>Suggestions</button>
@@ -381,7 +381,7 @@ export default function Comments({ caseId, caseAuthorId, caseAuthorName, initial
           <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
             <Avatar name={currentDentist.name || 'You'} photo={currentDentist.photo || null} size={32} />
             <label htmlFor="new-comment" style={{ fontSize: 14, fontWeight: 700, color: '#0F1923' }}>
-              {currentDentist.id === caseAuthorId ? 'Add an update or answer' : 'Add your view'}
+              {currentDentist.id === caseAuthorId ? 'Add an Update or Answer' : 'Add Your View'}
             </label>
           </div>
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
@@ -397,7 +397,7 @@ export default function Comments({ caseId, caseAuthorId, caseAuthorName, initial
           <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
             <button type="submit" disabled={posting || !content.trim()}
               style={{ minHeight: 46, padding: '0 20px', background: posting || !content.trim() ? '#93C5FD' : '#1D4ED8', color: '#fff', border: 'none', borderRadius: 10, fontFamily: 'var(--font-body)', fontSize: 14, fontWeight: 700, cursor: posting ? 'wait' : 'pointer' }}>
-              {posting ? 'Posting…' : 'Post reply'}
+              {posting ? 'Posting…' : 'Post Reply'}
             </button>
           </div>
         </form>

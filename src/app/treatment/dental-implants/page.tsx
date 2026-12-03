@@ -240,7 +240,7 @@ export default async function DentalImplantsPage() {
           </div>
 
           <a href="#dentists" style={{ display: 'inline-block', padding: '13px 22px', background: TEAL, color: '#fff', borderRadius: 12, fontWeight: 700, fontSize: 15 }}>
-            Compare implant dentists ↓
+            Compare Implant Dentists ↓
           </a>
         </div>
       </section>
@@ -276,7 +276,7 @@ export default async function DentalImplantsPage() {
               </table>
             </div>
             <p style={{ ...p, marginBottom: 0, fontSize: 14, background: '#FFFBEB', border: '1px solid #FDE68A', borderRadius: 10, padding: '12px 14px' }}>
-              <strong>Ask for one total price:</strong> implant, abutment, crown, scan and any bone graft. A low implant
+              <strong>Ask for One Total Price:</strong> implant, abutment, crown, scan and any bone graft. A low implant
               quote can double once the crown and extras are added.
             </p>
           </div>
@@ -292,7 +292,7 @@ export default async function DentalImplantsPage() {
               <>
                 <div style={{ overflowX: 'auto' }}>
                   <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-                    <thead><tr><th style={th}>Area</th><th style={th}>Implant fees</th><th style={th}>Dentists</th></tr></thead>
+                    <thead><tr><th style={th}>Area</th><th style={th}>Implant Fees</th><th style={th}>Dentists</th></tr></thead>
                     <tbody>
                       {feeAreas.map(a => (
                         <tr key={a.slug}>
@@ -323,7 +323,7 @@ export default async function DentalImplantsPage() {
 
           {/* HOW IT WORKS */}
           <div style={card}>
-            <h2 style={h2}>How dental implant treatment works</h2>
+            <h2 style={h2}>How Dental Implant Treatment Works</h2>
             <ol style={{ listStyle: 'none', padding: 0, margin: '0 0 16px', display: 'flex', flexDirection: 'column', gap: 14 }}>
               {steps.map(([title, body], i) => (
                 <li key={title} style={{ display: 'flex', gap: 12 }}>
@@ -343,7 +343,7 @@ export default async function DentalImplantsPage() {
 
           {/* COMPARISON */}
           <div style={card}>
-            <h2 style={h2}>Implant vs bridge vs denture</h2>
+            <h2 style={h2}>Implant vs Bridge vs Denture</h2>
             <p style={p}>All three replace a missing tooth. An implant costs the most up front but lasts longest and does not touch the teeth next to it.</p>
             <div style={{ overflowX: 'auto' }}>
               <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 480 }}>
@@ -389,7 +389,7 @@ export default async function DentalImplantsPage() {
 
           {/* FAQ */}
           <div style={card}>
-            <h2 style={h2}>Questions patients ask</h2>
+            <h2 style={h2}>Questions Patients Ask</h2>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
               {faqs.map(f => (
                 <div key={f.q}>

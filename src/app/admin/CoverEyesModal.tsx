@@ -10,7 +10,7 @@ import { useEffect, useRef, useState } from 'react'
 type Box = { x: number; y: number; w: number; h: number }
 export type CoverPhoto = { id: string; url: string; kind: string; display_order?: number }
 
-const KIND: Record<string, string> = { before: 'Before', after: 'After', xray_before: 'X-ray before', xray_after: 'X-ray after' }
+const KIND: Record<string, string> = { before: 'Before', after: 'After', xray_before: 'X-Ray Before', xray_after: 'X-Ray After' }
 const NEW_BAR: Box = { x: 0.22, y: 0.3, w: 0.56, h: 0.1 }
 
 async function drawCovered(url: string, boxes: Box[]): Promise<Blob> {
@@ -137,7 +137,7 @@ export default function CoverEyesModal({ title, photos, onClose, onSaved, onToas
       <div onClick={e => e.stopPropagation()} style={{ background: '#fff', borderRadius: 16, width: '100%', maxWidth: 520, maxHeight: '94vh', overflowY: 'auto', padding: 18 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'flex-start', marginBottom: 10 }}>
           <div style={{ minWidth: 0 }}>
-            <div style={{ fontWeight: 800, fontSize: 16, color: '#0F172A' }}>Cover eyes</div>
+            <div style={{ fontWeight: 800, fontSize: 16, color: '#0F172A' }}>Cover Eyes</div>
             <div style={{ fontSize: 12, color: '#64748B' }}>{title}</div>
           </div>
           <button onClick={onClose} aria-label="Close" style={{ ...btn('#F1F5F9', '#475569'), padding: '4px 10px' }}>✕</button>
@@ -174,12 +174,12 @@ export default function CoverEyesModal({ title, photos, onClose, onSaved, onToas
 
         <div style={{ fontSize: 12, color: '#64748B', margin: '8px 0' }}>Drag a bar to move it, drag the blue dot to stretch it. The original photo is kept and can be put back.</div>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-          <button disabled={busy || loading} onClick={save} style={btn('#DCFCE7', '#166534', '#BBF7D0')}>{busy ? 'Saving…' : 'Save covered photo'}</button>
-          <button disabled={busy} onClick={() => { commit([...boxes, { ...NEW_BAR, y: Math.min(0.85, NEW_BAR.y + 0.12 * boxes.length) }]); setActive(boxes.length) }} style={btn('#fff', '#0F172A', '#E2E8F0')}>Add another bar</button>
-          <button disabled={busy || boxes.length < 2} onClick={() => { commit(boxes.filter((_, i) => i !== active)); setActive(0) }} style={btn('#fff', '#0F172A', '#E2E8F0')}>Remove bar</button>
+          <button disabled={busy || loading} onClick={save} style={btn('#DCFCE7', '#166534', '#BBF7D0')}>{busy ? 'Saving…' : 'Save Covered Photo'}</button>
+          <button disabled={busy} onClick={() => { commit([...boxes, { ...NEW_BAR, y: Math.min(0.85, NEW_BAR.y + 0.12 * boxes.length) }]); setActive(boxes.length) }} style={btn('#fff', '#0F172A', '#E2E8F0')}>Add Another Bar</button>
+          <button disabled={busy || boxes.length < 2} onClick={() => { commit(boxes.filter((_, i) => i !== active)); setActive(0) }} style={btn('#fff', '#0F172A', '#E2E8F0')}>Remove Bar</button>
           <button disabled={busy || !history.length} onClick={() => { setBoxes(history[history.length - 1]); setHistory(h => h.slice(0, -1)) }} style={btn('#fff', '#0F172A', '#E2E8F0')}>Undo</button>
-          <button onClick={() => setShowOriginal(s => !s)} style={btn(showOriginal ? '#0F172A' : '#fff', showOriginal ? '#fff' : '#0F172A', '#E2E8F0')}>{showOriginal ? 'Show bars' : 'Show original'}</button>
-          {covered && <button disabled={busy} onClick={restore} style={btn('#FEF3C7', '#78350F', '#FDE68A')}>Put original back</button>}
+          <button onClick={() => setShowOriginal(s => !s)} style={btn(showOriginal ? '#0F172A' : '#fff', showOriginal ? '#fff' : '#0F172A', '#E2E8F0')}>{showOriginal ? 'Show Bars' : 'Show Original'}</button>
+          {covered && <button disabled={busy} onClick={restore} style={btn('#FEF3C7', '#78350F', '#FDE68A')}>Put Original Back</button>}
         </div>
         {err && <div style={{ color: '#B91C1C', fontSize: 13, fontWeight: 600, marginTop: 10 }}>{err}</div>}
       </div>

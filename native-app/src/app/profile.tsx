@@ -50,7 +50,7 @@ export default function ProfileScreen() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }} edges={['top', 'bottom']}>
-      <TopBar title="Clinic profile" right={data?.publicUrl ? <BarIcon name="open-outline" label="See your public page" onPress={() => Linking.openURL(data.publicUrl!)} /> : undefined} />
+      <TopBar title="Clinic Profile" right={data?.publicUrl ? <BarIcon name="open-outline" label="Your Public Page" onPress={() => Linking.openURL(data.publicUrl!)} /> : undefined} />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={{ padding: 12, gap: 12, paddingBottom: 24 }} keyboardShouldPersistTaps="handled">
           {error ? <Card><Text style={{ color: C.body }}>{error}</Text></Card> : !p || !data ? (
@@ -62,30 +62,30 @@ export default function ProfileScreen() {
               </Pressable>
               <Card style={{ gap: 12 }}>
                 <Text style={st.h}>About you</Text>
-                {field('Your name', 'name', { placeholder: 'Dr. ...', max: 120 })}
-                {field('Clinic name', 'clinicName', { max: 160 })}
+                {field('Your Name', 'name', { placeholder: 'Dr. ...', max: 120 })}
+                {field('Clinic Name', 'clinicName', { max: 160 })}
                 <Text style={st.label}>Degree</Text>
                 <View style={st.wrap}>{data.options.degrees.map(d => <Chip key={d} label={d} on={p.degree === d} onPress={() => set({ degree: p.degree === d ? '' : d })} />)}</View>
-                {field('Other qualifications', 'qualifications', { placeholder: 'e.g. Fellowship in Implantology', max: 300 })}
-                {field('Years of experience', 'experienceYears', { numeric: true, max: 2 })}
+                {field('Other Qualifications', 'qualifications', { placeholder: 'e.g. Fellowship in Implantology', max: 300 })}
+                {field('Years of Experience', 'experienceYears', { numeric: true, max: 2 })}
                 {field('About you', 'bio', { placeholder: 'Your experience and how you treat patients', multiline: true, max: 3000 })}
-                {field('Registration number', 'mciNumber', { max: 60 })}
+                {field('Registration Number', 'mciNumber', { max: 60 })}
               </Card>
               <Card style={{ gap: 12 }}>
                 <Text style={st.h}>Contact</Text>
                 {field('Phone', 'phone', { phone: true, max: 20 })}
                 {field('WhatsApp (leave blank if same as phone)', 'whatsapp', { phone: true, max: 20 })}
-                {field('Clinic address', 'address', { multiline: true, max: 500 })}
-                {field('Website (optional)', 'website', { max: 300 })}
+                {field('Clinic Address', 'address', { multiline: true, max: 500 })}
+                {field('Website (Optional)', 'website', { max: 300 })}
               </Card>
               <Card style={{ gap: 12 }}>
                 <Text style={st.h}>Fees</Text>
-                {field('Consultation fee ₹', 'consultationFee', { numeric: true, max: 6 })}
+                {field('Consultation Fee ₹', 'consultationFee', { numeric: true, max: 6 })}
                 <View style={st.row}>
-                  <Text style={[st.label, { flex: 1 }]}>EMI available</Text>
+                  <Text style={[st.label, { flex: 1 }]}>EMI Available</Text>
                   <Switch value={p.emi} onValueChange={v => set({ emi: v })} trackColor={{ true: C.teal, false: '#CBD5E1' }} thumbColor="#fff" />
                 </View>
-                <Pressable onPress={() => { tap(); router.push('/treatments') }}><Text style={st.link}>Treatment fees ›</Text></Pressable>
+                <Pressable onPress={() => { tap(); router.push('/treatments') }}><Text style={st.link}>Treatment Fees ›</Text></Pressable>
               </Card>
               <Card style={{ gap: 10 }}>
                 <Text style={st.h}>Languages</Text>
@@ -99,12 +99,12 @@ export default function ProfileScreen() {
                   <TextInput key={i} value={w} onChangeText={v => set({ whyChooseUs: p.whyChooseUs.map((x, j) => (j === i ? v : x)) })}
                     placeholder="e.g. Painless root canal in one sitting" placeholderTextColor={C.faint} style={st.input} maxLength={200} />
                 ))}
-                {p.whyChooseUs.length < 5 ? <Pressable onPress={() => set({ whyChooseUs: [...p.whyChooseUs, ''] })}><Text style={st.link}>+ Add a point</Text></Pressable> : null}
+                {p.whyChooseUs.length < 5 ? <Pressable onPress={() => set({ whyChooseUs: [...p.whyChooseUs, ''] })}><Text style={st.link}>+ Add a Point</Text></Pressable> : null}
               </Card>
             </>
           )}
         </ScrollView>
-        <View style={st.foot}><Button label={dirty ? 'Save profile' : 'No changes'} disabled={!dirty} busy={busy} onPress={save} /></View>
+        <View style={st.foot}><Button label={dirty ? 'Save Profile' : 'No changes'} disabled={!dirty} busy={busy} onPress={save} /></View>
       </KeyboardAvoidingView>
     </SafeAreaView>
   )

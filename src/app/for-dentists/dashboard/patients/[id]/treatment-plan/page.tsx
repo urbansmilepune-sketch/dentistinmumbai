@@ -662,7 +662,7 @@ export default function TreatmentPlanPage() {
               style={{ padding: '9px 18px', background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: 8, cursor: 'pointer', fontFamily: 'var(--font-body)' }}>Cancel</button>
             <button onClick={createPlan} disabled={saving}
               style={{ padding: '9px 20px', background: 'var(--blue)', color: '#fff', border: 'none', borderRadius: 8, fontWeight: 700, cursor: 'pointer', fontFamily: 'var(--font-body)' }}>
-              {saving ? 'Creating…' : 'Create plan'}
+              {saving ? 'Creating…' : 'Create Plan'}
             </button>
           </div>
         </div>
@@ -784,7 +784,7 @@ function PlanCard({
           <div style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 22, color: 'var(--blue)' }}>
             ₹{total.toLocaleString('en-IN')}
           </div>
-          <div style={{ fontSize: 11, color: 'var(--muted)' }}>Total estimated</div>
+          <div style={{ fontSize: 11, color: 'var(--muted)' }}>Total Estimated</div>
         </div>
       </div>
 
@@ -846,7 +846,7 @@ function PlanCard({
                         </button>
                       )}
                       <button onClick={() => onDeleteStep(step.id)}
-                        title="Delete step"
+                        title="Delete Step"
                         style={{ padding: '4px 8px', background: '#FEE2E2', color: '#991B1B', border: 'none', borderRadius: 6, fontSize: 11, fontWeight: 600, cursor: 'pointer', fontFamily: 'var(--font-body)' }}>
                         ✕
                       </button>
@@ -882,7 +882,7 @@ function PlanCard({
       ) : (
         <button onClick={() => setAdding(true)}
           style={{ padding: '8px 14px', background: 'var(--bg)', border: '1px dashed var(--border)', borderRadius: 8, color: 'var(--muted)', cursor: 'pointer', fontSize: 13, fontFamily: 'var(--font-body)', width: '100%', marginBottom: 14 }}>
-          + Add step
+          + Add Step
         </button>
       )}
 

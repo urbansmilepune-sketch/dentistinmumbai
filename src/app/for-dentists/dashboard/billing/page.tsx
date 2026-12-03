@@ -361,7 +361,7 @@ function BillingPageInner() {
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 24, flexWrap: 'wrap', gap: 12 }}>
         <div>
           <h1 style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 24, marginBottom: 4 }}>Billing</h1>
-          <p style={{ fontSize: 14, color: 'var(--muted)' }}>Invoices and payments</p>
+          <p style={{ fontSize: 14, color: 'var(--muted)' }}>Invoices and Payments</p>
         </div>
         <button onClick={() => { resetForm(); setShowAdd(true) }} style={{ padding: '10px 20px', background: 'var(--blue)', color: '#fff', border: 'none', borderRadius: 10, fontWeight: 700, fontSize: 14, cursor: 'pointer', fontFamily: 'var(--font-body)' }}>+ New Invoice</button>
       </div>
@@ -381,7 +381,7 @@ function BillingPageInner() {
           <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--muted)' }}>Branch:</span>
           <select value={branchFilter} onChange={e => setBranchFilter(e.target.value)}
             style={{ padding: '8px 12px', borderRadius: 8, border: '1px solid var(--border)', fontSize: 13, fontFamily: 'var(--font-body)', background: '#fff', cursor: 'pointer', outline: 'none' }}>
-            <option value="all">All branches</option>
+            <option value="all">All Branches</option>
             {locations.map(l => (
               <option key={l.id} value={l.id}>{l.name || 'Branch'}{l.is_primary ? ' · primary' : ''}</option>
             ))}
@@ -410,7 +410,7 @@ function BillingPageInner() {
           two clinics can see at a glance which one's pulling the numbers. */}
       {revenueByBranch.length > 0 && (
         <div style={{ background: '#fff', border: '1px solid var(--border)', borderRadius: 14, padding: '16px 20px', marginBottom: 24 }}>
-          <h3 style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: 15, marginBottom: 12 }}>Revenue by Branch · all time</h3>
+          <h3 style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: 15, marginBottom: 12 }}>Revenue by Branch · All Time</h3>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: 12 }}>
             {revenueByBranch.map(r => (
               <div key={r.id} style={{ padding: '12px 14px', background: 'var(--bg)', borderRadius: 10, border: '1px solid var(--border)' }}>
@@ -435,7 +435,7 @@ function BillingPageInner() {
               <div>
                 <label style={labelStyle}>Patient *</label>
                 <select value={form.patient_id} onChange={e => setForm(f => ({ ...f, patient_id: e.target.value }))} style={{ ...inputStyle, cursor: 'pointer' }}>
-                  <option value="">Select patient</option>
+                  <option value="">Select Patient</option>
                   {patients.map(p => <option key={p.id} value={p.id}>{p.name} — {p.phone}</option>)}
                 </select>
               </div>
@@ -478,7 +478,7 @@ function BillingPageInner() {
                 </div>
               )
             })}
-            <button onClick={() => setForm(f => ({ ...f, items: [...f.items, { treatment_name: '', quantity: '1', unit_price: '' }] }))} style={{ fontSize: 12, color: 'var(--blue)', background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'var(--font-body)', marginBottom: 14 }}>+ Add item</button>
+            <button onClick={() => setForm(f => ({ ...f, items: [...f.items, { treatment_name: '', quantity: '1', unit_price: '' }] }))} style={{ fontSize: 12, color: 'var(--blue)', background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'var(--font-body)', marginBottom: 14 }}>+ Add Item</button>
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14, marginBottom: 14 }}>
               <div>
@@ -588,7 +588,7 @@ function BillingPageInner() {
                           the Patients tab. */}
                       {inv.patient_id ? (
                         <Link href={`/for-dentists/dashboard/patients/${inv.patient_id}`}
-                          title="Open the patient's full file"
+                          title="Patient's Full File"
                           style={{ fontWeight: 600, color: 'var(--blue)', textDecoration: 'none' }}>
                           👤 {inv.patients?.name}
                         </Link>

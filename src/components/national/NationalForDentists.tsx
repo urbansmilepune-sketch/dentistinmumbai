@@ -15,8 +15,8 @@ import CitySelector from './CitySelector'
 const WHY_LIST = [
   { icon: '🦷', title: 'Patients searching by city, area, treatment', body: 'Local SEO that ranks. The dentistin[city].in domain matches exactly what patients type into Google.' },
   { icon: '💰', title: 'Zero commission, ever', body: 'Every rupee of patient revenue stays with you. Free for founding members — no credit card.' },
-  { icon: '⚡', title: 'Live in 24 hours',  body: 'Submit your registration, we verify your State Dental Council number, and your profile is publicly indexed within a business day.' },
-  { icon: '📊', title: 'Real analytics',    body: 'See profile views, WhatsApp leads, call-clicks and appointments — not vanity metrics.' },
+  { icon: '⚡', title: 'Live in 24 Hours',  body: 'Submit your registration, we verify your State Dental Council number, and your profile is publicly indexed within a business day.' },
+  { icon: '📊', title: 'Real Analytics',    body: 'See profile views, WhatsApp leads, call-clicks and appointments — not vanity metrics.' },
 ]
 
 export default async function NationalForDentists() {
@@ -69,7 +69,7 @@ export default async function NationalForDentists() {
             <Stat value={totalDentists.toLocaleString('en-IN')}      label="Dentists already listed" />
             <Stat value={profileViewsMonth.toLocaleString('en-IN')}  label="Profile views this month" />
             <Stat value={appointmentsMonth.toLocaleString('en-IN')}  label="Appointments this month" />
-            <Stat value="0%"                                         label="Commission on bookings" />
+            <Stat value="0%"                                         label="Commission on Bookings" />
           </div>
         </div>
       </section>
@@ -80,7 +80,7 @@ export default async function NationalForDentists() {
           <div style={{ textAlign: 'center', marginBottom: 28 }}>
             <div style={{ fontSize: 12, fontWeight: 700, color: '#1D4ED8', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 8 }}>Why list with us</div>
             <h2 style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 28, color: '#0F1923' }}>
-              Built by people who run clinics
+              Built by People Who Run Clinics
             </h2>
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 16 }}>

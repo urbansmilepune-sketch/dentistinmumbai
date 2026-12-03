@@ -164,7 +164,7 @@ export default function StampEditorModal({ imageSrc, saving, clinicName, doctorN
       <div onClick={busy ? undefined : onCancel} style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.6)' }} />
       <div style={{ position: 'relative', width: '100%', maxWidth: 440, maxHeight: 'calc(100vh - 32px)', overflowY: 'auto', background: '#fff', borderRadius: 16, boxShadow: '0 20px 60px rgba(0,0,0,0.3)' }}>
         <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--border)' }}>
-          <h3 style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: 17 }}>{step === 'crop' ? 'Adjust stamp' : 'Preview'}</h3>
+          <h3 style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: 17 }}>{step === 'crop' ? 'Adjust Stamp' : 'Preview'}</h3>
           <p style={{ fontSize: 13, color: 'var(--muted)', marginTop: 2 }}>
             {step === 'crop' ? 'Drag to move, pinch or use the slider to zoom. Fit the stamp inside the frame.' : 'This is how the stamp will look on your prescriptions and invoices.'}
           </p>
@@ -219,8 +219,8 @@ export default function StampEditorModal({ imageSrc, saving, clinicName, doctorN
           <div style={{ padding: '16px 20px', display: 'flex', flexDirection: 'column', gap: 14 }}>
             {/* Sample prescription footer, drawn with the dentist's own details */}
             <div style={{ border: '1px solid var(--border)', borderRadius: 8, padding: 14, fontSize: 11, color: '#1a1a1a', lineHeight: 1.4, background: '#fff' }}>
-              <div style={{ borderBottom: '2px solid #0F172A', paddingBottom: 6, marginBottom: 8, fontWeight: 700, fontSize: 13 }}>{clinicName || 'Your clinic'}</div>
-              <div style={{ color: '#64748b' }}>Rx · sample patient</div>
+              <div style={{ borderBottom: '2px solid #0F172A', paddingBottom: 6, marginBottom: 8, fontWeight: 700, fontSize: 13 }}>{clinicName || 'Your Clinic'}</div>
+              <div style={{ color: '#64748b' }}>Rx · Sample Patient</div>
               <div style={{ borderBottom: '1px solid #eef1f5', padding: '4px 0' }}><b>Amoxicillin 500mg</b> · 1-0-1 · 5 days</div>
               <div style={{ borderBottom: '1px solid #eef1f5', padding: '4px 0' }}><b>Ketorolac 10mg</b> · SOS · 3 days</div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginTop: 14, gap: 12 }}>
@@ -239,11 +239,11 @@ export default function StampEditorModal({ imageSrc, saving, clinicName, doctorN
             </div>
 
             <label style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 14, gap: 12 }}>
-              Remove white background
+              Remove White Background
               <input type="checkbox" checked={removeWhite} onChange={e => setRemoveWhite(e.target.checked)} style={{ width: 22, height: 22, accentColor: 'var(--blue)' }} />
             </label>
             <label style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 14, gap: 12 }}>
-              Make ink darker
+              Make Ink Darker
               <input type="checkbox" checked={darken} onChange={e => setDarken(e.target.checked)} style={{ width: 22, height: 22, accentColor: 'var(--blue)' }} />
             </label>
             {err && <div style={{ fontSize: 13, color: '#991B1B' }}>{err}</div>}
@@ -251,7 +251,7 @@ export default function StampEditorModal({ imageSrc, saving, clinicName, doctorN
               <button type="button" onClick={() => setStep('crop')} disabled={busy} style={secondary}>Back</button>
               <button type="button" onClick={() => result && onSave(dataUrlToBlob(result))} disabled={busy || !result}
                 style={{ ...primary, opacity: busy || !result ? 0.6 : 1, cursor: busy ? 'not-allowed' : 'pointer' }}
-              >{busy ? 'Saving…' : 'Save stamp'}</button>
+              >{busy ? 'Saving…' : 'Save Stamp'}</button>
             </div>
           </div>
         )}

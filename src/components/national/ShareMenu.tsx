@@ -146,11 +146,11 @@ export default function ShareMenu({ url, whatsappText, tweetText, storyImageUrl,
         >
           <Item onClick={() => onChannel(whatsappHref)} icon="💚" label="WhatsApp" />
           {inApp
-            ? <Item onClick={onNativeShare} icon="📤" label="More apps…" />
-            : <Item onClick={onInstagram} icon="📸" label="Instagram story" />}
+            ? <Item onClick={onNativeShare} icon="📤" label="More Apps…" />
+            : <Item onClick={onInstagram} icon="📸" label="Instagram Story" />}
           <Item onClick={() => onChannel(linkedinHref)} icon="💼" label="LinkedIn" />
           <Item onClick={() => onChannel(twitterHref)} icon="🐦" label="Twitter / X" />
-          <Item onClick={onCopy} icon="📋" label={copied ? 'Copied!' : 'Copy link'} highlight={copied} />
+          <Item onClick={onCopy} icon="📋" label={copied ? 'Copied!' : 'Copy Link'} highlight={copied} />
           {igNote && <div style={{ padding: '8px 12px', fontSize: 12, color: '#334155', lineHeight: 1.4, maxWidth: 240 }}>{igNote}</div>}
         </div>
       )}

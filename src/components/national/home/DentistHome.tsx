@@ -51,13 +51,13 @@ export default async function DentistHome({ data }: { data: DentistHomeData }) {
   const header = (
     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
       <nav className="dh-hnav" aria-label="Main" style={{ display: 'flex', gap: 2 }}>
-        {[{ href: '/ask', l: 'Ask' }, { href: '/cases', l: 'Cases' }, { href: '/events', l: 'Events' }, { href: '/experts', l: 'Find an expert' }].map(n => (
+        {[{ href: '/ask', l: 'Ask' }, { href: '/cases', l: 'Cases' }, { href: '/events', l: 'Events' }, { href: '/experts', l: 'Find an Expert' }].map(n => (
           <Link key={n.href} href={n.href} style={{ display: 'inline-flex', alignItems: 'center', minHeight: 44, padding: '0 10px', fontSize: 14, fontWeight: 600, color: '#334155', textDecoration: 'none' }}>{n.l}</Link>
         ))}
       </nav>
-      <ClinicLink page="home" label="Manage my clinic" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, minHeight: 40, padding: '0 12px', borderRadius: 10, background: '#ECFDF5', color: '#0F766E', border: '1px solid #A7F3D0', fontWeight: 700, fontSize: 13.5, whiteSpace: 'nowrap' }}>
+      <ClinicLink page="home" label="Manage My Clinic" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, minHeight: 40, padding: '0 12px', borderRadius: 10, background: '#ECFDF5', color: '#0F766E', border: '1px solid #A7F3D0', fontWeight: 700, fontSize: 13.5, whiteSpace: 'nowrap' }}>
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M3 21V9l9-6 9 6v12" /><path d="M10 21v-5h4v5M12 8v4M10 10h4" /></svg>
-        My clinic
+        My Clinic
       </ClinicLink>
       <Link href={`/professional/${me.slug}`} aria-label="My public profile" style={{ display: 'inline-flex' }}>
         <Avatar name={me.name} photo={me.photo} size={38} />
@@ -97,7 +97,7 @@ export default async function DentistHome({ data }: { data: DentistHomeData }) {
         {(me.founding || me.verified) && (
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, justifyContent: 'center' }}>
             {me.founding && <span style={{ fontSize: 12, fontWeight: 700, padding: '4px 10px', borderRadius: 999, background: '#FEF3C7', color: '#78350F' }}>Founding Dentist</span>}
-            {me.verified && <span style={{ fontSize: 12, fontWeight: 700, padding: '4px 10px', borderRadius: 999, background: '#DCFCE7', color: '#166534' }}>Registration verified</span>}
+            {me.verified && <span style={{ fontSize: 12, fontWeight: 700, padding: '4px 10px', borderRadius: 999, background: '#DCFCE7', color: '#166534' }}>Registration Verified</span>}
           </div>
         )}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', width: '100%', borderTop: '1px solid #E2E8F0', borderBottom: '1px solid #E2E8F0', padding: '12px 0' }}>
@@ -113,7 +113,7 @@ export default async function DentistHome({ data }: { data: DentistHomeData }) {
             {me.skills.map(s => <span key={s} style={{ fontSize: 12, fontWeight: 600, padding: '4px 10px', borderRadius: 999, background: '#EFF6FF', color: '#1E3A8A' }}>{s}</span>)}
           </div>
         ) : (
-          <Link href="/claim" style={{ fontSize: 13, fontWeight: 700, color: '#1D4ED8', textDecoration: 'none' }}>Pick your top 3 skills →</Link>
+          <Link href="/claim" style={{ fontSize: 13, fontWeight: 700, color: '#1D4ED8', textDecoration: 'none' }}>Pick Your Top 3 Skills →</Link>
         )}
         {me.setup < 100 && (
           <div style={{ width: '100%', textAlign: 'left', display: 'flex', flexDirection: 'column', gap: 6 }}>
@@ -124,10 +124,10 @@ export default async function DentistHome({ data }: { data: DentistHomeData }) {
           </div>
         )}
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, width: '100%' }}>
-          <ClinicLink page="profile" style={{ ...ghost, width: '100%' }}>Edit profile</ClinicLink>
-          <Link href={`/professional/${me.slug}`} style={ghost}>Public page</Link>
+          <ClinicLink page="profile" style={{ ...ghost, width: '100%' }}>Edit Profile</ClinicLink>
+          <Link href={`/professional/${me.slug}`} style={ghost}>Public Page</Link>
         </div>
-        <Link href="/account" style={{ fontSize: 13, fontWeight: 600, color: '#64748B', textDecoration: 'none' }}>Account settings</Link>
+        <Link href="/account" style={{ fontSize: 13, fontWeight: 600, color: '#64748B', textDecoration: 'none' }}>Account Settings</Link>
       </div>
       {invite && code && (
         <InviteBox dentistId={me.id} code={code} sent={invite.sent} joined={invite.joined}
@@ -141,9 +141,9 @@ export default async function DentistHome({ data }: { data: DentistHomeData }) {
       <AppAlertsCard />
       {data.sentBack.map(c => (
         <Link key={c.id} href={c.href} style={{ display: 'block', background: '#FEE2E2', border: '1px solid #FECACA', color: '#991B1B', borderRadius: 14, padding: '14px 16px', textDecoration: 'none', fontSize: 13, lineHeight: 1.5 }}>
-          <span style={{ display: 'block', fontWeight: 800, fontSize: 15 }}>New photos needed</span>
+          <span style={{ display: 'block', fontWeight: 800, fontSize: 15 }}>New Photos Needed</span>
           Your case &ldquo;{c.title}&rdquo; is hidden for now.{c.reason ? ` ${c.reason}` : ''}
-          <span style={{ display: 'inline-block', marginTop: 8, padding: '8px 14px', background: '#fff', borderRadius: 10, fontWeight: 700 }}>Replace photos</span>
+          <span style={{ display: 'inline-block', marginTop: 8, padding: '8px 14px', background: '#fff', borderRadius: 10, fontWeight: 700 }}>Replace Photos</span>
         </Link>
       ))}
       {needsFirstCase && <FirstCaseCard cityName={me.cityName} />}
@@ -180,13 +180,13 @@ export default async function DentistHome({ data }: { data: DentistHomeData }) {
     <>
       <section style={{ ...card, background: 'linear-gradient(160deg, #0F766E 0%, #115E59 100%)', border: 'none', color: '#fff' }}>
         <div>
-          <h2 style={{ ...h4, color: '#fff', fontSize: 16 }}>Manage my clinic</h2>
-          <p style={{ ...sub, color: '#CCFBF1' }}>{clinic.domain ? `Your dashboard on ${clinic.domain}` : 'Your clinic dashboard'}</p>
+          <h2 style={{ ...h4, color: '#fff', fontSize: 16 }}>Manage My Clinic</h2>
+          <p style={{ ...sub, color: '#CCFBF1' }}>{clinic.domain ? `Your dashboard on ${clinic.domain}` : 'Your Clinic Dashboard'}</p>
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 6 }}>
-          {stat(clinic.today, 'Appointments today')}
-          {stat(clinic.requests, 'Booking requests')}
-          {stat(clinic.unpaid, 'Unpaid bills')}
+          {stat(clinic.today, 'Appointments Today')}
+          {stat(clinic.requests, 'Booking Requests')}
+          {stat(clinic.unpaid, 'Unpaid Bills')}
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
           <ClinicLink page="appointments" style={quick}>Appointments</ClinicLink>
@@ -195,7 +195,7 @@ export default async function DentistHome({ data }: { data: DentistHomeData }) {
           <ClinicLink page="calendar" style={quick}>Calendar</ClinicLink>
         </div>
         <ClinicLink page="home" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 8, minHeight: 46, borderRadius: 10, background: '#fff', color: '#0F766E', fontWeight: 800, fontSize: 15, border: 'none', width: '100%' }}>
-          Open clinic dashboard
+          Clinic Dashboard
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg>
         </ClinicLink>
         <div style={{ fontSize: 12, color: '#CCFBF1', textAlign: 'center' }}>Opens already signed in. No second login.</div>
@@ -203,7 +203,7 @@ export default async function DentistHome({ data }: { data: DentistHomeData }) {
 
       <section style={{ ...card, borderTop: '3px solid #0F766E' }}>
         <div>
-          <h2 style={h4}>Community suggestions</h2>
+          <h2 style={h4}>Community Suggestions</h2>
           <p style={sub}>{me.cityName ? `Dentists in ${me.cityName} you may know` : 'Dentists you may know'}</p>
         </div>
         {data.suggestions.length === 0 ? (
@@ -218,19 +218,19 @@ export default async function DentistHome({ data }: { data: DentistHomeData }) {
             <FollowButton slug={s.slug} initialFollowing={false} compact />
           </div>
         ))}
-        <Link href="/experts" style={{ fontSize: 13.5, fontWeight: 700, color: '#1D4ED8', textDecoration: 'none' }}>Find more dentists →</Link>
+        <Link href="/experts" style={{ fontSize: 13.5, fontWeight: 700, color: '#1D4ED8', textDecoration: 'none' }}>Find More Dentists →</Link>
       </section>
 
       <section style={{ ...card, borderTop: '3px solid #0F766E', gap: 4 }}>
-        <h2 style={h4}>Your clinic website</h2>
-        <p style={{ ...sub, marginBottom: 6 }}>{clinic.domain ? `Your page on ${clinic.domain}, where patients book` : 'Your page where patients book'}</p>
-        {row('Profile page', statusPill(clinic.live ? 'Live' : 'Hidden', clinic.live ? 'ok' : 'todo'), true)}
-        {row('Book button on Google', clinic.googleButton
+        <h2 style={h4}>Your Clinic Website</h2>
+        <p style={{ ...sub, marginBottom: 6 }}>{clinic.domain ? `Your page on ${clinic.domain}, where patients book` : 'Your Page Where Patients Book'}</p>
+        {row('Profile Page', statusPill(clinic.live ? 'Live' : 'Hidden', clinic.live ? 'ok' : 'todo'), true)}
+        {row('Book Button on Google', clinic.googleButton
           ? statusPill('Added', 'ok')
-          : <ClinicLink page="google" style={{ border: 'none', background: 'none', padding: 0 }}>{statusPill('Add now', 'todo')}</ClinicLink>)}
-        {row('Patient reviews', <ClinicLink page="reviews" style={{ border: 'none', background: 'none', padding: 0 }}>{statusPill(String(clinic.reviews), 'num')}</ClinicLink>)}
+          : <ClinicLink page="google" style={{ border: 'none', background: 'none', padding: 0 }}>{statusPill('Add Now', 'todo')}</ClinicLink>)}
+        {row('Patient Reviews', <ClinicLink page="reviews" style={{ border: 'none', background: 'none', padding: 0 }}>{statusPill(String(clinic.reviews), 'num')}</ClinicLink>)}
         {row('Profile views this month', statusPill(String(clinic.profileViews), 'num'))}
-        {row('Profile complete', me.setup >= 100 ? statusPill('100%', 'ok') : <ClinicLink page="profile" style={{ border: 'none', background: 'none', padding: 0 }}>{statusPill(`${me.setup}%`, 'todo')}</ClinicLink>)}
+        {row('Profile Complete', me.setup >= 100 ? statusPill('100%', 'ok') : <ClinicLink page="profile" style={{ border: 'none', background: 'none', padding: 0 }}>{statusPill(`${me.setup}%`, 'todo')}</ClinicLink>)}
       </section>
     </>
   )

@@ -297,7 +297,7 @@ export default async function DashboardPage() {
           {firstName ? `Dr. ${firstName}` : ''}{firstName ? ' · ' : ''}
           {dentist.is_verified
             ? <span style={{ color: TEAL_DARK, fontWeight: 700 }}>Verified</span>
-            : <span style={{ color: '#B45309', fontWeight: 700 }}>Verification pending</span>}
+            : <span style={{ color: '#B45309', fontWeight: 700 }}>Verification Pending</span>}
         </div>
       </div>
       <div className="dh-desktop-actions" style={{ display: 'flex', gap: 10 }}>{primaryActions(true)}</div>
@@ -313,10 +313,10 @@ export default async function DashboardPage() {
     return (
       <>
         <Link href={`${D}/patients?new=1`} style={{ ...base, background: TEAL, color: '#fff' }}>
-          <PlusIcon /> Walk-in patient
+          <PlusIcon /> Walk-In Patient
         </Link>
         <Link href={`${D}/appointments?new=1`} style={{ ...base, background: '#fff', color: 'var(--text)', border: '1.5px solid var(--border)' }}>
-          <CalendarIcon size={18} /> Book appointment
+          <CalendarIcon size={18} /> Book Appointment
         </Link>
       </>
     )
@@ -402,14 +402,14 @@ export default async function DashboardPage() {
           Needs your reply
           <span style={{ background: '#FEE2E2', color: '#991B1B', fontFamily: 'var(--font-body)', fontSize: 12, fontWeight: 700, borderRadius: 999, padding: '1px 8px' }}>{pendingTotal ?? pendingList.length}</span>
         </h3>
-        {(pendingTotal ?? 0) > pendingList.length && <Link href={`${D}/appointments?status=pending`} style={headLink}>See all</Link>}
+        {(pendingTotal ?? 0) > pendingList.length && <Link href={`${D}/appointments?status=pending`} style={headLink}>See All</Link>}
       </div>
       <div className="dh-reqs" style={{ display: 'grid' }}>
         {pendingList.map(a => (
           <div key={a.id} style={{ borderTop: '1px solid var(--border)', borderLeft: '4px solid #F59E0B', padding: '12px 16px', display: 'grid', gap: 10 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'center' }}>
               <b style={{ fontSize: 14 }}>{a.patient_name || 'Patient'}</b>
-              <span style={{ fontSize: 11, fontWeight: 700, padding: '3px 9px', borderRadius: 999, background: '#FEF3C7', color: '#92400E', whiteSpace: 'nowrap' }}>New booking</span>
+              <span style={{ fontSize: 11, fontWeight: 700, padding: '3px 9px', borderRadius: 999, background: '#FEF3C7', color: '#92400E', whiteSpace: 'nowrap' }}>New Booking</span>
             </div>
             <div style={{ fontSize: 13, color: 'var(--muted)' }}>
               {[formatDateLabel(a.appt_date), formatTimeLabel(a.time_slot), a.treatments?.name].filter(Boolean).join(' · ')}
@@ -425,7 +425,7 @@ export default async function DashboardPage() {
     <section style={card}>
       <div style={cardHead}>
         <h3 style={h3}>Today</h3>
-        <Link href={`${D}/appointments`} style={headLink}>See all</Link>
+        <Link href={`${D}/appointments`} style={headLink}>See All</Link>
       </div>
       {todayList.length === 0 ? (
         <div style={{ borderTop: '1px solid var(--border)', padding: '18px 16px', fontSize: 13, color: 'var(--muted)' }}>
@@ -448,7 +448,7 @@ export default async function DashboardPage() {
             {ask === 'reviewed' ? (
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 12, fontWeight: 700, color: TEAL_DARK, whiteSpace: 'nowrap' }}><StarIcon /> Reviewed</span>
             ) : ask === 'asked' ? (
-              <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--muted)', whiteSpace: 'nowrap' }}>Review asked</span>
+              <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--muted)', whiteSpace: 'nowrap' }}>Review Asked</span>
             ) : ask === 'none' ? (
               <AskReviewButton appointmentId={a.id} compact />
             ) : <span />}
@@ -466,8 +466,8 @@ export default async function DashboardPage() {
   const hasPosts = recentArticles.length > 0
   const ARTICLE_PILL: Record<string, { bg: string; text: string; label: string }> = {
     published: { bg: '#DCFCE7', text: '#166534', label: 'Live' },
-    pending:   { bg: '#FEF3C7', text: '#92400E', label: 'In review' },
-    rejected:  { bg: '#FEE2E2', text: '#991B1B', label: 'Needs changes' },
+    pending:   { bg: '#FEF3C7', text: '#92400E', label: 'In Review' },
+    rejected:  { bg: '#FEE2E2', text: '#991B1B', label: 'Needs Changes' },
   }
   const pubBtn: React.CSSProperties = {
     minHeight: 50, borderRadius: 12, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
@@ -483,7 +483,7 @@ export default async function DashboardPage() {
     <section style={{ background: '#fff', border: '1.5px solid #99E6DA', borderRadius: 16, overflow: 'hidden' }}>
       <div style={{ background: 'linear-gradient(160deg, #F0FDFA 0%, #FFFFFF 70%)', padding: '14px 16px 12px', display: 'grid', gap: 8 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, fontWeight: 800, letterSpacing: '0.06em', textTransform: 'uppercase', color: TEAL_DARK }}>
-          <SearchIcon size={14} /> {hasPosts ? 'Your pages on Google' : 'Get found on Google'}
+          <SearchIcon size={14} /> {hasPosts ? 'Your Pages on Google' : 'Get Found on Google'}
         </div>
         {hasPosts ? (
           <>
@@ -522,7 +522,7 @@ export default async function DashboardPage() {
               </Link>
             )
           })}
-          <Link href={`${D}/articles`} style={{ display: 'block', padding: '10px 16px', fontSize: 12.5, fontWeight: 700, color: TEAL_DARK, textDecoration: 'none' }}>See all your posts →</Link>
+          <Link href={`${D}/articles`} style={{ display: 'block', padding: '10px 16px', fontSize: 12.5, fontWeight: 700, color: TEAL_DARK, textDecoration: 'none' }}>All Your Posts →</Link>
         </div>
       )}
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, padding: 12, borderTop: hasPosts ? '1px solid var(--border)' : 'none' }}>
@@ -550,12 +550,12 @@ export default async function DashboardPage() {
   const googleCard = !gbpAdded && dentist.slug && (
     <section style={{ background: '#fff', border: `1.5px solid ${TEAL}`, borderRadius: 16, padding: 16, display: 'grid', gap: 10 }}>
       <span style={{ justifySelf: 'start', background: '#CCFBF1', color: TEAL_DARK, fontWeight: 800, fontSize: 11, letterSpacing: '0.05em', textTransform: 'uppercase', padding: '3px 8px', borderRadius: 6 }}>New</span>
-      <h3 style={{ margin: 0, fontFamily: 'var(--font-heading)', fontSize: 17, lineHeight: 1.25, fontWeight: 800 }}>Get bookings from Google Maps</h3>
+      <h3 style={{ margin: 0, fontFamily: 'var(--font-heading)', fontSize: 17, lineHeight: 1.25, fontWeight: 800 }}>Get Bookings From Google Maps</h3>
       <p style={{ margin: 0, fontSize: 13, lineHeight: 1.5, color: '#334155' }}>
         Add a <b>Book</b> button to your clinic on Google. Patients who find you on Maps can book you straight away.
       </p>
       <Link href={`${D}/google-booking`} style={{ height: 46, borderRadius: 12, background: TEAL, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: 14, textDecoration: 'none' }}>
-        Add it now
+        Add It Now
       </Link>
       <div style={{ fontSize: 12, color: 'var(--muted)', textAlign: 'center' }}>Takes about 2 minutes. Copy one link, paste it on Google.</div>
     </section>
@@ -573,12 +573,12 @@ export default async function DashboardPage() {
       {freshReview && (
         <div style={{ padding: '14px 16px 4px', display: 'grid', gap: 8 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-            <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.06em', textTransform: 'uppercase', color: '#5EEAD4' }}>Latest review</span>
+            <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.06em', textTransform: 'uppercase', color: '#5EEAD4' }}>Latest Review</span>
             <span style={{ fontSize: 12, color: '#CBD5E1' }}>{formatDateLabel(freshReview.created_at.slice(0, 10))}</span>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
             {stars(freshReview.rating)}
-            <b style={{ fontSize: 14 }}>{freshReview.patient_name || 'Verified patient'}{freshReview.treatment ? ` · ${freshReview.treatment}` : ''}</b>
+            <b style={{ fontSize: 14 }}>{freshReview.patient_name || 'Verified Patient'}{freshReview.treatment ? ` · ${freshReview.treatment}` : ''}</b>
           </div>
           {freshReview.review_text && <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.5, color: '#E2E8F0' }}>&ldquo;{freshReview.review_text}&rdquo;</p>}
         </div>
@@ -597,7 +597,7 @@ export default async function DashboardPage() {
       </div>
       <div style={{ padding: '0 12px 12px' }}>
         <Link href={`${D}/reviews`} style={{ minHeight: 44, display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 12, fontWeight: 700, fontSize: 14, textDecoration: 'none', background: freshReview ? TEAL : '#fff', color: freshReview ? '#04211D' : 'var(--text)', border: freshReview ? 'none' : '1.5px solid var(--border)' }}>
-          See and reply to reviews
+          Reviews
         </Link>
       </div>
     </section>
@@ -644,27 +644,27 @@ export default async function DashboardPage() {
 
   const growCard = (
     <section style={card}>
-      <div style={cardHead}><h3 style={h3}>Get more patients</h3></div>
+      <div style={cardHead}><h3 style={h3}>Get More Patients</h3></div>
       {profileUrl && (
         <details className="dh-grow">
-          <summary style={rowStyle}>{growRow(<QrIcon />, 'Share your profile', 'QR code for your reception desk')}</summary>
+          <summary style={rowStyle}>{growRow(<QrIcon />, 'Share Your Profile', 'QR code for your reception desk')}</summary>
           <div style={{ padding: '0 12px 4px' }}><ProfileQRCard profileUrl={profileUrl} clinicName={clinicName} /></div>
         </details>
       )}
       {profileUrl && (
         <details className="dh-grow">
-          <summary style={rowStyle}>{growRow(<StarIcon />, reviewCount ? 'Ask a patient for a review' : 'Ask for your first review', 'Send a WhatsApp with a one-tap review link')}</summary>
+          <summary style={rowStyle}>{growRow(<StarIcon />, reviewCount ? 'Ask a Patient for a Review' : 'Ask for Your First Review', 'Send a WhatsApp with a one-tap review link')}</summary>
           <div style={{ padding: '0 12px 4px' }}><RequestReviewCard profileUrl={profileUrl} clinicName={clinicName} dentistName={dentist.name || ''} /></div>
         </details>
       )}
       {gbpAdded && dentist.slug && (
         <Link href={`${D}/google-booking`} style={rowStyle}>
-          {growRow(<CalendarIcon size={18} />, 'Book button on Google', `${(monthGoogleVisits ?? 0).toLocaleString('en-IN')} ${(monthGoogleVisits ?? 0) === 1 ? 'visit' : 'visits'} from Google this month`)}
+          {growRow(<CalendarIcon size={18} />, 'Book Button on Google', `${(monthGoogleVisits ?? 0).toLocaleString('en-IN')} ${(monthGoogleVisits ?? 0) === 1 ? 'visit' : 'visits'} from Google this month`)}
         </Link>
       )}
       {profileUrl && (
         <details className="dh-grow">
-          <summary style={rowStyle}>{growRow(<BadgeIcon />, 'Website badge', 'Get bookings from your own website')}</summary>
+          <summary style={rowStyle}>{growRow(<BadgeIcon />, 'Website Badge', 'Get bookings from your own website')}</summary>
           <div style={{ padding: '0 16px 16px' }}><GrowthTools badgeHtml={badgeHtml} cityName={dentistCity.cityName} /></div>
         </details>
       )}

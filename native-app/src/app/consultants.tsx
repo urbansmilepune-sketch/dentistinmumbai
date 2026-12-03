@@ -34,7 +34,7 @@ export default function Consultants() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }} edges={['top']}>
-      <TopBar title="Find a consultant" right={<BarIcon name="list-outline" label="My consultant requests" onPress={() => router.push('/consultant-requests')} />} />
+      <TopBar title="Find a Consultant" right={<BarIcon name="list-outline" label="My Consultant Requests" onPress={() => router.push('/consultant-requests')} />} />
       <View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, padding: 12 }}>
           {(data?.specialties || []).map(s => <Chip key={s.slug} label={s.short} on={s.slug === spec} onPress={() => pick(s.slug)} />)}
@@ -47,9 +47,9 @@ export default function Consultants() {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(spec) }} colors={[C.tealDark]} />}
         ListHeaderComponent={data?.near ? <Text style={st.hint}>Near {data.near}. Nobody pays to appear higher, and fees never change the order.</Text> : null}
         ListEmptyComponent={
-          error ? <Card style={{ gap: 10 }}><Text style={{ color: C.body }}>{error}</Text><Button label="Try again" kind="ghost" onPress={() => load(spec)} /></Card>
+          error ? <Card style={{ gap: 10 }}><Text style={{ color: C.body }}>{error}</Text><Button label="Try Again" kind="ghost" onPress={() => load(spec)} /></Card>
             : !data ? <View style={{ gap: 8 }}>{[0, 1, 2].map(i => <Skeleton key={i} style={{ height: 96, borderRadius: R.card }} />)}</View>
-            : !data.enabled ? <Card style={{ gap: 10 }}><Text style={{ color: C.body, fontSize: 15 }}>Find a consultant opens soon in Pune. Do you visit clinics yourself? Set up your consultant profile now.</Text><Button label="Consultant profile" kind="ghost" onPress={() => router.push('/consultant-profile')} /></Card>
+            : !data.enabled ? <Card style={{ gap: 10 }}><Text style={{ color: C.body, fontSize: 15 }}>Find a consultant opens soon in Pune. Do you visit clinics yourself? Set up your consultant profile now.</Text><Button label="Consultant Profile" kind="ghost" onPress={() => router.push('/consultant-profile')} /></Card>
             : <Card><Text style={{ color: C.body, fontSize: 15 }}>No consultants of this specialty near you yet. Invite the one you usually call from the website.</Text></Card>
         }
         renderItem={({ item: c }) => (

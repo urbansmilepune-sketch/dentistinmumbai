@@ -8,7 +8,7 @@ import { rupees } from '@/lib/eventPricing'
 export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
-  title: 'Your listing | DentistIn India',
+  title: 'Your Listing | DentistIn India',
   robots: { index: false, follow: false },
 }
 
@@ -33,10 +33,10 @@ export default async function ListingStatusPage({ params }: { params: Promise<{ 
   const steps: Step[] = []
   if (featured) {
     steps.push(paid
-      ? { label: 'Payment received', detail: `${rupees(e.amount_rupees || 0)} paid. Receipt sent to your email.`, state: 'done' }
+      ? { label: 'Payment Received', detail: `${rupees(e.amount_rupees || 0)} paid. Receipt sent to your email.`, state: 'done' }
       : e.payment_status === 'refund_due' || e.payment_status === 'refunded'
         ? { label: 'Refund', detail: e.payment_status === 'refunded' ? 'Your payment has been refunded.' : 'We are refunding your payment.', state: 'done' }
-        : { label: 'Payment pending', detail: `${rupees(e.amount_rupees || 0)} for Featured. ${e.payment_link_url ? 'Pay with the button below.' : 'We’ll email you a payment link after we check the details.'}`, state: 'now' })
+        : { label: 'Payment Pending', detail: `${rupees(e.amount_rupees || 0)} for Featured. ${e.payment_link_url ? 'Pay with the button below.' : 'We’ll email you a payment link after we check the details.'}`, state: 'now' })
   }
   steps.push(rejected
     ? { label: 'Not approved', detail: 'We could not list this one. Reply to our email if you have questions.', state: 'done' }
@@ -47,8 +47,8 @@ export default async function ListingStatusPage({ params }: { params: Promise<{ 
     ? { label: 'Live on DentistIn India', detail: 'Share the link below with your attendees.', state: 'done' }
     : { label: 'Live on DentistIn India', detail: 'We’ll email you the link.', state: 'next' })
   if (featured && !rejected) steps.push(e.alert_live_sent_at
-    ? { label: 'Dentists alerted', detail: `Email and WhatsApp sent${e.alert_reminder_sent_at ? ', and the 2-day reminder too' : '. A reminder goes 2 days before the event'}.`, state: 'done' }
-    : { label: 'Dentists alerted', detail: `Email and WhatsApp to about ${e.alert_dentists || 0} dentists ${e.feature_all_india ? 'across India' : 'in your chosen cities'}, when it goes live and 2 days before the event.`, state: 'next' })
+    ? { label: 'Dentists Alerted', detail: `Email and WhatsApp sent${e.alert_reminder_sent_at ? ', and the 2-day reminder too' : '. A reminder goes 2 days before the event'}.`, state: 'done' }
+    : { label: 'Dentists Alerted', detail: `Email and WhatsApp to about ${e.alert_dentists || 0} dentists ${e.feature_all_india ? 'across India' : 'in your chosen cities'}, when it goes live and 2 days before the event.`, state: 'next' })
 
   const dot = (s: Step['state']): React.CSSProperties => ({
     width: 28, height: 28, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, fontWeight: 800, flexShrink: 0,
@@ -59,7 +59,7 @@ export default async function ListingStatusPage({ params }: { params: Promise<{ 
     <NationalShell>
       <main style={{ maxWidth: 560, margin: '0 auto', padding: '28px 16px 64px' }}>
         <h1 style={ui.h1}>{e.title}</h1>
-        <p style={{ ...ui.sub, marginBottom: 16 }}>{featured ? 'Featured listing' : 'Standard listing'} · {e.kind === 'course' ? 'Course' : 'Event'}</p>
+        <p style={{ ...ui.sub, marginBottom: 16 }}>{featured ? 'Featured Listing' : 'Standard Listing'} · {e.kind === 'course' ? 'Course' : 'Event'}</p>
         <div style={{ ...ui.card, padding: '4px 16px', marginBottom: 16 }}>
           {steps.map((s, i) => (
             <div key={i} style={{ display: 'flex', gap: 12, padding: '12px 0', borderTop: i ? '1px solid #E2E8F0' : 'none' }}>
@@ -74,8 +74,8 @@ export default async function ListingStatusPage({ params }: { params: Promise<{ 
         {featured && !paid && e.payment_status === 'pending' && e.payment_link_url && !rejected && (
           <a href={e.payment_link_url} style={{ ...ui.btn, width: '100%', marginBottom: 10 }}>Pay {rupees(e.amount_rupees || 0)} now</a>
         )}
-        {live && <Link href={`/events?e=${e.id}#ev-${e.id}`} style={{ ...ui.btnGhost, width: '100%' }}>See it on the Events page</Link>}
-        {!live && <Link href="/events" style={{ ...ui.btnGhost, width: '100%' }}>Back to events</Link>}
+        {live && <Link href={`/events?e=${e.id}#ev-${e.id}`} style={{ ...ui.btnGhost, width: '100%' }}>Events Page</Link>}
+        {!live && <Link href="/events" style={{ ...ui.btnGhost, width: '100%' }}>Back to Events</Link>}
       </main>
     </NationalShell>
   )

@@ -57,7 +57,7 @@ export default async function ProfileRecs({ dentist, viewerId, showGiven = true 
       )}
       {givenShown.length > 0 && (
         <section style={{ ...ui.card, display: 'flex', flexDirection: 'column', gap: 10 }}>
-          <h2 style={{ ...ui.h2, margin: 0, fontSize: 16 }}>{isOwner ? 'You recommend' : `${firstName} recommends`}</h2>
+          <h2 style={{ ...ui.h2, margin: 0, fontSize: 16 }}>{isOwner ? 'You Recommend' : `${firstName} recommends`}</h2>
           <GivenList recs={givenShown} />
         </section>
       )}

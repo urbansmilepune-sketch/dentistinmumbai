@@ -105,8 +105,8 @@ export default function Chat() {
       options: REASONS.map(reason => ({
         text: reason,
         onPress: () => Alert.alert(`Also block ${name}?`, 'They won’t be able to message you, and you won’t see their cases.', [
-          { text: 'Report only', onPress: () => doReport(reason, false) },
-          { text: 'Report and block', style: 'destructive', onPress: () => doReport(reason, true) },
+          { text: 'Report Only', onPress: () => doReport(reason, false) },
+          { text: 'Report and Block', style: 'destructive', onPress: () => doReport(reason, true) },
         ]),
       })),
     })
@@ -133,7 +133,7 @@ export default function Chat() {
     showActions({
       title: thread.other.name,
       options: [
-        { text: 'View profile', onPress: () => openLink(webUrl(`/professional/${thread.other.slug}`)) },
+        { text: 'Profile', onPress: () => openLink(webUrl(`/professional/${thread.other.slug}`)) },
         ...(convId ? [{ text: thread.muted ? 'Turn alerts on for this chat' : 'Mute this chat', onPress: () => act(thread.muted ? 'unmute' : 'mute') }] : []),
         ...(convId ? [{ text: `Report ${thread.other.name}`, destructive: true, onPress: report }] : []),
         { text: `Block ${thread.other.name}`, destructive: true, onPress: block },
@@ -145,7 +145,7 @@ export default function Chat() {
       const r = await api<{ cases: Array<{ id: string; title: string; status: string }> }>('/api/messages/cases')
       if (!r.cases.length) return Alert.alert('No cases yet', 'Post a case first. Photos stay inside the case, with faces covered.')
       showActions({
-        title: 'Share one of your cases',
+        title: 'Share One of Your Cases',
         message: 'Photos stay inside the case, with faces covered and consent ticked.',
         options: r.cases.map(c => ({ text: c.status === 'pending' ? `${c.title} (in review)` : c.title, onPress: () => sendMsg(c.id) })),
       })
@@ -158,7 +158,7 @@ export default function Chat() {
         <TopBar title="Messages" />
         <Card style={{ margin: 12, gap: 10 }}>
           <Text style={{ color: C.body, fontSize: 14.5 }}>{error}</Text>
-          <Button label="Try again" kind="ghost" onPress={load} />
+          <Button label="Try Again" kind="ghost" onPress={load} />
         </Card>
       </SafeAreaView>
     )
@@ -171,7 +171,7 @@ export default function Chat() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }} edges={['top', 'bottom']}>
-      <TopBar title={o?.name || 'Messages'} right={o ? <BarIcon name="ellipsis-vertical" label="Chat options" onPress={menu} /> : undefined} />
+      <TopBar title={o?.name || 'Messages'} right={o ? <BarIcon name="ellipsis-vertical" label="Chat Options" onPress={menu} /> : undefined} />
       <View style={st.privacy}><Text style={st.privacyText}>Private chat. Don’t share patient names, phone numbers or faces.</Text></View>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={Platform.OS === 'ios' ? 60 : 0}>
         <FlatList
@@ -209,7 +209,7 @@ export default function Chat() {
                   <Pressable onPress={() => openLink(m.case!.href)} style={[st.caseCard, m.mine ? { alignSelf: 'flex-end' } : { alignSelf: 'flex-start' }]}>
                     {m.case.photo ? <Image source={{ uri: m.case.photo }} style={{ width: '100%', height: 110 }} /> : null}
                     <View style={{ padding: 10 }}>
-                      <Text style={{ fontSize: 12, fontWeight: '700', color: C.tealDark }}>Shared a case</Text>
+                      <Text style={{ fontSize: 12, fontWeight: '700', color: C.tealDark }}>Shared a Case</Text>
                       <Text style={{ fontSize: 14, color: C.ink }} numberOfLines={2}>{m.case.title}</Text>
                       <Text style={st.bTime}>{when(m.at)}</Text>
                     </View>
@@ -236,13 +236,13 @@ export default function Chat() {
               <Button label="Accept" onPress={() => act('accept')} />
               <View style={{ flexDirection: 'row', gap: 8 }}>
                 <Button label="Ignore" kind="ghost" style={{ flex: 1 }} onPress={() => act('ignore')} />
-                <Button label="Block or report" kind="ghost" style={{ flex: 1 }} onPress={menu} />
+                <Button label="Block or Report" kind="ghost" style={{ flex: 1 }} onPress={menu} />
               </View>
             </View>
           ) : !claimed ? (
             <View style={{ gap: 8 }}>
               <Text style={st.note}>Claim your free DentistIn India profile to reply. It takes a minute.</Text>
-              <Button label="Claim my profile" onPress={() => openLink(webUrl('/claim'))} />
+              <Button label="Claim My Profile" onPress={() => openLink(webUrl('/claim'))} />
             </View>
           ) : thread.status === 'new' && thread.invite?.needed && thread.invite.left <= 0 ? null : (
             <View style={{ gap: 6 }}>

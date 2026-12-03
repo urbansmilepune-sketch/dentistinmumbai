@@ -32,7 +32,7 @@ export default function TrustPills({ emiAvailable, languages, gender }: Props) {
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
       {emiAvailable && (
         <span style={{ ...pill, background: '#FEF9EC', borderColor: '#FCE8B6', color: '#92400E' }}>
-          <CardIcon size={15} color="#B45309" /> EMI available
+          <CardIcon size={15} color="#B45309" /> EMI Available
         </span>
       )}
       {langs.length > 0 && (
@@ -45,7 +45,7 @@ export default function TrustPills({ emiAvailable, languages, gender }: Props) {
           {g === 'male'
             ? <GenderMaleIcon size={14} color="#0D9488" />
             : <GenderFemaleIcon size={14} color="#0D9488" />}
-          {g === 'male' ? 'Male dentist' : 'Female dentist'}
+          {g === 'male' ? 'Male Dentist' : 'Female Dentist'}
         </span>
       )}
     </div>

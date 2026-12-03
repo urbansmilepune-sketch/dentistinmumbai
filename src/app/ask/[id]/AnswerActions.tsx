@@ -37,21 +37,21 @@ export default function AnswerActions(props: {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-        {props.isOwner && props.answered && <button type="button" style={pri} onClick={() => { setPanel(panel === 'attach' ? null : 'attach'); setMsg(null) }}>Attach to my case</button>}
-        {props.isOwner && !props.answered && <Link href="/cases/new" style={{ ...btn, display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }}>Post as a case</Link>}
+        {props.isOwner && props.answered && <button type="button" style={pri} onClick={() => { setPanel(panel === 'attach' ? null : 'attach'); setMsg(null) }}>Attach to My Case</button>}
+        {props.isOwner && !props.answered && <Link href="/cases/new" style={{ ...btn, display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }}>Post as a Case</Link>}
         {props.isOwner && props.answered && (
           <button type="button" style={btn} disabled={busy || helpful}
             onClick={async () => { if (await call(`/api/ask/${props.id}/feedback`, { kind: 'helpful' }, 'Thanks. This helps us improve answers.')) setHelpful(true) }}>
             {helpful ? 'Helpful ✓' : '👍 Helpful'}
           </button>
         )}
-        {props.answered && <button type="button" style={btn} onClick={() => { setPanel(panel === 'report' ? null : 'report'); setMsg(null) }}>Report a mistake</button>}
+        {props.answered && <button type="button" style={btn} onClick={() => { setPanel(panel === 'report' ? null : 'report'); setMsg(null) }}>Report a Mistake</button>}
       </div>
 
       {panel === 'attach' && (
         <div style={{ border: '1px solid #E2E8F0', borderRadius: 12, padding: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
           <div style={{ fontSize: 13.5, color: '#475569' }}>The answer shows on the case as an &quot;Evidence note&quot;, with its sources.</div>
-          {props.myCases.length === 0 && <div style={{ fontSize: 14 }}>You have no cases yet. <Link href="/cases/new" style={{ color: '#1D4ED8', fontWeight: 700 }}>Post a case</Link> first, then come back here.</div>}
+          {props.myCases.length === 0 && <div style={{ fontSize: 14 }}>You have no cases yet. <Link href="/cases/new" style={{ color: '#1D4ED8', fontWeight: 700 }}>Post a Case</Link> first, then come back here.</div>}
           {props.myCases.map(c => (
             <button key={c.id} type="button" disabled={busy} onClick={() => call(`/api/ask/${props.id}/attach`, { caseId: c.id }, `Attached to "${c.title}".`)}
               style={{ ...btn, textAlign: 'left', fontWeight: 500, padding: '10px 12px', height: 'auto' }}>{c.title}</button>
@@ -63,7 +63,7 @@ export default function AnswerActions(props: {
           <label htmlFor="ask-report" style={{ fontSize: 13.5, color: '#475569' }}>What is wrong? The DentistIn team checks every report.</label>
           <textarea id="ask-report" rows={3} maxLength={1000} value={note} onChange={e => setNote(e.target.value)}
             style={{ width: '100%', fontSize: 16, padding: 10, borderRadius: 10, border: '1px solid #CBD5E1', fontFamily: 'var(--font-body)', boxSizing: 'border-box' }} />
-          <div><button type="button" style={pri} disabled={busy} onClick={() => call(`/api/ask/${props.id}/feedback`, { kind: 'report', note }, 'Thanks. Sent to the DentistIn team for review.')}>Send report</button></div>
+          <div><button type="button" style={pri} disabled={busy} onClick={() => call(`/api/ask/${props.id}/feedback`, { kind: 'report', note }, 'Thanks. Sent to the DentistIn team for review.')}>Send Report</button></div>
         </div>
       )}
       {msg && <p role="status" style={{ margin: 0, fontSize: 13.5, fontWeight: 600, color: msg.ok ? '#166534' : '#991B1B' }}>{msg.text}</p>}

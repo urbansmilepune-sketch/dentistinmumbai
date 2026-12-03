@@ -53,7 +53,7 @@ export default function Alerts() {
         ListHeaderComponent={error ? (
           <Card style={{ gap: 10, marginBottom: 8 }}>
             <Text style={{ color: C.body, fontSize: 14.5 }}>{error}</Text>
-            <Button label="Try again" kind="ghost" onPress={load} />
+            <Button label="Try Again" kind="ghost" onPress={load} />
           </Card>
         ) : null}
         ListEmptyComponent={items ? (

@@ -42,7 +42,7 @@ export default function SiteHeader({ city, initialQuery, hideSearch = false, pat
         )}
 
         <nav className="sh-nav" aria-label="Main">
-          <Link href="/dentists" className="sh-link">Find a dentist</Link>
+          <Link href="/dentists" className="sh-link">Find a Dentist</Link>
           {!patientOnly && <Link href="/articles" className="sh-link">Expert Advice</Link>}
         </nav>
 

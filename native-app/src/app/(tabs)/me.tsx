@@ -36,7 +36,7 @@ export default function Me() {
             <>
               <Text style={st.name}>{me.name}</Text>
               <Text style={st.line}>{[me.headline, me.cityName].filter(Boolean).join(' · ')}</Text>
-              {me.verified && <Text style={st.verified}>Registration checked ✓</Text>}
+              {me.verified && <Text style={st.verified}>Registration Checked ✓</Text>}
               <View style={st.stats}>
                 <Stat n={me.followers} l="Followers" />
                 <Stat n={me.cases} l="Cases" />
@@ -48,26 +48,26 @@ export default function Me() {
         <View style={{ padding: 12, gap: 12 }}>
           {staff ? (
             <Card style={{ paddingVertical: 2 }}>
-              {data?.clinic.domain ? <Row label="Clinic website" value={data.clinic.domain} onPress={() => Linking.openURL(`https://${data.clinic.domain}`)} /> : null}
+              {data?.clinic.domain ? <Row label="Clinic Website" value={data.clinic.domain} onPress={() => Linking.openURL(`https://${data.clinic.domain}`)} /> : null}
               <Row label="Help" onPress={() => open('/contact')} />
-              <Row label="Sign out" onPress={async () => { await unregisterPush(); clearHomeMemory(); GoogleSignin.signOut().catch(() => {}); await signOut() }} danger last />
+              <Row label="Sign Out" onPress={async () => { await unregisterPush(); clearHomeMemory(); GoogleSignin.signOut().catch(() => {}); await signOut() }} danger last />
             </Card>
           ) : (<>
           <Card style={{ paddingVertical: 2 }}>
-            <Row label="My public profile" onPress={() => me && open(`/professional/${me.slug}`)} />
-            <Row label="Edit clinic profile" onPress={() => router.push('/profile')} />
-            <Row label="Consultant profile" value="Fees, areas" onPress={() => router.push('/consultant-profile')} />
-            <Row label="Find a consultant" onPress={() => router.push('/consultants')} />
-            <Row label="Consultant requests" onPress={() => router.push('/consultant-requests')} />
-            {data?.clinic.domain ? <Row label="My clinic website" value={data.clinic.domain} onPress={() => Linking.openURL(`https://${data.clinic.domain}`)} /> : null}
-            <Row label="Invite a colleague" onPress={() => Share.share({ message: `I share cases and get opinions from dentists across India on DentistIn. Join me: ${webUrl('/claim')}` }).catch(() => {})} />
-            <Row label="Saved cases" onPress={() => router.push('/saved')} />
-            <Row label="Products dentists use" onPress={() => open('/products')} />
-            <Row label="Events and courses" onPress={() => open('/events')} />
-            <Row label="Case drafts" value="On this phone" onPress={() => router.push('/drafts')} />
+            <Row label="My Public Profile" onPress={() => me && open(`/professional/${me.slug}`)} />
+            <Row label="Edit Clinic Profile" onPress={() => router.push('/profile')} />
+            <Row label="Consultant Profile" value="Fees, areas" onPress={() => router.push('/consultant-profile')} />
+            <Row label="Find a Consultant" onPress={() => router.push('/consultants')} />
+            <Row label="Consultant Requests" onPress={() => router.push('/consultant-requests')} />
+            {data?.clinic.domain ? <Row label="My Clinic Website" value={data.clinic.domain} onPress={() => Linking.openURL(`https://${data.clinic.domain}`)} /> : null}
+            <Row label="Invite a Colleague" onPress={() => Share.share({ message: `I share cases and get opinions from dentists across India on DentistIn. Join me: ${webUrl('/claim')}` }).catch(() => {})} />
+            <Row label="Saved Cases" onPress={() => router.push('/saved')} />
+            <Row label="Products Dentists Use" onPress={() => open('/products')} />
+            <Row label="Events and Courses" onPress={() => open('/events')} />
+            <Row label="Case Drafts" value="On this phone" onPress={() => router.push('/drafts')} />
             <Row label="Alerts" onPress={() => router.push('/alerts')} />
-            <Row label="Alert settings" onPress={() => router.push('/alert-settings')} />
-            <Row label="Phone notifications" value={pushReady ? undefined : 'Next update'} onPress={async () => {
+            <Row label="Alert Settings" onPress={() => router.push('/alert-settings')} />
+            <Row label="Phone Notifications" value={pushReady ? undefined : 'Next update'} onPress={async () => {
               const r = await registerPush(true)
               Alert.alert(
                 r === 'on' ? 'Notifications are on' : r === 'denied' ? 'Notifications are off' : 'Not available yet',
@@ -78,10 +78,10 @@ export default function Me() {
             }} last />
           </Card>
           <Card style={{ paddingVertical: 2 }}>
-            <Row label="Account and privacy" onPress={() => open('/account')} />
+            <Row label="Account and Privacy" onPress={() => open('/account')} />
             <Row label="Help" onPress={() => open('/contact')} />
-            <Row label="Delete my account" onPress={() => router.push('/delete-account')} danger />
-            <Row label="Sign out" onPress={async () => { await unregisterPush(); clearHomeMemory(); GoogleSignin.signOut().catch(() => {}); await signOut() }} danger last />
+            <Row label="Delete My Account" onPress={() => router.push('/delete-account')} danger />
+            <Row label="Sign Out" onPress={async () => { await unregisterPush(); clearHomeMemory(); GoogleSignin.signOut().catch(() => {}); await signOut() }} danger last />
           </Card>
           </>)}
           <Text style={st.ver}>DentistIn {Constants.expoConfig?.version ?? ''}</Text>

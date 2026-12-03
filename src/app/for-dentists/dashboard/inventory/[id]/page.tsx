@@ -173,7 +173,7 @@ export default function InventoryItemPage() {
           <h1 style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 24 }}>{item.name}</h1>
           <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginTop: 6, flexWrap: 'wrap' }}>
             <span style={{ fontSize: 12, fontWeight: 600, padding: '3px 10px', borderRadius: 20, background: 'var(--blue-light)', color: 'var(--blue)' }}>{CATEGORY_LABEL[item.category] || item.category}</span>
-            <span style={{ fontSize: 12, fontWeight: 700, padding: '3px 10px', borderRadius: 20, background: belowMin ? '#FEF3C7' : '#DCFCE7', color: belowMin ? '#92400E' : '#166534' }}>{belowMin ? 'Low stock' : 'In stock'}</span>
+            <span style={{ fontSize: 12, fontWeight: 700, padding: '3px 10px', borderRadius: 20, background: belowMin ? '#FEF3C7' : '#DCFCE7', color: belowMin ? '#92400E' : '#166534' }}>{belowMin ? 'Low Stock' : 'In Stock'}</span>
           </div>
         </div>
         {!editing && <button onClick={startEdit} style={primaryBtn}>✏ Edit Item</button>}
@@ -183,19 +183,19 @@ export default function InventoryItemPage() {
       <div style={card}>
         {!editing ? (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 16 }}>
-            <Field label="Current stock"><span style={{ color: belowMin ? '#991B1B' : 'var(--text)', fontWeight: 700 }}>{stock} / {min} {item.unit}</span></Field>
-            <Field label="Expiry date"><span style={{ color: expiryColor(item.expiry_date), fontWeight: 600 }}>{fmtDate(item.expiry_date)}</span></Field>
+            <Field label="Current Stock"><span style={{ color: belowMin ? '#991B1B' : 'var(--text)', fontWeight: 700 }}>{stock} / {min} {item.unit}</span></Field>
+            <Field label="Expiry Date"><span style={{ color: expiryColor(item.expiry_date), fontWeight: 600 }}>{fmtDate(item.expiry_date)}</span></Field>
             <Field label="Supplier">{item.supplier_name || '—'}</Field>
-            <Field label="Supplier phone">{item.supplier_phone || '—'}</Field>
-            <Field label="Unit cost">{item.unit_cost != null ? `₹${Number(item.unit_cost).toLocaleString('en-IN')}` : '—'}</Field>
-            <Field label="Last updated">{fmtDate(item.updated_at)}</Field>
+            <Field label="Supplier Phone">{item.supplier_phone || '—'}</Field>
+            <Field label="Unit Cost">{item.unit_cost != null ? `₹${Number(item.unit_cost).toLocaleString('en-IN')}` : '—'}</Field>
+            <Field label="Last Updated">{fmtDate(item.updated_at)}</Field>
             {item.notes && <div style={{ gridColumn: '1/-1' }}><Field label="Notes">{item.notes}</Field></div>}
           </div>
         ) : (
           <>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
               <div style={{ gridColumn: '1/-1' }}>
-                <Label>Item name *</Label>
+                <Label>Item Name *</Label>
                 <input value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} style={inputStyle} />
               </div>
               <div>
@@ -205,11 +205,11 @@ export default function InventoryItemPage() {
                 </select>
               </div>
               <div><Label>Unit *</Label><input value={form.unit} onChange={e => setForm(f => ({ ...f, unit: e.target.value }))} placeholder="box, piece, ml" style={inputStyle} /></div>
-              <div><Label>Current stock</Label><input type="number" min="0" value={form.current_stock} onChange={e => setForm(f => ({ ...f, current_stock: e.target.value }))} style={inputStyle} /></div>
-              <div><Label>Min stock level</Label><input type="number" min="0" value={form.min_stock_level} onChange={e => setForm(f => ({ ...f, min_stock_level: e.target.value }))} style={inputStyle} /></div>
-              <div><Label>Expiry date</Label><input type="date" value={form.expiry_date} onChange={e => setForm(f => ({ ...f, expiry_date: e.target.value }))} style={inputStyle} /></div>
-              <div><Label>Unit cost (₹)</Label><input type="number" min="0" value={form.unit_cost} onChange={e => setForm(f => ({ ...f, unit_cost: e.target.value }))} style={inputStyle} /></div>
-              <div><Label>Supplier name</Label><input value={form.supplier_name} onChange={e => setForm(f => ({ ...f, supplier_name: e.target.value }))} style={inputStyle} /></div>
+              <div><Label>Current Stock</Label><input type="number" min="0" value={form.current_stock} onChange={e => setForm(f => ({ ...f, current_stock: e.target.value }))} style={inputStyle} /></div>
+              <div><Label>Min Stock Level</Label><input type="number" min="0" value={form.min_stock_level} onChange={e => setForm(f => ({ ...f, min_stock_level: e.target.value }))} style={inputStyle} /></div>
+              <div><Label>Expiry Date</Label><input type="date" value={form.expiry_date} onChange={e => setForm(f => ({ ...f, expiry_date: e.target.value }))} style={inputStyle} /></div>
+              <div><Label>Unit Cost (₹)</Label><input type="number" min="0" value={form.unit_cost} onChange={e => setForm(f => ({ ...f, unit_cost: e.target.value }))} style={inputStyle} /></div>
+              <div><Label>Supplier Name</Label><input value={form.supplier_name} onChange={e => setForm(f => ({ ...f, supplier_name: e.target.value }))} style={inputStyle} /></div>
               <div><Label>Supplier WhatsApp / phone</Label><input value={form.supplier_phone} onChange={e => setForm(f => ({ ...f, supplier_phone: e.target.value }))} placeholder="10-digit number" style={inputStyle} /></div>
               <div style={{ gridColumn: '1/-1' }}><Label>Notes</Label><textarea rows={2} value={form.notes} onChange={e => setForm(f => ({ ...f, notes: e.target.value }))} style={{ ...inputStyle, resize: 'vertical' }} /></div>
             </div>

@@ -54,7 +54,7 @@ export default function PatientSheet() {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load() }} colors={[C.tealDark]} />}
       >
         {error && !p ? (
-          <Card style={{ gap: 10 }}><Text style={{ color: C.body }}>{error}</Text><Button label="Try again" kind="ghost" onPress={load} /></Card>
+          <Card style={{ gap: 10 }}><Text style={{ color: C.body }}>{error}</Text><Button label="Try Again" kind="ghost" onPress={load} /></Card>
         ) : !p ? (
           <View style={{ gap: 12 }}>{[90, 150, 110, 110].map((h, i) => <Skeleton key={i} style={{ height: h, borderRadius: R.card }} />)}</View>
         ) : (
@@ -77,15 +77,15 @@ export default function PatientSheet() {
             </Card>
 
             <View style={{ flexDirection: 'row', gap: 8 }}>
-              <Button label="Start visit" style={{ flex: 1 }} icon={<Ionicons name="medkit-outline" size={18} color="#fff" />} onPress={() => router.push(`/visit/${p.id}`)} />
-              {can(staff, ['associate_dentist']) ? <Button label="Treatment plans" kind="light" style={{ flex: 1 }} icon={<Ionicons name="clipboard-outline" size={18} color={C.ink} />} onPress={() => router.push(`/plan/${p.id}`)} /> : null}
+              <Button label="Start Visit" style={{ flex: 1 }} icon={<Ionicons name="medkit-outline" size={18} color="#fff" />} onPress={() => router.push(`/visit/${p.id}`)} />
+              {can(staff, ['associate_dentist']) ? <Button label="Treatment Plans" kind="light" style={{ flex: 1 }} icon={<Ionicons name="clipboard-outline" size={18} color={C.ink} />} onPress={() => router.push(`/plan/${p.id}`)} /> : null}
             </View>
 
             <Card style={{ gap: 10 }}>
-              <Text style={st.h}>Before you treat</Text>
+              <Text style={st.h}>Before You Treat</Text>
               <Safety label="Allergies" f={p.allergies} danger />
               <Safety label="Medicines" f={p.medicines} />
-              <Safety label="Medical history" f={p.conditions} />
+              <Safety label="Medical History" f={p.conditions} />
             </Card>
 
             {p.dues > 0 ? (
@@ -96,7 +96,7 @@ export default function PatientSheet() {
               </Pressable>
             ) : null}
 
-            <Section title="Coming up" empty="No upcoming appointments.">
+            <Section title="Coming Up" empty="No upcoming appointments.">
               {p.upcoming.map(a => {
                 const s = STATUS[a.status] ?? STATUS.confirmed
                 return (

@@ -17,7 +17,7 @@ export default function StopAlertsButton({ token }: { token: string }) {
   return (
     <div>
       <button type="button" onClick={stop} disabled={state === 'saving' || !token} style={{ width: '100%', minHeight: 46, borderRadius: 10, border: 'none', background: '#1D4ED8', color: '#fff', fontWeight: 700, fontSize: 15, cursor: 'pointer', fontFamily: 'var(--font-body)' }}>
-        {state === 'saving' ? 'Saving…' : 'Stop event alerts'}
+        {state === 'saving' ? 'Saving…' : 'Stop Event Alerts'}
       </button>
       {state === 'error' && <p style={{ color: '#B91C1C', fontSize: 14, marginTop: 10 }}>This link did not work. Reply STOP to any event alert on WhatsApp instead.</p>}
     </div>

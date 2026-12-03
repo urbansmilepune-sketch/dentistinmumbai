@@ -71,7 +71,7 @@ export default function AcceptForm({ token, email }: { token: string; email: str
   return (
     <form onSubmit={onSubmit} autoComplete="off" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
       <div>
-        <label style={labelStyle}>Choose a password</label>
+        <label style={labelStyle}>Choose a Password</label>
         <div style={{ position: 'relative' }}>
           <input
             type={showPass ? 'text' : 'password'}
@@ -90,7 +90,7 @@ export default function AcceptForm({ token, email }: { token: string; email: str
       </div>
 
       <div>
-        <label style={labelStyle}>Confirm password</label>
+        <label style={labelStyle}>Confirm Password</label>
         <input
           type={showPass ? 'text' : 'password'}
           required
@@ -108,7 +108,7 @@ export default function AcceptForm({ token, email }: { token: string; email: str
 
       <button type="submit" disabled={submitting}
         style={{ marginTop: 4, padding: '13px', background: 'var(--blue)', color: '#fff', border: 'none', borderRadius: 10, fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: 15, cursor: submitting ? 'not-allowed' : 'pointer', opacity: submitting ? 0.7 : 1 }}>
-        {submitting ? 'Setting up your account…' : 'Accept invite & sign in'}
+        {submitting ? 'Setting Up Your Account…' : 'Accept Invite & Sign In'}
       </button>
 
       <p style={{ fontSize: 12, color: 'var(--muted)', marginTop: 8, lineHeight: 1.5, textAlign: 'center' }}>

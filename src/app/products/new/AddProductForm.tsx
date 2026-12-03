@@ -51,7 +51,7 @@ export default function AddProductForm({ categories }: { categories: Array<{ key
   return (
     <form onSubmit={submit} style={{ background: '#fff', border: '1px solid #E2E8F0', borderRadius: 14, padding: 16, display: 'flex', flexDirection: 'column', gap: 14 }}>
       <div>
-        <label htmlFor="pn" style={label}>Product name</label>
+        <label htmlFor="pn" style={label}>Product Name</label>
         <input id="pn" value={name} onChange={e => { setName(e.target.value); if (e.target.value.trim().length < 3) setHits([]) }} maxLength={80} placeholder="For example: a composite, apex locator, scanner" style={input} autoComplete="off" />
         {hits.length > 0 && (
           <div style={{ marginTop: 8, border: '1px solid #E2E8F0', borderRadius: 10, overflow: 'hidden' }}>
@@ -72,13 +72,13 @@ export default function AddProductForm({ categories }: { categories: Array<{ key
       <div>
         <label htmlFor="pc" style={label}>Category</label>
         <select id="pc" value={category} onChange={e => setCategory(e.target.value)} style={input}>
-          <option value="">Pick one</option>
+          <option value="">Pick One</option>
           {categories.map(c => <option key={c.key} value={c.key}>{c.label}</option>)}
         </select>
       </div>
       {err && <div role="alert" style={{ fontSize: 13.5, color: '#991B1B' }}>{err}</div>}
       <button type="submit" disabled={busy} style={{ minHeight: 48, borderRadius: 10, border: 'none', background: '#0F766E', color: '#fff', fontWeight: 700, fontSize: 15.5, cursor: busy ? 'wait' : 'pointer', fontFamily: 'var(--font-body)', opacity: busy ? 0.7 : 1 }}>
-        {busy ? 'Adding…' : 'Next: write your recommendation'}
+        {busy ? 'Adding…' : 'Next: Write Your Recommendation'}
       </button>
     </form>
   )
