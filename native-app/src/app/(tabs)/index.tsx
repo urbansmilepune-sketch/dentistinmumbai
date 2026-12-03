@@ -112,9 +112,9 @@ export default function Home() {
         <Pressable hitSlop={8} style={st.icon} onPress={() => { tap(); Linking.openURL(webUrl('/experts')) }} accessibilityLabel="Search dentists">
           <Ionicons name="search" size={22} color={C.ink} />
         </Pressable>
-        <Pressable hitSlop={8} style={st.icon} onPress={() => { tap(); router.push('/alerts') }} accessibilityLabel="Alerts">
+        <Pressable hitSlop={8} style={st.icon} onPress={() => { tap(); if (data) setTimeout(reload, 1500); router.push('/alerts') }} accessibilityLabel="Alerts">
           <Ionicons name="notifications-outline" size={23} color={C.ink} />
-          {data && data.clinic.requests > 0 ? <View style={st.dot}><Text style={st.dotText}>{data.clinic.requests}</Text></View> : null}
+          {data?.alertsUnseen ? <View style={st.dot}><Text style={st.dotText}>{data.alertsUnseen > 99 ? '99+' : data.alertsUnseen}</Text></View> : null}
         </Pressable>
       </View>
       <FlatList

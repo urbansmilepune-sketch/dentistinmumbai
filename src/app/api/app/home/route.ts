@@ -22,11 +22,12 @@ export async function GET(request: NextRequest) {
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: IST, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date())
   const nowHm = new Intl.DateTimeFormat('en-GB', { timeZone: IST, hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date())
 
-  const [home, apptRes, unpaidRes] = await Promise.all([
+  const [home, apptRes, unpaidRes, alertsRes] = await Promise.all([
     loadDentistHome(me.id),
     db.from('appointments').select('id, patient_name, time_slot, status, treatments(name)')
       .eq('dentist_id', me.id).eq('appt_date', today).order('time_slot', { ascending: true }),
     db.from('invoices').select('total').eq('dentist_id', me.id).in('payment_status', ['pending', 'overdue']),
+    db.from('network_alerts').select('id', { count: 'exact', head: true }).eq('recipient_id', me.id).is('seen_at', null),
   ])
   if (!home) return fail('Dentist profile not found.', 404)
 
@@ -40,6 +41,8 @@ export async function GET(request: NextRequest) {
   after(() => touchNetworkSeen(me.id))
   return NextResponse.json({
     ...home,
+    // Red count on the app's bell: unseen DentistIn alerts (0 if the table is missing).
+    alertsUnseen: alertsRes.error ? 0 : (alertsRes.count ?? 0),
     today: {
       date: today,
       total: todayList.filter(a => a.status !== 'cancelled').length,
