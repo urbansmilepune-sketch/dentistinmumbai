@@ -42,7 +42,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // so the dentist city join isn't hidden by RLS; only approved rows read.
     const { data: activeDentists } = await supabase.from('dentists').select('slug, city').eq('is_active', true).limit(5000)
     // Students' profiles are noindex (3 Dec 2026): leave them out.
-    const profilePages: MetadataRoute.Sitemap = (activeDentists || []).filter((d: any) => d.city !== 'student').map((d: any) => ({
+    const profilePages: MetadataRoute.Sitemap = (activeDentists || []).filter((d: any) => d.city !== 'student' && d.city !== 'no-clinic').map((d: any) => ({
       url: `${NATIONAL_ORIGIN}/professional/${d.slug}`,
       lastModified: now,
       changeFrequency: 'weekly' as const,

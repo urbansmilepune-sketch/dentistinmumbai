@@ -40,6 +40,10 @@ export interface HomeData {
     student?: boolean
     /** Student whose graduation year has passed. */
     graduated?: boolean
+    /** Registered dentist with no clinic yet (3 Dec 2026): no Clinic tab, Add Your Clinic on Me. */
+    noClinic?: boolean
+    /** Open to Work (3 Dec 2026). */
+    openToWork?: { open: boolean; roles: string[]; place: string }
   }
   followingIds: string[]
   /** Events and courses for Home (App Home v2). */

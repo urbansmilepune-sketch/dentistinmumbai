@@ -16,7 +16,7 @@ import { CITY_CONFIGS, type CitySlug } from '@/config/cities'
 import { HONEYPOT_FIELD } from '@/lib/registrationGuards'
 import { captureRef } from '@/lib/inviteClient'
 import { trackCompleteRegistration } from '@/lib/metaPixel'
-import { MDS_BRANCHES, STUDENT_COURSES } from '@/lib/student'
+import { MDS_BRANCHES, OPEN_TO_WORK_ROLES, STUDENT_COURSES } from '@/lib/student'
 
 const SPECIALIZATIONS = [
   'General Dentist',
@@ -38,11 +38,16 @@ const CITY_OPTIONS = (Object.entries(CITY_CONFIGS) as Array<[CitySlug, { cityNam
 const THIS_YEAR = new Date().getFullYear()
 const GRAD_YEARS = Array.from({ length: 8 }, (_, i) => THIS_YEAR - 1 + i)
 
-export default function JoinForm({ initialType = 'dentist' }: { initialType?: 'dentist' | 'student' }) {
-  // Practising dentist (clinic profile on the city site) or dental student
-  // (profile on dentistinindia.in only, 3 Dec 2026).
-  const [accountType, setAccountType] = useState<'dentist' | 'student'>(initialType)
+type AccountType = 'dentist' | 'no_clinic' | 'student'
+
+export default function JoinForm({ initialType = 'dentist' }: { initialType?: AccountType }) {
+  // Practising dentist (clinic profile on the city site), registered dentist
+  // with no clinic yet, or dental student. The last two have a profile on
+  // dentistinindia.in only (3 Dec 2026).
+  const [accountType, setAccountType] = useState<AccountType>(initialType)
   const student = accountType === 'student'
+  const noClinic = accountType === 'no_clinic'
+  const [nc, setNc] = useState({ place: '', open_to_work: true, roles: [] as string[] })
   const [stu, setStu] = useState({ student_course: '', student_branch: '', college: '', study_year: '', graduation_year: '', student_place: '' })
   const setS = (k: keyof typeof stu, v: string) => setStu(p => ({ ...p, [k]: v }))
   const [form, setForm] = useState({
@@ -89,7 +94,15 @@ export default function JoinForm({ initialType = 'dentist' }: { initialType?: 'd
     try {
       const res = await fetch('/api/india/register', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(student ? {
+        body: JSON.stringify(noClinic ? {
+          account_type: 'no_clinic',
+          name: form.name, email: form.email, phone: form.phone, password: form.password,
+          specialization: form.specialization, mci_registration: form.mci_registration,
+          experience_years: form.experience_years ? Number(form.experience_years) : 0,
+          place: nc.place, open_to_work: nc.open_to_work, open_to_work_roles: nc.roles,
+          ref: captureRef() || undefined,
+          [HONEYPOT_FIELD]: honeypotRef.current?.value || '',
+        } : student ? {
           account_type: 'student',
           name: form.name, email: form.email, phone: form.phone, password: form.password,
           ...stu,
@@ -152,12 +165,12 @@ export default function JoinForm({ initialType = 'dentist' }: { initialType?: 'd
         <input id="j-website" name={HONEYPOT_FIELD} ref={honeypotRef} type="text" tabIndex={-1} autoComplete="off" defaultValue="" />
       </div>
       <div style={{ ...labelStyle, marginBottom: 8 }}>I Am a</div>
-      <div role="radiogroup" aria-label="I am a" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6, background: '#F1F5F9', borderRadius: 12, padding: 4, marginBottom: 18 }}>
-        {([['dentist', 'Practising Dentist', 'I have a clinic'], ['student', 'Student', 'BDS, intern or MDS']] as const).map(([v, t, sub]) => (
+      <div role="radiogroup" aria-label="I am a" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 6, background: '#F1F5F9', borderRadius: 12, padding: 4, marginBottom: 18 }}>
+        {([['dentist', 'Practising Dentist', 'I have a clinic'], ['no_clinic', 'No Clinic Yet', 'Registered dentist'], ['student', 'Student', 'BDS, intern or MDS']] as const).map(([v, t, sub]) => (
           <button key={v} type="button" role="radio" aria-checked={accountType === v} onClick={() => { setAccountType(v); setErr('') }}
-            style={{ minHeight: 52, border: 'none', borderRadius: 9, cursor: 'pointer', fontFamily: 'var(--font-body)', background: accountType === v ? '#fff' : 'transparent', boxShadow: accountType === v ? '0 1px 3px rgba(15,25,35,0.12)' : 'none', color: '#0F1923' }}>
-            <span style={{ display: 'block', fontSize: 14, fontWeight: 700 }}>{t}</span>
-            <span style={{ display: 'block', fontSize: 12, color: '#64748B' }}>{sub}</span>
+            style={{ minHeight: 56, padding: '6px 4px', border: 'none', borderRadius: 9, cursor: 'pointer', fontFamily: 'var(--font-body)', background: accountType === v ? '#fff' : 'transparent', boxShadow: accountType === v ? '0 1px 3px rgba(15,25,35,0.12)' : 'none', color: '#0F1923' }}>
+            <span style={{ display: 'block', fontSize: 13.5, fontWeight: 700, lineHeight: 1.25 }}>{t}</span>
+            <span style={{ display: 'block', fontSize: 11.5, color: '#64748B', lineHeight: 1.3 }}>{sub}</span>
           </button>
         ))}
       </div>
@@ -224,6 +237,48 @@ export default function JoinForm({ initialType = 'dentist' }: { initialType?: 'd
           </div>
           <div style={{ gridColumn: '1 / -1', fontSize: 13, color: '#0F766E', background: '#F0FDFA', borderRadius: 8, padding: '10px 12px', lineHeight: 1.5 }}>
             No clinic or registration number needed. Your profile is only on DentistIn India, not on patient sites. When you graduate, switch to practising in one step.
+          </div>
+        </>) : noClinic ? (<>
+          <div>
+            <label style={labelStyle} htmlFor="j-spec">Specialization</label>
+            <select id="j-spec" required value={form.specialization} onChange={e => set('specialization', e.target.value)} style={inputStyle}>
+              <option value="">Select…</option>
+              {SPECIALIZATIONS.map(s => <option key={s} value={s}>{s}</option>)}
+            </select>
+          </div>
+          <div>
+            <label style={labelStyle} htmlFor="j-exp">Years of Experience</label>
+            <input id="j-exp" type="number" min="0" max="80" value={form.experience_years} onChange={e => set('experience_years', e.target.value.replace(/\D/g, ''))} placeholder="0 if just graduated" style={inputStyle} />
+          </div>
+          <div style={{ gridColumn: '1 / -1' }}>
+            <label style={labelStyle} htmlFor="j-mci">State Dental Council Registration Number</label>
+            <input id="j-mci" required value={form.mci_registration} onChange={e => set('mci_registration', e.target.value)} placeholder="As issued by your State Dental Council" style={inputStyle} />
+          </div>
+          <div style={{ gridColumn: '1 / -1' }}>
+            <label style={labelStyle} htmlFor="j-place">City or Town <span style={{ color: '#94A3B8', textTransform: 'none', letterSpacing: 0, fontSize: 11 }}>(where you live)</span></label>
+            <input id="j-place" maxLength={80} value={nc.place} onChange={e => setNc(p => ({ ...p, place: e.target.value }))} placeholder="e.g. Pune" style={inputStyle} />
+          </div>
+          <div style={{ gridColumn: '1 / -1', background: '#F0FDF4', border: '1px solid #BBF7D0', borderRadius: 10, padding: '12px 14px' }}>
+            <label style={{ display: 'flex', gap: 10, alignItems: 'flex-start', fontSize: 14, color: '#0F1923', cursor: 'pointer' }}>
+              <input type="checkbox" checked={nc.open_to_work} onChange={e => setNc(p => ({ ...p, open_to_work: e.target.checked }))} style={{ width: 20, height: 20, marginTop: 1 }} />
+              <span><strong>Open to Work</strong><br /><span style={{ fontSize: 12.5, color: '#475569' }}>Show clinics you&apos;re looking for a job. You can turn it off any time.</span></span>
+            </label>
+            {nc.open_to_work && (
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
+                {OPEN_TO_WORK_ROLES.map(r => {
+                  const on = nc.roles.includes(r)
+                  return (
+                    <button key={r} type="button" aria-pressed={on} onClick={() => setNc(p => ({ ...p, roles: on ? p.roles.filter(x => x !== r) : [...p.roles, r] }))}
+                      style={{ minHeight: 40, padding: '0 14px', borderRadius: 999, cursor: 'pointer', fontFamily: 'var(--font-body)', fontSize: 13, fontWeight: 700, border: on ? '1.5px solid #15803D' : '1px solid #CBD5E1', background: on ? '#DCFCE7' : '#fff', color: on ? '#166534' : '#0F1923' }}>
+                      {r}
+                    </button>
+                  )
+                })}
+              </div>
+            )}
+          </div>
+          <div style={{ gridColumn: '1 / -1', fontSize: 13, color: '#0F766E', background: '#F0FDFA', borderRadius: 8, padding: '10px 12px', lineHeight: 1.5 }}>
+            No clinic needed. Post cases, join discussions and follow colleagues. Your profile is only on DentistIn India, not on patient sites, until you add a clinic.
           </div>
         </>) : (<>
         <div>

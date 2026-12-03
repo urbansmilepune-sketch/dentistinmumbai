@@ -35,8 +35,12 @@ const GRAD_YEARS = Array.from({ length: 7 }, (_, i) => String(THIS_YEAR + i))
 
 export default function Register() {
   const [step, setStep] = useState<'form' | 'code'>('form')
-  const [kind, setKind] = useState<'dentist' | 'student'>('dentist')
+  // Practising dentist, registered dentist with no clinic yet, or student
+  // (3 Dec 2026). The last two are on dentistinindia.in only.
+  const [kind, setKind] = useState<'dentist' | 'no_clinic' | 'student'>('dentist')
   const student = kind === 'student'
+  const noClinic = kind === 'no_clinic'
+  const [openToWork, setOpenToWork] = useState(true)
   const [stu, setStu] = useState({ course: '', branch: '', college: '', year: '', grad: '' })
   const setS = (k: keyof typeof stu) => (v: string) => setStu(p => ({ ...p, [k]: v }))
   const [f, setF] = useState({ name: '', email: '', phone: '', clinic: '', exp: '', council: '', spec: '' })
@@ -74,6 +78,11 @@ export default function Register() {
       if (!stu.grad) return 'Pick the year you expect to graduate.'
       return null
     }
+    if (noClinic) {
+      if (!f.spec) return 'Pick your specialization.'
+      if (!f.council.trim()) return 'Enter your State Dental Council registration number.'
+      return null
+    }
     if (!f.clinic.trim()) return 'Enter your clinic name.'
     if (placeText.length < 2) return 'Enter your city, town or district.'
     if (!f.spec) return 'Pick your specialization.'
@@ -103,7 +112,12 @@ export default function Register() {
     setBusy(true)
     setError(null)
     try {
-      const r = await publicPost<{ session: Session }>('/api/app/register', student ? {
+      const r = await publicPost<{ session: Session }>('/api/app/register', noClinic ? {
+        email: f.email.trim(), otp, account_type: 'no_clinic',
+        name: f.name.trim(), phone: f.phone.trim(),
+        specialization: f.spec, experience_years: f.exp ? Number(f.exp) : 0, mci_registration: f.council.trim(),
+        place: placeText, open_to_work: openToWork,
+      } : student ? {
         email: f.email.trim(), otp, account_type: 'student',
         name: f.name.trim(), phone: f.phone.trim(),
         student_course: stu.course, student_branch: stu.course === 'MDS' ? stu.branch : '',
@@ -133,13 +147,15 @@ export default function Register() {
 
           {step === 'form' ? (
             <>
-              <Text style={st.h}>{student ? 'Create Your Profile' : 'Register Your Clinic'}</Text>
+              <Text style={st.h}>{student || noClinic ? 'Create Your Profile' : 'Register Your Clinic'}</Text>
               <Text style={st.sub}>{student
                 ? 'Free. Learn from real cases, follow dentists and share your own. Not shown on patient sites.'
-                : 'Free. Your clinic profile goes live today, and you get the full app.'}</Text>
+                : noClinic
+                  ? 'Free. Post cases, join discussions and show clinics you are open to work. Not shown on patient sites until you add a clinic.'
+                  : 'Free. Your clinic profile goes live today, and you get the full app.'}</Text>
 
               <View style={st.seg} accessibilityRole="radiogroup">
-                {([['dentist', 'Register My Clinic'], ['student', "I'm a Student"]] as const).map(([v, t]) => (
+                {([['dentist', 'Have a Clinic'], ['no_clinic', 'No Clinic Yet'], ['student', 'Student']] as const).map(([v, t]) => (
                   <Pressable key={v} accessibilityRole="radio" accessibilityState={{ selected: kind === v }}
                     onPress={() => { setKind(v); setError(null) }} style={[st.segBtn, kind === v && st.segOn]}>
                     <Text style={[st.segText, kind === v && { color: C.ink }]}>{t}</Text>
@@ -181,6 +197,22 @@ export default function Register() {
                     {GRAD_YEARS.map(y => <Chip key={y} label={y} on={stu.grad === y} onPress={() => setS('grad')(y)} />)}
                   </View>
                   <Text style={st.hint}>No clinic or registration number needed. When you graduate, switch to practising from Me.</Text>
+                </>
+              ) : noClinic ? (
+                <>
+                  <Text style={st.label}>Specialization</Text>
+                  <View style={st.chips}>
+                    {SPECIALIZATIONS.map(s => <Chip key={s} label={s} on={f.spec === s} onPress={() => set('spec')(s)} />)}
+                  </View>
+                  <Field label="Years of Experience" value={f.exp} onChange={v => set('exp')(v.replace(/\D/g, '').slice(0, 2))} placeholder="0 if just graduated" keyboard="number-pad" />
+                  <Field label="State Dental Council Registration Number" value={f.council} onChange={set('council')} placeholder="As issued by your State Dental Council" max={60} />
+                  <Field label="City or Town (Where You Live)" value={place} onChange={setPlace} placeholder="e.g. Pune" max={80} />
+                  <Text style={st.label}>Open to Work</Text>
+                  <View style={st.chips}>
+                    <Chip label="Yes, Looking for a Job" on={openToWork} onPress={() => setOpenToWork(true)} />
+                    <Chip label="Not Now" on={!openToWork} onPress={() => setOpenToWork(false)} />
+                  </View>
+                  <Text style={st.hint}>No clinic needed. Add your clinic from Me when you start practising, and patients can book you.</Text>
                 </>
               ) : (<>
               <Field label="Clinic Name" value={f.clinic} onChange={set('clinic')} placeholder="The clinic you practise at" />

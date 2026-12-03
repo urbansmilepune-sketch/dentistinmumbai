@@ -12,6 +12,7 @@ import Feed from './Feed'
 import WeekCard from './WeekCard'
 import FirstCaseCard from './FirstCaseCard'
 import AppAlertsCard from '../AppAlertsCard'
+import OpenToWorkCard from '../OpenToWorkCard'
 import { getOrCreateInviteCode, loadInviteStats } from '@/lib/invites'
 import { inviteMessage, loadWeek, weekCardHidden } from '@/lib/weeklyActivity'
 import { NATIONAL_ORIGIN } from '@/config/cities'
@@ -115,7 +116,7 @@ export default async function DentistHome({ data }: { data: DentistHomeData }) {
         ) : (
           <Link href="/claim" style={{ fontSize: 13, fontWeight: 700, color: '#1D4ED8', textDecoration: 'none' }}>Pick Your Top 3 Skills →</Link>
         )}
-        {me.setup < 100 && !me.student && (
+        {me.setup < 100 && !me.student && !me.noClinic && (
           <div style={{ width: '100%', textAlign: 'left', display: 'flex', flexDirection: 'column', gap: 6 }}>
             <div style={{ height: 8, borderRadius: 99, background: '#E2E8F0', overflow: 'hidden' }}>
               <div style={{ width: `${me.setup}%`, height: '100%', background: '#1D4ED8', borderRadius: 99 }} />
@@ -124,7 +125,9 @@ export default async function DentistHome({ data }: { data: DentistHomeData }) {
           </div>
         )}
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, width: '100%' }}>
-          <ClinicLink page="profile" style={{ ...ghost, width: '100%' }}>Edit Profile</ClinicLink>
+          {me.student || me.noClinic
+            ? <Link href="/claim" style={ghost}>Edit Profile</Link>
+            : <ClinicLink page="profile" style={{ ...ghost, width: '100%' }}>Edit Profile</ClinicLink>}
           <Link href={`/professional/${me.slug}`} style={ghost}>Public Page</Link>
         </div>
         <Link href="/account" style={{ fontSize: 13, fontWeight: 600, color: '#64748B', textDecoration: 'none' }}>Account Settings</Link>
@@ -184,7 +187,7 @@ export default async function DentistHome({ data }: { data: DentistHomeData }) {
           <h2 style={{ ...h4, color: '#fff', fontSize: 16 }}>{me.graduated ? 'Graduated? Switch to Practising' : 'Student Profile'}</h2>
           <p style={{ ...sub, color: '#CCFBF1' }}>
             {me.graduated
-              ? 'Add your registration number and clinic. Your followers, cases and comments stay with you.'
+              ? 'Add your registration number, and your clinic if you have one. Your followers, cases and comments stay with you.'
               : 'Your profile is on DentistIn India only, not on patient sites. When you graduate, switch to practising in one step.'}
           </p>
         </div>
@@ -192,6 +195,21 @@ export default async function DentistHome({ data }: { data: DentistHomeData }) {
           Switch to Practising
         </Link>
       </section>
+      ) : me.noClinic ? (
+      <>
+      <section style={{ ...card, background: 'linear-gradient(160deg, #0F766E 0%, #115E59 100%)', border: 'none', color: '#fff' }}>
+        <div>
+          <h2 style={{ ...h4, color: '#fff', fontSize: 16 }}>No Clinic Yet</h2>
+          <p style={{ ...sub, color: '#CCFBF1' }}>
+            Your profile is on DentistIn India only, not on patient sites. When you start practising, add your clinic and patients can book you.
+          </p>
+        </div>
+        <Link href="/professional/me/switch" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 46, borderRadius: 10, background: '#fff', color: '#0F766E', fontWeight: 800, fontSize: 15, textDecoration: 'none' }}>
+          Add Your Clinic
+        </Link>
+      </section>
+      <OpenToWorkCard initialOpen={me.openToWork.open} initialRoles={me.openToWork.roles} initialPlace={me.openToWork.place} />
+      </>
       ) : (
       <section style={{ ...card, background: 'linear-gradient(160deg, #0F766E 0%, #115E59 100%)', border: 'none', color: '#fff' }}>
         <div>
@@ -237,7 +255,7 @@ export default async function DentistHome({ data }: { data: DentistHomeData }) {
         <Link href="/experts" style={{ fontSize: 13.5, fontWeight: 700, color: '#1D4ED8', textDecoration: 'none' }}>Find More Dentists →</Link>
       </section>
 
-      {!me.student && <section style={{ ...card, borderTop: '3px solid #0F766E', gap: 4 }}>
+      {!me.student && !me.noClinic && <section style={{ ...card, borderTop: '3px solid #0F766E', gap: 4 }}>
         <h2 style={h4}>Your Clinic Website</h2>
         <p style={{ ...sub, marginBottom: 6 }}>{clinic.domain ? `Your page on ${clinic.domain}, where patients book` : 'Your Page Where Patients Book'}</p>
         {row('Profile Page', statusPill(clinic.live ? 'Live' : 'Hidden', clinic.live ? 'ok' : 'todo'), true)}

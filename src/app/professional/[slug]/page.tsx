@@ -12,7 +12,9 @@ import { loadExpertProfile, expertHeadline } from '@/lib/expertProfile'
 import ProfileShareButton from '@/components/national/ProfileShareButton'
 import InviteBox from '@/components/national/InviteBox'
 import StudentTag from '@/components/national/StudentTag'
-import { isStudent, personName, studentLine, shouldNudgeSwitch } from '@/lib/student'
+import { isStudent, isNoClinic, personName, studentLine, shouldNudgeSwitch } from '@/lib/student'
+import OpenToWorkTag from '@/components/national/OpenToWorkTag'
+import OpenToWorkCard from '@/components/national/OpenToWorkCard'
 import ProfileRecs from '@/components/national/recommend/ProfileRecs'
 import { getOrCreateInviteCode, loadInviteStats, type InviteStats } from '@/lib/invites'
 import {
@@ -54,7 +56,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     data.followupCount ? `${data.followupCount} checked after treatment` : null,
     d.is_verified ? 'registration verified' : null,
   ].filter(Boolean).join(', ')
-  const description = `${drName(d.name)}${d.clinic_name ? ', ' + d.clinic_name : ''}${city ? ', ' + city : ''}. ${bits ? bits.charAt(0).toUpperCase() + bits.slice(1) + '.' : ''} See their expertise and book at the clinic.`.trim()
+  const description = `${drName(d.name)}${d.clinic_name ? ', ' + d.clinic_name : ''}${city ? ', ' + city : ''}. ${bits ? bits.charAt(0).toUpperCase() + bits.slice(1) + '.' : ''} ${isNoClinic(d) ? 'See their cases and expertise.' : 'See their expertise and book at the clinic.'}`.trim()
   return {
     title: { absolute: title },
     description,
@@ -74,7 +76,10 @@ export default async function ExpertProfilePage({ params }: { params: Promise<{ 
   if (!data) notFound()
   const { dentist: d, caseCount, followupCount, answersCount, helpfulCount, likeCount, followerCount, topSpecialties } = data
   const student = isStudent(d)
+  const noClinic = isNoClinic(d)
   const name = personName(d.name, d)
+  const openToWork = !student && !!d.open_to_work
+  const otwRoles: string[] = Array.isArray(d.open_to_work_roles) ? d.open_to_work_roles : []
 
   const viewer = await getViewerDentist()
   const isOwner = !!viewer && viewer.id === d.id
@@ -124,7 +129,7 @@ export default async function ExpertProfilePage({ params }: { params: Promise<{ 
           <div style={{ width: 96, height: 96, borderRadius: '50%', overflow: 'hidden', background: '#DBEAFE', color: '#1D4ED8', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: 30 }}>
             {d.profile_photo ? <img src={d.profile_photo} alt={name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : initialsOf(d.name)}
           </div>
-          <h1 style={{ ...ui.h1, margin: 0 }}>{name}{student && <> <StudentTag style={{ fontSize: 13, marginLeft: 4 }} /></>}</h1>
+          <h1 style={{ ...ui.h1, margin: 0 }}>{name}{student && <> <StudentTag style={{ fontSize: 13, marginLeft: 4 }} /></>}{openToWork && <> <OpenToWorkTag style={{ fontSize: 13, marginLeft: 4 }} /></>}</h1>
           {student ? (
             <div style={{ fontSize: 15, color: '#475569' }}>
               {studentLine(d)}{d.graduation_year ? <><br /><span style={{ fontSize: 13 }}>Graduating {d.graduation_year}</span></> : null}
@@ -133,6 +138,11 @@ export default async function ExpertProfilePage({ params }: { params: Promise<{ 
           <div style={{ fontSize: 15, color: '#475569' }}>
             {expertHeadline(d, topSpecialties)}{cityName ? ` · ${cityName}` : ''}
           </div>
+          )}
+          {openToWork && (otwRoles.length > 0 || d.open_to_work_place) && (
+            <div style={{ fontSize: 14, color: '#166534', fontWeight: 600 }}>
+              Looking for {otwRoles.length ? otwRoles.join(', ') : 'work'}{d.open_to_work_place ? ` · ${d.open_to_work_place}` : ''}
+            </div>
           )}
           {!student && <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', justifyContent: 'center' }}>
             {d.qualifications && <span style={ui.pill('#EFF6FF', '#1D4ED8')}>{d.qualifications}</span>}
@@ -148,6 +158,7 @@ export default async function ExpertProfilePage({ params }: { params: Promise<{ 
             )}
             {isOwner && <Link href="/claim" style={ui.btnGhost}>Edit My Profile</Link>}
             {isOwner && student && <Link href="/professional/me/switch" style={ui.btn}>Switch to Practising</Link>}
+            {isOwner && noClinic && <Link href="/professional/me/switch" style={ui.btn}>Add Your Clinic</Link>}
             <ProfileShareButton slug={d.slug} name={d.name} dentistId={d.id} isOwner={isOwner} />
             {viewer && !isOwner && <FollowButton slug={d.slug} initialFollowing={isFollowing} />}
             {viewer && !isOwner && messagesEnabled() && <Link href={`/messages/to/${d.slug}`} style={ui.btnGhost}>Message</Link>}
@@ -158,9 +169,13 @@ export default async function ExpertProfilePage({ params }: { params: Promise<{ 
         {isOwner && student && shouldNudgeSwitch(d) && (
           <section style={{ ...ui.card, background: '#ECFDF5', borderColor: '#A7F3D0', display: 'flex', flexDirection: 'column', gap: 8 }}>
             <div style={{ fontWeight: 800, fontSize: 16, color: '#065F46' }}>Graduated? Switch to Practising</div>
-            <div style={{ fontSize: 14, color: '#065F46', lineHeight: 1.5 }}>Add your registration number and clinic. Your followers, cases and comments stay with you, and patients can find your clinic.</div>
+            <div style={{ fontSize: 14, color: '#065F46', lineHeight: 1.5 }}>Add your registration number, and your clinic if you have one. Your followers, cases and comments stay with you, and patients can find your clinic.</div>
             <div><Link href="/professional/me/switch" style={{ ...ui.btn, background: '#047857' }}>Switch to Practising</Link></div>
           </section>
+        )}
+
+        {isOwner && !student && (
+          <OpenToWorkCard initialOpen={!!d.open_to_work} initialRoles={otwRoles} initialPlace={d.open_to_work_place || ''} />
         )}
 
         <section>

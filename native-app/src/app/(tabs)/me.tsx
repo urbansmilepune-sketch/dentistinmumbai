@@ -1,4 +1,5 @@
 // Me: profile, links and account. Delete account stays one tap away (store rule).
+import { useState } from 'react'
 import { Alert, Linking, ScrollView, Share, StyleSheet, Text, View } from 'react-native'
 import { router } from 'expo-router'
 import { SafeAreaView } from 'react-native-safe-area-context'
@@ -12,6 +13,7 @@ import { ROLE_LABEL } from '../../lib/role'
 import { GoogleSignin } from '@react-native-google-signin/google-signin'
 import { pushReady, registerPush, unregisterPush } from '../../lib/push'
 import { ClinicTools } from '../../components/ClinicTools'
+import { api } from '../../lib/api'
 
 export default function Me() {
   const { data } = useHome()
@@ -38,6 +40,7 @@ export default function Me() {
               <Text style={st.name}>{me.name}</Text>
               <Text style={st.line}>{[me.headline, me.cityName].filter(Boolean).join(' · ')}</Text>
               {me.student ? <Text style={st.student}>Student</Text> : me.verified ? <Text style={st.verified}>Registration Checked ✓</Text> : null}
+              {!me.student && me.openToWork?.open ? <Text style={st.verified}>Open to Work</Text> : null}
               <View style={st.stats}>
                 <Stat n={me.followers} l="Followers" />
                 <Stat n={me.cases} l="Cases" />
@@ -57,8 +60,16 @@ export default function Me() {
               <Button label="Switch to Practising" onPress={() => router.push('/switch-practising')} />
             </Card>
           ) : null}
-          {me && !me.student ? <Text style={st.section}>Clinic Tools</Text> : null}
-          {me && !me.student ? <ClinicTools staff={staff} /> : null}
+          {me?.noClinic && !staff ? (
+            <Card style={{ gap: 10 }}>
+              <Text style={{ fontSize: 16, fontWeight: '800', color: C.ink }}>No Clinic Yet</Text>
+              <Text style={{ fontSize: 14, color: C.body, lineHeight: 20 }}>Your profile is on DentistIn India only, not on patient sites. When you start practising, add your clinic and patients can book you.</Text>
+              <Button label="Add Your Clinic" onPress={() => router.push('/switch-practising')} />
+            </Card>
+          ) : null}
+          {me && !me.student && !staff ? <OpenToWork initial={me.openToWork} /> : null}
+          {me && !me.student && !me.noClinic ? <Text style={st.section}>Clinic Tools</Text> : null}
+          {me && !me.student && !me.noClinic ? <ClinicTools staff={staff} /> : null}
           {staff ? (
             <Card style={{ paddingVertical: 2 }}>
               {data?.clinic.domain ? <Row label="Clinic Website" value={data.clinic.domain} onPress={() => Linking.openURL(`https://${data.clinic.domain}`)} /> : null}
@@ -68,7 +79,7 @@ export default function Me() {
           ) : (<>
           <Card style={{ paddingVertical: 2 }}>
             <Row label="My Public Profile" onPress={() => me && open(`/professional/${me.slug}`)} />
-            {me?.student ? null : <Row label="Edit Clinic Profile" onPress={() => router.push('/profile')} />}
+            {me?.student || me?.noClinic ? null : <Row label="Edit Clinic Profile" onPress={() => router.push('/profile')} />}
             {me?.student ? null : <Row label="Consultant Profile" value="Fees, areas" onPress={() => router.push('/consultant-profile')} />}
             <Row label="Find a Consultant" onPress={() => router.push('/consultants')} />
             <Row label="Consultant Requests" onPress={() => router.push('/consultant-requests')} />
@@ -110,6 +121,34 @@ function Stat({ n, l }: { n: number; l: string }) {
       <Text style={{ fontSize: 18, fontWeight: '800', color: C.ink }}>{n}</Text>
       <Text style={{ fontSize: 12.5, color: C.mute }}>{l}</Text>
     </View>
+  )
+}
+
+// Open to Work (3 Dec 2026): one tap on or off. Roles and place are edited
+// on the website profile; the app keeps whatever is saved there.
+function OpenToWork({ initial }: { initial?: { open: boolean; roles: string[]; place: string } }) {
+  const [open, setOpen] = useState(!!initial?.open)
+  const [busy, setBusy] = useState(false)
+  async function toggle() {
+    setBusy(true)
+    try {
+      await api('/api/me/open-to-work', { method: 'POST', body: JSON.stringify({ open: !open, roles: initial?.roles || [], place: initial?.place || '' }) })
+      setOpen(!open)
+    } catch (e) {
+      Alert.alert('Could not save', (e as Error).message)
+    } finally {
+      setBusy(false)
+    }
+  }
+  const what = [initial?.roles?.join(', '), initial?.place].filter(Boolean).join(' · ')
+  return (
+    <Card style={{ gap: 10 }}>
+      <Text style={{ fontSize: 16, fontWeight: '800', color: C.ink }}>Open to Work{open ? ' ✓' : ''}</Text>
+      <Text style={{ fontSize: 14, color: C.body, lineHeight: 20 }}>{open
+        ? `Clinics can see you're looking for a job${what ? `: ${what}` : ''}.`
+        : 'Show clinics you\'re looking for an associate, consultant or locum job.'}</Text>
+      <Button label={open ? 'Turn Off' : 'Turn On'} onPress={toggle} busy={busy} />
+    </Card>
   )
 }
 

@@ -13,7 +13,12 @@ import { NATIONAL_HOST } from '@/config/cities'
 import { NATIONAL_FROM_EMAIL, sendAdminNewRegistrationAlert } from '@/lib/email'
 import { validateHumanName, normalizeIndianMobile } from '@/lib/registrationGuards'
 import { normalizeRefCode } from '@/lib/invites'
-import { MDS_BRANCHES, STUDENT_CITY, STUDENT_COURSES, studentLine } from '@/lib/student'
+import { MDS_BRANCHES, NO_CLINIC_CITY, OPEN_TO_WORK_ROLES, STUDENT_CITY, STUDENT_COURSES, studentLine } from '@/lib/student'
+
+const SPECIALIZATIONS = new Set([
+  'General Dentist', 'Orthodontist', 'Implantologist', 'Endodontist', 'Periodontist',
+  'Oral Surgeon', 'Pedodontist', 'Prosthodontist', 'Cosmetic Dentist',
+])
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -161,5 +166,106 @@ export async function registerStudent(payload: Record<string, unknown>, admin: S
     city: STUDENT_CITY,
     student: true,
     message: `Profile created! Your student profile on ${NATIONAL_HOST} is live. It isn't shown on patient sites.`,
+  })
+}
+
+// Registered dentist with no clinic yet (3 Dec 2026, Ashish): graduated,
+// has a council registration number, but no clinic to list. A dentists row
+// with account_type 'no_clinic' (the database pins city to 'no-clinic', so
+// no city site or dentistin.in lists them and nobody can book them). They
+// are a registered dentist everywhere on dentistinindia.in, can switch on
+// Open to Work, and add a clinic later from /professional/me/switch.
+export async function registerNoClinic(payload: Record<string, unknown>, admin: SupabaseClient): Promise<NextResponse> {
+  const bad = (error: string, status = 400) => NextResponse.json({ error }, { status })
+  const name = cap(payload.name, 120)
+  const email = cap(payload.email, 200)?.toLowerCase()
+  const phone = normalizeIndianMobile(payload.phone)
+  const password = typeof payload.password === 'string' ? payload.password : ''
+  const specialization = cap(payload.specialization, 60)
+  const mci = cap(payload.mci_registration, 60)
+  const experience = intInRange(payload.experience_years, 0, 80) ?? 0
+  const place = cap(payload.place, 80)
+  const openToWork = payload.open_to_work === true
+  const roles = Array.isArray(payload.open_to_work_roles)
+    ? payload.open_to_work_roles.filter((r): r is string => typeof r === 'string' && (OPEN_TO_WORK_ROLES as readonly string[]).includes(r))
+    : []
+
+  if (!name) return bad('Full name required')
+  const nameErr = validateHumanName(name)
+  if (nameErr) return bad(nameErr)
+  if (!email || !EMAIL_RE.test(email)) return bad('Valid email required')
+  if (!phone) return bad('Enter a valid 10-digit Indian mobile number.')
+  if (password.length < 8) return bad('Password must be at least 8 characters')
+  if (!specialization || !SPECIALIZATIONS.has(specialization)) return bad('Pick a specialization')
+  if (!mci) return bad('State Dental Council registration number required')
+
+  const [{ data: dupDentist }, { data: dupReg }] = await Promise.all([
+    admin.from('dentists').select('id').eq('email', email).maybeSingle(),
+    admin.from('dentist_registrations').select('id').eq('email', email).maybeSingle(),
+  ])
+  if (dupDentist || dupReg) return bad('An account with this email already exists. Try signing in instead.', 409)
+
+  const { data: created, error: signupErr } = await admin.auth.admin.createUser({
+    email, password, email_confirm: true, user_metadata: { full_name: name, account_type: 'no_clinic' },
+  })
+  if (signupErr || !created?.user) {
+    const msg = signupErr?.message || ''
+    const exists = (signupErr as { code?: string })?.code === 'email_exists' || signupErr?.status === 422 || /already.*(registered|exists)/i.test(msg)
+    if (exists) {
+      return NextResponse.json({ error: 'This email is already registered. Please sign in instead — or use "Forgot password" to reset it.', code: 'email_exists' }, { status: 409 })
+    }
+    return bad(msg ? `Could not create account: ${msg}` : 'Could not create account. Please try again in a moment.', 500)
+  }
+
+  const slug = await uniqueSlug(admin, slugify(name) || 'dentist')
+  const now = new Date().toISOString()
+  const row = {
+    email, name, phone, whatsapp: phone, slug,
+    clinic_name: null, address: '', sub_area: null, bio: '', website: '',
+    qualifications: specialization,
+    specialties: [specialization],
+    experience_years: experience,
+    mci_number: mci,
+    verify_requested_at: now,
+    is_active: true, is_verified: false, tier: 'free',
+    city: NO_CLINIC_CITY,
+    account_type: 'no_clinic',
+    student_place: place,
+    open_to_work: openToWork,
+    open_to_work_roles: openToWork && roles.length ? roles : null,
+    open_to_work_place: openToWork ? place : null,
+    open_to_work_since: openToWork ? now : null,
+    // The clinic setup wizard runs when they add a clinic.
+    onboarding_completed: true,
+  }
+  const { error: dentErr } = await admin.from('dentists').insert(row)
+  if (dentErr) {
+    console.error('[no-clinic/register] dentists insert failed', { email, detail: dentErr.message })
+    await admin.auth.admin.deleteUser(created.user.id).catch(err =>
+      console.error('[no-clinic/register] auth rollback failed — orphaned auth user', created.user.id, err))
+    return bad('Could not create your profile. Please try again in a moment.', 500)
+  }
+
+  const refCode = normalizeRefCode(payload?.ref)
+  if (refCode) {
+    const { error: refErr } = await admin.from('dentists').update({ ref: refCode }).eq('email', email)
+    if (refErr) console.warn('[no-clinic/register] could not save invite ref', refCode, refErr.message)
+  }
+
+  await sendAdminNewRegistrationAlert({
+    dentistName: name,
+    clinicName: `No clinic yet${openToWork ? ' (Open to Work)' : ''} · Reg ${mci}`,
+    city: place || 'No clinic (dentistinindia.in only)',
+    area: '',
+    phone, email,
+    refNo: `NC-${Date.now().toString(36).toUpperCase()}`,
+  }).catch(console.error)
+
+  return NextResponse.json({
+    success: true,
+    slug,
+    city: NO_CLINIC_CITY,
+    noClinic: true,
+    message: `Profile created! Your dentist profile on ${NATIONAL_HOST} is live. It isn't on patient sites until you add a clinic. We'll check your registration number within a day.`,
   })
 }

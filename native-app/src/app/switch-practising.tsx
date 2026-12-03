@@ -1,5 +1,7 @@
 // Switch to Practising (3 Dec 2026): a dental student who has graduated adds
-// their council registration and clinic. Same as the website's
+// their council registration and, if they have one, their clinic. Without a
+// clinic they become a registered dentist with no clinic (dentistinindia.in
+// only). A no-clinic dentist uses this screen to add their clinic. Same as the website's
 // /professional/me/switch (POST /api/student/switch). Followers, cases and
 // comments stay; the clinic goes live on the city site, or on dentistin.in
 // for a town with no city site.
@@ -28,7 +30,12 @@ const SPECIALIZATIONS = [
 type City = { slug: string; name: string }
 
 export default function SwitchPractising() {
-  const { reload } = useHome()
+  const { data: home, reload } = useHome()
+  // A no-clinic dentist only adds the clinic (registration already given).
+  const addClinicOnly = !!home?.me?.noClinic
+  const [hasClinic, setHasClinic] = useState(true)
+  const [openToWork, setOpenToWork] = useState(true)
+  const withClinic = addClinicOnly || hasClinic
   const [cities, setCities] = useState<City[]>([])
   const [council, setCouncil] = useState('')
   const [councilQ, setCouncilQ] = useState('')
@@ -38,7 +45,7 @@ export default function SwitchPractising() {
   const [spec, setSpec] = useState('General Dentist')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [done, setDone] = useState<string | null>(null)
+  const [done, setDone] = useState<{ message: string; noClinic: boolean } | null>(null)
 
   useEffect(() => {
     publicGet<{ cities?: City[] }>('/api/app/auth/options').then(r => setCities(r.cities || [])).catch(() => {})
@@ -57,21 +64,24 @@ export default function SwitchPractising() {
   }, [councilQ])
 
   async function submit() {
-    if (!council) return setError('Pick your State Dental Council.')
-    if (reg.trim().length < 2) return setError('Enter your registration number.')
-    if (!clinic.trim()) return setError('Enter the clinic you practise at.')
-    if (placeText.length < 2) return setError('Enter your city, town or district.')
+    if (!addClinicOnly && !council) return setError('Pick your State Dental Council.')
+    if (!addClinicOnly && reg.trim().length < 2) return setError('Enter your registration number.')
+    if (withClinic && !clinic.trim()) return setError('Enter the clinic you practise at.')
+    if (withClinic && placeText.length < 2) return setError('Enter your city, town or district.')
     setError(null)
     setBusy(true)
     try {
-      const r = await api<{ message: string }>('/api/student/switch', {
+      const r = await api<{ message: string; noClinic?: boolean }>('/api/student/switch', {
         method: 'POST',
-        body: JSON.stringify({
-          council_state: council, mci_number: reg.trim(), clinic_name: clinic.trim(), specialization: spec,
+        body: JSON.stringify(withClinic ? {
+          ...(addClinicOnly ? {} : { council_state: council, mci_number: reg.trim() }),
+          clinic_name: clinic.trim(), specialization: spec,
           city: city ? city.slug : 'other', town: city ? '' : placeText,
+        } : {
+          council_state: council, mci_number: reg.trim(), specialization: spec, open_to_work: openToWork,
         }),
       })
-      setDone(r.message)
+      setDone({ message: r.message, noClinic: !!r.noClinic })
       reload()
     } catch (e) {
       setError((e as Error).message)
@@ -82,20 +92,20 @@ export default function SwitchPractising() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }} edges={['top', 'bottom']}>
-      <TopBar title="Switch to Practising" />
+      <TopBar title={addClinicOnly ? 'Add Your Clinic' : 'Switch to Practising'} />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 40, gap: 12 }} keyboardShouldPersistTaps="handled">
           {done ? (
             <Card style={{ gap: 12 }}>
-              <Text style={st.h}>You&apos;re Practising Now</Text>
-              <Text style={st.body}>{done}</Text>
-              <Text style={st.body}>Finish your clinic setup (photo, fees, hours, map) from the Clinic tab.</Text>
+              <Text style={st.h}>{done.noClinic ? 'You\'re a Registered Dentist Now' : addClinicOnly ? 'Your Clinic Is Added' : 'You\'re Practising Now'}</Text>
+              <Text style={st.body}>{done.message}</Text>
+              {done.noClinic ? null : <Text style={st.body}>Finish your clinic setup (photo, fees, hours, map) from the Clinic tab.</Text>}
               <Button label="Done" onPress={() => router.back()} />
             </Card>
           ) : (
             <>
-              <Text style={st.body}>Congratulations! Your followers, cases and comments stay with you.</Text>
-              <Card style={{ gap: 2 }}>
+              <Text style={st.body}>{addClinicOnly ? 'Add your clinic and patients can find and book you. Your followers, cases and comments stay with you.' : 'Congratulations! Your followers, cases and comments stay with you.'}</Text>
+              {addClinicOnly ? null : <Card style={{ gap: 2 }}>
                 <Text style={st.step}>1. Registration</Text>
                 <Text style={st.label}>State Dental Council</Text>
                 {council ? (
@@ -108,9 +118,27 @@ export default function SwitchPractising() {
                 )}
                 <Text style={st.label}>Registration Number</Text>
                 <TextInput value={reg} onChangeText={setReg} style={st.input} placeholder="As issued by your State Dental Council" placeholderTextColor={C.faint} autoCapitalize="characters" autoCorrect={false} maxLength={40} />
-              </Card>
-              <Card style={{ gap: 2 }}>
-                <Text style={st.step}>2. Your Clinic</Text>
+                <Text style={st.label}>Do You Have a Clinic?</Text>
+                <View style={st.chips}>
+                  <Chip label="I Have a Clinic" on={hasClinic} onPress={() => setHasClinic(true)} />
+                  <Chip label="No Clinic Yet" on={!hasClinic} onPress={() => setHasClinic(false)} />
+                </View>
+              </Card>}
+              {withClinic ? null : (
+                <Card style={{ gap: 8 }}>
+                  <Text style={st.step}>2. No Clinic Yet</Text>
+                  <Text style={st.body}>Your profile stays on DentistIn India as a registered dentist. Patients can&apos;t book you until you add a clinic, which you can do any time from Me.</Text>
+                  <Text style={st.label}>Specialization</Text>
+                  <View style={st.chips}>{SPECIALIZATIONS.map(s => <Chip key={s} label={s} on={spec === s} onPress={() => setSpec(s)} />)}</View>
+                  <Text style={st.label}>Open to Work</Text>
+                  <View style={st.chips}>
+                    <Chip label="Yes, Looking for a Job" on={openToWork} onPress={() => setOpenToWork(true)} />
+                    <Chip label="Not Now" on={!openToWork} onPress={() => setOpenToWork(false)} />
+                  </View>
+                </Card>
+              )}
+              {withClinic ? <Card style={{ gap: 2 }}>
+                <Text style={st.step}>{addClinicOnly ? '1' : '2'}. Your Clinic</Text>
                 <Text style={st.label}>Clinic Name</Text>
                 <TextInput value={clinic} onChangeText={setClinic} style={st.input} placeholder="The clinic you own or work at" placeholderTextColor={C.faint} maxLength={200} />
                 <Text style={st.label}>City, Town or District</Text>
@@ -120,14 +148,14 @@ export default function SwitchPractising() {
                   : placeText.length >= 2 ? <Text style={st.hint}>No city site for {placeText} yet. Your clinic will be listed on dentistin.in under {placeText}, and moves to a city site if one opens.</Text> : null}
                 <Text style={st.label}>Specialization</Text>
                 <View style={st.chips}>{SPECIALIZATIONS.map(s => <Chip key={s} label={s} on={spec === s} onPress={() => setSpec(s)} />)}</View>
-              </Card>
-              <Card>
-                <Text style={st.step}>3. Finish Setup</Text>
+              </Card> : null}
+              {withClinic ? <Card>
+                <Text style={st.step}>{addClinicOnly ? '2' : '3'}. Finish Setup</Text>
                 <Text style={st.body}>Photo, fees, hours and map: the same 5 steps every dentist does.</Text>
-              </Card>
+              </Card> : null}
               {error && <Text style={st.err}>{error}</Text>}
-              <Button label="Switch to Practising" onPress={submit} busy={busy} />
-              <Text style={st.small}>Our team checks your number on the council register, usually within a day.</Text>
+              <Button label={addClinicOnly ? 'Add My Clinic' : withClinic ? 'Switch to Practising' : 'Switch to Registered Dentist'} onPress={submit} busy={busy} />
+              {addClinicOnly ? null : <Text style={st.small}>Our team checks your number on the council register, usually within a day.</Text>}
             </>
           )}
         </ScrollView>

@@ -1,13 +1,13 @@
--- Student profiles (3 Dec 2026). Safe to run more than once.
+-- Student and no-clinic profiles + Open to Work (3 Dec 2026). Safe to run
+-- more than once.
 -- Students are rows in dentists with account_type = 'student' and
--- city = 'student' (a value no city site uses), so every city site and
--- dentistin.in listing leaves them out without any change.
+-- city = 'student'; registered dentists with no clinic yet have
+-- account_type = 'no_clinic' and city = 'no-clinic'. No city site uses
+-- either value, so every city site and dentistin.in listing leaves them out
+-- without any change.
 alter table public.dentists add column if not exists account_type text not null default 'dentist';
-do $$ begin
-  if not exists (select 1 from pg_constraint where conname = 'dentists_account_type_check') then
-    alter table public.dentists add constraint dentists_account_type_check check (account_type in ('dentist','student'));
-  end if;
-end $$;
+alter table public.dentists drop constraint if exists dentists_account_type_check;
+alter table public.dentists add constraint dentists_account_type_check check (account_type in ('dentist','student','no_clinic'));
 alter table public.dentists add column if not exists student_course text;      -- 'BDS' | 'BDS Intern' | 'MDS'
 alter table public.dentists add column if not exists student_branch text;      -- MDS branch
 alter table public.dentists add column if not exists college text;
@@ -15,21 +15,34 @@ alter table public.dentists add column if not exists study_year smallint;      -
 alter table public.dentists add column if not exists graduation_year smallint;
 alter table public.dentists add column if not exists student_place text;       -- college city/town, for display only
 alter table public.dentists add column if not exists became_practising_at timestamptz;
+-- Open to Work (any registered dentist, LinkedIn-style).
+alter table public.dentists add column if not exists open_to_work boolean not null default false;
+alter table public.dentists add column if not exists open_to_work_roles text[];   -- 'Associate Dentist', 'Visiting Consultant', 'Locum', 'Teaching'
+alter table public.dentists add column if not exists open_to_work_place text;     -- where they'd like to work
+alter table public.dentists add column if not exists open_to_work_since timestamptz;
+create index if not exists dentists_open_to_work_idx on public.dentists (open_to_work) where open_to_work;
 create index if not exists dentists_account_type_idx on public.dentists (account_type) where account_type <> 'dentist';
 
 -- "Guided by" on cases posted by students.
 alter table public.cases add column if not exists guided_by text;
 alter table public.cases add column if not exists guide_department text;
 
--- Guard: a student row always stays off the patient sites (city 'student'),
--- whatever the profile editor sends, and can only become a practising
--- dentist with a council registration number.
+-- Guard: student and no-clinic rows always stay off the patient sites
+-- (city 'student' / 'no-clinic'), whatever the profile editor sends. A
+-- no-clinic dentist always has a council registration number, and a
+-- student needs one to leave student status.
 create or replace function public.dentists_student_guard() returns trigger
 language plpgsql as $$
 begin
   if new.account_type = 'student' then
     new.city := 'student';
-  elsif tg_op = 'UPDATE' and old.account_type = 'student' and new.account_type = 'dentist'
+    new.open_to_work := false;
+  elsif new.account_type = 'no_clinic' then
+    new.city := 'no-clinic';
+    if coalesce(btrim(new.mci_number), '') = '' then
+      raise exception 'A council registration number is needed for a dentist profile';
+    end if;
+  elsif tg_op = 'UPDATE' and old.account_type in ('student','no_clinic') and new.account_type = 'dentist'
         and coalesce(btrim(new.mci_number), '') = '' then
     raise exception 'A council registration number is needed to switch to practising';
   end if;

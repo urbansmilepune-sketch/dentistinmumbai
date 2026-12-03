@@ -27,9 +27,10 @@ export const metadata: Metadata = {
 // footer-level utility. The form itself is unchanged.
 
 export default async function JoinPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  // /join?as=student opens the form on Student (links from the app and invites).
+  // /join?as=student or ?as=no-clinic opens the form on that option (links
+  // from the app and invites).
   const as = (await searchParams).as
-  const initialType = as === 'student' ? 'student' : 'dentist'
+  const initialType = as === 'student' ? 'student' : as === 'no-clinic' ? 'no_clinic' : 'dentist'
   return (
     <NationalShell badge="Claim profile">
       <MetaPixel />
@@ -43,7 +44,7 @@ export default async function JoinPage({ searchParams }: { searchParams: Promise
             and review your colleagues&apos; work — and it lists you on your city directory automatically.
           </p>
           <p style={{ fontSize: 14, color: '#475569', lineHeight: 1.55, marginTop: 10 }}>
-            Dental student? Pick <strong>Student</strong> below. No clinic or registration number needed.
+            No clinic yet? Pick <strong>No Clinic Yet</strong>. Dental student? Pick <strong>Student</strong>.
           </p>
         </div>
       </section>

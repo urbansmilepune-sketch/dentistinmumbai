@@ -19,6 +19,18 @@ import { cleanName, drName } from '@/lib/dentistName'
 
 export const STUDENT_CITY = 'student'
 
+// Registered dentists who have graduated but have no clinic yet (3 Dec 2026,
+// Ashish). account_type = 'no_clinic'; the trigger pins city = 'no-clinic',
+// another value no city site uses. They are registered dentists everywhere on
+// dentistinindia.in (Dr., can recommend once council-checked) but, like
+// students, never on a patient site or bookable until they add a clinic.
+export const NO_CLINIC_CITY = 'no-clinic'
+/** City values that never show on a patient site. */
+export const OFF_SITE_CITIES = [STUDENT_CITY, NO_CLINIC_CITY] as const
+
+/** "Open to Work" roles a dentist can say they're looking for. */
+export const OPEN_TO_WORK_ROLES = ['Associate Dentist', 'Visiting Consultant', 'Locum', 'Teaching'] as const
+
 export const STUDENT_COURSES = ['BDS', 'BDS Intern', 'MDS'] as const
 export type StudentCourse = (typeof STUDENT_COURSES)[number]
 
@@ -49,6 +61,7 @@ export const MDS_BRANCH_SHORT: Record<string, string> = {
 
 export interface StudentFields {
   account_type?: string | null
+  city?: string | null
   student_course?: string | null
   student_branch?: string | null
   college?: string | null
@@ -61,6 +74,30 @@ export function isStudent(d: { account_type?: string | null; city?: string | nul
   // its city (feeds, case cards) is recognised too.
   return d?.account_type === 'student' || d?.city === STUDENT_CITY
 }
+
+/** A registered dentist with no clinic yet. */
+export function isNoClinic(d: { account_type?: string | null; city?: string | null } | null | undefined): boolean {
+  return d?.account_type === 'no_clinic' || d?.city === NO_CLINIC_CITY
+}
+
+/** Students and no-clinic dentists: dentistinindia.in only, never a patient site or booking. */
+export function isOffPatientSites(d: { account_type?: string | null; city?: string | null } | null | undefined): boolean {
+  return isStudent(d) || isNoClinic(d)
+}
+
+/** "Open to Work · Associate Dentist, Locum · Pune" */
+export function openToWorkLine(d: { open_to_work?: boolean | null; open_to_work_roles?: string[] | null; open_to_work_place?: string | null } | null | undefined): string {
+  if (!d?.open_to_work) return ''
+  const roles = (d.open_to_work_roles || []).filter(Boolean).join(', ')
+  return ['Open to Work', roles, d.open_to_work_place].filter(Boolean).join(' · ')
+}
+
+/** Inline style for the green "Open to Work" tag. */
+export const OPEN_TO_WORK_TAG_STYLE = {
+  display: 'inline-flex', alignItems: 'center', padding: '2px 8px', borderRadius: 6,
+  background: '#DCFCE7', color: '#166534', fontSize: 11, fontWeight: 700,
+  lineHeight: 1.5, verticalAlign: 'middle', whiteSpace: 'nowrap',
+} as const
 
 /** "Dr. Name" for dentists, plain "Name" for students (they aren't doctors yet). */
 export function personName(raw: string | null | undefined, d?: { account_type?: string | null; city?: string | null } | null, fallback = 'Unknown'): string {

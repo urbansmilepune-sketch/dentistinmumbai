@@ -58,7 +58,11 @@ export async function POST(request: NextRequest) {
       ref: body.ref,
       // Dental students (3 Dec 2026): course, college and graduation year
       // instead of a clinic and council number.
-      account_type: body.account_type === 'student' ? 'student' : undefined,
+      account_type: body.account_type === 'student' || body.account_type === 'no_clinic' ? body.account_type : undefined,
+      // Registered dentists with no clinic yet.
+      place: body.place,
+      open_to_work: body.open_to_work === true,
+      open_to_work_roles: Array.isArray(body.open_to_work_roles) ? body.open_to_work_roles : undefined,
       student_course: body.student_course,
       student_branch: body.student_branch,
       college: body.college,

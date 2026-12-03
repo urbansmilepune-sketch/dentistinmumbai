@@ -14,13 +14,14 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 }
 
-// /professional/me/switch — a dental student becomes a practising dentist
-// (3 Dec 2026). Their followers, cases and comments stay; the clinic goes
-// live on their city site or dentistin.in.
+// /professional/me/switch — a dental student becomes a registered dentist,
+// with or without a clinic, or a no-clinic dentist adds their clinic
+// (3 Dec 2026). Followers, cases and comments stay; a clinic goes live on
+// its city site or dentistin.in.
 export default async function SwitchPage() {
   const viewer = await getViewerDentist()
   if (!viewer) redirect('/for-dentists/login?next=/professional/me/switch')
-  if (!viewer.student) {
+  if (!viewer.student && !viewer.noClinic) {
     return (
       <NationalShell>
         <main style={{ ...ui.page, maxWidth: 560 }}>
@@ -40,11 +41,13 @@ export default async function SwitchPage() {
   return (
     <NationalShell>
       <main style={{ ...ui.page, maxWidth: 600 }}>
-        <h1 style={ui.h1}>Switch to Practising</h1>
+        <h1 style={ui.h1}>{viewer.noClinic ? 'Add Your Clinic' : 'Switch to Practising'}</h1>
         <p style={{ ...ui.sub, marginBottom: 20 }}>
-          Congratulations! Add your registration and the clinic you practise at. Your followers, cases and comments stay with you.
+          {viewer.noClinic
+            ? 'Add the clinic you practise at and patients can find and book you on your city site. Your followers, cases and comments stay with you.'
+            : 'Congratulations! Add your registration, and your clinic if you have one. Your followers, cases and comments stay with you.'}
         </p>
-        <SwitchForm councils={[...STATE_COUNCILS]} cities={cities} slug={viewer.slug}
+        <SwitchForm councils={[...STATE_COUNCILS]} cities={cities} slug={viewer.slug} addClinicOnly={viewer.noClinic}
           mds={(me as { student_course?: string } | null)?.student_course === 'MDS'}
           placeHint={(me as { student_place?: string } | null)?.student_place || ''} />
       </main>

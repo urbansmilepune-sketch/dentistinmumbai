@@ -33,7 +33,7 @@ import {
   clientIp,
 } from '@/lib/registrationGuards'
 import { normalizeRefCode } from '@/lib/invites'
-import { registerStudent } from '@/lib/studentRegister'
+import { registerNoClinic, registerStudent } from '@/lib/studentRegister'
 
 const admin = createServiceClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -110,6 +110,9 @@ export async function POST(request: NextRequest) {
   // Dental students (3 Dec 2026): no clinic or council number; profile on
   // dentistinindia.in only. See src/lib/student.ts.
   if (payload?.account_type === 'student') return registerStudent(payload, admin)
+  // Registered dentists with no clinic yet (3 Dec 2026): same, but with a
+  // council number, "Dr." and Open to Work.
+  if (payload?.account_type === 'no_clinic') return registerNoClinic(payload, admin)
 
   // ── Validation ────────────────────────────────────────────────────────
   const name        = cap(payload.name, 120)

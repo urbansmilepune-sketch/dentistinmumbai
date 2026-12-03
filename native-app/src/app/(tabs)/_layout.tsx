@@ -60,7 +60,8 @@ function TabBar({ state, navigation, staff, student }: BottomTabBarProps & { sta
 export default function TabsLayout() {
   const home = useHome().data
   const staff = !!home?.staff
-  const student = !staff && !!home?.me?.student
+  // Students and no-clinic dentists have no clinic: no Clinic tab.
+  const student = !staff && !!(home?.me?.student || home?.me?.noClinic)
   return (
     <Tabs tabBar={props => <TabBar {...props} staff={staff} student={student} />} screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: C.bg } }}>
       <Tabs.Screen name="index" />

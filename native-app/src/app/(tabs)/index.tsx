@@ -297,7 +297,7 @@ export default function Home() {
       {data ? (
         <>
           {/* Dental students have no clinic: no Today card or clinic tiles. */}
-          {data.me.student ? null : (
+          {data.me.student || data.me.noClinic ? null : (
           <View style={{ padding: 12, gap: 12 }}>
             <TodayCard data={data} />
             <Tiles data={data} />
