@@ -7,7 +7,7 @@
 // messages fire exactly as on the website.
 
 import { NextRequest, NextResponse } from 'next/server'
-import { appDentist, fail, serviceDb } from '@/lib/appApi'
+import { appMember, fail, serviceDb } from '@/lib/appApi'
 import { normaliseSlot, slotsForDate, type WorkingHours } from '@/lib/clinicSlots'
 
 export const dynamic = 'force-dynamic'
@@ -38,7 +38,7 @@ function shape(a: Row) {
 
 export async function GET(request: NextRequest) {
   const db = serviceDb()
-  const me = await appDentist(request, db)
+  const me = await appMember(request, db)
   if (!me) return fail('Please sign in again.', 401)
 
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: IST, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date())

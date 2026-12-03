@@ -1,5 +1,5 @@
 // Home: today's next patient first, quick tiles, then the community feed.
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { FlatList, Linking, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { router } from 'expo-router'
@@ -76,6 +76,9 @@ function HomeSkeleton() {
 export default function Home() {
   const { data, stale, refreshing, error, reload } = useHome()
   const [tab, setTab] = useState<Tab | null>(null)
+  // A clinic team member starts on Clinic: Home is the dentist's feed.
+  const staff = !!data?.staff
+  useEffect(() => { if (staff) router.navigate('/clinic') }, [staff])
   const activeTab: Tab = tab ?? (data?.followingIds.length ? 'following' : 'all')
 
   const feed = useMemo<FeedItem[]>(() => {

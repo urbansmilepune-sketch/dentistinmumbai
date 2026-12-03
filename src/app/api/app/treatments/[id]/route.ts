@@ -3,7 +3,7 @@
 // DELETE → stop offering it. dentist_treatments rows, through RLS as the
 // dentist and scoped to the dentist's id.
 import { NextRequest, NextResponse } from 'next/server'
-import { appClinicClient, fail } from '@/lib/appApi'
+import { appClinicClient, fail, roleBlocked } from '@/lib/appApi'
 
 function num(v: unknown): number | null | 'bad' {
   if (v === '' || v == null) return null
@@ -15,6 +15,7 @@ export async function POST(request: NextRequest, ctx: { params: Promise<{ id: st
   const { id } = await ctx.params
   const c = await appClinicClient()
   if (!c) return fail('Please sign in again.', 401)
+  if (roleBlocked(c.role, ['associate_dentist'])) return fail('Your clinic role cannot open this. Ask the clinic owner.', 403)
   const b = await request.json().catch(() => null) as Record<string, unknown> | null
   const feeFrom = num(b?.feeFrom), feeTo = num(b?.feeTo), minutes = num(b?.minutes)
   if (feeFrom === 'bad' || feeTo === 'bad' || minutes === 'bad') return fail('Fees and time must be numbers.', 400)
@@ -30,6 +31,7 @@ export async function DELETE(_request: NextRequest, ctx: { params: Promise<{ id:
   const { id } = await ctx.params
   const c = await appClinicClient()
   if (!c) return fail('Please sign in again.', 401)
+  if (roleBlocked(c.role, ['associate_dentist'])) return fail('Your clinic role cannot open this. Ask the clinic owner.', 403)
   const { data, error } = await c.supabase.from('dentist_treatments').delete().eq('id', id).eq('dentist_id', c.dentist.id).select('id')
   if (error) return fail('Could not remove it. Please try again.', 500)
   if (!data?.length) return fail('Treatment not found.', 404)

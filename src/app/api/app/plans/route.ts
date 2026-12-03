@@ -3,7 +3,7 @@
 // plans the patient said "later" to, and plans with sittings still left.
 // Read through RLS as the dentist, scoped to the dentist's id.
 import { NextResponse } from 'next/server'
-import { appClinicClient, fail } from '@/lib/appApi'
+import { appClinicClient, fail, roleBlocked } from '@/lib/appApi'
 
 export const dynamic = 'force-dynamic'
 
@@ -18,6 +18,7 @@ type Plan = {
 export async function GET() {
   const c = await appClinicClient()
   if (!c) return fail('Please sign in again.', 401)
+  if (roleBlocked(c.role, ['associate_dentist'])) return fail('Your clinic role cannot open this. Ask the clinic owner.', 403)
   const [{ data, error }, { data: me }] = await Promise.all([
     c.supabase.from('treatment_plans')
       .select('id, title, status, created_at, updated_at, total_estimated_cost, total_cost, patients(id, name, phone), treatment_plan_steps(estimated_cost, status)')

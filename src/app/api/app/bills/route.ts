@@ -2,13 +2,14 @@
 // The clinic's bills with the patient's name, unpaid first. Read through RLS
 // as the dentist, scoped to the dentist's id, like the dashboard's Billing.
 import { NextRequest, NextResponse } from 'next/server'
-import { appClinicClient, fail } from '@/lib/appApi'
+import { appClinicClient, fail, roleBlocked } from '@/lib/appApi'
 
 export const dynamic = 'force-dynamic'
 
 export async function GET(request: NextRequest) {
   const c = await appClinicClient()
   if (!c) return fail('Please sign in again.', 401)
+  if (roleBlocked(c.role, ['reception'])) return fail('Your clinic role cannot open this. Ask the clinic owner.', 403)
   const unpaidOnly = request.nextUrl.searchParams.get('show') !== 'all'
   let q = c.supabase.from('invoices').select('id, invoice_no, invoice_date, total, payment_status, payment_method, patient_id, patients(name, phone)')
     .eq('dentist_id', c.dentist.id)
@@ -37,6 +38,7 @@ const METHODS = new Set(['cash', 'upi', 'card', 'bank', 'other'])
 export async function POST(request: NextRequest) {
   const c = await appClinicClient()
   if (!c) return fail('Please sign in again.', 401)
+  if (roleBlocked(c.role, ['reception'])) return fail('Your clinic role cannot open this. Ask the clinic owner.', 403)
   const b = await request.json().catch(() => null) as { patientId?: string; items?: Array<{ name?: string; amount?: number }>; discount?: number; method?: string } | null
   const patientId = String(b?.patientId || '')
   const { data: patient } = await c.supabase.from('patients').select('id').eq('id', patientId).eq('dentist_id', c.dentist.id).maybeSingle()

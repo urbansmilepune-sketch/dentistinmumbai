@@ -5,7 +5,7 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 import { guardRequest } from '@/lib/apiGuards'
-import { dentistByEmail, fail, serviceDb, sessionForGoogleIdToken } from '@/lib/appApi'
+import { canUseApp, fail, serviceDb, sessionForGoogleIdToken } from '@/lib/appApi'
 
 export async function POST(request: NextRequest) {
   const limited = guardRequest(request, 'app-google', { max: 20, windowMs: 10 * 60 * 1000 })
@@ -15,7 +15,7 @@ export async function POST(request: NextRequest) {
   if (!idToken || idToken.length > 8192) return fail('Google sign-in failed. Please try again.', 400)
   const signedIn = await sessionForGoogleIdToken(idToken)
   if (!signedIn) return fail('Google sign-in failed. Please try again.', 401)
-  if (!(await dentistByEmail(serviceDb(), signedIn.email))) {
+  if ((await canUseApp(serviceDb(), signedIn.email)) !== 'ok') {
     return fail(`No dentist profile uses ${signedIn.email}. Sign in with the email on your profile.`, 404)
   }
   return NextResponse.json({ session: signedIn.session })

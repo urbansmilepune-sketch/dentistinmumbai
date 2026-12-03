@@ -8,7 +8,7 @@
 // it instead of silently swallowing the click.
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient as createServiceClient } from '@supabase/supabase-js'
-import { getDentistOwner } from '@/lib/dentistSession'
+import { getClinicOwner } from '@/lib/dentistSession'
 import { loadRecallSendContext, sendRecallReminder } from '@/lib/recall'
 
 export const dynamic = 'force-dynamic'
@@ -22,7 +22,7 @@ function admin() {
 }
 
 export async function POST(request: NextRequest, ctx: { params: Promise<{ id: string }> }) {
-  const owner = await getDentistOwner()
+  const owner = await getClinicOwner()
   if (!owner) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   const { id } = await ctx.params

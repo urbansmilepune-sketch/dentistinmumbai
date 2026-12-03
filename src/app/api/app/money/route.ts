@@ -3,13 +3,14 @@
 // show income against spending. Expenses themselves come from the existing
 // /api/dentist/expenses routes. Read through RLS as the dentist.
 import { NextRequest, NextResponse } from 'next/server'
-import { appClinicClient, fail } from '@/lib/appApi'
+import { appClinicClient, fail, roleBlocked } from '@/lib/appApi'
 
 export const dynamic = 'force-dynamic'
 
 export async function GET(request: NextRequest) {
   const c = await appClinicClient()
   if (!c) return fail('Please sign in again.', 401)
+  if (roleBlocked(c.role, [])) return fail('Only the clinic owner can open this.', 403)
   const month = parseInt(request.nextUrl.searchParams.get('month') || '', 10)
   const year = parseInt(request.nextUrl.searchParams.get('year') || '', 10)
   if (!(month >= 1 && month <= 12) || !(year >= 2000)) return fail('Pick a month.', 400)

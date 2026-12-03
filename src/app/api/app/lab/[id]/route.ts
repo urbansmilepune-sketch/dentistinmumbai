@@ -5,7 +5,7 @@
 // DELETE → remove the case.
 // Through RLS as the dentist, scoped to the dentist's id.
 import { NextRequest, NextResponse } from 'next/server'
-import { appClinicClient, fail } from '@/lib/appApi'
+import { appClinicClient, fail, roleBlocked } from '@/lib/appApi'
 
 const STATUSES = new Set(['sent', 'in_progress', 'ready', 'delivered', 'remake'])
 
@@ -13,6 +13,7 @@ export async function POST(request: NextRequest, ctx: { params: Promise<{ id: st
   const { id } = await ctx.params
   const c = await appClinicClient()
   if (!c) return fail('Please sign in again.', 401)
+  if (roleBlocked(c.role, ['associate_dentist'])) return fail('Your clinic role cannot open this. Ask the clinic owner.', 403)
   const b = await request.json().catch(() => null) as { status?: string } | null
   if (!b?.status || !STATUSES.has(b.status)) return fail('Unknown status.', 400)
   const { data: row } = await c.supabase.from('lab_work').select('id, actual_return_date').eq('id', id).eq('dentist_id', c.dentist.id).maybeSingle()
@@ -30,6 +31,7 @@ export async function DELETE(_request: NextRequest, ctx: { params: Promise<{ id:
   const { id } = await ctx.params
   const c = await appClinicClient()
   if (!c) return fail('Please sign in again.', 401)
+  if (roleBlocked(c.role, ['associate_dentist'])) return fail('Your clinic role cannot open this. Ask the clinic owner.', 403)
   const { data, error } = await c.supabase.from('lab_work').delete().eq('id', id).eq('dentist_id', c.dentist.id).select('id')
   if (error) return fail('Could not delete the lab case. Please try again.', 500)
   if (!data?.length) return fail('Lab case not found.', 404)

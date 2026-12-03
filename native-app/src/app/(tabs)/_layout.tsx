@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Ionicons } from '@expo/vector-icons'
 import { tap } from '../../components/ui'
 import { C } from '../../lib/theme'
+import { useHome } from '../../lib/useHome'
 
 type IconName = keyof typeof Ionicons.glyphMap
 const ICONS: Record<string, [IconName, IconName, string]> = {
@@ -15,9 +16,11 @@ const ICONS: Record<string, [IconName, IconName, string]> = {
   me: ['person-circle', 'person-circle-outline', 'Me'],
 }
 
-function TabBar({ state, navigation }: BottomTabBarProps) {
+function TabBar({ state, navigation, staff }: BottomTabBarProps & { staff: boolean }) {
   const insets = useSafeAreaInsets()
-  const routes = state.routes.filter(r => r.name in ICONS)
+  // A clinic team member (receptionist / associate) has no Home feed, cases
+  // or posting: just Clinic and Me.
+  const routes = state.routes.filter(r => r.name in ICONS && !(staff && (r.name === 'index' || r.name === 'cases')))
   const tab = (r: (typeof routes)[number]) => {
     const i = state.routes.indexOf(r)
     const focused = state.index === i
@@ -35,6 +38,9 @@ function TabBar({ state, navigation }: BottomTabBarProps) {
       </Pressable>
     )
   }
+  if (staff) {
+    return <View style={[st.bar, { paddingBottom: Math.max(insets.bottom, 6) }]}>{routes.map(tab)}</View>
+  }
   return (
     <View style={[st.bar, { paddingBottom: Math.max(insets.bottom, 6) }]}>
       {tab(routes[0])}
@@ -49,8 +55,9 @@ function TabBar({ state, navigation }: BottomTabBarProps) {
 }
 
 export default function TabsLayout() {
+  const staff = !!useHome().data?.staff
   return (
-    <Tabs tabBar={props => <TabBar {...props} />} screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: C.bg } }}>
+    <Tabs tabBar={props => <TabBar {...props} staff={staff} />} screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: C.bg } }}>
       <Tabs.Screen name="index" />
       <Tabs.Screen name="cases" />
       <Tabs.Screen name="clinic" />

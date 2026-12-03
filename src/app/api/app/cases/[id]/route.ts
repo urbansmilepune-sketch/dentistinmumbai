@@ -116,6 +116,8 @@ export async function GET(request: NextRequest, ctx: { params: Promise<{ id: str
     shareUrl: `${NATIONAL_ORIGIN}/cases/${slug}`,
     status: row.status as string,
     sentBack: row.status === 'rejected' && !!row.sent_back_at,
+    // Why our team sent it back: shown to the author only.
+    rejectedReason: isAuthor ? (row.rejected_reason ?? null) : null,
     title: String(row.title || ''),
     question: (row.question as string) || null,
     specialty: row.specialty as string,

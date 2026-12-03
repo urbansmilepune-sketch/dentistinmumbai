@@ -200,10 +200,11 @@ export default function CaseScreen() {
               {data.status !== 'approved' && (
                 <View style={[st.banner, data.status === 'pending' ? { backgroundColor: C.amberSoft } : { backgroundColor: C.redSoft }]}>
                   <Text style={[st.bannerText, { color: data.status === 'pending' ? C.amberInk : '#991B1B' }]}>
-                    {data.sentBack ? 'New photos needed. Our team asked for photos with the face covered or cropped. Replace them on the website for now.'
+                    {data.sentBack ? 'New photos needed. Our team asked for photos with the face covered or cropped.'
                       : data.status === 'pending' ? (data.isAuthor ? 'In review. Dentists can see and reply now. It goes public once our team checks it, usually the same day.' : 'New case, in review. Only dentists can see it for now.')
                         : 'This case was not approved.'}
                   </Text>
+                  {data.sentBack && data.isAuthor ? <Button label="Replace photos" style={{ marginTop: 8 }} onPress={() => router.push(`/case-photos/${data.id}`)} /> : null}
                 </View>
               )}
 

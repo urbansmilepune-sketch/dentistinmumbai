@@ -17,6 +17,8 @@ export type FeedItem =
     }
 
 export interface HomeData {
+  /** Set when a clinic team member (not the dentist) is signed in. */
+  staff?: { role: 'owner' | 'associate_dentist' | 'reception'; name: string } | null
   me: {
     id: string; name: string; slug: string; photo: string | null; qualifications: string | null
     cityName: string | null; headline: string; founding: boolean; verified: boolean; skills: string[]
@@ -47,7 +49,7 @@ export interface CaseComment {
 export interface CasePhoto { id: string; url: string; kind: string; caption: string | null; monthsAfter: number | null }
 export interface CaseDetail {
   hidden?: false
-  id: string; slug: string; shareUrl: string; status: string; sentBack: boolean
+  id: string; slug: string; shareUrl: string; status: string; sentBack: boolean; rejectedReason?: string | null
   title: string; question: string | null
   specialty: string; specialtyLabel: string | null; specialtyColor: string; specialtyBg: string
   complexity: number; createdAt: string

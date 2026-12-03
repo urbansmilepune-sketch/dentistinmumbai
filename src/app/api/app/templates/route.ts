@@ -4,7 +4,7 @@
 // visit screen. Same sections_json shape as the dashboard's EMR templates
 // page (procedures are kept as they are). Through RLS as the dentist.
 import { NextRequest, NextResponse } from 'next/server'
-import { appClinicClient, fail } from '@/lib/appApi'
+import { appClinicClient, fail, roleBlocked } from '@/lib/appApi'
 
 export const dynamic = 'force-dynamic'
 
@@ -21,6 +21,7 @@ function cleanMeds(v: unknown): Med[] {
 export async function GET() {
   const c = await appClinicClient()
   if (!c) return fail('Please sign in again.', 401)
+  if (roleBlocked(c.role, ['associate_dentist'])) return fail('Your clinic role cannot open this. Ask the clinic owner.', 403)
   const { data, error } = await c.supabase.from('emr_templates').select('id, name, sections_json, advice, used_count')
     .eq('dentist_id', c.dentist.id).order('created_at', { ascending: false })
   if (error) return fail('Could not load templates. Please try again.', 500)
@@ -35,6 +36,7 @@ export async function GET() {
 export async function POST(request: NextRequest) {
   const c = await appClinicClient()
   if (!c) return fail('Please sign in again.', 401)
+  if (roleBlocked(c.role, ['associate_dentist'])) return fail('Your clinic role cannot open this. Ask the clinic owner.', 403)
   const b = await request.json().catch(() => null) as Record<string, unknown> | null
   const name = String(b?.name || '').trim().slice(0, 80)
   const meds = cleanMeds(b?.medicines)

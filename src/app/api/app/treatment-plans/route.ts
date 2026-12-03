@@ -5,7 +5,7 @@
 // Same tables and columns as the dashboard's Treatment plan page, written
 // through RLS as the dentist and scoped to the dentist's id.
 import { NextRequest, NextResponse } from 'next/server'
-import { appClinicClient, fail } from '@/lib/appApi'
+import { appClinicClient, fail, roleBlocked } from '@/lib/appApi'
 import { TREATMENTS } from '@/lib/visitFlow'
 import { PLAN_SELECT, cleanSteps, shapePlan, type PlanRow } from '@/lib/appPlans'
 
@@ -14,6 +14,7 @@ export const dynamic = 'force-dynamic'
 export async function GET(request: NextRequest) {
   const c = await appClinicClient()
   if (!c) return fail('Please sign in again.', 401)
+  if (roleBlocked(c.role, ['associate_dentist'])) return fail('Your clinic role cannot open this. Ask the clinic owner.', 403)
   const patientId = request.nextUrl.searchParams.get('patientId') || ''
   const { supabase, dentist } = c
   const [pt, plans, fees] = await Promise.all([
@@ -45,6 +46,7 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   const c = await appClinicClient()
   if (!c) return fail('Please sign in again.', 401)
+  if (roleBlocked(c.role, ['associate_dentist'])) return fail('Your clinic role cannot open this. Ask the clinic owner.', 403)
   const b = await request.json().catch(() => null) as { patientId?: string; title?: string; notes?: string; steps?: unknown } | null
   const { supabase, dentist } = c
   const patientId = String(b?.patientId || '')

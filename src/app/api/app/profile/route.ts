@@ -5,7 +5,7 @@
 // points), through RLS as the dentist. Photos upload through the existing
 // /api/cloudinary/upload route.
 import { NextRequest, NextResponse } from 'next/server'
-import { appClinicClient, fail } from '@/lib/appApi'
+import { appClinicClient, fail, roleBlocked } from '@/lib/appApi'
 import { getCityBySlug } from '@/config/cities'
 
 export const dynamic = 'force-dynamic'
@@ -18,6 +18,7 @@ const DEGREES = ['BDS', 'BDS + MDS', 'BDS + Fellowship', 'MDS Specialist', 'BDS 
 export async function GET() {
   const c = await appClinicClient()
   if (!c) return fail('Please sign in again.', 401)
+  if (roleBlocked(c.role, [])) return fail('Only the clinic owner can open this.', 403)
   const { data, error } = await c.supabase.from('dentists').select(COLS).eq('id', c.dentist.id).maybeSingle()
   if (error || !data) return fail('Could not load your profile. Please try again.', 500)
   const d = data as Record<string, unknown>
@@ -40,6 +41,7 @@ function digits(v: string) { return v.replace(/\D/g, '').slice(-10) }
 export async function POST(request: NextRequest) {
   const c = await appClinicClient()
   if (!c) return fail('Please sign in again.', 401)
+  if (roleBlocked(c.role, [])) return fail('Only the clinic owner can open this.', 403)
   const b = await request.json().catch(() => null) as Record<string, unknown> | null
   if (!b) return fail('Nothing to save.', 400)
   const str = (k: string, n: number) => String(b[k] ?? '').trim().slice(0, n)

@@ -2,7 +2,7 @@
 // Mark a bill paid (or back to unpaid) from the app, the same update the
 // dashboard's Billing page makes, through RLS as the dentist.
 import { NextRequest, NextResponse } from 'next/server'
-import { appClinicClient, fail } from '@/lib/appApi'
+import { appClinicClient, fail, roleBlocked } from '@/lib/appApi'
 
 const METHODS = new Set(['cash', 'upi', 'card', 'bank', 'other'])
 
@@ -10,6 +10,7 @@ export async function POST(request: NextRequest, ctx: { params: Promise<{ id: st
   const { id } = await ctx.params
   const c = await appClinicClient()
   if (!c) return fail('Please sign in again.', 401)
+  if (roleBlocked(c.role, ['reception'])) return fail('Your clinic role cannot open this. Ask the clinic owner.', 403)
   const b = await request.json().catch(() => null) as { status?: string; method?: string } | null
   const status = b?.status === 'paid' ? 'paid' : b?.status === 'pending' ? 'pending' : null
   if (!status) return fail('Unknown status.', 400)

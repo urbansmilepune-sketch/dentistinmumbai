@@ -7,7 +7,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { after } from 'next/server'
 import { loadDentistHome } from '@/lib/dentistHome'
 import { touchNetworkSeen } from '@/lib/networkAlerts'
-import { appDentist, fail, serviceDb } from '@/lib/appApi'
+import { appMember, fail, serviceDb } from '@/lib/appApi'
 import { normaliseSlot } from '@/lib/clinicSlots'
 
 export const dynamic = 'force-dynamic'
@@ -17,7 +17,7 @@ const CLOSED = new Set(['completed', 'cancelled', 'no_show'])
 
 export async function GET(request: NextRequest) {
   const db = serviceDb()
-  const me = await appDentist(request, db)
+  const me = await appMember(request, db)
   if (!me) return fail('Please sign in again.', 401)
 
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: IST, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date())
@@ -28,7 +28,9 @@ export async function GET(request: NextRequest) {
     db.from('appointments').select('id, patient_name, time_slot, status, treatments(name)')
       .eq('dentist_id', me.id).eq('appt_date', today).order('time_slot', { ascending: true }),
     db.from('invoices').select('total').eq('dentist_id', me.id).in('payment_status', ['pending', 'overdue']),
-    db.from('network_alerts').select('id', { count: 'exact', head: true }).eq('recipient_id', me.id).is('seen_at', null),
+    me.role
+      ? Promise.resolve({ count: 0, error: null })
+      : db.from('network_alerts').select('id', { count: 'exact', head: true }).eq('recipient_id', me.id).is('seen_at', null),
   ])
   if (!home) return fail('Dentist profile not found.', 404)
 
@@ -42,7 +44,11 @@ export async function GET(request: NextRequest) {
 
   // Which feed cases this dentist already liked or saved, so the app's
   // hearts and bookmarks show the right state and work in place.
-  const caseIds = home.feed.filter(it => it.type === 'case').map(it => it.id)
+  // A receptionist or associate signed in to the owner's clinic (phase 5):
+  // the clinic part only. Cases, the feed and the owner's network belong to
+  // the dentist, not the team.
+  const staff = me.role ? { role: me.role, name: me.staffName || '' } : null
+  const caseIds = staff ? [] : home.feed.filter(it => it.type === 'case').map(it => it.id)
   const [likedRes, savedRes] = caseIds.length
     ? await Promise.all([
       db.from('case_likes').select('case_id').eq('dentist_id', me.id).in('case_id', caseIds),
@@ -51,13 +57,15 @@ export async function GET(request: NextRequest) {
     : [{ data: [] }, { data: [] }]
   const likedIds = new Set(((likedRes.data || []) as { case_id: string }[]).map(r => r.case_id))
   const savedIds = new Set(((savedRes.data || []) as { case_id: string }[]).map(r => r.case_id))
-  const feed = home.feed.map(it => (it.type === 'case'
+  const feed = staff ? [] : home.feed.map(it => (it.type === 'case'
     ? { ...it, liked: likedIds.has(it.id), saved: savedIds.has(it.id), mine: it.author.id === me.id }
     : it))
 
-  after(() => touchNetworkSeen(me.id))
+  if (!staff) after(() => touchNetworkSeen(me.id))
   return NextResponse.json({
     ...home,
+    ...(staff ? { suggestions: [], followingIds: [] } : {}),
+    staff,
     feed,
     // Red count on the app's bell: unseen DentistIn alerts (0 if the table is missing).
     alertsUnseen: alertsRes.error ? 0 : (alertsRes.count ?? 0),
