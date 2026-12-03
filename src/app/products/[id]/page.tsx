@@ -4,11 +4,11 @@ import { notFound, redirect } from 'next/navigation'
 import NationalShell from '@/components/national/NationalShell'
 import DentistsOnly from '@/components/national/DentistsOnly'
 import ItemTile from '@/components/national/recommend/ItemTile'
-import RecommendButton, { type RecommendAccess } from '@/components/national/recommend/RecommendButton'
+import RecommendButton from '@/components/national/recommend/RecommendButton'
 import { RecList, RecSummaryLine } from '@/components/national/recommend/RecViews'
 import { getViewerDentist, isNationalRequest, ui } from '@/lib/national'
 import { categoryLabel, loadProduct } from '@/lib/products'
-import { CONNECTIONS, USED_HOW, canRecommend, followingSet, loadRecsFor, summarise } from '@/lib/recommendations'
+import { CONNECTIONS, USED_HOW, recommendGate, followingSet, loadRecsFor, summarise } from '@/lib/recommendations'
 
 export const dynamic = 'force-dynamic'
 
@@ -30,9 +30,8 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
   if (product.status === 'merged' && product.mergedInto) redirect(`/products/${product.mergedInto}`)
   if (product.status !== 'live') notFound()
 
-  const [recs, follows, allowed] = await Promise.all([loadRecsFor('product', [product.id]), followingSet(viewer.id), canRecommend(viewer.id)])
+  const [recs, follows, gate] = await Promise.all([loadRecsFor('product', [product.id]), followingSet(viewer.id), recommendGate(viewer.id)])
   const s = summarise(recs, viewer.id, follows)
-  const access: RecommendAccess = allowed ? 'yes' : 'verify'
   const title = product.brand ? `${product.name} (${product.brand})` : product.name
 
   return (
@@ -49,7 +48,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
           </div>
           {s.count > 0 && <RecSummaryLine s={s} showQuote={false} />}
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-            <RecommendButton itemType="product" itemId={product.id} itemTitle={title} noun="product" access={access}
+            <RecommendButton itemType="product" itemId={product.id} itemTitle={title} noun="product" gate={gate}
               mine={s.mine ? { usedHow: s.mine.usedHow, reason: s.mine.reason, connection: s.mine.connection } : null}
               usedOptions={USED_HOW.product} connections={CONNECTIONS} next={`/products/${product.id}`} autoOpen={r === '1'} />
             <Link href={`/products/ask?c=${product.category}`} style={{ ...ui.btnGhost, minHeight: 44 }}>Ask colleagues</Link>

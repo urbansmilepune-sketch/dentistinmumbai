@@ -21,6 +21,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { adminDb } from '@/lib/national'
 import { drName } from '@/lib/dentistName'
 import { loadVerifyInfo } from '@/lib/verification'
+import type { RecommendGate } from '@/components/national/recommend/blockReason'
 
 export type ItemType = 'event' | 'consultant' | 'product'
 export type Connection = 'none' | 'samples' | 'speaker' | 'paid'
@@ -115,6 +116,20 @@ export async function recommendationsReady(db: SupabaseClient = adminDb()): Prom
 export async function canRecommend(dentistId: string, db: SupabaseClient = adminDb()): Promise<boolean> {
   const v = await loadVerifyInfo(dentistId, db)
   return v.state === 'verified'
+}
+
+/**
+ * Can this viewer recommend, and if not, what exactly is stopping them
+ * (3 Dec 2026, Ashish: "tell them what is stopping them"). The button shows
+ * the reason and the next step instead of a silent link.
+ */
+export async function recommendGate(viewerId: string | null | undefined, db: SupabaseClient = adminDb()): Promise<RecommendGate> {
+  if (!viewerId) return { access: 'signin' }
+  const v = await loadVerifyInfo(viewerId, db)
+  if (v.state === 'verified') return { access: 'yes' }
+  if (v.note) return { access: 'rejected', note: v.note, regNumber: v.regNumber }
+  if (v.regNumber) return { access: 'pending', regNumber: v.regNumber }
+  return { access: 'no_number' }
 }
 
 /** All live recommendations for some items, newest first. Empty if the SQL has not run. */
