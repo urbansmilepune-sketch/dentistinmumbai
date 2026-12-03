@@ -90,7 +90,7 @@ export default function Bills() {
           ) : (
             <Card style={{ alignItems: 'center', gap: 8, paddingVertical: 26 }}>
               <Ionicons name="checkmark-done-circle-outline" size={34} color={C.tealDark} />
-              <Text style={{ color: C.body, fontSize: 15, textAlign: 'center' }}>{show === 'unpaid' ? 'All bills are paid.' : 'No bills yet. Bills are made on the dashboard after a visit.'}</Text>
+              <Text style={{ color: C.body, fontSize: 15, textAlign: 'center' }}>{show === 'unpaid' ? 'All bills are paid.' : 'No bills yet. Start a visit and bill it at the end.'}</Text>
             </Card>
           )
         }
