@@ -7,8 +7,9 @@
 // The city dropdown is derived from CITY_CONFIGS in alphabetical order
 // (the comment here used to say "13 live city slugs", which went stale as
 // soon as cities were added) + a sentinel "other" value so dentists in
-// unlaunched cities can still create a national-only profile. The server
-// handles the "no city site to host them" case gracefully.
+// towns with no city site still get a clinic profile: they type their town
+// or district and the server lists them on dentistin.in (the catch-all
+// site, CITY_CONFIGS.india) with the town as their area.
 
 import { useEffect, useRef, useState } from 'react'
 import { CITY_CONFIGS, type CitySlug } from '@/config/cities'
@@ -28,7 +29,8 @@ const SPECIALIZATIONS = [
   'Cosmetic Dentist',
 ] as const
 
-const CITY_OPTIONS = (Object.entries(CITY_CONFIGS) as Array<[CitySlug, { cityName: string }]>)
+const CITY_OPTIONS = (Object.entries(CITY_CONFIGS) as Array<[CitySlug, { cityName: string; catchAll?: boolean }]>)
+  .filter(([, cfg]) => !cfg.catchAll)
   .map(([slug, cfg]) => ({ slug, label: cfg.cityName }))
   .sort((a, b) => a.label.localeCompare(b.label))
 
@@ -40,6 +42,7 @@ export default function JoinForm() {
     password: '',
     specialization: '',
     city: '',
+    town: '',
     clinic_name: '',
     experience_years: '',
     mci_registration: '',
@@ -158,9 +161,18 @@ export default function JoinForm() {
           <select id="j-city" required value={form.city} onChange={e => set('city', e.target.value)} style={inputStyle}>
             <option value="">Select…</option>
             {CITY_OPTIONS.map(c => <option key={c.slug} value={c.slug}>{c.label}</option>)}
-            <option value="other">My city isn't listed yet</option>
+            <option value="other">My town isn't listed</option>
           </select>
         </div>
+        {form.city === 'other' && (
+          <div style={{ gridColumn: '1 / -1' }}>
+            <label style={labelStyle} htmlFor="j-town">Town or district</label>
+            <input id="j-town" required maxLength={80} value={form.town} onChange={e => set('town', e.target.value)} placeholder="e.g. Baramati, Satara, Hajipur" style={inputStyle} />
+            <div style={{ fontSize: 12, color: '#64748B', marginTop: 6, lineHeight: 1.5 }}>
+              Your clinic profile goes live on dentistin.in, listed under your town. It moves to your city site if one opens.
+            </div>
+          </div>
+        )}
         <div style={{ gridColumn: '1 / -1' }}>
           <label style={labelStyle} htmlFor="j-clinic">Clinic Name</label>
           <input id="j-clinic" required value={form.clinic_name} onChange={e => set('clinic_name', e.target.value)} placeholder="The clinic you practice at" style={inputStyle} />

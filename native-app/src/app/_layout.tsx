@@ -98,6 +98,7 @@ export default function RootLayout() {
         </Stack.Protected>
         <Stack.Protected guard={!signedIn}>
           <Stack.Screen name="login" options={{ animation: 'fade' }} />
+          <Stack.Screen name="register" />
         </Stack.Protected>
       </Stack>
       <ActionSheetHost />

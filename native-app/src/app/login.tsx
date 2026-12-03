@@ -1,14 +1,15 @@
 // Sign in: mobile number (code on WhatsApp, SMS if WhatsApp fails),
 // email code, or Google. Same accounts and codes as the website.
 import { useEffect, useRef, useState } from 'react'
-import { KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
+import { router } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'
 import { GoogleSignin, isSuccessResponse, isErrorWithCode, statusCodes } from '@react-native-google-signin/google-signin'
 import { Button, tap } from '../components/ui'
 import { publicGet, publicPost } from '../lib/api'
 import { setSession, type Session } from '../lib/auth'
-import { GOOGLE_WEB_CLIENT_ID, webUrl } from '../lib/config'
+import { GOOGLE_WEB_CLIENT_ID } from '../lib/config'
 import { C, R, TAP } from '../lib/theme'
 
 type Mode = 'phone' | 'email'
@@ -159,7 +160,7 @@ export default function Login() {
             <View style={{ flex: 1 }} />
             <Text style={st.foot}>
               New to DentistIn?{' '}
-              <Text style={{ color: C.tealDark, fontWeight: '700' }} onPress={() => Linking.openURL(webUrl('/claim'))}>Register Your Profile</Text>
+              <Text style={{ color: C.tealDark, fontWeight: '700' }} onPress={() => router.push('/register')}>Register Your Clinic</Text>
             </Text>
           </View>
         </ScrollView>

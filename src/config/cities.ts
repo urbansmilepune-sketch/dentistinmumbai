@@ -59,6 +59,7 @@ export type CitySlug =
   | 'varanasi'
   | 'vijayawada'
   | 'visakhapatnam'
+  | 'india'
 
 export interface CityConfig {
   cityName: string
@@ -88,6 +89,10 @@ export interface CityConfig {
    *  and the national site lists it under coming soon. Remove the flag once
    *  the city has enough dentists to count as live everywhere. */
   opening?: boolean
+  /** The catch-all site (dentistin.in, 3 Dec 2026): dentists from towns and
+   *  districts with no city site of their own. Its dentists keep their town
+   *  in sub_area. Left out of city pickers and city lists. */
+  catchAll?: boolean
 }
 
 export const CITY_CONFIGS: Record<CitySlug, CityConfig> = {
@@ -154,6 +159,10 @@ export const CITY_CONFIGS: Record<CitySlug, CityConfig> = {
   varanasi: { cityName: 'Varanasi', citySlug: 'varanasi', domain: 'dentistinvaranasi.com', heroTitle: 'Find a Trusted Dentist in Varanasi', heroSubtitle: 'Verified dentists across Varanasi', metaTitle: 'Dentist in Varanasi | DentistInVaranasi', logoPath: '/logo-india.webp', state: 'Uttar Pradesh', lat: 25.3176, lng: 82.9739, opening: true },
   vijayawada: { cityName: 'Vijayawada', citySlug: 'vijayawada', domain: 'dentistinvijayawada.com', heroTitle: 'Find a Trusted Dentist in Vijayawada', heroSubtitle: 'Verified dentists across Vijayawada', metaTitle: 'Dentist in Vijayawada | DentistInVijayawada', logoPath: '/logo-india.webp', state: 'Andhra Pradesh', lat: 16.5062, lng: 80.648, opening: true },
   visakhapatnam: { cityName: 'Visakhapatnam', citySlug: 'visakhapatnam', domain: 'dentistinvisakhapatnam.com', heroTitle: 'Find a Trusted Dentist in Visakhapatnam', heroSubtitle: 'Verified dentists across Visakhapatnam', metaTitle: 'Dentist in Visakhapatnam | DentistInVisakhapatnam', logoPath: '/logo-india.webp', state: 'Andhra Pradesh', lat: 17.6868, lng: 83.2185, opening: true },
+
+  // Catch-all (Ashish, 3 Dec 2026): a dentist whose town or district has no
+  // city site still gets a live clinic profile, listed here by town.
+  india: { cityName: 'India', citySlug: 'india', domain: 'dentistin.in', heroTitle: 'Find a Trusted Dentist in Your Town', heroSubtitle: 'Verified dentists in towns and districts across India', metaTitle: 'Dentists in Towns Across India | DentistIn', logoPath: '/logo-india.webp', state: '', lat: 22.5, lng: 79, brandName: 'DentistIn', opening: true, catchAll: true },
 }
 
 export const DEFAULT_CITY: CitySlug = 'mumbai'
@@ -163,10 +172,13 @@ export const OPENING_MIN_DENTISTS = 5
 
 /** Cities shown as live across the network (footer links, national site,
  *  maps, counts). Opening cities are left out until their flag is removed. */
-export const LIVE_CITY_CONFIGS: CityConfig[] = Object.values(CITY_CONFIGS).filter(c => !c.opening)
+export const LIVE_CITY_CONFIGS: CityConfig[] = Object.values(CITY_CONFIGS).filter(c => !c.opening && !c.catchAll)
 
 /** Opening cities, listed as "coming soon" on the national site. */
-export const OPENING_CITY_CONFIGS: CityConfig[] = Object.values(CITY_CONFIGS).filter(c => !!c.opening)
+export const OPENING_CITY_CONFIGS: CityConfig[] = Object.values(CITY_CONFIGS).filter(c => !!c.opening && !c.catchAll)
+
+/** The catch-all site for towns with no city site (dentistin.in). */
+export const CATCH_ALL_CITY: CitySlug = 'india'
 
 export const CITY_BY_DOMAIN: Record<string, CityConfig> = Object.fromEntries(
   Object.values(CITY_CONFIGS).map(c => [c.domain, c])

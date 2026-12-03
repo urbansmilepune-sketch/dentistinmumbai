@@ -47,7 +47,7 @@ export function fail(error: string, status: number) {
  * profile's email) with the same rules as the website: newest unused,
  * unexpired row, attempt cap, burn on success.
  */
-export async function checkLoginCode(db: SupabaseClient, email: string, otp: string): Promise<string | null> {
+export async function checkLoginCode(db: SupabaseClient, email: string, otp: string, opts?: { keep?: boolean }): Promise<string | null> {
   const { data: row } = await db.from('email_otps').select('*')
     .eq('email', email).is('used_at', null).gt('expires_at', new Date().toISOString())
     .order('created_at', { ascending: false }).limit(1).maybeSingle()
@@ -61,7 +61,9 @@ export async function checkLoginCode(db: SupabaseClient, email: string, otp: str
     }
     return 'Incorrect code. Please check and try again.'
   }
-  await db.from('email_otps').update({ used_at: new Date().toISOString() }).eq('id', row.id)
+  // keep: a right code stays usable (app sign-up checks it before creating
+  // the account, then checks it again to use it up).
+  if (!opts?.keep) await db.from('email_otps').update({ used_at: new Date().toISOString() }).eq('id', row.id)
   return null
 }
 
