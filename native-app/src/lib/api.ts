@@ -7,19 +7,44 @@ export class ApiError extends Error {
   constructor(message: string, public status: number) { super(message) }
 }
 
-async function call<T>(path: string, init: RequestInit, token?: string): Promise<{ status: number; body: T & { error?: string } }> {
+// Turns any error reply into one short sentence a dentist can read.
+// Our routes send { error: "text" }. The hosting platform (timeouts, outages)
+// can send { error: { code, message } } or an HTML page instead.
+function readable(body: unknown, status: number): string {
+  const e = (body as { error?: unknown } | null)?.error
+  if (typeof e === 'string' && e.trim()) return e
+  const code = e && typeof e === 'object' ? String((e as { code?: unknown }).code ?? '') : ''
+  if (status === 429) return 'Too many tries. Please wait a few minutes and try again.'
+  if (status === 504 || /TIMEOUT/i.test(code)) return `The server took too long to answer. Please try again in a minute. (${code || status})`
+  if (status >= 500) return `The server had a problem. Please try again in a minute. (${code || status})`
+  if (status === 401) return 'Please sign in again.'
+  if (status === 403) return `This was blocked. Please try again, or contact DentistIn support. (${code || status})`
+  return `Something went wrong. Please try again. (${code || status})`
+}
+
+const TIMEOUT_MS = 30_000
+
+async function call<T>(path: string, init: RequestInit, token?: string, timeoutMs = TIMEOUT_MS): Promise<{ status: number; body: T & { error?: string } }> {
   const headers: Record<string, string> = { Accept: 'application/json', 'X-DentistIn-App': 'native' }
   // FormData (photo uploads) sets its own multipart Content-Type.
   if (typeof init.body === 'string') headers['Content-Type'] = 'application/json'
   if (token) headers.Authorization = `Bearer ${token}`
+  const ctrl = new AbortController()
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs)
   let res: Response
   try {
-    res = await fetch(`${API_URL}${path}`, { ...init, headers: { ...headers, ...(init.headers as Record<string, string> | undefined) } })
+    res = await fetch(`${API_URL}${path}`, { ...init, signal: ctrl.signal, headers: { ...headers, ...(init.headers as Record<string, string> | undefined) } })
   } catch {
+    clearTimeout(timer)
+    if (ctrl.signal.aborted) throw new ApiError('This is taking too long. Check your internet and try again.', 0)
     throw new ApiError('No internet connection. Please try again.', 0)
   }
-  const body = await res.json().catch(() => ({})) as T & { error?: string }
-  return { status: res.status, body }
+  clearTimeout(timer)
+  const raw = await res.text().catch(() => '')
+  let body: unknown = {}
+  try { body = raw ? JSON.parse(raw) : {} } catch { body = {} }
+  if (res.status >= 400) body = { ...(body as object), error: readable(body, res.status) }
+  return { status: res.status, body: body as T & { error?: string } }
 }
 
 let refreshing: Promise<Session | null> | null = null
@@ -42,23 +67,23 @@ async function refresh(): Promise<Session | null> {
 }
 
 /** Signed-in request. Throws ApiError with a message fit to show. */
-export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
+export async function api<T>(path: string, init: RequestInit = {}, timeoutMs = init.body instanceof FormData ? 120_000 : TIMEOUT_MS): Promise<T> {
   let s = getSession()
   if (!s) throw new ApiError('Please sign in again.', 401)
   if (s.expiresAt - 60 < Date.now() / 1000) s = (await refresh()) ?? s
-  let r = await call<T>(path, init, s.accessToken)
+  let r = await call<T>(path, init, s.accessToken, timeoutMs)
   if (r.status === 401) {
     const fresh = await refresh()
     if (!fresh) throw new ApiError('Please sign in again.', 401)
-    r = await call<T>(path, init, fresh.accessToken)
+    r = await call<T>(path, init, fresh.accessToken, timeoutMs)
   }
   if (r.status >= 400) throw new ApiError(r.body.error || 'Something went wrong. Please try again.', r.status)
   return r.body
 }
 
 /** Signed-in JSON POST/DELETE helper. */
-export function send<T>(path: string, data?: unknown, method: 'POST' | 'DELETE' | 'PATCH' = 'POST'): Promise<T> {
-  return api<T>(path, { method, body: data === undefined ? undefined : JSON.stringify(data) })
+export function send<T>(path: string, data?: unknown, method: 'POST' | 'DELETE' | 'PATCH' = 'POST', timeoutMs?: number): Promise<T> {
+  return api<T>(path, { method, body: data === undefined ? undefined : JSON.stringify(data) }, timeoutMs)
 }
 
 /** Request before sign-in (login codes). */
