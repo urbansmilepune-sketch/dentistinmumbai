@@ -8,6 +8,7 @@ import { getViewerDentist, isNationalRequest, ui } from '@/lib/national'
 import { drName } from '@/lib/dentistName'
 import { WEEKDAYS, consultantsEnabled, fmtWindow, loadConsultantBySlug, loadViewerClinic, slotsFor, specialtyLabel } from '@/lib/consultants'
 import RequestForm from './RequestForm'
+import ProfileRecs from '@/components/national/recommend/ProfileRecs'
 import { feeLabel, feeUnitLabel, inr } from '@/lib/consultantFees'
 
 export const dynamic = 'force-dynamic'
@@ -99,6 +100,8 @@ export default async function ConsultantPage({ params }: { params: Promise<{ slu
           </div>
           <Link href={`/professional/${card.slug}`} style={{ fontSize: 14, color: '#1D4ED8', fontWeight: 600, textDecoration: 'none' }}>Cases and profile ›</Link>
         </section>
+
+        <ProfileRecs dentist={{ id: card.id, name: card.name, slug: card.slug }} viewerId={viewer.id} showGiven={false} />
 
         {self ? (
           <div style={{ ...ui.card, background: '#EFF6FF', borderColor: '#BFDBFE' }}>

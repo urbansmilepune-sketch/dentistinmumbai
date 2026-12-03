@@ -24,6 +24,7 @@ import { GBP_ADDED_EVENT } from '@/lib/googleBooking'
 import { placeLabel } from '@/lib/eventCountries'
 import { firstCaseByAuthor, liveCaseCount, FIRST_CASE_PIN_HOURS, PENDING_FEED_DAYS } from '@/lib/firstCase'
 import { loadBlockedIds } from '@/lib/blocks'
+import { detailLine, loadRecentRecs } from '@/lib/recommendations'
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -45,6 +46,12 @@ export type FeedItem =
       type: 'post'; id: string; kind: 'question' | 'update'; body: string
       author: Author; createdAt: string; replyCount: number
       replies: Array<{ id: string; body: string; author: Author; createdAt: string }>
+    }
+  | {
+      /** A colleague recommends a course, event or consultant (3 Dec 2026). */
+      type: 'rec'; id: string; author: Author; createdAt: string
+      itemKind: 'course' | 'event' | 'consultant'; itemTitle: string; itemSub: string; itemHref: string
+      reason: string; detail: string
     }
 
 export interface HomeEvent { title: string; date: string; kindLabel: string; place: string }
@@ -90,7 +97,7 @@ interface FeedViewer { id: string; city: string | null; specialty: string | null
 
 async function loadFeed(db: SupabaseClient, viewer: FeedViewer): Promise<{ items: FeedItem[]; postsEnabled: boolean }> {
   const caseSelect = 'id, title, description, specialty, status, comment_count, like_count, created_at, dentist_id, dentists!dentist_id(id, name, slug, city, profile_photo)'
-  const [casesRes, pendingRes, postsRes] = await Promise.all([
+  const [casesRes, pendingRes, postsRes, recs] = await Promise.all([
     db.from('cases').select(caseSelect)
       .eq('status', 'approved').order('created_at', { ascending: false }).limit(40),
     // Cases in review from the last 2 weeks: dentists see them right away.
@@ -100,6 +107,7 @@ async function loadFeed(db: SupabaseClient, viewer: FeedViewer): Promise<{ items
     db.from('network_posts')
       .select('id, kind, body, reply_count, created_at, dentist_id, dentists(id, name, slug, city, profile_photo)')
       .eq('status', 'live').order('created_at', { ascending: false }).limit(40),
+    loadRecentRecs(20, db),
   ])
   const postsEnabled = !postsRes.error
   // Blocked dentists' cases, posts and replies are hidden (1 Dec 2026).
@@ -158,6 +166,13 @@ async function loadFeed(db: SupabaseClient, viewer: FeedViewer): Promise<{ items
       type: 'post', id: p.id, kind: p.kind === 'update' ? 'update' : 'question', body: p.body,
       author: author(p.dentists), createdAt: p.created_at, replyCount: p.reply_count || 0,
       replies: replies.get(p.id) || [],
+    })),
+    ...recs.filter(r => !blocked.has(r.by.id)).map((r): FeedItem => ({
+      type: 'rec', id: r.id, createdAt: r.createdAt,
+      author: { id: r.by.id, name: r.by.name, slug: r.by.slug, city: r.by.city, photo: r.by.photo },
+      itemKind: r.itemType === 'consultant' ? 'consultant' : r.item!.sub.startsWith('Course') ? 'course' : 'event',
+      itemTitle: r.item!.title, itemSub: r.item!.sub, itemHref: r.item!.href,
+      reason: r.reason, detail: detailLine({ used_how: r.usedHow, connection: r.connection }),
     })),
   ]
   // Pinned first cases on top, then newest first.

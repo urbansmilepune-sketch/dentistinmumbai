@@ -67,7 +67,7 @@ export type CaseResponse = CaseDetail | { hidden: true; authorName: string }
 
 // GET /api/network-alerts
 export interface AlertItem {
-  key: string; kind: 'follow' | 'case_like' | 'case_comment' | 'post_reply' | 'helpful' | 'opinion_request'
+  key: string; kind: 'follow' | 'case_like' | 'case_comment' | 'post_reply' | 'helpful' | 'opinion_request' | 'recommended'
   actors: Array<{ id: string; name: string; slug: string; photo: string | null }>
   count: number; text: string; snippet: string | null; href: string; at: string; unseen: boolean
 }

@@ -20,6 +20,7 @@ const ICON: Record<AlertItem['kind'], { name: keyof typeof Ionicons.glyphMap; co
   post_reply: { name: 'chatbubbles', color: '#0F766E' },
   helpful: { name: 'thumbs-up', color: '#166534' },
   opinion_request: { name: 'people', color: '#B45309' },
+  recommended: { name: 'checkmark-circle', color: '#0F766E' },
 }
 
 export default function Alerts() {
