@@ -1,6 +1,6 @@
 // The patient sheet: allergies, medicines and conditions first (so they are
 // seen before treatment), then dues, upcoming appointments, recent visits and
-// bills. Read-only here; full editing stays on the dashboard.
+// bills, with Start visit and Treatment plans.
 import { useCallback, useState } from 'react'
 import { Linking, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
@@ -9,7 +9,6 @@ import { Ionicons } from '@expo/vector-icons'
 import { Avatar, Button, Card, Skeleton, tap } from '../../components/ui'
 import { TopBar } from '../../components/TopBar'
 import { api } from '../../lib/api'
-import { useHome } from '../../lib/useHome'
 import { STATUS, longDate, shortDate, whatsappUrl } from '../../lib/clinic'
 import { slot } from '../../lib/format'
 import { C, R } from '../../lib/theme'
@@ -28,7 +27,6 @@ const inr = (n: number) => `₹${Math.round(n).toLocaleString('en-IN')}`
 
 export default function PatientSheet() {
   const { id } = useLocalSearchParams<{ id: string }>()
-  const home = useHome()
   const [p, setP] = useState<Sheet | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [refreshing, setRefreshing] = useState(false)
@@ -44,8 +42,6 @@ export default function PatientSheet() {
     }
   }, [id])
   useFocusEffect(useCallback(() => { load() }, [load]))
-
-  const dash = home.data?.clinic.domain ? `https://${home.data.clinic.domain}/for-dentists/dashboard/patients/${id}` : null
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }} edges={['top']}>
@@ -77,7 +73,10 @@ export default function PatientSheet() {
               </View>
             </Card>
 
-            <Button label="Start visit" icon={<Ionicons name="medkit-outline" size={18} color="#fff" />} onPress={() => router.push(`/visit/${p.id}`)} />
+            <View style={{ flexDirection: 'row', gap: 8 }}>
+              <Button label="Start visit" style={{ flex: 1 }} icon={<Ionicons name="medkit-outline" size={18} color="#fff" />} onPress={() => router.push(`/visit/${p.id}`)} />
+              <Button label="Treatment plans" kind="light" style={{ flex: 1 }} icon={<Ionicons name="clipboard-outline" size={18} color={C.ink} />} onPress={() => router.push(`/plan/${p.id}`)} />
+            </View>
 
             <Card style={{ gap: 10 }}>
               <Text style={st.h}>Before you treat</Text>
@@ -136,7 +135,6 @@ export default function PatientSheet() {
             </Section>
 
             <Text style={st.since}>Patient since {shortDate(p.since)}</Text>
-            {dash ? <Button label="New treatment plan (website)" kind="ghost" onPress={() => Linking.openURL(dash)} /> : null}
           </>
         )}
       </ScrollView>
