@@ -1,8 +1,8 @@
-// Full-screen photos: swipe left/right, label and caption at the bottom.
-// iPhone also pinches to zoom (Android zoom comes with the phase 3 gestures work).
+// Full-screen photos: swipe left/right, pinch or double-tap to zoom,
+// label and caption at the bottom.
 import { useEffect, useRef, useState } from 'react'
-import { FlatList, Modal, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native'
-import { Image } from 'expo-image'
+import { FlatList, Modal, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native'
+import { ZoomableImage } from './ZoomableImage'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Ionicons } from '@expo/vector-icons'
 import { tap } from './ui'
@@ -13,6 +13,7 @@ export function PhotoViewer({ photos, index, onClose }: { photos: ViewerPhoto[];
   const { width, height } = useWindowDimensions()
   const insets = useSafeAreaInsets()
   const [at, setAt] = useState(index ?? 0)
+  const [zoomed, setZoomed] = useState(false)
   const list = useRef<FlatList<ViewerPhoto>>(null)
   useEffect(() => { if (index !== null) setAt(index) }, [index])
 
@@ -25,15 +26,16 @@ export function PhotoViewer({ photos, index, onClose }: { photos: ViewerPhoto[];
           data={photos}
           horizontal
           pagingEnabled
+          scrollEnabled={!zoomed}
           initialScrollIndex={index ?? 0}
           getItemLayout={(_, i) => ({ length: width, offset: width * i, index: i })}
           showsHorizontalScrollIndicator={false}
           keyExtractor={(p, i) => `${p.url}-${i}`}
           onMomentumScrollEnd={e => setAt(Math.round(e.nativeEvent.contentOffset.x / width))}
           renderItem={({ item }) => (
-            <ScrollView style={{ width, height }} contentContainerStyle={{ flex: 1, justifyContent: 'center' }} maximumZoomScale={4} minimumZoomScale={1} centerContent>
-              <Image source={item.url} style={{ width, height: height * 0.8 }} contentFit="contain" transition={120} />
-            </ScrollView>
+            <View style={{ width, height, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+              <ZoomableImage uri={item.url} width={width} height={height * 0.8} onZoomChange={setZoomed} />
+            </View>
           )}
         />
         <View style={[st.top, { paddingTop: insets.top + 8 }]}>

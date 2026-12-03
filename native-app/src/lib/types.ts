@@ -21,6 +21,8 @@ export interface HomeData {
     cases: number; followers: number; following: number; helpful: number; setup: number; liveCases: number
   }
   followingIds: string[]
+  /** Unseen alerts for the bell (older website builds don't send it). */
+  alertsUnseen?: number
   feed: FeedItem[]
   suggestions: Array<{ slug: string; name: string; photo: string | null; line: string }>
   clinic: {

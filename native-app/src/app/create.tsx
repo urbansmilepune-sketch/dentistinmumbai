@@ -1,10 +1,9 @@
 // The + sheet: one place for everything new.
-import { Linking, Pressable, StyleSheet, Text, View } from 'react-native'
+import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { router } from 'expo-router'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Ionicons } from '@expo/vector-icons'
 import { tap } from '../components/ui'
-import { webUrl } from '../lib/config'
 import { C } from '../lib/theme'
 
 type IconName = keyof typeof Ionicons.glyphMap
@@ -12,7 +11,7 @@ const OPTIONS: Array<{ icon: IconName; bg: string; fg: string; title: string; su
   { icon: 'camera-outline', bg: '#CCFBF1', fg: C.tealDark, title: 'Post a case', sub: 'Photos from camera or gallery', go: () => router.push('/post') },
   { icon: 'chatbubbles-outline', bg: '#FEF3C7', fg: '#B45309', title: 'Ask colleagues', sub: 'Get opinions on a tricky case', go: () => router.push({ pathname: '/post', params: { ask: '1' } }) },
   { icon: 'sparkles-outline', bg: '#E0E7FF', fg: '#4338CA', title: 'Ask DentistIn', sub: 'Answers from research, with sources', go: () => router.push('/ask') },
-  { icon: 'create-outline', bg: '#FCE7F3', fg: '#BE185D', title: 'Share an update', sub: 'Opens on dentistinindia.in for now', go: () => Linking.openURL(webUrl('/')) },
+  { icon: 'create-outline', bg: '#FCE7F3', fg: '#BE185D', title: 'Share an update', sub: 'A question or news for colleagues', go: () => router.push('/update') },
 ]
 
 export default function Create() {

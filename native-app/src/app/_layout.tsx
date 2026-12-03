@@ -48,6 +48,7 @@ export default function RootLayout() {
           <Stack.Screen name="ask/index" options={{ animation: 'slide_from_bottom' }} />
           <Stack.Screen name="ask/[id]" />
           <Stack.Screen name="colleagues" options={{ animation: 'slide_from_bottom' }} />
+          <Stack.Screen name="update" options={{ animation: 'slide_from_bottom' }} />
         </Stack.Protected>
         <Stack.Protected guard={!signedIn}>
           <Stack.Screen name="login" options={{ animation: 'fade' }} />
