@@ -37,8 +37,13 @@ export interface AlertPrefs {
   whatsapp_week: boolean
   /** Off: authors see "viewed privately" instead of this dentist's name. */
   show_my_views: boolean
+  /** Phone alerts in the store app for clinic events (new booking, change,
+   *  new review). Stored in the same network_alert_prefs column. */
+  app_booking: boolean
+  app_change: boolean
+  app_review: boolean
 }
-export const PREF_KEYS: (keyof AlertPrefs)[] = ['push_replies', 'push_summary', 'whatsapp_summary', 'whatsapp_digest', 'whatsapp_week', 'show_my_views']
+export const PREF_KEYS: (keyof AlertPrefs)[] = ['push_replies', 'push_summary', 'whatsapp_summary', 'whatsapp_digest', 'whatsapp_week', 'show_my_views', 'app_booking', 'app_change', 'app_review']
 
 export function readPrefs(raw: unknown): AlertPrefs {
   const p = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>
@@ -49,6 +54,9 @@ export function readPrefs(raw: unknown): AlertPrefs {
     whatsapp_digest: p.whatsapp_digest !== false,
     whatsapp_week: p.whatsapp_week !== false,
     show_my_views: p.show_my_views !== false,
+    app_booking: p.app_booking !== false,
+    app_change: p.app_change !== false,
+    app_review: p.app_review !== false,
   }
 }
 

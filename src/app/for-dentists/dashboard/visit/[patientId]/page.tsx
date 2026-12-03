@@ -495,7 +495,13 @@ export default function VisitPage() {
         lines.push(`Treatment plan: ${planLines.map(l => `${l.label} ${rupees(l.total)}`).join('; ')}. Total ${rupees(planTotal)}, about ${planVisits} visit${planVisits > 1 ? 's' : ''}.`)
         if (answer === 'later') lines.push('Your plan is saved. Reply here when you are ready to start.')
       }
-      if (rxId) lines.push(`Your prescription: ${window.location.origin}/api/prescriptions/pdf?id=${rxId}`)
+      // Medicines written out: the prescription page needs the dentist's
+      // sign-in, so a link to it would not open for the patient.
+      if (rxId && meds.length) {
+        lines.push('Your medicines:')
+        for (const m of meds) lines.push(`• ${[m.name, m.dosage, m.frequency, m.duration ? `for ${m.duration}` : '', m.instructions ? `(${m.instructions})` : ''].filter(Boolean).join(' ')}`)
+        if (rxAdvice.trim()) lines.push(rxAdvice.trim())
+      }
       if (nextLine) lines.push(nextLine)
       // Nothing done today: start the bill with the clinic's consultation fee.
       if (!bill.length) {

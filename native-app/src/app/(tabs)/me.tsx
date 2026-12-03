@@ -46,6 +46,7 @@ export default function Me() {
             <Row label="Saved cases" onPress={() => open('/cases/saved')} />
             <Row label="Case drafts" value="On this phone" onPress={() => router.push('/drafts')} />
             <Row label="Alerts" onPress={() => router.push('/alerts')} />
+            <Row label="Alert settings" onPress={() => router.push('/alert-settings')} />
             <Row label="Phone notifications" value={pushReady ? undefined : 'Next update'} onPress={async () => {
               const r = await registerPush(true)
               Alert.alert(

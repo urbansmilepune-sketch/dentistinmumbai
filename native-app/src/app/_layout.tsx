@@ -50,6 +50,7 @@ export default function RootLayout() {
           <Stack.Screen name="post" options={{ animation: 'slide_from_bottom' }} />
           <Stack.Screen name="drafts" />
           <Stack.Screen name="alerts" />
+          <Stack.Screen name="alert-settings" />
           <Stack.Screen name="ask/index" options={{ animation: 'slide_from_bottom' }} />
           <Stack.Screen name="ask/[id]" />
           <Stack.Screen name="colleagues" options={{ animation: 'slide_from_bottom' }} />
