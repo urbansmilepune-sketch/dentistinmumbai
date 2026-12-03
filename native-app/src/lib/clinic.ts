@@ -4,10 +4,15 @@ import { C } from './theme'
 export interface Appt {
   id: string; patientId: string | null; patientName: string; phone: string | null; date: string; time: string | null
   treatment: string | null; status: string; notes: string | null; ref: string | null
+  /** Clinic tab v2: patient waiting in the clinic, plan sitting, money due, lab work. */
+  arrived?: boolean
+  plan?: { title: string; sitting: number; of: number } | null
+  due?: number
+  lab?: 'ready' | 'at_lab' | null
 }
 export interface ClinicDay {
   date: string; today: string; closed: boolean; slots: Array<{ time: string; taken: boolean }>
-  appointments: Appt[]; requests: Appt[]; counts: { total: number; done: number; waiting: number }
+  appointments: Appt[]; requests: Appt[]; counts: { total: number; done: number; waiting: number; arrived?: number }
 }
 
 export const STATUS: Record<string, { label: string; bg: string; fg: string }> = {
@@ -50,4 +55,10 @@ export function isPast(date: string, time: string, today: string): boolean {
   if (date > today) return false
   const ist = new Date(Date.now() + 330 * 60 * 1000)
   return parseInt(time, 10) <= ist.getUTCHours()
+}
+
+/** Monday of the week that holds `iso`. */
+export function weekStart(iso: string): string {
+  const d = new Date(`${iso}T00:00:00Z`)
+  return addDays(iso, -((d.getUTCDay() + 6) % 7))
 }

@@ -12,7 +12,8 @@ import { C, R } from '../lib/theme'
 
 interface Pt { id: string; name: string; phone: string | null; age: number | null; gender: string | null; allergy: boolean }
 
-export default function Patients() {
+/** embedded: shown inside the Clinic tab's Patients view (no top bar). */
+export default function Patients({ embedded = false }: { embedded?: boolean }) {
   const params = useLocalSearchParams<{ q?: string }>()
   const [q, setQ] = useState(params.q || '')
   const [list, setList] = useState<Pt[] | null>(null)
@@ -38,8 +39,8 @@ export default function Patients() {
   }, [q, load])
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }} edges={['top']}>
-      <TopBar title="Patients" right={<BarIcon name="person-add-outline" label="Add Walk-In" onPress={() => router.push('/walkin')} />} />
+    <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }} edges={embedded ? [] : ['top']}>
+      {!embedded && <TopBar title="Patients" right={<BarIcon name="person-add-outline" label="Add Walk-In" onPress={() => router.push('/walkin')} />} />}
       <View style={st.searchWrap}>
         <Ionicons name="search" size={18} color={C.faint} />
         <TextInput
@@ -50,7 +51,7 @@ export default function Patients() {
       <FlatList
         data={list ?? []}
         keyExtractor={p => p.id}
-        contentContainerStyle={{ padding: 12, gap: 8, paddingBottom: 28 }}
+        contentContainerStyle={{ padding: 12, gap: 8, paddingBottom: embedded ? 96 : 28 }}
         keyboardShouldPersistTaps="handled"
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(q) }} colors={[C.tealDark]} />}
         ListEmptyComponent={

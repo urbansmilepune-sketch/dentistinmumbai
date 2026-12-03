@@ -1,43 +1,50 @@
-// Clinic: the day's appointments and booking requests.
-// - Pick a day from the strip (yesterday to next week).
-// - Tap a patient for Done, Confirm, No-show, Cancel, Call or WhatsApp.
-// - Move a booking to another time, open the patient's file.
-// - Requests: Accept or Decline new online bookings.
-// - Walk-in, Patients and Bills buttons at the top.
+// Clinic tab v2 (approved design, 3 Dec 2026).
+// - Today / Patients / Bills at the top, a Mon-Sun week strip under it.
+// - The day as a timeline: time on the left, a card per patient with the
+//   plan sitting, money due and lab work. Arrived patients get a green bar.
+// - New online bookings sit in the timeline as yellow cards with Accept and
+//   Other Time. Requests on other days show in a banner above the day.
+// - Swipe a booked card left for Done or Move. Tap a card for everything
+//   else (Arrived, No-show, Start Visit, Patient File, Call, WhatsApp, Cancel).
+// - Walk-in is the floating button. The clinic tools moved to Me.
 // Status changes use the website's own route, so the patient gets the same
 // confirmation / cancellation messages as from the dashboard.
-import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Alert, Linking, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { Alert, Animated, Linking, PanResponder, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
-import { showActions } from '../../components/ActionSheet'
 import { Ionicons } from '@expo/vector-icons'
+import { showActions } from '../../components/ActionSheet'
 import { Button, Card, Skeleton, tap } from '../../components/ui'
 import { api, send } from '../../lib/api'
 import { useHome } from '../../lib/useHome'
 import { can } from '../../lib/role'
-import { rupees, slot } from '../../lib/format'
+import { slot } from '../../lib/format'
 import { C, R } from '../../lib/theme'
-import { DayStrip } from '../../components/DayStrip'
-import { STATUS, addDays, longDate, whatsappUrl, type Appt, type ClinicDay } from '../../lib/clinic'
+import { addDays, longDate, weekStart, whatsappUrl, type Appt, type ClinicDay } from '../../lib/clinic'
+import Patients from '../patients'
+import Bills from '../bills'
+
+type View_ = 'today' | 'patients' | 'bills'
+const GREEN = '#16A34A'
 
 export default function Clinic() {
   const home = useHome()
-  // A receptionist or associate sees only their role's tools.
   const staff = home.data?.staff ?? null
-  const A = 'associate_dentist' as const
-  const RC = 'reception' as const
+  const showBills = can(staff, ['reception'])
   const [date, setDate] = useState<string | null>(null)
   const [data, setData] = useState<ClinicDay | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [refreshing, setRefreshing] = useState(false)
-  const params = useLocalSearchParams<{ view?: string; date?: string }>()
-  const [view, setView] = useState<'day' | 'requests'>('day')
-  // Home's Requests tile opens this tab on Requests.
-  useEffect(() => { if (params.view === 'requests') { setView('requests'); router.setParams({ view: undefined }) } }, [params.view])
-  // From the week calendar: open that day.
-  useEffect(() => { if (params.date && /^\d{4}-\d{2}-\d{2}$/.test(params.date)) { setView('day'); setDate(params.date); router.setParams({ date: undefined }) } }, [params.date])
+  const [view, setView] = useState<View_>('today')
+  const [showRequests, setShowRequests] = useState(false)
   const [busyId, setBusyId] = useState<string | null>(null)
+  const [openId, setOpenId] = useState<string | null>(null)
+  const params = useLocalSearchParams<{ view?: string; date?: string }>()
+  // Home's Requests tile: open the day view with the waiting requests shown.
+  useEffect(() => { if (params.view === 'requests') { setView('today'); setShowRequests(true); router.setParams({ view: undefined }) } }, [params.view])
+  // From the week calendar: open that day.
+  useEffect(() => { if (params.date && /^\d{4}-\d{2}-\d{2}$/.test(params.date)) { setView('today'); setDate(params.date); router.setParams({ date: undefined }) } }, [params.date])
 
   const load = useCallback(async (d: string | null) => {
     try {
@@ -52,11 +59,12 @@ export default function Clinic() {
   }, [])
   useFocusEffect(useCallback(() => { load(date) }, [date, load]))
 
-  const today = data?.today ?? null
-  const days = useMemo(() => (today ? Array.from({ length: 8 }, (_, i) => addDays(today, i - 1)) : []), [today])
+  const shown = data?.date ?? date
+  const week = useMemo(() => (shown ? Array.from({ length: 7 }, (_, i) => addDays(weekStart(shown), i)) : []), [shown])
 
   async function setStatus(a: Appt, status: string, okText: string) {
     setBusyId(a.id)
+    setOpenId(null)
     try {
       await send(`/api/dentist/appointments/${a.id}`, { status }, 'PATCH')
       await load(date)
@@ -64,6 +72,19 @@ export default function Clinic() {
       tap()
     } catch (e) {
       Alert.alert(`Could not ${okText}`, (e as Error).message)
+    } finally {
+      setBusyId(null)
+    }
+  }
+
+  async function setArrived(a: Appt, arrived: boolean) {
+    setBusyId(a.id)
+    try {
+      await send('/api/app/clinic/arrived', { id: a.id, arrived })
+      await load(date)
+      tap()
+    } catch (e) {
+      Alert.alert('Could not update', (e as Error).message)
     } finally {
       setBusyId(null)
     }
@@ -77,16 +98,22 @@ export default function Clinic() {
   }
 
   function moveIt(a: Appt) {
+    setOpenId(null)
     router.push({ pathname: '/move', params: { id: a.id, name: a.patientName, date: a.date, time: a.time || '' } })
   }
 
   function actions(a: Appt) {
     tap()
+    setOpenId(null)
+    const live = a.status === 'pending' || a.status === 'confirmed'
     const opts: Array<{ text: string; run: () => void; destructive?: boolean }> = []
     if (a.status === 'pending') opts.push({ text: 'Accept Booking', run: () => setStatus(a, 'confirmed', 'accept') })
+    if (a.status === 'confirmed') opts.push(a.arrived
+      ? { text: 'Not Arrived Yet', run: () => setArrived(a, false) }
+      : { text: 'Mark Arrived', run: () => setArrived(a, true) })
     if (a.status !== 'completed' && a.status !== 'cancelled') opts.push({ text: 'Mark Done', run: () => setStatus(a, 'completed', 'mark done') })
-    if (a.status === 'pending' || a.status === 'confirmed') opts.push({ text: 'No-show', run: () => setStatus(a, 'no_show', 'mark no-show') })
-    if (a.status === 'pending' || a.status === 'confirmed') opts.push({ text: 'Move to Another Time', run: () => moveIt(a) })
+    if (live) opts.push({ text: 'No-show', run: () => setStatus(a, 'no_show', 'mark no-show') })
+    if (live) opts.push({ text: 'Move to Another Time', run: () => moveIt(a) })
     if (a.patientId && a.status !== 'cancelled') opts.push({ text: 'Start Visit', run: () => router.push(`/visit/${a.patientId}`) })
     if (a.patientId) opts.push({ text: 'Patient File', run: () => router.push(`/patient/${a.patientId}`) })
     // Online bookings may not be linked to a patient yet: look them up by number.
@@ -95,7 +122,7 @@ export default function Clinic() {
       opts.push({ text: 'Call', run: () => Linking.openURL(`tel:${a.phone}`) })
       opts.push({ text: 'WhatsApp', run: () => Linking.openURL(whatsappUrl(a.phone!)) })
     }
-    if (a.status === 'pending' || a.status === 'confirmed') opts.push({ text: 'Cancel Appointment', run: () => confirmCancel(a), destructive: true })
+    if (live) opts.push({ text: a.status === 'pending' ? 'Decline Booking' : 'Cancel Appointment', run: () => confirmCancel(a, a.status === 'pending'), destructive: true })
     showActions({
       title: `${a.patientName}${a.time ? ` · ${slot(a.time)}` : ''}`,
       message: [a.treatment, a.notes].filter(Boolean).join(' · ') || undefined,
@@ -103,190 +130,267 @@ export default function Clinic() {
     })
   }
 
-  const reqCount = data?.requests.length ?? 0
+  // Requests waiting on other days than the one shown (that day's own
+  // requests are already in its timeline).
+  const otherRequests = useMemo(() => (data ? data.requests.filter(r => r.date !== data.date) : []), [data])
+  const segs: Array<[View_, string]> = [['today', 'Today'], ['patients', 'Patients'], ...(showBills ? [['bills', 'Bills'] as [View_, string]] : [])]
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }} edges={['top']}>
       <View style={st.bar}>
-        <Text style={st.title}>Clinic</Text>
+        <View style={st.titleRow}>
+          <Text style={st.title}>Clinic</Text>
+          <Pressable onPress={() => { tap(); setView('patients') }} hitSlop={10} style={st.icon} accessibilityLabel="Search Patients">
+            <Ionicons name="search" size={24} color={C.ink} />
+          </Pressable>
+        </View>
         <View style={st.seg}>
-          {(['day', 'requests'] as const).map(v => (
-            <Pressable key={v} onPress={() => { tap(); setView(v) }} style={[st.segBtn, view === v && st.segOn]}>
-              <Text style={[st.segText, view === v && { color: C.ink }]}>{v === 'day' ? 'Schedule' : `Requests${reqCount ? ` (${reqCount})` : ''}`}</Text>
+          {segs.map(([v, label]) => (
+            <Pressable key={v} onPress={() => { tap(); setView(v) }} style={[st.segBtn, view === v && st.segOn]} accessibilityState={{ selected: view === v }}>
+              <Text style={[st.segText, view === v && { color: C.ink }]}>{label}</Text>
             </Pressable>
           ))}
         </View>
-        <View style={st.quick}>
-          <Quick icon="person-add" label="Walk-in" onPress={() => router.push('/walkin')} />
-          <Quick icon="people" label="Patients" onPress={() => router.push('/patients')} />
-          {can(staff, [RC]) ? <Quick icon="wallet" label="Bills" onPress={() => router.push('/bills')} badge={home.data?.clinic.unpaid || 0} /> : null}
-        </View>
+        {view === 'today' && week.length > 0 && data ? (
+          <View style={st.week}>
+            <Pressable onPress={() => { tap(); setDate(addDays(week[0], -7)) }} hitSlop={8} style={st.chev} accessibilityLabel="Previous Week">
+              <Ionicons name="chevron-back" size={18} color={C.faint} />
+            </Pressable>
+            {week.map((d, i) => {
+              const on = d === data.date
+              const dt = new Date(`${d}T00:00:00Z`)
+              return (
+                <Pressable key={d} onPress={() => { tap(); setDate(d) }} style={[st.day, on && st.dayOn]} accessibilityState={{ selected: on }}
+                  accessibilityLabel={longDate(d)}>
+                  <Text style={[st.dayTop, on && { color: '#CCFBF1' }, d === data.today && !on && { color: C.tealDark }]}>{dt.toLocaleDateString('en-IN', { weekday: 'short', timeZone: 'UTC' })}</Text>
+                  <Text style={[st.dayNum, on && { color: '#fff' }, i === 6 && !on && { color: C.faint }]}>{dt.getUTCDate()}</Text>
+                </Pressable>
+              )
+            })}
+            <Pressable onPress={() => { tap(); setDate(addDays(week[0], 7)) }} hitSlop={8} style={st.chev} accessibilityLabel="Next Week">
+              <Ionicons name="chevron-forward" size={18} color={C.faint} />
+            </Pressable>
+          </View>
+        ) : null}
       </View>
 
-      <ScrollView
-        contentContainerStyle={{ padding: 12, gap: 10, paddingBottom: 28 }}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(date); home.reload() }} colors={[C.tealDark]} />}
-      >
-        {error && !data ? (
-          <Card style={{ gap: 10 }}><Text style={{ color: C.body, fontSize: 14.5 }}>{error}</Text><Button label="Try Again" kind="ghost" onPress={() => load(date)} /></Card>
-        ) : !data ? (
-          <View style={{ gap: 10 }}>{[0, 1, 2, 3].map(i => <Skeleton key={i} style={{ height: 70, borderRadius: R.card }} />)}</View>
-        ) : view === 'day' ? (
-          <>
-            <DayStrip days={days} today={data.today} value={data.date} onChange={setDate} />
+      {view === 'patients' ? <Patients embedded /> : view === 'bills' ? <Bills embedded /> : (
+        <ScrollView
+          contentContainerStyle={{ padding: 14, paddingBottom: 110 }}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(date); home.reload() }} colors={[C.tealDark]} />}
+          onScrollBeginDrag={() => setOpenId(null)}
+        >
+          {error && !data ? (
+            <Card style={{ gap: 10 }}><Text style={{ color: C.body, fontSize: 14.5 }}>{error}</Text><Button label="Try Again" kind="ghost" onPress={() => load(date)} /></Card>
+          ) : !data ? (
+            <View style={{ gap: 12 }}>{[0, 1, 2, 3].map(i => <Skeleton key={i} style={{ height: 84, borderRadius: 18, marginLeft: 66 }} />)}</View>
+          ) : (
+            <>
+              {otherRequests.length > 0 && (
+                <View style={{ marginBottom: 14 }}>
+                  <Pressable onPress={() => { tap(); setShowRequests(v => !v) }} style={st.reqBanner} accessibilityState={{ expanded: showRequests }}>
+                    <Ionicons name="mail-unread-outline" size={18} color={C.amberInk} />
+                    <Text style={st.reqBannerText}>{otherRequests.length === 1 ? '1 new booking request' : `${otherRequests.length} new booking requests`}</Text>
+                    <Ionicons name={showRequests ? 'chevron-up' : 'chevron-down'} size={18} color={C.amberInk} />
+                  </Pressable>
+                  {showRequests && otherRequests.map(a => (
+                    <View key={a.id} style={{ marginTop: 10 }}>
+                      <RequestCard a={a} withDate busy={busyId === a.id} onPress={() => actions(a)}
+                        onAccept={() => setStatus(a, 'confirmed', 'accept')} onOther={() => moveIt(a)} />
+                    </View>
+                  ))}
+                </View>
+              )}
 
-            <View style={st.summary}>
-              <Text style={st.summaryText}>{longDate(data.date)}</Text>
-              <Text style={st.summaryText}>{data.counts.total} booked · {data.counts.done} done · {data.counts.waiting} to see</Text>
-            </View>
+              <Text style={st.dayLine}>
+                {longDate(data.date)}{data.closed ? ' · Closed' : ''}{data.counts.total ? ` · ${data.counts.total} booked${data.counts.done ? `, ${data.counts.done} done` : ''}` : ''}
+              </Text>
 
-            {data.appointments.length === 0 ? (
-              <Card style={{ alignItems: 'center', gap: 8, paddingVertical: 26 }}>
-                <Ionicons name="calendar-clear-outline" size={32} color={C.faint} />
-                <Text style={{ color: C.body, fontSize: 15 }}>No appointments on this day.</Text>
-              </Card>
-            ) : data.appointments.map(a => <ApptRow key={a.id} a={a} busy={busyId === a.id} onPress={() => actions(a)} onDone={() => setStatus(a, 'completed', 'mark done')} />)}
-
-            {home.data && !staff && (
-              <View style={st.grid}>
-                <Stat n={rupees(home.data.today.unpaidAmount)} label={`${home.data.clinic.unpaid} unpaid bills`} onPress={() => router.push('/bills')} />
-                <Stat n={String(home.data.clinic.profileViews ?? 0)} label="Profile Views" />
-              </View>
-            )}
-            <Text style={st.toolsHead}>Clinic</Text>
-            <View style={st.tools}>
-              {can(staff, [A, RC]) ? <Tool icon="calendar-outline" label="Week" onPress={() => router.push('/calendar')} /> : null}
-              {can(staff, [A]) ? <Tool icon="clipboard-outline" label="Pending Plans" onPress={() => router.push('/plans')} /> : null}
-              {can(staff, [RC]) ? <Tool icon="notifications-outline" label="Recalls" onPress={() => router.push('/recalls')} /> : null}
-              {can(staff, [A]) ? <Tool icon="flask-outline" label="Lab Work" onPress={() => router.push('/lab')} /> : null}
-              {can(staff, []) ? <Tool icon="cube-outline" label="Stock" onPress={() => router.push('/inventory')} /> : null}
-              {can(staff, []) ? <Tool icon="trending-down-outline" label="Expenses" onPress={() => router.push('/expenses')} /> : null}
-              {can(staff, []) ? <Tool icon="star-outline" label="Reviews" onPress={() => router.push('/reviews')} /> : null}
-              {can(staff, []) ? <Tool icon="time-outline" label="Hours" onPress={() => router.push('/hours')} /> : null}
-              {can(staff, [A]) ? <Tool icon="pricetags-outline" label="Fees" onPress={() => router.push('/treatments')} /> : null}
-              {can(staff, []) ? <Tool icon="id-card-outline" label="Profile" onPress={() => router.push('/profile')} /> : null}
-              {can(staff, [A]) ? <Tool icon="images-outline" label="Photos" onPress={() => router.push('/photos')} /> : null}
-              {can(staff, []) ? <Tool icon="stats-chart-outline" label="Analytics" onPress={() => router.push('/analytics')} /> : null}
-              {can(staff, [A]) ? <Tool icon="document-text-outline" label="Rx Templates" onPress={() => router.push('/templates')} /> : null}
-              {can(staff, [A, RC]) ? <Tool icon="create-outline" label="Consent Forms" onPress={() => router.push('/consent')} /> : null}
-              {can(staff, []) ? <Tool icon="chatbubbles-outline" label="Messages" onPress={() => router.push('/messages')} /> : null}
-              {can(staff, []) ? <Tool icon="people-circle-outline" label="Team" onPress={() => router.push('/staff')} /> : null}
-              {can(staff, []) ? <Tool icon="business-outline" label="Branches" onPress={() => router.push('/locations')} /> : null}
-              {can(staff, []) ? <Tool icon="newspaper-outline" label="Articles" onPress={() => router.push('/articles')} /> : null}
-              {can(staff, []) ? <Tool icon="rocket-outline" label="Grow" onPress={() => router.push('/grow')} /> : null}
-            </View>
-          </>
-        ) : (
-          <>
-            {data.requests.length === 0 ? (
-              <Card style={{ alignItems: 'center', gap: 8, paddingVertical: 26 }}>
-                <Ionicons name="checkmark-done-outline" size={32} color={C.faint} />
-                <Text style={{ color: C.body, fontSize: 15, textAlign: 'center' }}>No booking requests waiting. New online bookings show here.</Text>
-              </Card>
-            ) : data.requests.map(a => (
-              <Card key={a.id} style={{ gap: 10 }}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-                  <View style={{ flex: 1 }}>
-                    <Text style={st.name}>{a.patientName}</Text>
-                    <Text style={st.sub}>{[longDate(a.date), slot(a.time), a.treatment].filter(Boolean).join(' · ')}</Text>
-                    {a.notes ? <Text style={st.note} numberOfLines={2}>{a.notes}</Text> : null}
+              {data.appointments.length === 0 ? (
+                <Card style={{ alignItems: 'center', gap: 8, paddingVertical: 26 }}>
+                  <Ionicons name="calendar-clear-outline" size={32} color={C.faint} />
+                  <Text style={{ color: C.body, fontSize: 15 }}>No appointments on this day.</Text>
+                </Card>
+              ) : data.appointments.map(a => (
+                <View key={a.id} style={st.line}>
+                  <View style={st.timeCol}>
+                    <Text style={st.time}>{clock(a.time)[0]}</Text>
+                    <Text style={st.ampm}>{clock(a.time)[1]}</Text>
                   </View>
-                  {a.phone ? (
-                    <Pressable hitSlop={8} onPress={() => Linking.openURL(`tel:${a.phone}`)} style={st.round} accessibilityLabel="Call patient">
-                      <Ionicons name="call" size={18} color={C.tealDark} />
-                    </Pressable>
-                  ) : null}
+                  <View style={{ flex: 1 }}>
+                    {a.status === 'pending' ? (
+                      <RequestCard a={a} busy={busyId === a.id} onPress={() => actions(a)}
+                        onAccept={() => setStatus(a, 'confirmed', 'accept')} onOther={() => moveIt(a)} />
+                    ) : (
+                      <SwipeCard id={a.id} enabled={a.status === 'confirmed'} openId={openId} setOpenId={setOpenId}
+                        onDone={() => setStatus(a, 'completed', 'mark done')} onMove={() => moveIt(a)}>
+                        <ApptCard a={a} busy={busyId === a.id} onPress={() => actions(a)} />
+                      </SwipeCard>
+                    )}
+                  </View>
                 </View>
-                <View style={{ flexDirection: 'row', gap: 8 }}>
-                  <Button label="Decline" kind="light" style={{ flex: 1 }} disabled={busyId === a.id} onPress={() => confirmCancel(a, true)} />
-                  <Button label="Accept" style={{ flex: 1 }} busy={busyId === a.id} onPress={() => setStatus(a, 'confirmed', 'accept')} />
-                </View>
-              </Card>
-            ))}
-          </>
-        )}
-      </ScrollView>
+              ))}
+              {data.appointments.some(a => a.status === 'confirmed') ? (
+                <Text style={st.hint}>Swipe a card left for Done or Move. Tap it for more.</Text>
+              ) : null}
+            </>
+          )}
+        </ScrollView>
+      )}
+
+      <Pressable onPress={() => { tap(); router.push('/walkin') }} style={st.fab} accessibilityLabel="Add Walk-In" android_ripple={{ color: 'rgba(255,255,255,0.2)' }}>
+        <Ionicons name="add" size={24} color="#fff" />
+        <Text style={st.fabText}>Walk-In</Text>
+      </Pressable>
     </SafeAreaView>
   )
 }
 
-function ApptRow({ a, busy, onPress, onDone }: { a: Appt; busy: boolean; onPress: () => void; onDone: () => void }) {
-  const s = STATUS[a.status] ?? STATUS.confirmed
-  const open = a.status === 'pending' || a.status === 'confirmed'
+/** "10:30 AM" → ["10:30", "AM"]. */
+function clock(t: string | null): [string, string] {
+  const s = slot(t)
+  if (!s) return ['—', '']
+  const [hm, ap] = s.split(' ')
+  return [hm, ap || '']
+}
+
+/** One line under the name: plan sitting (or treatment), money due, lab work. */
+function details(a: Appt): string {
+  const parts: string[] = []
+  if (a.plan) parts.push(`${a.plan.title} · sitting ${a.plan.sitting} of ${a.plan.of}`)
+  else parts.push(a.treatment || 'Consultation')
+  if (a.due && a.due > 0) parts.push(`₹${Math.round(a.due).toLocaleString('en-IN')} due`)
+  if (a.lab === 'ready') parts.push('lab work ready')
+  else if (a.lab === 'at_lab') parts.push('lab work at lab')
+  return parts.join(' · ')
+}
+
+const PILL: Record<string, { label: string; bg: string; fg: string }> = {
+  arrived: { label: 'Arrived', bg: '#DCFCE7', fg: '#166534' },
+  completed: { label: 'Done', bg: '#DCFCE7', fg: '#166534' },
+  no_show: { label: 'No-show', bg: '#F1F5F9', fg: '#475569' },
+  cancelled: { label: 'Cancelled', bg: C.redSoft, fg: '#991B1B' },
+}
+
+function ApptCard({ a, busy, onPress }: { a: Appt; busy: boolean; onPress: () => void }) {
+  const arrived = a.status === 'confirmed' && !!a.arrived
+  const pill = arrived ? PILL.arrived : PILL[a.status]
+  const faded = a.status === 'completed' || a.status === 'cancelled' || a.status === 'no_show'
   return (
-    <Pressable onPress={onPress} style={[st.row, !open && { opacity: 0.7 }]} android_ripple={{ color: 'rgba(0,0,0,0.05)' }}>
-      <View style={st.time}><Text style={st.timeText}>{slot(a.time) || '—'}</Text></View>
-      <View style={{ flex: 1 }}>
+    <Pressable onPress={onPress} style={[st.card, arrived && st.cardArrived, faded && { opacity: 0.65 }]} android_ripple={{ color: 'rgba(0,0,0,0.05)' }}>
+      <View style={st.cardTop}>
         <Text style={st.name} numberOfLines={1}>{a.patientName}</Text>
-        <Text style={st.sub} numberOfLines={1}>{a.treatment || 'Consultation'}</Text>
-        <Text style={[st.pill, { backgroundColor: s.bg, color: s.fg }]}>{s.label}</Text>
+        {busy ? <Text style={st.busy}>…</Text> : pill ? <Text style={[st.pill, { backgroundColor: pill.bg, color: pill.fg }]}>{pill.label}</Text> : null}
       </View>
-      {open && (
-        <Pressable onPress={() => { tap(); onDone() }} disabled={busy} hitSlop={6} style={st.doneBtn} accessibilityLabel={`Mark ${a.patientName} done`}>
-          {busy ? <Text style={st.doneText}>…</Text> : <><Ionicons name="checkmark" size={18} color="#fff" /><Text style={st.doneText}>Done</Text></>}
+      <Text style={st.sub} numberOfLines={2}>{details(a)}{a.status === 'confirmed' && !arrived && !a.plan ? ' · confirmed' : ''}</Text>
+    </Pressable>
+  )
+}
+
+function RequestCard({ a, busy, withDate, onPress, onAccept, onOther }: {
+  a: Appt; busy: boolean; withDate?: boolean; onPress: () => void; onAccept: () => void; onOther: () => void
+}) {
+  return (
+    <Pressable onPress={onPress} style={st.req}>
+      <View style={st.cardTop}>
+        <Text style={st.name} numberOfLines={1}>{a.patientName}</Text>
+        <Text style={[st.pill, { backgroundColor: '#FDE68A', color: C.amberInk }]}>New Request</Text>
+      </View>
+      <Text style={st.sub} numberOfLines={2}>
+        {[withDate ? `${longDate(a.date)}${a.time ? `, ${slot(a.time)}` : ''}` : null, a.treatment || a.notes || 'Consultation', 'booked online'].filter(Boolean).join(' · ')}
+      </Text>
+      <View style={{ flexDirection: 'row', gap: 10, marginTop: 12 }}>
+        <Button label="Accept" style={{ flex: 1, minHeight: 46 }} busy={busy} onPress={onAccept} />
+        <Button label="Other Time" kind="ghost" style={{ flex: 1, minHeight: 46 }} disabled={busy} onPress={onOther} />
+      </View>
+    </Pressable>
+  )
+}
+
+// Swipe left to show Done and Move. One card open at a time.
+const ACTION_W = 84
+function SwipeCard({ id, enabled, openId, setOpenId, onDone, onMove, children }: {
+  id: string; enabled: boolean; openId: string | null; setOpenId: (id: string | null) => void
+  onDone: () => void; onMove: () => void; children: ReactNode
+}) {
+  const x = useRef(new Animated.Value(0)).current
+  const isOpen = openId === id
+  const snap = useCallback((to: number) => {
+    Animated.spring(x, { toValue: to, useNativeDriver: true, bounciness: 0, speed: 18 }).start()
+  }, [x])
+  useEffect(() => { snap(isOpen ? -ACTION_W * 2 : 0) }, [isOpen, snap])
+  const pan = useMemo(() => PanResponder.create({
+    onMoveShouldSetPanResponder: (_, g) => enabled && Math.abs(g.dx) > 12 && Math.abs(g.dx) > Math.abs(g.dy) * 1.5,
+    onPanResponderTerminationRequest: () => false,
+    onPanResponderMove: (_, g) => {
+      const base = isOpen ? -ACTION_W * 2 : 0
+      x.setValue(Math.max(-ACTION_W * 2 - 20, Math.min(0, base + g.dx)))
+    },
+    onPanResponderRelease: (_, g) => {
+      const base = isOpen ? -ACTION_W * 2 : 0
+      const open = base + g.dx < -ACTION_W
+      if (open && !isOpen) tap()
+      setOpenId(open ? id : null)
+      snap(open ? -ACTION_W * 2 : 0)
+    },
+    onPanResponderTerminate: () => snap(isOpen ? -ACTION_W * 2 : 0),
+  }), [enabled, isOpen, id, setOpenId, snap, x])
+
+  if (!enabled) return <>{children}</>
+  return (
+    <View style={st.swipeWrap}>
+      <View style={st.actions}>
+        <Pressable onPress={() => { tap(); onDone() }} style={[st.act, { backgroundColor: C.tealDark }]} accessibilityLabel="Mark Done">
+          <Ionicons name="checkmark" size={20} color="#fff" />
+          <Text style={st.actText}>Done</Text>
         </Pressable>
-      )}
-    </Pressable>
-  )
-}
-
-function Stat({ n, label, onPress }: { n: string; label: string; onPress?: () => void }) {
-  return (
-    <Pressable style={st.stat} onPress={onPress ? () => { tap(); onPress() } : undefined} disabled={!onPress}>
-      <Text style={st.statN}>{n}</Text>
-      <Text style={st.statL}>{label}</Text>
-    </Pressable>
-  )
-}
-
-function Quick({ icon, label, onPress, badge = 0 }: { icon: keyof typeof Ionicons.glyphMap; label: string; onPress: () => void; badge?: number }) {
-  return (
-    <Pressable onPress={() => { tap(); onPress() }} style={st.qBtn} android_ripple={{ color: 'rgba(0,0,0,0.06)' }} accessibilityLabel={label}>
-      <Ionicons name={icon} size={18} color={C.tealDark} />
-      <Text style={st.qText}>{label}</Text>
-      {badge > 0 ? <Text style={st.qBadge}>{badge > 99 ? '99+' : badge}</Text> : null}
-    </Pressable>
-  )
-}
-
-function Tool({ icon, label, onPress }: { icon: keyof typeof Ionicons.glyphMap; label: string; onPress: () => void }) {
-  return (
-    <Pressable onPress={() => { tap(); onPress() }} style={st.tool} android_ripple={{ color: 'rgba(0,0,0,0.06)' }} accessibilityLabel={label}>
-      <Ionicons name={icon} size={22} color={C.tealDark} />
-      <Text style={st.toolText} numberOfLines={1}>{label}</Text>
-    </Pressable>
+        <Pressable onPress={() => { tap(); onMove() }} style={[st.act, { backgroundColor: C.amber, borderTopRightRadius: 18, borderBottomRightRadius: 18 }]} accessibilityLabel="Move">
+          <Ionicons name="swap-horizontal" size={20} color="#fff" />
+          <Text style={st.actText}>Move</Text>
+        </Pressable>
+      </View>
+      <Animated.View style={{ transform: [{ translateX: x }] }} {...pan.panHandlers}>
+        {children}
+      </Animated.View>
+    </View>
   )
 }
 
 const st = StyleSheet.create({
-  toolsHead: { fontSize: 13, fontWeight: '800', color: C.mute, textTransform: 'uppercase', letterSpacing: 0.4, marginTop: 6, paddingHorizontal: 4 },
-  tools: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  tool: { width: '31.8%', minHeight: 74, borderRadius: R.card, backgroundColor: '#fff', borderWidth: StyleSheet.hairlineWidth, borderColor: C.line, alignItems: 'center', justifyContent: 'center', gap: 6, overflow: 'hidden' },
-  toolText: { fontSize: 13, fontWeight: '700', color: C.ink },
-  bar: { paddingTop: 10, paddingBottom: 10, paddingHorizontal: 16, backgroundColor: '#fff', borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.line, gap: 10 },
-  title: { fontSize: 22, fontWeight: '800', color: C.ink, letterSpacing: -0.4 },
-  seg: { flexDirection: 'row', backgroundColor: C.bg, borderRadius: 12, padding: 4 },
-  segBtn: { flex: 1, height: 36, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
-  segOn: { backgroundColor: '#fff', elevation: 1 },
-  segText: { fontSize: 14, fontWeight: '700', color: C.mute },
-  quick: { flexDirection: 'row', gap: 8 },
-  qBtn: { flex: 1, height: 40, borderRadius: 12, backgroundColor: C.tealSoft, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, overflow: 'hidden' },
-  qText: { fontSize: 14, fontWeight: '800', color: C.tealDark },
-  qBadge: { minWidth: 20, paddingHorizontal: 5, height: 20, borderRadius: 10, backgroundColor: C.amber, color: '#fff', fontSize: 11.5, fontWeight: '800', textAlign: 'center', lineHeight: 20, overflow: 'hidden' },
-  summary: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 4 },
-  summaryText: { fontSize: 13, color: C.mute, fontWeight: '600' },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#fff', borderRadius: R.card, padding: 12, borderWidth: StyleSheet.hairlineWidth, borderColor: C.line, overflow: 'hidden' },
-  time: { width: 64, alignItems: 'center' },
-  timeText: { fontSize: 14, fontWeight: '800', color: C.ink },
-  name: { fontSize: 16, fontWeight: '700', color: C.ink },
-  sub: { fontSize: 13, color: C.mute, marginTop: 1 },
-  note: { fontSize: 13, color: C.body, marginTop: 4 },
-  pill: { alignSelf: 'flex-start', marginTop: 5, fontSize: 11.5, fontWeight: '800', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999, overflow: 'hidden' },
-  doneBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, height: 38, paddingHorizontal: 12, borderRadius: 19, backgroundColor: C.tealDark },
-  doneText: { color: '#fff', fontWeight: '800', fontSize: 13.5 },
-  round: { width: 40, height: 40, borderRadius: 20, backgroundColor: C.tealSoft, alignItems: 'center', justifyContent: 'center' },
-  grid: { flexDirection: 'row', gap: 8, marginTop: 6 },
-  stat: { flex: 1, backgroundColor: '#fff', borderRadius: 14, borderWidth: StyleSheet.hairlineWidth, borderColor: C.line, padding: 14 },
-  statN: { fontSize: 20, fontWeight: '800', color: C.ink },
-  statL: { fontSize: 12.5, color: C.mute, marginTop: 2 },
+  bar: { paddingTop: 8, paddingBottom: 12, paddingHorizontal: 16, backgroundColor: '#fff', borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.line, gap: 12 },
+  titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  title: { fontSize: 28, fontWeight: '800', color: C.ink, letterSpacing: -0.6 },
+  icon: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
+  seg: { flexDirection: 'row', backgroundColor: C.bg, borderRadius: 14, padding: 4 },
+  segBtn: { flex: 1, height: 40, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
+  segOn: { backgroundColor: '#fff', elevation: 2, shadowColor: '#000', shadowOpacity: 0.08, shadowRadius: 4, shadowOffset: { width: 0, height: 1 } },
+  segText: { fontSize: 15, fontWeight: '700', color: C.mute },
+  week: { flexDirection: 'row', alignItems: 'center' },
+  chev: { width: 18, alignItems: 'center' },
+  day: { flex: 1, alignItems: 'center', paddingVertical: 6, borderRadius: 12 },
+  dayOn: { backgroundColor: C.tealDark },
+  dayTop: { fontSize: 13, fontWeight: '600', color: C.mute },
+  dayNum: { fontSize: 20, fontWeight: '800', color: C.ink, marginTop: 2 },
+  reqBanner: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: C.amberSoft, borderRadius: 14, paddingHorizontal: 14, minHeight: 46 },
+  reqBannerText: { flex: 1, fontSize: 14.5, fontWeight: '700', color: C.amberInk },
+  dayLine: { fontSize: 13, fontWeight: '600', color: C.mute, marginBottom: 12, marginLeft: 66 },
+  line: { flexDirection: 'row', gap: 10, marginBottom: 12 },
+  timeCol: { width: 56, paddingTop: 14 },
+  time: { fontSize: 17, fontWeight: '800', color: C.ink },
+  ampm: { fontSize: 11.5, fontWeight: '700', color: C.faint, marginTop: 1 },
+  card: { backgroundColor: '#fff', borderRadius: 18, padding: 14, borderWidth: 1, borderColor: C.line, overflow: 'hidden' },
+  cardArrived: { borderLeftWidth: 6, borderLeftColor: GREEN },
+  cardTop: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  name: { flex: 1, fontSize: 17, fontWeight: '800', color: C.ink },
+  sub: { fontSize: 14.5, color: C.mute, marginTop: 4, lineHeight: 20 },
+  pill: { fontSize: 12.5, fontWeight: '800', paddingHorizontal: 10, paddingVertical: 3, borderRadius: 999, overflow: 'hidden' },
+  busy: { fontSize: 16, fontWeight: '800', color: C.mute },
+  req: { backgroundColor: '#FFFBEB', borderRadius: 18, padding: 14, borderWidth: 1.5, borderColor: '#FCD34D' },
+  swipeWrap: { borderRadius: 18, overflow: 'hidden' },
+  actions: { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, flexDirection: 'row', justifyContent: 'flex-end' },
+  act: { width: ACTION_W, alignItems: 'center', justifyContent: 'center', gap: 2 },
+  actText: { color: '#fff', fontWeight: '800', fontSize: 14 },
+  hint: { fontSize: 12.5, color: C.faint, textAlign: 'center', marginTop: 4 },
+  fab: { position: 'absolute', right: 16, bottom: 18, flexDirection: 'row', alignItems: 'center', gap: 6, height: 56, paddingHorizontal: 22, borderRadius: 20, backgroundColor: C.tealDark, elevation: 6, shadowColor: C.tealDark, shadowOpacity: 0.35, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, overflow: 'hidden' },
+  fabText: { color: '#fff', fontSize: 17, fontWeight: '800' },
 })
