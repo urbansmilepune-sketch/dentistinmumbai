@@ -1,0 +1,51 @@
+// GET /api/app/home  (React Native app, Dec 2026)
+// Everything the app's Home tab shows, in one call: the same data as the
+// signed-in dentist home on dentistinindia.in (profile, community feed,
+// clinic counts) plus today's next patient for the Today card.
+
+import { NextRequest, NextResponse } from 'next/server'
+import { after } from 'next/server'
+import { loadDentistHome } from '@/lib/dentistHome'
+import { touchNetworkSeen } from '@/lib/networkAlerts'
+import { appDentist, fail, serviceDb } from '@/lib/appApi'
+
+export const dynamic = 'force-dynamic'
+
+const IST = 'Asia/Kolkata'
+const CLOSED = new Set(['completed', 'cancelled', 'no_show'])
+
+export async function GET(request: NextRequest) {
+  const db = serviceDb()
+  const me = await appDentist(request, db)
+  if (!me) return fail('Please sign in again.', 401)
+
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: IST, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date())
+  const nowHm = new Intl.DateTimeFormat('en-GB', { timeZone: IST, hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date())
+
+  const [home, apptRes, unpaidRes] = await Promise.all([
+    loadDentistHome(me.id),
+    db.from('appointments').select('id, patient_name, time_slot, status, treatments(name)')
+      .eq('dentist_id', me.id).eq('appt_date', today).order('time_slot', { ascending: true }),
+    db.from('invoices').select('total').eq('dentist_id', me.id).in('payment_status', ['pending', 'overdue']),
+  ])
+  if (!home) return fail('Dentist profile not found.', 404)
+
+  type Appt = { id: string; patient_name: string | null; time_slot: string | null; status: string; treatments: { name: string | null } | { name: string | null }[] | null }
+  const todayList = (apptRes.data ?? []) as Appt[]
+  const open = todayList.filter(a => !CLOSED.has(a.status))
+  const next = open.find(a => (a.time_slot ?? '') > nowHm) || open[0] || null
+  const treatmentOf = (a: Appt) => (Array.isArray(a.treatments) ? a.treatments[0]?.name : a.treatments?.name) ?? null
+  const unpaidAmount = ((unpaidRes.data ?? []) as { total: number | null }[]).reduce((s, r) => s + Number(r.total || 0), 0)
+
+  after(() => touchNetworkSeen(me.id))
+  return NextResponse.json({
+    ...home,
+    today: {
+      date: today,
+      total: todayList.filter(a => a.status !== 'cancelled').length,
+      done: todayList.filter(a => a.status === 'completed').length,
+      unpaidAmount,
+      next: next ? { id: next.id, patientName: next.patient_name || 'Patient', time: next.time_slot, treatment: treatmentOf(next), status: next.status } : null,
+    },
+  }, { headers: { 'Cache-Control': 'no-store' } })
+}

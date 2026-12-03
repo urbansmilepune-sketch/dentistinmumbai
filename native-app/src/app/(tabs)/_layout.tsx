@@ -1,0 +1,67 @@
+// Bottom tabs: Home, Cases, +, Clinic, Me. The + opens the Create sheet.
+import { router } from 'expo-router'
+import { Tabs, type BottomTabBarProps } from 'expo-router/tabs'
+import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { Ionicons } from '@expo/vector-icons'
+import { tap } from '../../components/ui'
+import { C } from '../../lib/theme'
+
+type IconName = keyof typeof Ionicons.glyphMap
+const ICONS: Record<string, [IconName, IconName, string]> = {
+  index: ['home', 'home-outline', 'Home'],
+  cases: ['images', 'images-outline', 'Cases'],
+  clinic: ['calendar', 'calendar-outline', 'Clinic'],
+  me: ['person-circle', 'person-circle-outline', 'Me'],
+}
+
+function TabBar({ state, navigation }: BottomTabBarProps) {
+  const insets = useSafeAreaInsets()
+  const routes = state.routes.filter(r => r.name in ICONS)
+  const tab = (r: (typeof routes)[number]) => {
+    const i = state.routes.indexOf(r)
+    const focused = state.index === i
+    const [on, off, label] = ICONS[r.name]
+    return (
+      <Pressable key={r.key} accessibilityRole="tab" accessibilityState={{ selected: focused }} accessibilityLabel={label}
+        onPress={() => {
+          tap()
+          const e = navigation.emit({ type: 'tabPress', target: r.key, canPreventDefault: true })
+          if (!focused && !e.defaultPrevented) navigation.navigate(r.name)
+        }}
+        style={st.tab}>
+        <Ionicons name={focused ? on : off} size={24} color={focused ? C.tealDark : C.mute} />
+        <Text style={[st.label, focused && { color: C.tealDark }]}>{label}</Text>
+      </Pressable>
+    )
+  }
+  return (
+    <View style={[st.bar, { paddingBottom: Math.max(insets.bottom, 6) }]}>
+      {tab(routes[0])}
+      {tab(routes[1])}
+      <Pressable accessibilityRole="button" accessibilityLabel="Create" onPress={() => { tap(); router.push('/create') }} style={st.tab}>
+        <View style={st.plus}><Ionicons name="add" size={30} color="#fff" /></View>
+      </Pressable>
+      {tab(routes[2])}
+      {tab(routes[3])}
+    </View>
+  )
+}
+
+export default function TabsLayout() {
+  return (
+    <Tabs tabBar={props => <TabBar {...props} />} screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: C.bg } }}>
+      <Tabs.Screen name="index" />
+      <Tabs.Screen name="cases" />
+      <Tabs.Screen name="clinic" />
+      <Tabs.Screen name="me" />
+    </Tabs>
+  )
+}
+
+const st = StyleSheet.create({
+  bar: { flexDirection: 'row', backgroundColor: '#fff', borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: C.line, paddingTop: 6 },
+  tab: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 52, gap: 2 },
+  label: { fontSize: 11.5, fontWeight: '600', color: C.mute },
+  plus: { width: 50, height: 50, borderRadius: 17, backgroundColor: C.tealDark, alignItems: 'center', justifyContent: 'center', elevation: 4, shadowColor: C.tealDark, shadowOpacity: 0.35, shadowRadius: 8, shadowOffset: { width: 0, height: 4 } },
+})

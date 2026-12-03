@@ -1,0 +1,77 @@
+// Me: profile, links and account. Delete account stays one tap away (store rule).
+import { Linking, ScrollView, Share, StyleSheet, Text, View } from 'react-native'
+import { SafeAreaView } from 'react-native-safe-area-context'
+import Constants from 'expo-constants'
+import { Avatar, Card, Row, Skeleton } from '../../components/ui'
+import { useHome, clearHomeMemory } from '../../lib/useHome'
+import { signOut } from '../../lib/auth'
+import { webUrl } from '../../lib/config'
+import { C } from '../../lib/theme'
+import { GoogleSignin } from '@react-native-google-signin/google-signin'
+
+export default function Me() {
+  const { data } = useHome()
+  const me = data?.me
+  const open = (p: string) => Linking.openURL(webUrl(p))
+
+  return (
+    <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }} edges={['top']}>
+      <ScrollView contentContainerStyle={{ paddingBottom: 32 }}>
+        <View style={st.cover} />
+        <View style={st.head}>
+          <View style={st.avatarRing}>
+            {me ? <Avatar name={me.name} photo={me.photo} size={84} /> : <Skeleton style={{ width: 84, height: 84, borderRadius: 42 }} />}
+          </View>
+          {me ? (
+            <>
+              <Text style={st.name}>{me.name}</Text>
+              <Text style={st.line}>{[me.headline, me.cityName].filter(Boolean).join(' · ')}</Text>
+              {me.verified && <Text style={st.verified}>Registration checked ✓</Text>}
+              <View style={st.stats}>
+                <Stat n={me.followers} l="Followers" />
+                <Stat n={me.cases} l="Cases" />
+                <Stat n={me.following} l="Following" />
+              </View>
+            </>
+          ) : <Skeleton style={{ height: 18, width: 180, marginTop: 12 }} />}
+        </View>
+        <View style={{ padding: 12, gap: 12 }}>
+          <Card style={{ paddingVertical: 2 }}>
+            <Row label="My public profile" onPress={() => me && open(`/professional/${me.slug}`)} />
+            {data?.clinic.domain ? <Row label="My clinic website" value={data.clinic.domain} onPress={() => Linking.openURL(`https://${data.clinic.domain}`)} /> : null}
+            <Row label="Invite a colleague" onPress={() => Share.share({ message: `I share cases and get opinions from dentists across India on DentistIn. Join me: ${webUrl('/claim')}` }).catch(() => {})} />
+            <Row label="Saved cases" onPress={() => open('/cases/saved')} />
+            <Row label="Case drafts" onPress={() => open('/cases/drafts')} last />
+          </Card>
+          <Card style={{ paddingVertical: 2 }}>
+            <Row label="Account and privacy" onPress={() => open('/account')} />
+            <Row label="Help" onPress={() => open('/contact')} />
+            <Row label="Delete my account" onPress={() => open('/delete-account')} danger />
+            <Row label="Sign out" onPress={async () => { clearHomeMemory(); GoogleSignin.signOut().catch(() => {}); await signOut() }} danger last />
+          </Card>
+          <Text style={st.ver}>DentistIn {Constants.expoConfig?.version ?? ''}</Text>
+        </View>
+      </ScrollView>
+    </SafeAreaView>
+  )
+}
+
+function Stat({ n, l }: { n: number; l: string }) {
+  return (
+    <View style={{ flex: 1, alignItems: 'center' }}>
+      <Text style={{ fontSize: 18, fontWeight: '800', color: C.ink }}>{n}</Text>
+      <Text style={{ fontSize: 12.5, color: C.mute }}>{l}</Text>
+    </View>
+  )
+}
+
+const st = StyleSheet.create({
+  cover: { height: 96, backgroundColor: C.navy },
+  head: { backgroundColor: '#fff', paddingHorizontal: 16, paddingBottom: 16, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.line },
+  avatarRing: { marginTop: -46, alignSelf: 'flex-start', borderRadius: 46, borderWidth: 4, borderColor: '#fff', backgroundColor: '#fff' },
+  name: { fontSize: 21, fontWeight: '800', color: C.ink, marginTop: 8, letterSpacing: -0.3 },
+  line: { fontSize: 14, color: C.mute, marginTop: 2 },
+  verified: { fontSize: 13, color: C.tealDark, fontWeight: '700', marginTop: 4 },
+  stats: { flexDirection: 'row', marginTop: 14 },
+  ver: { textAlign: 'center', color: C.faint, fontSize: 12 },
+})
