@@ -8,6 +8,7 @@ import { C, R } from '../lib/theme'
 import { webUrl } from '../lib/config'
 import { send } from '../lib/api'
 import { patchFeedCase } from '../lib/useHome'
+import { openLink } from '../lib/links'
 import type { FeedItem } from '../lib/types'
 
 export function timeAgo(iso: string): string {
@@ -26,6 +27,8 @@ function FeedCardInner({ item }: { item: FeedItem }) {
   const open = () => {
     tap()
     if (item.type === 'case') router.push({ pathname: '/case/[id]', params: { id: item.id } })
+    // A recommendation opens what was recommended (course, product, consultant).
+    else if (item.type === 'rec') openLink(item.itemHref)
     else Linking.openURL(webUrl(`/professional/${a.slug}`))
   }
   return (
@@ -38,6 +41,7 @@ function FeedCardInner({ item }: { item: FeedItem }) {
         </View>
         {item.type === 'case' && item.inReview && <Text style={[st.badge, { backgroundColor: C.amberSoft, color: C.amberInk }]}>In review</Text>}
         {item.type === 'post' && item.kind === 'question' && <Text style={[st.badge, { backgroundColor: C.amberSoft, color: C.amberInk }]}>Asking</Text>}
+        {item.type === 'rec' && <Text style={[st.badge, { backgroundColor: C.tealSoft, color: C.tealDark }]}>Recommends</Text>}
       </View>
 
       {item.type === 'case' ? (
@@ -57,8 +61,16 @@ function FeedCardInner({ item }: { item: FeedItem }) {
           )}
           <CaseActions item={item} onOpen={open} />
         </>
+      ) : item.type === 'rec' ? (
+        <>
+          <Text style={st.title}>{item.itemTitle}</Text>
+          {!!item.itemSub && <Text style={st.meta}>{item.itemSub}</Text>}
+          {!!item.reason && <Text style={st.body} numberOfLines={4}>“{item.reason}”</Text>}
+          {!!item.detail && <Text style={st.meta}>{item.detail}</Text>}
+        </>
       ) : (
         <>
+          {!!item.productCategoryLabel && <Text style={[st.spec, { color: C.tealDark, backgroundColor: C.tealSoft, marginTop: 8 }]}>{item.productCategoryLabel}</Text>}
           <Text style={st.body}>{item.body}</Text>
           <View style={st.acts}>
             <Act icon="chatbubble-outline" label={item.replyCount ? `${item.replyCount} replies` : 'Reply'} />

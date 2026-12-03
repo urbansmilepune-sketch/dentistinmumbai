@@ -62,6 +62,8 @@ export default function Me() {
             {data?.clinic.domain ? <Row label="My clinic website" value={data.clinic.domain} onPress={() => Linking.openURL(`https://${data.clinic.domain}`)} /> : null}
             <Row label="Invite a colleague" onPress={() => Share.share({ message: `I share cases and get opinions from dentists across India on DentistIn. Join me: ${webUrl('/claim')}` }).catch(() => {})} />
             <Row label="Saved cases" onPress={() => router.push('/saved')} />
+            <Row label="Products dentists use" onPress={() => open('/products')} />
+            <Row label="Events and courses" onPress={() => open('/events')} />
             <Row label="Case drafts" value="On this phone" onPress={() => router.push('/drafts')} />
             <Row label="Alerts" onPress={() => router.push('/alerts')} />
             <Row label="Alert settings" onPress={() => router.push('/alert-settings')} />

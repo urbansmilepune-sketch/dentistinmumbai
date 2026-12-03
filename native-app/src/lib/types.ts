@@ -14,6 +14,14 @@ export type FeedItem =
       type: 'post'; id: string; kind: 'question' | 'update'; body: string
       author: Author; createdAt: string; replyCount: number
       replies: Array<{ id: string; body: string; author: Author; createdAt: string }>
+      /** "Which product do you use for ...?" questions (older builds don't send it). */
+      productCategoryLabel?: string | null
+    }
+  | {
+      /** A colleague recommends a course, event, consultant or product. */
+      type: 'rec'; id: string; author: Author; createdAt: string
+      itemKind: 'course' | 'event' | 'consultant' | 'product'; itemTitle: string; itemSub: string; itemHref: string
+      reason: string; detail: string
     }
 
 export interface HomeData {
