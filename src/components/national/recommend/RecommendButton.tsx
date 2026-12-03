@@ -13,7 +13,7 @@ export type RecommendAccess = 'yes' | 'verify' | 'signin'
 interface Mine { usedHow: string; reason: string; connection: string }
 
 interface Props {
-  itemType: 'event' | 'consultant'
+  itemType: 'event' | 'consultant' | 'product'
   itemId: string
   itemTitle: string
   /** "course", "event" or "consultant" */
@@ -25,14 +25,16 @@ interface Props {
   /** Page to come back to after sign-in. */
   next: string
   compact?: boolean
+  /** Open the sheet straight away (just added this product). */
+  autoOpen?: boolean
 }
 
 const MIN = 20
 const MAX = 200
 
-export default function RecommendButton({ itemType, itemId, itemTitle, noun, access, mine, usedOptions, connections, next, compact }: Props) {
+export default function RecommendButton({ itemType, itemId, itemTitle, noun, access, mine, usedOptions, connections, next, compact, autoOpen }: Props) {
   const router = useRouter()
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(!!autoOpen && !mine && access === 'yes')
   const [usedHow, setUsedHow] = useState(mine?.usedHow || '')
   const [reason, setReason] = useState(mine?.reason || '')
   const [connection, setConnection] = useState(mine?.connection || '')
@@ -52,7 +54,7 @@ export default function RecommendButton({ itemType, itemId, itemTitle, noun, acc
   async function save() {
     if (busy) return
     setErr('')
-    if (!usedHow) { setErr(itemType === 'consultant' ? 'Say how you have worked with them.' : 'Say whether you attended it.'); return }
+    if (!usedHow) { setErr(itemType === 'consultant' ? 'Say how you have worked with them.' : itemType === 'product' ? 'Say how long you have used it.' : 'Say whether you attended it.'); return }
     if (reason.trim().length < MIN) { setErr(`Write a real reason, at least ${MIN} characters.`); return }
     if (!connection) { setErr('Say whether you have any connection.'); return }
     setBusy(true)
@@ -106,17 +108,17 @@ export default function RecommendButton({ itemType, itemId, itemTitle, noun, acc
             </div>
 
             <div>
-              <span style={label}>{itemType === 'consultant' ? 'How have you worked with them?' : 'Have you attended it?'}</span>
+              <span style={label}>{itemType === 'consultant' ? 'How have you worked with them?' : itemType === 'product' ? 'How long have you used it in your clinic?' : 'Have you attended it?'}</span>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
                 {usedOptions.map(u => <button key={u.key} type="button" onClick={() => setUsedHow(u.key)} style={chip(usedHow === u.key)}>{u.label}</button>)}
               </div>
-              <div style={{ fontSize: 12, color: '#64748B', marginTop: 6 }}>Only recommend what you have used yourself.</div>
+              <div style={{ fontSize: 12, color: '#64748B', marginTop: 6 }}>{itemType === 'product' ? 'Only recommend what you have used yourself for at least 3 months.' : 'Only recommend what you have used yourself.'}</div>
             </div>
 
             <div>
               <label htmlFor={`rec-${itemId}`} style={label}>Why do you recommend it?</label>
               <textarea id={`rec-${itemId}`} value={reason} onChange={e => setReason(e.target.value.slice(0, MAX))} rows={3}
-                placeholder={itemType === 'consultant' ? 'For example: on time, explains well to patients, clean work on impactions.' : 'For example: small batch, hands-on on extracted teeth, instructor checked every step.'}
+                placeholder={itemType === 'consultant' ? 'For example: on time, explains well to patients, clean work on impactions.' : itemType === 'product' ? 'For example: flows well into class V, polishes fast, no sensitivity complaints in 40+ cases.' : 'For example: small batch, hands-on on extracted teeth, instructor checked every step.'}
                 style={{ width: '100%', boxSizing: 'border-box', border: '1px solid #CBD5E1', borderRadius: 10, padding: '10px 12px', fontSize: 16, fontFamily: 'var(--font-body)', resize: 'vertical', color: '#0F1923' }} />
               <div style={{ fontSize: 12, color: left < MIN ? '#B45309' : '#64748B', textAlign: 'right' }}>{left < MIN ? `${MIN - left} more characters` : `${left} / ${MAX}`}</div>
             </div>

@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- Supabase rows here are untyped */
-// POST   /api/recommendations — recommend a course, event or visiting
-//        consultant (or change your recommendation).
+// POST   /api/recommendations — recommend a course, event, visiting
+//        consultant or product (or change your recommendation).
 // DELETE /api/recommendations — withdraw it. Body: { itemType, itemId }.
 //
 // Rules: src/lib/recommendations.ts. Only registration-checked dentists,
@@ -21,7 +21,7 @@ async function readBody(request: NextRequest): Promise<any | null> {
 }
 
 function itemOf(body: any): { itemType: ItemType; itemId: string } | null {
-  const itemType = body?.itemType === 'event' || body?.itemType === 'consultant' ? body.itemType as ItemType : null
+  const itemType = body?.itemType === 'event' || body?.itemType === 'consultant' || body?.itemType === 'product' ? body.itemType as ItemType : null
   const itemId = typeof body?.itemId === 'string' && UUID.test(body.itemId) ? body.itemId : null
   return itemType && itemId ? { itemType, itemId } : null
 }
@@ -41,7 +41,7 @@ export async function POST(request: NextRequest) {
 
   const usedHow = String(body.usedHow || '')
   if (!USED_HOW[item.itemType].some(u => u.key === usedHow)) {
-    return NextResponse.json({ error: item.itemType === 'consultant' ? 'Say how you have worked with them.' : 'Say whether you attended it.' }, { status: 400 })
+    return NextResponse.json({ error: item.itemType === 'consultant' ? 'Say how you have worked with them.' : item.itemType === 'product' ? 'Say how long you have used it.' : 'Say whether you attended it.' }, { status: 400 })
   }
   const reason = cleanReason(body.reason)
   if (reason.length < REASON_MIN) return NextResponse.json({ error: `Write a real reason, at least ${REASON_MIN} characters.` }, { status: 400 })
@@ -58,6 +58,10 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'You listed this one, so please pick your connection.' }, { status: 400 })
     }
     notify = submitter
+  } else if (item.itemType === 'product') {
+    // Products have no owner on DentistIn, so nobody is alerted.
+    const { data: p } = await db.from('products').select('id, status').eq('id', item.itemId).maybeSingle()
+    if (!p || (p as any).status !== 'live') return NextResponse.json({ error: 'This product is not listed.' }, { status: 404 })
   } else {
     if (item.itemId === viewer.id) return NextResponse.json({ error: 'You cannot recommend yourself.' }, { status: 400 })
     const { data: cp } = await db.from('consultant_profiles').select('dentist_id').eq('dentist_id', item.itemId).maybeSingle()

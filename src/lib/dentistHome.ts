@@ -25,10 +25,16 @@ import { placeLabel } from '@/lib/eventCountries'
 import { firstCaseByAuthor, liveCaseCount, FIRST_CASE_PIN_HOURS, PENDING_FEED_DAYS } from '@/lib/firstCase'
 import { loadBlockedIds } from '@/lib/blocks'
 import { detailLine, loadRecentRecs } from '@/lib/recommendations'
+import { categoryLabel } from '@/lib/products'
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 export interface Author { id: string; name: string; slug: string; city: string | null; photo: string | null }
+export interface PostReply {
+  id: string; body: string; author: Author; createdAt: string
+  /** A product answer on a "which product" question. */
+  product: { id: string; name: string; brand: string | null } | null
+}
 
 export type FeedItem =
   | {
@@ -45,12 +51,14 @@ export type FeedItem =
   | {
       type: 'post'; id: string; kind: 'question' | 'update'; body: string
       author: Author; createdAt: string; replyCount: number
-      replies: Array<{ id: string; body: string; author: Author; createdAt: string }>
+      replies: PostReply[]
+      /** "Which product do you use for ...?" (recommendations step 2). */
+      productCategory: string | null; productCategoryLabel: string | null
     }
   | {
       /** A colleague recommends a course, event or consultant (3 Dec 2026). */
       type: 'rec'; id: string; author: Author; createdAt: string
-      itemKind: 'course' | 'event' | 'consultant'; itemTitle: string; itemSub: string; itemHref: string
+      itemKind: 'course' | 'event' | 'consultant' | 'product'; itemTitle: string; itemSub: string; itemHref: string
       reason: string; detail: string
     }
 
@@ -104,9 +112,7 @@ async function loadFeed(db: SupabaseClient, viewer: FeedViewer): Promise<{ items
     db.from('cases').select(caseSelect)
       .eq('status', 'pending').gte('created_at', new Date(Date.now() - PENDING_FEED_DAYS * 86400000).toISOString())
       .order('created_at', { ascending: false }).limit(20),
-    db.from('network_posts')
-      .select('id, kind, body, reply_count, created_at, dentist_id, dentists(id, name, slug, city, profile_photo)')
-      .eq('status', 'live').order('created_at', { ascending: false }).limit(40),
+    loadPosts(db),
     loadRecentRecs(20, db),
   ])
   const postsEnabled = !postsRes.error
@@ -130,17 +136,21 @@ async function loadFeed(db: SupabaseClient, viewer: FeedViewer): Promise<{ items
     }
   }
 
-  const replies = new Map<string, Array<{ id: string; body: string; author: Author; createdAt: string }>>()
+  const replies = new Map<string, PostReply[]>()
   const withReplies = posts.filter(p => (p.reply_count || 0) > 0).map(p => p.id)
   if (withReplies.length) {
-    const { data, error } = await db.from('network_post_replies')
-      .select('id, post_id, body, created_at, dentist_id, dentists(id, name, slug, city, profile_photo)')
+    const replySelect = 'id, post_id, body, created_at, dentist_id, dentists(id, name, slug, city, profile_photo)'
+    const repliesQuery = (select: string) => db.from('network_post_replies').select(select)
       .in('post_id', withReplies).order('created_at', { ascending: true }).limit(500)
+    // Product answers need the products SQL; fall back to plain replies before it runs.
+    let { data, error } = await repliesQuery(`${replySelect}, product_id, products(id, name, brand, status)`)
+    if (error) ({ data, error } = await repliesQuery(replySelect))
     if (!error) {
       for (const r of (data || []) as any[]) {
         if (blocked.has(r.dentist_id)) continue
         const list = replies.get(r.post_id) || []
-        list.push({ id: r.id, body: r.body, author: author(r.dentists), createdAt: r.created_at })
+        const prod = r.products && r.products.status === 'live' ? { id: r.products.id as string, name: r.products.name as string, brand: (r.products.brand || null) as string | null } : null
+        list.push({ id: r.id, body: r.body, author: author(r.dentists), createdAt: r.created_at, product: prod })
         replies.set(r.post_id, list)
       }
     }
@@ -166,11 +176,13 @@ async function loadFeed(db: SupabaseClient, viewer: FeedViewer): Promise<{ items
       type: 'post', id: p.id, kind: p.kind === 'update' ? 'update' : 'question', body: p.body,
       author: author(p.dentists), createdAt: p.created_at, replyCount: p.reply_count || 0,
       replies: replies.get(p.id) || [],
+      productCategory: p.product_category || null,
+      productCategoryLabel: p.product_category ? categoryLabel(p.product_category) : null,
     })),
     ...recs.filter(r => !blocked.has(r.by.id)).map((r): FeedItem => ({
       type: 'rec', id: r.id, createdAt: r.createdAt,
       author: { id: r.by.id, name: r.by.name, slug: r.by.slug, city: r.by.city, photo: r.by.photo },
-      itemKind: r.itemType === 'consultant' ? 'consultant' : r.item!.sub.startsWith('Course') ? 'course' : 'event',
+      itemKind: r.item!.kind,
       itemTitle: r.item!.title, itemSub: r.item!.sub, itemHref: r.item!.href,
       reason: r.reason, detail: detailLine({ used_how: r.usedHow, connection: r.connection }),
     })),
@@ -179,6 +191,14 @@ async function loadFeed(db: SupabaseClient, viewer: FeedViewer): Promise<{ items
   const pinnedOf = (it: FeedItem) => (it.type === 'case' && it.pinned ? 1 : 0)
   items.sort((a, b) => pinnedOf(b) - pinnedOf(a) || Date.parse(b.createdAt) - Date.parse(a.createdAt))
   return { items: items.slice(0, 50), postsEnabled }
+}
+
+// Posts, with the product question tag once the products SQL has run.
+async function loadPosts(db: SupabaseClient) {
+  const base = 'id, kind, body, reply_count, created_at, dentist_id, dentists(id, name, slug, city, profile_photo)'
+  const q = (select: string) => db.from('network_posts').select(select).eq('status', 'live').order('created_at', { ascending: false }).limit(40)
+  const withTag = await q(`${base}, product_category`)
+  return withTag.error ? q(base) : withTag
 }
 
 async function loadEvent(db: SupabaseClient, city: string | null): Promise<HomeEvent | null> {
