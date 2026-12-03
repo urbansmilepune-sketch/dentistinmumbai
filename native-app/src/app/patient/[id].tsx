@@ -77,6 +77,8 @@ export default function PatientSheet() {
               </View>
             </Card>
 
+            <Button label="Start visit" icon={<Ionicons name="medkit-outline" size={18} color="#fff" />} onPress={() => router.push(`/visit/${p.id}`)} />
+
             <Card style={{ gap: 10 }}>
               <Text style={st.h}>Before you treat</Text>
               <Safety label="Allergies" f={p.allergies} danger />

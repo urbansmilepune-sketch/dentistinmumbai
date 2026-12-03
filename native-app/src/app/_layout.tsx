@@ -59,6 +59,10 @@ export default function RootLayout() {
           <Stack.Screen name="patient/[id]" />
           <Stack.Screen name="walkin" options={{ animation: 'slide_from_bottom' }} />
           <Stack.Screen name="bills" />
+          <Stack.Screen name="visit/[patientId]" />
+          <Stack.Screen name="plans" />
+          <Stack.Screen name="recalls" />
+          <Stack.Screen name="calendar" />
         </Stack.Protected>
         <Stack.Protected guard={!signedIn}>
           <Stack.Screen name="login" options={{ animation: 'fade' }} />
