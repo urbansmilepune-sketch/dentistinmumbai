@@ -1,5 +1,5 @@
 import { memo, useEffect, useState } from 'react'
-import { Alert, Linking, Pressable, Share, StyleSheet, Text, View } from 'react-native'
+import { Alert, Pressable, Share, StyleSheet, Text, View } from 'react-native'
 import { router } from 'expo-router'
 import { Image } from 'expo-image'
 import { Ionicons } from '@expo/vector-icons'
@@ -10,29 +10,27 @@ import { send } from '../lib/api'
 import { patchFeedCase } from '../lib/useHome'
 import { openLink } from '../lib/links'
 import type { FeedItem } from '../lib/types'
+import { timeAgo } from '../lib/format'
+import { PostCard } from './PostCard'
 
-export function timeAgo(iso: string): string {
-  const mins = Math.max(0, Math.floor((Date.now() - Date.parse(iso)) / 60000))
-  if (mins < 60) return `${Math.max(1, mins)}m`
-  const h = Math.floor(mins / 60)
-  if (h < 24) return `${h}h`
-  const d = Math.floor(h / 24)
-  if (d < 30) return `${d}d`
-  return new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })
+export { timeAgo }
+
+// flat = edge-to-edge, as on Home (App Home v2).
+function FeedCardInner({ item, flat }: { item: FeedItem; flat?: boolean }) {
+  if (item.type === 'post') return <PostCard item={item} />
+  return <CaseOrRec item={item} flat={flat} />
 }
 
-function FeedCardInner({ item }: { item: FeedItem }) {
+function CaseOrRec({ item, flat }: { item: Exclude<FeedItem, { type: 'post' }>; flat?: boolean }) {
   const a = item.author
-  // Cases open in the app; posts still open on the website.
+  // Cases open in the app; a recommendation opens what was recommended.
   const open = () => {
     tap()
     if (item.type === 'case') router.push({ pathname: '/case/[id]', params: { id: item.id } })
-    // A recommendation opens what was recommended (course, product, consultant).
-    else if (item.type === 'rec') openLink(item.itemHref)
-    else Linking.openURL(webUrl(`/professional/${a.slug}`))
+    else openLink(item.itemHref)
   }
   return (
-    <Pressable onPress={open} style={st.card} android_ripple={{ color: 'rgba(0,0,0,0.04)' }}>
+    <Pressable onPress={open} style={[st.card, flat && st.flat]} android_ripple={{ color: 'rgba(0,0,0,0.04)' }}>
       <View style={st.head}>
         <Avatar name={a.name} photo={a.photo} size={40} />
         <View style={{ flex: 1 }}>
@@ -40,7 +38,6 @@ function FeedCardInner({ item }: { item: FeedItem }) {
           <Text style={st.meta} numberOfLines={1}>{[a.city, timeAgo(item.createdAt)].filter(Boolean).join(' · ')}</Text>
         </View>
         {item.type === 'case' && item.inReview && <Text style={[st.badge, { backgroundColor: C.amberSoft, color: C.amberInk }]}>In review</Text>}
-        {item.type === 'post' && item.kind === 'question' && <Text style={[st.badge, { backgroundColor: C.amberSoft, color: C.amberInk }]}>Asking</Text>}
         {item.type === 'rec' && <Text style={[st.badge, { backgroundColor: C.tealSoft, color: C.tealDark }]}>Recommends</Text>}
       </View>
 
@@ -61,20 +58,12 @@ function FeedCardInner({ item }: { item: FeedItem }) {
           )}
           <CaseActions item={item} onOpen={open} />
         </>
-      ) : item.type === 'rec' ? (
+      ) : (
         <>
           <Text style={st.title}>{item.itemTitle}</Text>
           {!!item.itemSub && <Text style={st.meta}>{item.itemSub}</Text>}
           {!!item.reason && <Text style={st.body} numberOfLines={4}>“{item.reason}”</Text>}
-          {!!item.detail && <Text style={st.meta}>{item.detail}</Text>}
-        </>
-      ) : (
-        <>
-          {!!item.productCategoryLabel && <Text style={[st.spec, { color: C.tealDark, backgroundColor: C.tealSoft, marginTop: 8 }]}>{item.productCategoryLabel}</Text>}
-          <Text style={st.body}>{item.body}</Text>
-          <View style={st.acts}>
-            <Act icon="chatbubble-outline" label={item.replyCount ? `${item.replyCount} replies` : 'Reply'} />
-          </View>
+          {!!item.detail && <Text style={[st.meta, { marginBottom: 14 }]}>{item.detail}</Text>}
         </>
       )}
     </Pressable>
@@ -145,6 +134,7 @@ function Act({ icon, label, onPress, color = C.body, label2 }: { icon: keyof typ
 export const FeedCard = memo(FeedCardInner)
 
 const st = StyleSheet.create({
+  flat: { borderRadius: 0, borderWidth: 0, paddingHorizontal: 16 },
   card: { backgroundColor: '#fff', borderRadius: R.card, borderWidth: StyleSheet.hairlineWidth, borderColor: C.line, paddingTop: 14, paddingHorizontal: 14, overflow: 'hidden' },
   head: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   name: { fontSize: 15, fontWeight: '700', color: C.ink },

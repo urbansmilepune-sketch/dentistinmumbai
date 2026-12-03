@@ -10,6 +10,8 @@ import { touchNetworkSeen } from '@/lib/networkAlerts'
 import { appMember, fail, serviceDb } from '@/lib/appApi'
 import { normaliseSlot } from '@/lib/clinicSlots'
 import { messagesEnabled, unreadCount } from '@/lib/dentistMessages'
+import { loadAppHomeEvents } from '@/lib/appHomeEvents'
+import { pollCounts, viewerPostState } from '@/lib/postExtras'
 
 export const dynamic = 'force-dynamic'
 
@@ -61,10 +63,27 @@ export async function GET(request: NextRequest) {
     : [{ data: [] }, { data: [] }]
   const likedIds = new Set(((likedRes.data || []) as { case_id: string }[]).map(r => r.case_id))
   const savedIds = new Set(((savedRes.data || []) as { case_id: string }[]).map(r => r.case_id))
-  // Recommendation cards (3 Dec 2026) are web-only until the app can draw them.
-  const feed = staff ? [] : home.feed.filter(it => it.type !== 'rec').map(it => (it.type === 'case'
-    ? { ...it, liked: likedIds.has(it.id), saved: savedIds.has(it.id), mine: it.author.id === me.id }
-    : it))
+  // App Home v2 (3 Dec 2026): poll counts, the dentist's vote and likes on
+  // posts, and the events and courses block. Older app builds ignore them.
+  const pollIds = staff ? [] : home.feed.filter(it => it.type === 'post' && it.poll).map(it => it.id)
+  const postIds = staff ? [] : home.feed.filter(it => it.type === 'post').map(it => it.id)
+  const [counts, postState, events] = staff
+    ? [new Map<string, number[]>(), { votes: new Map<string, number>(), liked: new Set<string>() }, []]
+    : await Promise.all([
+      pollCounts(db, pollIds),
+      viewerPostState(db, me.id, postIds),
+      loadAppHomeEvents(db, { id: me.id, city: home.me.citySlug }, home.followingIds).catch(() => []),
+    ])
+  // Older app builds (before PR #116) can't draw recommendation cards.
+  const appBuild = Number(request.headers.get('x-dentistin-app-build') || 0)
+  const feed = staff ? [] : home.feed.filter(it => it.type !== 'rec' || appBuild >= 2).map(it => {
+    if (it.type === 'case') return { ...it, liked: likedIds.has(it.id), saved: savedIds.has(it.id), mine: it.author.id === me.id }
+    if (it.type === 'post') {
+      const c = it.poll ? (counts.get(it.id) || [0, 0, 0, 0]).slice(0, it.poll.length) : null
+      return { ...it, pollCounts: c, myVote: postState.votes.has(it.id) ? postState.votes.get(it.id)! : null, liked: postState.liked.has(it.id), mine: it.author.id === me.id }
+    }
+    return it
+  })
 
   if (!staff) after(() => touchNetworkSeen(me.id))
   return NextResponse.json({
@@ -72,6 +91,7 @@ export async function GET(request: NextRequest) {
     ...(staff ? { suggestions: [], followingIds: [] } : {}),
     staff,
     feed,
+    events,
     // Red count on the app's bell: unseen DentistIn alerts (0 if the table is missing).
     alertsUnseen: alertsRes.error ? 0 : (alertsRes.count ?? 0),
     // Chat icon on the app's Home bar: unread chats + waiting requests.

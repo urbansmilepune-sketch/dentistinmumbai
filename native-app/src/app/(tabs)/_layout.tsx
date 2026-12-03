@@ -1,4 +1,6 @@
-// Bottom tabs: Home, Cases, +, Clinic, Me. The + opens the Create sheet.
+// Bottom tabs: Home, Dentists, +, Clinic, Me. The + opens the Create sheet.
+// Cases (App Home v2, 3 Dec 2026) moved to a topic tab on Home; its screen
+// stays and opens from there.
 import { router } from 'expo-router'
 import { Tabs, type BottomTabBarProps } from 'expo-router/tabs'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
@@ -11,7 +13,7 @@ import { useHome } from '../../lib/useHome'
 type IconName = keyof typeof Ionicons.glyphMap
 const ICONS: Record<string, [IconName, IconName, string]> = {
   index: ['home', 'home-outline', 'Home'],
-  cases: ['images', 'images-outline', 'Cases'],
+  dentists: ['people', 'people-outline', 'Dentists'],
   clinic: ['calendar', 'calendar-outline', 'Clinic'],
   me: ['person-circle', 'person-circle-outline', 'Me'],
 }
@@ -20,7 +22,7 @@ function TabBar({ state, navigation, staff }: BottomTabBarProps & { staff: boole
   const insets = useSafeAreaInsets()
   // A clinic team member (receptionist / associate) has no Home feed, cases
   // or posting: just Clinic and Me.
-  const routes = state.routes.filter(r => r.name in ICONS && !(staff && (r.name === 'index' || r.name === 'cases')))
+  const routes = state.routes.filter(r => r.name in ICONS && !(staff && (r.name === 'index' || r.name === 'dentists')))
   const tab = (r: (typeof routes)[number]) => {
     const i = state.routes.indexOf(r)
     const focused = state.index === i
@@ -59,6 +61,7 @@ export default function TabsLayout() {
   return (
     <Tabs tabBar={props => <TabBar {...props} staff={staff} />} screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: C.bg } }}>
       <Tabs.Screen name="index" />
+      <Tabs.Screen name="dentists" />
       <Tabs.Screen name="cases" />
       <Tabs.Screen name="clinic" />
       <Tabs.Screen name="me" />

@@ -237,9 +237,18 @@ function PostCard({ it, meId }: { it: Extract<FeedItem, { type: 'post' }>; meId:
   return (
     <article style={card}>
       <Who a={it.author} when={ago(it.createdAt)} pill={
-        <span style={{ fontSize: 11.5, fontWeight: 700, padding: '3px 9px', borderRadius: 999, background: it.productCategory ? '#ECFDF5' : isQ ? '#EFF6FF' : '#F1F5F9', color: it.productCategory ? '#0F766E' : isQ ? '#1E3A8A' : '#334155' }}>{it.productCategory ? `Which product? · ${it.productCategoryLabel}` : isQ ? 'Question' : 'Update'}</span>
+        <span style={{ fontSize: 11.5, fontWeight: 700, padding: '3px 9px', borderRadius: 999, background: it.productCategory ? '#ECFDF5' : isQ ? '#EFF6FF' : '#F1F5F9', color: it.productCategory ? '#0F766E' : isQ ? '#1E3A8A' : '#334155' }}>{it.productCategory ? `Which product? · ${it.productCategoryLabel}` : [it.topicLabel, it.poll ? 'Poll' : isQ ? 'Question' : 'Update'].filter(Boolean).join(' · ')}</span>
       } />
       <p style={{ margin: 0, fontSize: 15, color: '#0F1923', lineHeight: 1.6, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{it.body}</p>
+      {(it.photos || []).length > 0 && (
+        <div style={{ display: 'grid', gridTemplateColumns: it.photos.length === 1 ? '1fr' : '1fr 1fr', gap: 6 }}>
+          {it.photos.map(u => (
+            // eslint-disable-next-line @next/next/no-img-element -- Cloudinary photo, already sized
+            <a key={u} href={u} target="_blank" rel="noreferrer"><img src={u} alt="" loading="lazy" style={{ width: '100%', aspectRatio: it.photos.length === 1 ? '16 / 10' : '1', objectFit: 'cover', borderRadius: 10, display: 'block' }} /></a>
+          ))}
+        </div>
+      )}
+      {it.poll && <PostPoll postId={it.id} options={it.poll} />}
 
       {it.replies.length > 0 && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -339,5 +348,38 @@ function EventCard({ event, cityName }: { event: HomeEvent; cityName: string | n
         <Link href="/events" style={act}>All events</Link>
       </div>
     </article>
+  )
+}
+
+// A poll on a post (App Home v2, 3 Dec 2026). Counts show after voting.
+function PostPoll({ postId, options }: { postId: string; options: string[] }) {
+  const [vote, setVote] = useState<number | null>(null)
+  const [counts, setCounts] = useState<number[] | null>(null)
+  const [err, setErr] = useState('')
+  async function pick(i: number) {
+    setErr('')
+    try {
+      const res = await fetch(`/api/network-posts/${postId}/vote`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ option: i }) })
+      const j = await res.json().catch(() => ({}))
+      if (!res.ok) { setErr(j.error || 'Could not vote. Please try again.'); return }
+      setVote(j.myVote); setCounts((j.counts || []).slice(0, options.length))
+    } catch { setErr('Network error. Please try again.') }
+  }
+  const total = (counts || []).reduce((a, b) => a + b, 0)
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
+      {options.map((o, i) => {
+        const pct = counts && total ? Math.round((counts[i] / total) * 100) : 0
+        return (
+          <button key={i} type="button" onClick={() => pick(i)} style={{ position: 'relative', overflow: 'hidden', textAlign: 'left', minHeight: 42, borderRadius: 21, border: `1.5px solid ${vote === i ? '#0F766E' : '#CBD5E1'}`, background: '#fff', padding: '0 16px', fontSize: 14, fontWeight: vote === i ? 700 : 500, color: '#0F1923', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, fontFamily: 'inherit' }}>
+            {counts && <span aria-hidden style={{ position: 'absolute', inset: 0, width: `${pct}%`, background: '#E6F4F1' }} />}
+            <span style={{ position: 'relative' }}>{o}</span>
+            {counts && <span style={{ position: 'relative', fontWeight: 700, color: '#334155' }}>{pct}%</span>}
+          </button>
+        )
+      })}
+      <span style={{ fontSize: 12.5, color: '#64748B' }}>{counts ? `${total} ${total === 1 ? 'vote' : 'votes'}` : 'Tap your answer to see results'}</span>
+      {err && <span style={{ fontSize: 13, color: '#B91C1C' }}>{err}</span>}
+    </div>
   )
 }

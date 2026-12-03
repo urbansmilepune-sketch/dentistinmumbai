@@ -31,3 +31,8 @@ export function openLink(href: string) {
   if (/^\/messages\/?(?:[?#].*)?$/.test(path)) return router.push('/inbox')
   return Linking.openURL(/^https?:/i.test(href) ? href : webUrl(path))
 }
+
+/** A dentist's public profile (the website page for now). */
+export function openDentist(slug: string) {
+  return Linking.openURL(webUrl(`/professional/${encodeURIComponent(slug)}`))
+}

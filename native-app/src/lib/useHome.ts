@@ -72,3 +72,31 @@ export function patchFeedCase(id: string, p: { liked?: boolean; saved?: boolean;
   subs.forEach(s => s(next))
   AsyncStorage.setItem(KEY, JSON.stringify({ at: savedAt ?? Date.now(), data: next })).catch(() => {})
 }
+
+type PostItem = Extract<HomeData['feed'][number], { type: 'post' }>
+/** Update one post in the saved feed (after a like or poll vote). */
+export function patchFeedPost(id: string, p: Partial<Pick<PostItem, 'liked' | 'likes' | 'myVote' | 'pollCounts' | 'replyCount'>>) {
+  if (!memory) return
+  const next: HomeData = { ...memory, feed: memory.feed.map(it => (it.type === 'post' && it.id === id ? { ...it, ...p } : it)) }
+  memory = next
+  subs.forEach(s => s(next))
+  AsyncStorage.setItem(KEY, JSON.stringify({ at: savedAt ?? Date.now(), data: next })).catch(() => {})
+}
+
+/** Update one event's Interested state everywhere it shows. */
+export function patchHomeEvent(id: string, interested: boolean) {
+  if (!memory?.events) return
+  const next: HomeData = { ...memory, events: memory.events.map(e => (e.id === id ? { ...e, interested, interestedCount: Math.max(0, e.interestedCount + (interested === e.interested ? 0 : interested ? 1 : -1)) } : e)) }
+  memory = next
+  subs.forEach(s => s(next))
+}
+
+/** Mark a suggested dentist as followed (or not) in the saved Home copy. */
+export function patchFollowing(id: string, following: boolean) {
+  if (!memory) return
+  const set = new Set(memory.followingIds)
+  if (following) set.add(id); else set.delete(id)
+  const next: HomeData = { ...memory, followingIds: [...set] }
+  memory = next
+  subs.forEach(s => s(next))
+}
