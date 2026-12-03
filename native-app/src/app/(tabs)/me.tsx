@@ -1,5 +1,6 @@
 // Me: profile, links and account. Delete account stays one tap away (store rule).
-import { Linking, ScrollView, Share, StyleSheet, Text, View } from 'react-native'
+import { Alert, Linking, ScrollView, Share, StyleSheet, Text, View } from 'react-native'
+import { router } from 'expo-router'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import Constants from 'expo-constants'
 import { Avatar, Card, Row, Skeleton } from '../../components/ui'
@@ -8,6 +9,7 @@ import { signOut } from '../../lib/auth'
 import { webUrl } from '../../lib/config'
 import { C } from '../../lib/theme'
 import { GoogleSignin } from '@react-native-google-signin/google-signin'
+import { pushReady, registerPush, unregisterPush } from '../../lib/push'
 
 export default function Me() {
   const { data } = useHome()
@@ -41,13 +43,23 @@ export default function Me() {
             {data?.clinic.domain ? <Row label="My clinic website" value={data.clinic.domain} onPress={() => Linking.openURL(`https://${data.clinic.domain}`)} /> : null}
             <Row label="Invite a colleague" onPress={() => Share.share({ message: `I share cases and get opinions from dentists across India on DentistIn. Join me: ${webUrl('/claim')}` }).catch(() => {})} />
             <Row label="Saved cases" onPress={() => open('/cases/saved')} />
-            <Row label="Case drafts" onPress={() => open('/cases/drafts')} last />
+            <Row label="Case drafts" value="On this phone" onPress={() => router.push('/drafts')} />
+            <Row label="Alerts" onPress={() => router.push('/alerts')} />
+            <Row label="Phone notifications" value={pushReady ? undefined : 'Next update'} onPress={async () => {
+              const r = await registerPush(true)
+              Alert.alert(
+                r === 'on' ? 'Notifications are on' : r === 'denied' ? 'Notifications are off' : 'Not available yet',
+                r === 'on' ? 'You get an alert when a patient books, and when dentists reply to your cases.'
+                  : r === 'denied' ? 'Turn on notifications for DentistIn in your phone settings.'
+                    : 'This test build cannot get notifications. They come with the next build.',
+              )
+            }} last />
           </Card>
           <Card style={{ paddingVertical: 2 }}>
             <Row label="Account and privacy" onPress={() => open('/account')} />
             <Row label="Help" onPress={() => open('/contact')} />
             <Row label="Delete my account" onPress={() => open('/delete-account')} danger />
-            <Row label="Sign out" onPress={async () => { clearHomeMemory(); GoogleSignin.signOut().catch(() => {}); await signOut() }} danger last />
+            <Row label="Sign out" onPress={async () => { await unregisterPush(); clearHomeMemory(); GoogleSignin.signOut().catch(() => {}); await signOut() }} danger last />
           </Card>
           <Text style={st.ver}>DentistIn {Constants.expoConfig?.version ?? ''}</Text>
         </View>

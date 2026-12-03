@@ -33,3 +33,43 @@ export interface HomeData {
     next: { id: string; patientName: string; time: string | null; treatment: string | null; status: string } | null
   }
 }
+
+// GET /api/app/cases/[id]
+export interface CaseComment {
+  id: string; parentId: string | null; body: string; kind: string; createdAt: string
+  mine: boolean; byAuthor: boolean; helpful: number; markedByMe: boolean; markedByAuthor: boolean
+  author: { id: string; name: string; slug: string; photo: string | null; verified: boolean; line: string }
+}
+export interface CasePhoto { id: string; url: string; kind: string; caption: string | null; monthsAfter: number | null }
+export interface CaseDetail {
+  hidden?: false
+  id: string; slug: string; shareUrl: string; status: string; sentBack: boolean
+  title: string; question: string | null
+  specialty: string; specialtyLabel: string | null; specialtyColor: string; specialtyBg: string
+  complexity: number; createdAt: string
+  author: { id: string; name: string; slug: string; photo: string | null; clinic: string | null; city: string | null; verified: boolean }
+  isAuthor: boolean; following: boolean; liked: boolean; saved: boolean; likes: number
+  canComment: boolean; discussionOn: boolean
+  sections: Array<{ label: string; body: string }>
+  facts: string[]; materials: string[]
+  photos: CasePhoto[]; comments: CaseComment[]
+}
+export type CaseResponse = CaseDetail | { hidden: true; authorName: string }
+
+// GET /api/network-alerts
+export interface AlertItem {
+  key: string; kind: 'follow' | 'case_like' | 'case_comment' | 'post_reply' | 'helpful' | 'opinion_request'
+  actors: Array<{ id: string; name: string; slug: string; photo: string | null }>
+  count: number; text: string; snippet: string | null; href: string; at: string; unseen: boolean
+}
+
+// GET /api/app/ask/[id]
+export interface AskAnswer {
+  id: string; question: string; status: 'answered' | 'no_evidence'; mine: boolean; createdAt: string; shareUrl: string
+  answer: {
+    short: string; caveat: string
+    points: Array<{ text: string; refs: number[] }>
+    sources: Array<{ n: number; title: string; journal: string; year: string; url: string }>
+    cases: Array<{ id: string; title: string; replies: number }>
+  }
+}

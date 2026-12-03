@@ -1,5 +1,6 @@
 import { memo } from 'react'
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native'
+import { router } from 'expo-router'
 import { Image } from 'expo-image'
 import { Ionicons } from '@expo/vector-icons'
 import { Avatar, tap } from './ui'
@@ -19,8 +20,12 @@ export function timeAgo(iso: string): string {
 
 function FeedCardInner({ item }: { item: FeedItem }) {
   const a = item.author
-  // Phase 1: the case page opens on the website. Phase 2 opens it in the app.
-  const open = () => { tap(); Linking.openURL(webUrl(item.type === 'case' ? item.href : `/professional/${a.slug}`)) }
+  // Cases open in the app; posts still open on the website.
+  const open = () => {
+    tap()
+    if (item.type === 'case') router.push({ pathname: '/case/[id]', params: { id: item.id } })
+    else Linking.openURL(webUrl(`/professional/${a.slug}`))
+  }
   return (
     <Pressable onPress={open} style={st.card} android_ripple={{ color: 'rgba(0,0,0,0.04)' }}>
       <View style={st.head}>

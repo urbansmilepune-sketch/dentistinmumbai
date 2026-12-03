@@ -8,11 +8,11 @@ import { webUrl } from '../lib/config'
 import { C } from '../lib/theme'
 
 type IconName = keyof typeof Ionicons.glyphMap
-const OPTIONS: Array<{ icon: IconName; bg: string; fg: string; title: string; sub: string; path: string }> = [
-  { icon: 'camera-outline', bg: '#CCFBF1', fg: C.tealDark, title: 'Post a case', sub: 'Photos from camera or gallery', path: '/cases/new' },
-  { icon: 'chatbubbles-outline', bg: '#FEF3C7', fg: '#B45309', title: 'Ask colleagues', sub: 'Get opinions on a tricky case', path: '/cases/new' },
-  { icon: 'sparkles-outline', bg: '#E0E7FF', fg: '#4338CA', title: 'Ask DentistIn', sub: 'Answers with sources, in seconds', path: '/ask' },
-  { icon: 'create-outline', bg: '#FCE7F3', fg: '#BE185D', title: 'Share an update', sub: 'A thought, a course, a milestone', path: '/' },
+const OPTIONS: Array<{ icon: IconName; bg: string; fg: string; title: string; sub: string; go: () => void }> = [
+  { icon: 'camera-outline', bg: '#CCFBF1', fg: C.tealDark, title: 'Post a case', sub: 'Photos from camera or gallery', go: () => router.push('/post') },
+  { icon: 'chatbubbles-outline', bg: '#FEF3C7', fg: '#B45309', title: 'Ask colleagues', sub: 'Get opinions on a tricky case', go: () => router.push({ pathname: '/post', params: { ask: '1' } }) },
+  { icon: 'sparkles-outline', bg: '#E0E7FF', fg: '#4338CA', title: 'Ask DentistIn', sub: 'Answers from research, with sources', go: () => router.push('/ask') },
+  { icon: 'create-outline', bg: '#FCE7F3', fg: '#BE185D', title: 'Share an update', sub: 'Opens on dentistinindia.in for now', go: () => Linking.openURL(webUrl('/')) },
 ]
 
 export default function Create() {
@@ -21,11 +21,11 @@ export default function Create() {
     <View style={[st.wrap, { paddingBottom: Math.max(insets.bottom, 16) + 8 }]}>
       <View style={st.head}>
         <Text style={st.title}>Create</Text>
-        <Pressable hitSlop={10} onPress={() => { tap(); Linking.openURL(webUrl('/cases/drafts')) }}><Text style={st.drafts}>Drafts</Text></Pressable>
+        <Pressable hitSlop={10} onPress={() => { tap(); router.back(); router.push('/drafts') }}><Text style={st.drafts}>Drafts</Text></Pressable>
       </View>
       {OPTIONS.map(o => (
         <Pressable key={o.title} style={({ pressed }) => [st.opt, pressed && { opacity: 0.8 }]}
-          onPress={() => { tap(); router.back(); Linking.openURL(webUrl(o.path)) }}>
+          onPress={() => { tap(); router.back(); o.go() }}>
           <View style={[st.icon, { backgroundColor: o.bg }]}><Ionicons name={o.icon} size={24} color={o.fg} /></View>
           <View style={{ flex: 1 }}>
             <Text style={st.optTitle}>{o.title}</Text>
@@ -34,7 +34,6 @@ export default function Create() {
           <Ionicons name="chevron-forward" size={20} color={C.faint} />
         </Pressable>
       ))}
-      <Text style={st.note}>These open on dentistinindia.in for now. They move into the app in the next update.</Text>
     </View>
   )
 }

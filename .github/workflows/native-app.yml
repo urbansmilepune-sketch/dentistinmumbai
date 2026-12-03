@@ -7,6 +7,7 @@
 #  - EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID: shows "Continue with Google" (the web
 #    OAuth client id the website's Google login uses in Supabase).
 #  - EXPO_PUBLIC_API_URL: defaults to https://dentistinindia.in.
+# Secret GOOGLE_SERVICES_JSON (already set for the old app) turns on phone alerts.
 # The test APK is signed with the standard debug key (SHA-1
 # 5E:8F:16:06:2E:A3:CD:2C:4A:0D:54:78:76:BA:A6:F3:8C:AB:F6:25). Play Store
 # signing comes in the launch phase.
@@ -49,6 +50,17 @@ jobs:
           java-version: 17
       - run: npm ci
       - run: npx tsc --noEmit
+      - name: Firebase settings for phone alerts
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ -n "$GOOGLE_SERVICES_JSON" ]; then
+            printf '%s' "$GOOGLE_SERVICES_JSON" > google-services.json
+            echo "GOOGLE_SERVICES_FILE=./google-services.json" >> "$GITHUB_ENV"
+            echo "google-services.json written"
+          else
+            echo "No GOOGLE_SERVICES_JSON secret: phone alerts stay off in this build"
+          fi
       - name: Generate the Android project
         run: npx expo prebuild --platform android --no-install
       - name: Build test APK
