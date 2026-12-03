@@ -12,7 +12,7 @@ This is the new native app for dentists, built with Expo (React Native). It repl
 |---|---|---|
 | **1** | Sign-in (mobile number code on WhatsApp/SMS, email code, Google), bottom tabs (Home, Cases, +, Clinic, Me), new Home (next patient, quick tiles, Following / All India feed), Cases with specialty chips, Clinic numbers, Me with profile and account. Opens instantly from the copy saved on the phone, with pull to refresh and loading placeholders. CI builds a test APK. | done |
 | **2 (this PR)** | Case screen inside the app (photos full screen, replies and answers, helpful, like, save, share, follow), Post a case with camera and up to 12 photos, drafts saved on the phone that work offline, Ask colleagues (WhatsApp, up to 3), Ask DentistIn with sources, Alerts screen, phone notifications that open the right screen | done |
-| 3 | Clinic tab in full: today's list, swipe Done / Move, accept booking requests, patient sheet (allergy first, dues, Start visit, Call, WhatsApp, Bill), walk-in, patients search | about 4 weeks |
+| 3 (started) | Clinic tab in full: today's list, swipe Done / Move, accept booking requests, patient sheet (allergy first, dues, Start visit, Call, WhatsApp, Bill), walk-in, patients search | about 4 weeks |
 | 4 | Visit, prescription and bill screens, store polish, signed Play Store build replaces the Capacitor app, iPhone build on TestFlight then App Store | about 4 weeks |
 
 That's about 3 to 4 months to fully replace the current app. The Capacitor app stays live, unchanged, until phase 4, so the Play and Apple listings are never blocked.
@@ -37,6 +37,10 @@ Phase 2 (Dec 2026):
 - `GET /api/app/cases/[id]`: one case for the app (id or readable slug), same access rules as the website case page.
 - `GET /api/app/ask/[id]`: an Ask DentistIn answer.
 - Phone notifications: CI writes `google-services.json` from the existing `GOOGLE_SERVICES_JSON` secret. The website already sends alerts to `dentist_app_tokens`.
+
+Phase 3, first part (Dec 2026):
+- `GET /api/app/clinic?date=YYYY-MM-DD`: a day's appointments plus booking requests waiting, from the appointments table only.
+- Status changes (Accept, Done, No-show, Cancel) use the existing `PATCH /api/dentist/appointments/[id]`, so patients get the same messages as from the dashboard.
 
 Still to add in later phases:
 - Phase 3: today's appointments, appointment status, booking accept/move, patient summary, patient search, walk-in
