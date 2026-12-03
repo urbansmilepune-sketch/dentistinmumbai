@@ -28,6 +28,21 @@ function readable(body: unknown, status: number, mitigated: string | null): stri
 const TIMEOUT_MS = 30_000
 
 async function call<T>(path: string, init: RequestInit, token?: string, timeoutMs = TIMEOUT_MS): Promise<{ status: number; body: T & { error?: string } }> {
+  // Reads are safe to ask twice. A phone that just switched networks (5G to
+  // Wi-Fi, SIM to SIM) can keep a dead connection that never answers; the
+  // second try opens a fresh one instead of leaving grey boxes on screen.
+  const method = (init.method || 'GET').toUpperCase()
+  const tries = method === 'GET' ? 2 : 1
+  for (let i = 1; ; i++) {
+    try {
+      return await callOnce<T>(path, init, token, i < tries ? Math.min(timeoutMs, 15_000) : timeoutMs)
+    } catch (e) {
+      if (i >= tries || !(e instanceof ApiError) || e.status !== 0) throw e
+    }
+  }
+}
+
+async function callOnce<T>(path: string, init: RequestInit, token: string | undefined, timeoutMs: number): Promise<{ status: number; body: T & { error?: string } }> {
   const headers: Record<string, string> = { Accept: 'application/json', 'X-DentistIn-App': 'native' }
   // FormData (photo uploads) sets its own multipart Content-Type.
   if (typeof init.body === 'string') headers['Content-Type'] = 'application/json'
@@ -35,15 +50,18 @@ async function call<T>(path: string, init: RequestInit, token?: string, timeoutM
   const ctrl = new AbortController()
   const timer = setTimeout(() => ctrl.abort(), timeoutMs)
   let res: Response
+  let raw = ''
   try {
     res = await fetch(`${API_URL}${path}`, { ...init, signal: ctrl.signal, headers: { ...headers, ...(init.headers as Record<string, string> | undefined) } })
+    // The time limit covers reading the answer too, not only its first bytes:
+    // a reply that stalls half way must end in a message, not endless loading.
+    raw = await res.text()
   } catch {
-    clearTimeout(timer)
     if (ctrl.signal.aborted) throw new ApiError('This is taking too long. Check your internet and try again.', 0)
     throw new ApiError('No internet connection. Please try again.', 0)
+  } finally {
+    clearTimeout(timer)
   }
-  clearTimeout(timer)
-  const raw = await res.text().catch(() => '')
   let body: unknown = {}
   try { body = raw ? JSON.parse(raw) : {} } catch { body = {} }
   if (res.status >= 400) body = { ...(body as object), error: readable(body, res.status, res.headers.get('x-vercel-mitigated')) }
