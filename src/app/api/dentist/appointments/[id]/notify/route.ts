@@ -12,14 +12,15 @@ import { createClient as createServiceClient } from '@supabase/supabase-js'
 import { createClient as createUserClient } from '@/lib/supabase/server'
 import { resolveCurrentDentist } from '@/lib/currentDentist'
 import { formatApptDate, formatApptTime, sendConfirmationWhatsApp, whatsAppEnabled } from '@/lib/whatsapp'
+import { dentistProfileUrl } from '@/lib/trust/profileLink'
 import { sendAppointmentWhatsApp } from '@/lib/whatsappSendLog'
 
 const MESSAGE_TYPE = 'wa_added_by_dentist'
 
 export async function POST(_req: Request, ctx: { params: Promise<{ id: string }> }) {
   const userClient = await createUserClient()
-  const current = await resolveCurrentDentist<{ id: string; clinic_name: string | null; name: string | null }>(
-    userClient, 'id, clinic_name, name',
+  const current = await resolveCurrentDentist<{ id: string; clinic_name: string | null; name: string | null; slug: string | null; city: string | null }>(
+    userClient, 'id, clinic_name, name, slug, city',
   )
   if (!current) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   if (!whatsAppEnabled()) return NextResponse.json({ sent: false, reason: 'whatsapp disabled' })
@@ -69,6 +70,7 @@ export async function POST(_req: Request, ctx: { params: Promise<{ id: string }>
     send: async () => {
       const w = await sendConfirmationWhatsApp({
         patientPhone: appt.patient_phone, clinicName, apptDate: appt.appt_date, timeSlot: appt.time_slot || '',
+        profileUrl: dentistProfileUrl(current.slug, current.city),
       })
       if (!w.success) reason = w.error
       return w

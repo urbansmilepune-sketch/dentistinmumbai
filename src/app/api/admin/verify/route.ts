@@ -7,6 +7,11 @@
 //                     sees it on /verify and can fix the number)
 //          unverify → takes the badge away again
 // We check numbers by hand on the State Dental Council register.
+//
+// 3 Dec 2026: "checked" now means verified_at is set. is_verified alone also
+// means "approved to be listed" on city sites, so the queue includes listed
+// dentists whose number was never checked, and "Can't verify" / "unverify"
+// no longer take anyone off the city site (that stays in Admin > Dentists).
 import { NextRequest, NextResponse } from 'next/server'
 import { requireAdmin } from '@/lib/adminAuth'
 import { isMissingColumnError } from '@/lib/national'
@@ -16,7 +21,7 @@ export async function GET() {
   if (!db) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   const full = 'id, name, slug, email, phone, city, clinic_name, qualifications, mci_number, council_state, verify_requested_at, verify_note, created_at, is_active'
   let sqlRun = true
-  let { data, error } = await db.from('dentists').select(full).eq('is_verified', false).eq('is_active', true)
+  let { data, error } = await db.from('dentists').select(`${full}, is_verified`).is('verified_at', null).eq('is_active', true)
     .not('mci_number', 'is', null).neq('mci_number', '').order('verify_requested_at', { ascending: false, nullsFirst: false })
     .order('created_at', { ascending: false }).limit(300)
   if (error && isMissingColumnError(error)) {
@@ -26,7 +31,9 @@ export async function GET() {
       .order('created_at', { ascending: false }).limit(300) as any)
   }
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
-  const { count: verified } = await db.from('dentists').select('id', { count: 'exact', head: true }).eq('is_verified', true)
+  const { count: verified } = sqlRun
+    ? await db.from('dentists').select('id', { count: 'exact', head: true }).not('verified_at', 'is', null)
+    : await db.from('dentists').select('id', { count: 'exact', head: true }).eq('is_verified', true)
   const { count: noNumber } = await db.from('dentists').select('id', { count: 'exact', head: true }).eq('is_verified', false).eq('is_active', true).or('mci_number.is.null,mci_number.eq.')
   return NextResponse.json({ waiting: data || [], verified: verified ?? 0, no_number: noNumber ?? 0, sql_run: sqlRun })
 }
@@ -44,11 +51,11 @@ export async function POST(request: NextRequest) {
     patch = { is_verified: true, verified_at: now, verify_note: null }
     fallback = { is_verified: true }
   } else if (json?.action === 'unverify') {
-    patch = { is_verified: false, verified_at: null }
-    fallback = { is_verified: false }
+    patch = { verified_at: null }
+    fallback = null
   } else if (json?.action === 'reject') {
     const note = String(json?.note || '').trim().slice(0, 300) || 'We could not find this number on the State Dental Council register. Please check it and your state.'
-    patch = { is_verified: false, verify_note: note }
+    patch = { verify_note: note, verified_at: null }
     fallback = null
   } else return NextResponse.json({ error: 'Bad action' }, { status: 400 })
 

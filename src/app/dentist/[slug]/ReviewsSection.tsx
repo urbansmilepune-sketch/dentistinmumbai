@@ -53,6 +53,15 @@ function timeAgo(iso: string | null | undefined): string {
   const y = Math.floor(days / 365); return `${y} ${y === 1 ? 'year' : 'years'} ago`
 }
 
+// "Visited Nov 2026": the review link is sent right after the visit is
+// marked done, so the review month is the visit month. Plain fact, no badge.
+function visitedLabel(iso?: string | null): string {
+  if (!iso) return 'Visited the clinic'
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return 'Visited the clinic'
+  return `Visited ${d.toLocaleDateString('en-IN', { month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' })}`
+}
+
 function ReviewCard({ r, drName }: { r: Review; drName: string }) {
   const meta = [r.treatment, timeAgo(r.created_at)].filter(Boolean).join(' · ')
   return (
@@ -66,7 +75,7 @@ function ReviewCard({ r, drName }: { r: Review; drName: string }) {
       </div>
       {r.verified_visit && (
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 12, fontWeight: 600, color: TEAL_DARK }}>
-          <ShieldCheckIcon size={14} color={TEAL_DARK} /> Verified visit
+          <ShieldCheckIcon size={14} color={TEAL_DARK} /> {visitedLabel(r.created_at)}
         </span>
       )}
       {r.review_text && <p style={{ margin: 0, fontSize: 14, color: 'var(--text-secondary)', lineHeight: 1.65 }}>{r.review_text}</p>}
