@@ -9,6 +9,9 @@ let memory: HomeData | null = null
 let savedAt: number | null = null
 const subs = new Set<(d: HomeData) => void>()
 
+/** The last Home data on this phone (or null), without loading. */
+export function homeSnapshot(): HomeData | null { return memory }
+
 export function useHome() {
   const [data, setData] = useState<HomeData | null>(memory)
   const [stale, setStale] = useState<number | null>(memory ? savedAt : null)

@@ -16,9 +16,14 @@ export async function POST(request: NextRequest) {
   const toRaw = String(form?.get('to') || '')
   // to=first-case: the first-case nudge opens /first-case.
   // to=consultants: visiting-consultant WhatsApp messages open /consultants/requests.
-  const to = toRaw === 'alerts' || toRaw === 'week' || toRaw === 'first-case' ? toRaw : toRaw === 'consultants' ? 'consultants/requests' : null
+  // to=messages (+ chat=<id>): private-message invite and unread nudge open the inbox or the chat.
+  const chatRaw = String(form?.get('chat') || '')
+  const chat = /^[0-9a-f-]{36}$/i.test(chatRaw) ? chatRaw : ''
+  const to = toRaw === 'alerts' || toRaw === 'week' || toRaw === 'first-case' ? toRaw
+    : toRaw === 'consultants' ? 'consultants/requests'
+    : toRaw === 'messages' ? (chat ? `messages/${chat}` : 'messages') : null
   const back = (err: boolean) => NextResponse.redirect(new URL(
-    err ? `/wa/${encodeURIComponent(token)}?error=1${to ? `&to=${toRaw}` : ''}` : (to ? `/${to}` : '/cases/new'),
+    err ? `/wa/${encodeURIComponent(token)}?error=1${to ? `&to=${toRaw}${chat ? `&chat=${chat}` : ''}` : ''}` : (to ? `/${to}` : '/cases/new'),
     request.url,
   ), 303)
 

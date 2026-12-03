@@ -52,6 +52,8 @@ interface Props {
   /** undefined if the visitor isn't signed in. */
   currentDentist?: Viewer
   discussionEnabled: boolean
+  /** Private messages are on: show "Message privately" under other dentists' replies. */
+  messagesOn?: boolean
 }
 
 type Tab = 'helpful' | 'suggestion' | 'question' | 'all'
@@ -64,7 +66,7 @@ const KIND_STYLE: Record<string, { label: string; bg: string; color: string }> =
 
 const SHOW_KIDS = 2
 
-export default function Comments({ caseId, caseAuthorId, caseAuthorName, initialComments, currentDentist, discussionEnabled }: Props) {
+export default function Comments({ caseId, caseAuthorId, caseAuthorName, initialComments, currentDentist, discussionEnabled, messagesOn }: Props) {
   const [comments, setComments] = useState<CaseComment[]>(initialComments)
   const [tab, setTab] = useState<Tab>('helpful')
   const [content, setContent] = useState('')
@@ -277,6 +279,11 @@ export default function Comments({ caseId, caseAuthorId, caseAuthorName, initial
               <button type="button" onClick={() => setReplyTo({ topId, id: c.id, name })} style={{ ...act, color: '#1D4ED8' }}>
                 Reply
               </button>
+            )}
+            {messagesOn && currentDentist && !isOwn && c.dentist?.slug && (
+              <a href={`/messages/to/${c.dentist.slug}`} style={{ ...act, color: '#1D4ED8', textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }}>
+                Message privately
+              </a>
             )}
             {currentDentist && !isOwn && c.dentist_id && (
               <span style={{ marginLeft: 'auto' }}>

@@ -31,3 +31,13 @@ export function rupees(n: number): string {
   if (n >= 1000) return `₹${(n / 1000).toFixed(1).replace(/\.0$/, '')}k`
   return `₹${Math.round(n)}`
 }
+
+/** Time in a chat list or bubble: 9:32 am today, Mon this week, 3 Dec before that. */
+export function chatTime(iso: string | null): string {
+  if (!iso) return ''
+  const d = new Date(iso), now = new Date()
+  if (d.toDateString() === now.toDateString()) return d.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })
+  const days = (now.getTime() - d.getTime()) / 86400000
+  if (days < 6) return d.toLocaleDateString('en-IN', { weekday: 'short' })
+  return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })
+}
