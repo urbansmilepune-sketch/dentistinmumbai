@@ -1,0 +1,19 @@
+# Temporary: measures how long the live API takes to answer the app (3 Dec 2026).
+name: Diag API speed
+on:
+  push:
+    branches: [claude/project-thread-mkymq1]
+    paths: ['.github/workflows/diag-api-speed.yml']
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          for round in 1 2; do
+            for p in / /api/app/auth/options /api/app/home /api/app/photos /api/app/plans /api/app/calendar /api/app/reviews /api/dentist/locations /api/dentist/articles /api/dentist/inventory; do
+              curl -s -o /tmp/b -w "$round GET $p -> %{http_code} %{time_total}s\n" -m 60 -H "X-DentistIn-App: native" -H "Authorization: Bearer x.y.z" "https://dentistinindia.in$p" || echo "$round $p curl failed"
+              head -c 160 /tmp/b; echo
+            done
+            curl -s -o /tmp/b -w "$round POST like -> %{http_code} %{time_total}s\n" -m 60 -X POST -H "X-DentistIn-App: native" -H "Authorization: Bearer x.y.z" https://dentistinindia.in/api/cases/00000000-0000-0000-0000-000000000000/like; head -c 160 /tmp/b; echo
+          done
+          curl -sI -m 30 https://dentistinindia.in/api/app/photos -H "X-DentistIn-App: native" | grep -iE "x-vercel|server|age|cache" || true
