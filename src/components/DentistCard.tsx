@@ -19,6 +19,8 @@ interface Dentist {
   consultation_fee: number
   emi_available: boolean
   is_verified: boolean
+  // Set only after a real council registration check (see src/lib/verification.ts).
+  verified_at?: string | null
   tier: string
   profile_photo: string | null
   whatsapp: string | null
@@ -54,7 +56,7 @@ function TierBadge({ verified }: { tier: string; verified: boolean }) {
   // Launch-phase override: hide tier-specific badges (Featured / Gold)
   // from the public listing. Verified checkmark stays as it conveys
   // identity, not pricing — see /lib/tier.ts.
-  if (verified) return <span className="badge badge-verified">✓ Verified</span>
+  if (verified) return <span className="badge badge-verified">✓ Registration checked</span>
   return null
 }
 
@@ -106,7 +108,7 @@ export default function DentistCard({ dentist: d, view }: DentistCardProps) {
           }}>{open ? '● Open' : '● Closed'}</div>
           {/* Tier badge */}
           <div style={{ position: 'absolute', top: 10, left: 10 }}>
-            <TierBadge tier={d.tier} verified={d.is_verified} />
+            <TierBadge tier={d.tier} verified={!!d.verified_at} />
           </div>
         </div>
 
@@ -182,7 +184,7 @@ export default function DentistCard({ dentist: d, view }: DentistCardProps) {
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 4 }}>
               <h3 style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: 17 }}>{displayName}</h3>
-              <TierBadge tier={d.tier} verified={d.is_verified} />
+              <TierBadge tier={d.tier} verified={!!d.verified_at} />
             </div>
             {d.qualifications && <p style={{ fontSize: 13, color: 'var(--muted)', marginBottom: 2 }}>{d.qualifications}</p>}
             <p style={{ fontSize: 13, color: 'var(--text-secondary)', marginBottom: 8 }}>{d.clinic_name}</p>

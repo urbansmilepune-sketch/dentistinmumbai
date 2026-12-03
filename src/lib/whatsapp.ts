@@ -57,6 +57,7 @@ export type WhatsAppTemplate =
   | 'booking_received'
   | 'new_appointment'
   | 'appointment_confirmation'
+  | 'appointment_confirmed_link'
   | 'appointment_cancellation'
   | 'appointment_reminder'
   | 'review_request'
@@ -80,6 +81,7 @@ export const TEMPLATE_VALUE_COUNT: Record<WhatsAppTemplate, number> = {
   booking_received: 2,
   new_appointment: 2,
   appointment_confirmation: 3,
+  appointment_confirmed_link: 4,
   appointment_cancellation: 2,
   appointment_reminder: 5,
   review_request: 3,
@@ -232,10 +234,21 @@ export function sendNewAppointmentWhatsApp(p: { dentistPhone: string; patientNam
   ])
 }
 
-export function sendConfirmationWhatsApp(p: { patientPhone: string; clinicName: string; apptDate: string; timeSlot: string }) {
-  return sendWhatsAppTemplate(p.patientPhone, 'appointment_confirmation', [
-    p.clinicName, formatApptDate(p.apptDate), formatApptTime(p.timeSlot),
-  ])
+/**
+ * Appointment confirmed. With profileUrl and PROFILE_LINK_WHATSAPP_ENABLED,
+ * sends appointment_confirmed_link ({{1}} clinic, {{2}} date, {{3}} time,
+ * {{4}} profile and reviews link) and falls back to the old 3-value template
+ * if that send fails (e.g. Meta hasn't approved it yet).
+ */
+export async function sendConfirmationWhatsApp(p: { patientPhone: string; clinicName: string; apptDate: string; timeSlot: string; profileUrl?: string | null }) {
+  const date = formatApptDate(p.apptDate)
+  const time = formatApptTime(p.timeSlot)
+  if (p.profileUrl && process.env.PROFILE_LINK_WHATSAPP_ENABLED === 'true') {
+    const r = await sendWhatsAppTemplate(p.patientPhone, 'appointment_confirmed_link', [p.clinicName, date, time, p.profileUrl])
+    if (r.success) return r
+    console.error('[WhatsApp] appointment_confirmed_link failed, sending old template', { error: r.error })
+  }
+  return sendWhatsAppTemplate(p.patientPhone, 'appointment_confirmation', [p.clinicName, date, time])
 }
 
 export function sendCancellationWhatsApp(p: { patientPhone: string; clinicName: string; apptDate: string }) {

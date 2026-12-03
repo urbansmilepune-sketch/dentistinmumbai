@@ -24,6 +24,9 @@ import AvatarLightbox from './AvatarLightbox'
 import ProofStrip from './ProofStrip'
 import OpenStatusBanner from './OpenStatusBanner'
 import TrustPills from './TrustPills'
+import TrustLines from './TrustLines'
+import { getTrustFacts, trustLines } from '@/lib/trust/trustFacts'
+import { isCouncilChecked, councilLabel } from '@/lib/verification'
 import WhyChoose from './WhyChoose'
 import TreatmentsList from './TreatmentsList'
 import ReviewsSection from './ReviewsSection'
@@ -92,7 +95,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   // "| <domain>" suffix, which used to stack on top of the brand here.
   const place = areaName === city.cityName ? city.cityName : `${areaName}, ${city.cityName}`
   const title = `${drName}, Dentist in ${place} | ${clinicLabel}`
-  const description = `Book appointment with ${drName} at ${clinicLabel} in ${areaName}, ${city.cityName}. ${qualifications}.${experienceSegment} Online booking available.`
+  // Plain facts only (3 Dec 2026, quiet credibility): review count from
+  // real visits and the registration check, when true. No "best", no score.
+  const reviewCount = (cached?.approvedReviews || []).length
+  const factBits = [
+    reviewCount > 0 ? `${reviewCount} patient ${reviewCount === 1 ? 'review' : 'reviews'}` : null,
+    isCouncilChecked(d) ? 'Registration checked' : null,
+  ].filter(Boolean)
+  const factSegment = factBits.length ? ` ${factBits.join(' · ')}.` : ''
+  const description = `Book appointment with ${drName} at ${clinicLabel} in ${areaName}, ${city.cityName}. ${qualifications}.${experienceSegment}${factSegment} Online booking available.`
   const url = `${cityOrigin(city)}/dentist/${slug}`
   const ogImage = d.profile_photo || undefined
 
@@ -450,7 +461,18 @@ export default async function DentistProfilePage({ params }: Props) {
     : 0
 
   const topSpecialty = (Array.isArray(dentist.specialties) && dentist.specialties[0]) || null
-  const hasTrustPills = !!dentist.is_verified || !!dentist.emi_available
+  // Registration tick only after a real council check (verified_at), never
+  // from is_verified alone, which also means "approved to be listed".
+  const councilChecked = isCouncilChecked(dentist)
+  const trustFacts = await getTrustFacts(dentist.id).catch(() => ({ casesShared: 0, consultantClinics: 0, consultantSpecialty: null }))
+  const genderWord = String(dentist.gender || '').toLowerCase()
+  const lines = trustLines({
+    councilChecked,
+    council: councilLabel(dentist),
+    facts: trustFacts,
+    pronoun: genderWord === 'male' ? 'his' : genderWord === 'female' ? 'her' : 'their',
+  })
+  const hasTrustPills = !!dentist.emi_available
     || (Array.isArray(dentist.languages) && dentist.languages.filter((l: string) => l && l.trim()).length > 0)
     || ['male', 'female'].includes(String(dentist.gender || '').toLowerCase())
 
@@ -496,8 +518,8 @@ export default async function DentistProfilePage({ params }: Props) {
             <div className="profile-identity-info">
               <div style={{ display: 'flex', alignItems: 'center', gap: 7, flexWrap: 'wrap' }}>
                 <h1 style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 22, color: NAVY, lineHeight: 1.2 }}>{drName}</h1>
-                {dentist.is_verified && (
-                  <span title="State Dental Council Verified" style={{ display: 'inline-flex', alignItems: 'center' }}>
+                {councilChecked && (
+                  <span title={`Registration checked, ${councilLabel(dentist)}`} style={{ display: 'inline-flex', alignItems: 'center' }}>
                     <ShieldCheckIcon size={20} color={TEAL} />
                   </span>
                 )}
@@ -511,6 +533,7 @@ export default async function DentistProfilePage({ params }: Props) {
                 <MapPinIcon size={14} color="var(--muted)" style={{ flexShrink: 0 }} />
                 {[dentist.clinic_name, areaName ? `${areaName}, ${city.cityName}` : city.cityName].filter(Boolean).join(' · ')}
               </p>
+              <TrustLines lines={lines} />
             </div>
 
             {/* Desktop CTA cluster — mobile uses the sticky bottom bar. */}
@@ -546,7 +569,6 @@ export default async function DentistProfilePage({ params }: Props) {
             {openStatus.state !== 'none' && <OpenStatusBanner status={openStatus} />}
             {hasTrustPills && (
               <TrustPills
-                isVerified={!!dentist.is_verified}
                 emiAvailable={!!dentist.emi_available}
                 languages={Array.isArray(dentist.languages) ? dentist.languages : []}
                 gender={dentist.gender || null}

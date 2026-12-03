@@ -19,6 +19,7 @@ import { getDentistOwner } from '@/lib/dentistSession'
 import { sendAppointmentConfirmedToPatient, sendAppointmentCancelledToPatient } from '@/lib/email'
 import { sendAppointmentWhatsApp } from '@/lib/whatsappSendLog'
 import { sendConfirmationWhatsApp, sendCancellationWhatsApp } from '@/lib/whatsapp'
+import { dentistProfileUrl } from '@/lib/trust/profileLink'
 import { autoCreateRecallForCompletedVisit } from '@/lib/recall'
 import { queueReviewRequestForCompletedVisit } from '@/lib/reviewRequests'
 
@@ -125,7 +126,7 @@ export async function PATCH(request: NextRequest, ctx: { params: Promise<{ id: s
     // callers that don't need every column.
     const { data: dentistFull } = await db
       .from('dentists')
-      .select('name, clinic_name, address, phone, whatsapp, city')
+      .select('name, slug, clinic_name, address, phone, whatsapp, city')
       .eq('id', owner.id)
       .maybeSingle()
 
@@ -188,7 +189,10 @@ export async function PATCH(request: NextRequest, ctx: { params: Promise<{ id: s
           dentistId: owner.id,
           summary: `${updated.patient_name || 'Patient'} at ${clinicName}, ${formattedDate} ${updated.time_slot || ''} (confirmed)`,
           smsFallback: { templateEnv: 'MSG91_TEMPLATE_ID_APPOINTMENT_CONFIRMED', phone: patientPhone, vars: [clinicName, `${formattedDate} ${updated.time_slot}`] },
-          send: () => sendConfirmationWhatsApp({ patientPhone, clinicName, apptDate: updated.appt_date, timeSlot: updated.time_slot }),
+          send: () => sendConfirmationWhatsApp({
+            patientPhone, clinicName, apptDate: updated.appt_date, timeSlot: updated.time_slot,
+            profileUrl: dentistProfileUrl(dentistFull?.slug || owner.slug, citySlug),
+          }),
         })
       }
     } else {

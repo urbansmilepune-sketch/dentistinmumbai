@@ -29,6 +29,8 @@ export type VerifyState = 'verified' | 'pending' | 'needs_details'
 
 export interface VerifyInfo {
   state: VerifyState
+  /** Approved to be listed (old meaning of is_verified). Keeps tool access. */
+  listed: boolean
   regNumber: string
   councilState: string
   /** Why our team could not verify the last request, shown to the dentist. */
@@ -37,8 +39,10 @@ export interface VerifyInfo {
 
 export async function loadVerifyInfo(dentistId: string, db: SupabaseClient = adminDb()): Promise<VerifyInfo> {
   let row: Record<string, any> | null = null
-  const full = await db.from('dentists').select('is_verified, mci_number, council_state, verify_note').eq('id', dentistId).maybeSingle()
+  let sqlRun = true
+  const full = await db.from('dentists').select('is_verified, mci_number, council_state, verify_note, verified_at').eq('id', dentistId).maybeSingle()
   if (full.error && isMissingColumnError(full.error)) {
+    sqlRun = false
     const basic = await db.from('dentists').select('is_verified, mci_number').eq('id', dentistId).maybeSingle()
     row = basic.data as Record<string, any> | null
   } else {
@@ -46,15 +50,37 @@ export async function loadVerifyInfo(dentistId: string, db: SupabaseClient = adm
   }
   const regNumber = String(row?.mci_number || '').trim()
   const note = String(row?.verify_note || '').trim()
-  const state: VerifyState = row?.is_verified ? 'verified' : regNumber && !note ? 'pending' : 'needs_details'
-  return { state, regNumber, councilState: String(row?.council_state || ''), note }
+  // Checked = verified_at (3 Dec 2026). is_verified alone only means listed.
+  const checked = sqlRun ? !!row?.verified_at : !!row?.is_verified
+  const state: VerifyState = checked ? 'verified' : regNumber && !note ? 'pending' : 'needs_details'
+  return { state, listed: !!row?.is_verified, regNumber, councilState: String(row?.council_state || ''), note }
 }
 
-/** Ask DentistIn / Ask colleagues: verified, or registration on file and waiting. */
+/** Ask DentistIn / Ask colleagues: checked, listed, or registration on file and waiting. */
 export function canUseDentistTools(v: VerifyInfo): boolean {
-  return v.state !== 'needs_details'
+  return v.state !== 'needs_details' || v.listed
 }
 
 export function cleanRegNumber(raw: unknown): string {
   return String(raw ?? '').replace(/\s+/g, ' ').trim().slice(0, 40)
+}
+
+/**
+ * Patient-facing "Registration checked" (3 Dec 2026, quiet credibility).
+ *
+ * dentists.is_verified has two meanings in old data: on city sites it has
+ * long meant "approved to be listed", so most live profiles have it without
+ * a council check. Only verified_at (set by Admin > Verify after a hand
+ * check of the registration number) proves a check happened. Patients see
+ * the tick only when verified_at is set. Before the verification SQL runs
+ * the column doesn't exist, so nobody shows the tick: honest by default.
+ */
+export function isCouncilChecked(d: { verified_at?: string | null } | null | undefined): boolean {
+  return !!d?.verified_at
+}
+
+/** "Maharashtra State Dental Council", or the generic name if no state saved. */
+export function councilLabel(d: { council_state?: string | null } | null | undefined): string {
+  const s = String(d?.council_state || '').trim()
+  return s ? `${s} State Dental Council` : 'State Dental Council'
 }

@@ -29,6 +29,8 @@ export interface ResultDentist {
   consultation_fee: number
   emi_available?: boolean
   is_verified: boolean
+  // Set only after a real council registration check (see src/lib/verification.ts).
+  verified_at?: string | null
   profile_photo: string | null
   working_hours: any
   areas: { name: string; slug: string } | null
@@ -84,8 +86,10 @@ export default function DentistResultCard({ dentist: d, highlight = null, treatm
         <div className="drc-info">
           <h3 className="drc-name">
             {name}
-            {d.is_verified && (
-              <span className="drc-verified" title="Verified">
+            {/* Tick only after a real council check (verified_at), not for
+                every listed dentist. Hidden until the list select carries it. */}
+            {d.verified_at && (
+              <span className="drc-verified" title="Registration checked">
                 <CheckIcon size={11} color="#fff" strokeWidth={3} />
               </span>
             )}
