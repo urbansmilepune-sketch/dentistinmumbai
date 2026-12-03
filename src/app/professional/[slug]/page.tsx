@@ -11,6 +11,7 @@ import { messagesEnabled } from '@/lib/dentistMessages'
 import { loadExpertProfile, expertHeadline } from '@/lib/expertProfile'
 import ProfileShareButton from '@/components/national/ProfileShareButton'
 import InviteBox from '@/components/national/InviteBox'
+import ProfileRecs from '@/components/national/recommend/ProfileRecs'
 import { getOrCreateInviteCode, loadInviteStats, type InviteStats } from '@/lib/invites'
 import {
   adminDb, getViewerDentist, isFoundingDentist, cityNameOf, cityDomainOf, initialsOf, ui,
@@ -194,6 +195,8 @@ export default async function ExpertProfilePage({ params }: { params: Promise<{ 
             {d.hospital_affiliations && <TextBlock title="Hospital affiliations" value={d.hospital_affiliations} />}
           </section>
         )}
+
+        {viewer && <ProfileRecs dentist={{ id: d.id, name: d.name, slug: d.slug }} viewerId={viewer.id} />}
 
         {invite && (
           <InviteBox

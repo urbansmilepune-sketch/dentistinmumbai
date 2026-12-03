@@ -79,7 +79,7 @@ export default function Feed({ items, meId, followingIds, specialty, event, city
 
       {shown.map((it, i) => (
         <div key={`${it.type}-${it.id}`} style={{ display: 'contents' }}>
-          {it.type === 'case' ? <CaseCard it={it} meId={meId} /> : <PostCard it={it} meId={meId} />}
+          {it.type === 'case' ? <CaseCard it={it} meId={meId} /> : it.type === 'rec' ? <RecCard it={it} /> : <PostCard it={it} meId={meId} />}
           {i === 1 && event && <EventCard event={event} cityName={cityName} />}
         </div>
       ))}
@@ -279,6 +279,30 @@ function PostCard({ it, meId }: { it: Extract<FeedItem, { type: 'post' }>; meId:
             <button type="button" style={act} onClick={() => setConfirmDelete(false)}>Keep</button>
           </span>
         )}
+      </div>
+    </article>
+  )
+}
+
+// "Dr X recommends a course" (dentist recommendations, 3 Dec 2026).
+function RecCard({ it }: { it: Extract<FeedItem, { type: 'rec' }> }) {
+  const tile = it.itemKind === 'consultant' ? { bg: '#7C3AED', t: 'DR' } : it.itemKind === 'course' ? { bg: '#0F766E', t: 'CRS' } : { bg: '#0369A1', t: 'EVT' }
+  const what = it.itemKind === 'consultant' ? 'a consultant' : `${it.itemKind === 'course' ? 'a course' : 'an event'}`
+  return (
+    <article style={card}>
+      <Who a={it.author} when={`${ago(it.createdAt)} · recommends ${what}`} />
+      <Link href={it.itemHref} style={{ display: 'flex', gap: 10, alignItems: 'center', padding: 10, border: '1px solid #E2E8F0', borderRadius: 10, background: '#F8FAFC', textDecoration: 'none', color: '#0F1923' }}>
+        <span style={{ width: 40, height: 40, borderRadius: 8, flex: 'none', display: 'grid', placeItems: 'center', fontSize: 11, fontWeight: 800, color: '#fff', background: tile.bg }}>{tile.t}</span>
+        <span style={{ minWidth: 0 }}>
+          <span style={{ display: 'block', fontWeight: 700, fontSize: 14.5 }}>{it.itemTitle}</span>
+          <span style={{ display: 'block', fontSize: 12.5, color: '#64748B' }}>{it.itemSub}</span>
+        </span>
+      </Link>
+      <p style={{ margin: 0, fontSize: 14.5, color: '#0F1923', lineHeight: 1.55, overflowWrap: 'anywhere' }}>&ldquo;{it.reason}&rdquo;</p>
+      <div style={{ fontSize: 12.5, color: '#64748B' }}>{it.detail}</div>
+      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', borderTop: '1px solid #E2E8F0', paddingTop: 10 }}>
+        <Link href={it.itemHref} style={act}>{it.itemKind === 'consultant' ? 'See their profile' : 'See details'}</Link>
+        <Link href={`/professional/${it.author.slug}`} style={act}>Their profile</Link>
       </div>
     </article>
   )

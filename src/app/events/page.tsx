@@ -8,6 +8,9 @@ import { adminDb, getViewerDentist, isNationalRequest, cityNameOf, EVENT_KIND_LA
 import EventActions from './EventActions'
 import { isFeaturedNow } from '@/lib/eventFeatured'
 import { isInternational, placeLabel } from '@/lib/eventCountries'
+import RecommendButton, { type RecommendAccess } from '@/components/national/recommend/RecommendButton'
+import { RecSummaryLine } from '@/components/national/recommend/RecViews'
+import { CONNECTIONS, USED_HOW, canRecommend, followingSet, groupByItem, loadRecsFor, recommendationsReady, summarise } from '@/lib/recommendations'
 
 export const dynamic = 'force-dynamic'
 
@@ -65,6 +68,12 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
     }
   }
 
+  // Dentist recommendations (3 Dec 2026). Hidden until the SQL has run.
+  const recsReady = await recommendationsReady(db)
+  const recsByItem = groupByItem(recsReady ? await loadRecsFor('event', ids, db) : [])
+  const follows = await followingSet(viewer?.id ?? null, db)
+  const access: RecommendAccess = !viewer ? 'signin' : (await canRecommend(viewer.id, db)) ? 'yes' : 'verify'
+
   const link = (patch: Partial<SP>) => {
     const next = { ...sp, ...patch }
     const p = new URLSearchParams()
@@ -87,6 +96,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
     const featured = featuredIds.has(e.id)
     const highlighted = sp.e === e.id
     const fromSearch = e.source === 'search'
+    const rs = recsReady ? summarise(recsByItem.get(e.id) || [], viewer?.id ?? null, follows) : null
     const safeLink = typeof e.link === 'string' && /^https?:\/\//.test(e.link) ? e.link : null
     let sourceHost: string | null = null
     try { sourceHost = fromSearch && (e.source_url || safeLink) ? new URL(e.source_url || safeLink).hostname.replace(/^www\./, '') : null } catch { sourceHost = null }
@@ -118,7 +128,15 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
               Details from <a href={e.source_url || safeLink} target="_blank" rel="noopener nofollow" style={{ color: '#1D4ED8' }}>{sourceHost}</a>. Check dates and fees there before you register. Is this your event? <Link href="/events/new" style={{ color: '#1D4ED8' }}>List it yourself</Link>
             </div>
           )}
+          {rs && <RecSummaryLine s={rs} />}
           <EventActions eventId={e.id} signedIn={!!viewer} initial={mine.get(e.id) || { going: false, remind: false }} link={safeLink} />
+          {rs && (
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+              <RecommendButton itemType="event" itemId={e.id} itemTitle={e.title} noun={e.kind === 'course' ? 'course' : 'event'}
+                access={access} mine={rs.mine ? { usedHow: rs.mine.usedHow, reason: rs.mine.reason, connection: rs.mine.connection } : null}
+                usedOptions={USED_HOW.event} connections={CONNECTIONS} next={`/events${tab === 'course' ? '?k=course' : ''}`} compact />
+            </div>
+          )}
         </div>
       </article>
     )

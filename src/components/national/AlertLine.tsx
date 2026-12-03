@@ -5,7 +5,7 @@ import Avatar from './home/Avatar'
 
 export interface AlertLineItem {
   key: string
-  kind: 'follow' | 'case_like' | 'case_comment' | 'post_reply' | 'helpful' | 'opinion_request'
+  kind: 'follow' | 'case_like' | 'case_comment' | 'post_reply' | 'helpful' | 'opinion_request' | 'recommended'
   actors: { id: string; name: string; slug: string; photo: string | null }[]
   count: number
   text: string
@@ -22,6 +22,7 @@ const BADGE: Record<AlertLineItem['kind'], { bg: string; icon: string }> = {
   post_reply: { bg: '#0D9488', icon: '✎' },
   helpful: { bg: '#D97706', icon: '★' },
   opinion_request: { bg: '#7C3AED', icon: '?' },
+  recommended: { bg: '#0F766E', icon: '✓' },
 }
 
 export function alertWhen(iso: string, now = Date.now()): string {

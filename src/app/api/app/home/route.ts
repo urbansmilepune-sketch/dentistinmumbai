@@ -61,7 +61,8 @@ export async function GET(request: NextRequest) {
     : [{ data: [] }, { data: [] }]
   const likedIds = new Set(((likedRes.data || []) as { case_id: string }[]).map(r => r.case_id))
   const savedIds = new Set(((savedRes.data || []) as { case_id: string }[]).map(r => r.case_id))
-  const feed = staff ? [] : home.feed.map(it => (it.type === 'case'
+  // Recommendation cards (3 Dec 2026) are web-only until the app can draw them.
+  const feed = staff ? [] : home.feed.filter(it => it.type !== 'rec').map(it => (it.type === 'case'
     ? { ...it, liked: likedIds.has(it.id), saved: savedIds.has(it.id), mine: it.author.id === me.id }
     : it))
 
