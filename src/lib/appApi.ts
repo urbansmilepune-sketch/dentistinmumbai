@@ -12,6 +12,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient, type SupabaseClient, type Session } from '@supabase/supabase-js'
 import bcrypt from 'bcryptjs'
 import { MAX_OTP_ATTEMPTS, failedAttemptsFor, recordFailedAttempt } from '@/lib/otpAttempts'
+import { createClient as createRlsClient } from '@/lib/supabase/server'
 
 export function serviceDb(): SupabaseClient {
   return createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
@@ -112,4 +113,19 @@ export async function dentistByEmail(db: SupabaseClient, email: string): Promise
     .eq('email', email).order('created_at', { ascending: true }).limit(1)
   const d = data?.[0]
   return d ? { id: d.id, email, name: d.name ?? '', slug: d.slug ?? '' } : null
+}
+
+/**
+ * Patient data for the app (Ashish's decision, 3 Dec 2026): read and written
+ * exactly like the dashboard does, as the signed-in dentist through RLS, never
+ * with the service role. Every query must also filter on dentist.id.
+ */
+export async function appClinicClient(): Promise<{ supabase: Awaited<ReturnType<typeof createRlsClient>>; dentist: { id: string; email: string } } | null> {
+  const supabase = await createRlsClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  const email = user?.email?.toLowerCase()
+  if (!email) return null
+  const { data } = await supabase.from('dentists').select('id').eq('email', email).order('created_at', { ascending: true }).limit(1)
+  const id = data?.[0]?.id as string | undefined
+  return id ? { supabase, dentist: { id, email } } : null
 }
