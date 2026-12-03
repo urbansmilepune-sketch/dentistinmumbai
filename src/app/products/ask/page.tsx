@@ -8,7 +8,7 @@ import { PRODUCT_CATEGORIES, isCategory } from '@/lib/products'
 import AskProductForm from './AskProductForm'
 
 export const dynamic = 'force-dynamic'
-export const metadata: Metadata = { title: 'Ask colleagues | DentistIn India', robots: { index: false, follow: false } }
+export const metadata: Metadata = { title: 'Ask Colleagues | DentistIn India', robots: { index: false, follow: false } }
 
 // "Which apex locator do you trust?" (screen 5 of the approved mockup). Posts
 // a question to the home feed; colleagues answer and can point at a product.

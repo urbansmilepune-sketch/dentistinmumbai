@@ -35,7 +35,7 @@ export default function DeleteAccount() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }} edges={['top', 'bottom']}>
-      <TopBar title="Delete my account" />
+      <TopBar title="Delete My Account" />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={{ padding: 12, gap: 12 }} keyboardShouldPersistTaps="handled">
           <Card style={{ gap: 8, backgroundColor: C.redSoft }}>
@@ -45,9 +45,9 @@ export default function DeleteAccount() {
           </Card>
           <Text style={st.label}>Why are you leaving? (optional)</Text>
           <TextInput value={reason} onChangeText={setReason} placeholder="Tell us what didn’t work" placeholderTextColor={C.faint} style={[st.input, { minHeight: 80, textAlignVertical: 'top', paddingTop: 12 }]} multiline maxLength={1000} />
-          <Text style={st.label}>Type DELETE to confirm</Text>
+          <Text style={st.label}>Type DELETE to Confirm</Text>
           <TextInput value={confirm} onChangeText={setConfirm} placeholder="DELETE" placeholderTextColor={C.faint} style={st.input} autoCapitalize="characters" autoCorrect={false} maxLength={10} />
-          <Button label="Delete my account" busy={busy} disabled={!ready} onPress={submit} style={{ backgroundColor: ready ? C.red : '#CBD5E1' }} />
+          <Button label="Delete My Account" busy={busy} disabled={!ready} onPress={submit} style={{ backgroundColor: ready ? C.red : '#CBD5E1' }} />
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>

@@ -305,7 +305,7 @@ export default function RegisterPage() {
                     ) : (
                       <>
                         <select value={form.area} onChange={e => update('area', e.target.value)} style={{ ...inputStyle, cursor: 'pointer' }}>
-                          <option value="">Select your area</option>
+                          <option value="">Select Your Area</option>
                           {areas.map(a => <option key={a.name} value={a.name}>{a.name}</option>)}
                           <option value="__other__">Other (not in this list)</option>
                         </select>

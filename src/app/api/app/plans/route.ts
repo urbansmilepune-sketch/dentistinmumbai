@@ -35,7 +35,7 @@ export async function GET() {
     const remaining = steps.length ? left.reduce((s, x) => s + Number(x.estimated_cost || 0), 0) : Number(p.total_estimated_cost || p.total_cost || 0)
     const pt = Array.isArray(p.patients) ? p.patients[0] : p.patients
     plans.push({
-      id: p.id, title: p.title || 'Treatment plan', later: p.status === 'presented',
+      id: p.id, title: p.title || 'Treatment Plan', later: p.status === 'presented',
       created: p.created_at.slice(0, 10), updated: (p.updated_at || p.created_at).slice(0, 10),
       remaining, stepsLeft: left.length,
       patientId: pt?.id || null, patientName: pt?.name || 'Patient', phone: pt?.phone || null,

@@ -23,10 +23,10 @@ import type { FeedItem, HomeData, HomeEvent } from '../../lib/types'
 
 type Tab = 'for-you' | 'following' | 'cases' | 'lab' | 'product' | 'practice' | 'events'
 const TABS: Array<{ key: Tab; label: string }> = [
-  { key: 'for-you', label: 'For you' },
+  { key: 'for-you', label: 'For You' },
   { key: 'following', label: 'Following' },
   { key: 'cases', label: 'Cases' },
-  { key: 'lab', label: 'Lab work' },
+  { key: 'lab', label: 'Lab Work' },
   { key: 'product', label: 'Products' },
   { key: 'practice', label: 'Practice' },
   { key: 'events', label: 'Events' },
@@ -58,8 +58,8 @@ function TodayCard({ data }: { data: HomeData }) {
         <Text style={st.todayBig}>{t.total ? 'All of today’s patients are seen' : 'No appointments today'}</Text>
       )}
       <View style={{ flexDirection: 'row', gap: 8, marginTop: 14 }}>
-        <Button label="Open today" kind="teal" style={{ flex: 1 }} onPress={() => router.navigate('/clinic')} />
-        <Button label="Post a case" kind="onDark" onPress={() => router.push('/post')} />
+        <Button label="Open Today" kind="teal" style={{ flex: 1 }} onPress={() => router.navigate('/clinic')} />
+        <Button label="Post a Case" kind="onDark" onPress={() => router.push('/post')} />
       </View>
     </View>
   )
@@ -135,7 +135,7 @@ function Suggestions({ data }: { data: HomeData }) {
     <View style={st.block}>
       <View style={st.secHead}>
         <Text style={st.secTitle}>Dentists you may know</Text>
-        <Pressable hitSlop={8} onPress={() => { tap(); router.navigate('/dentists') }}><Text style={st.secLink}>See all</Text></Pressable>
+        <Pressable hitSlop={8} onPress={() => { tap(); router.navigate('/dentists') }}><Text style={st.secLink}>See All</Text></Pressable>
       </View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
         {list.map(s => (
@@ -201,8 +201,8 @@ function EventsBlock({ events, full }: { events: HomeEvent[]; full: boolean }) {
   return (
     <View style={st.block}>
       <View style={st.secHead}>
-        <Text style={st.secTitle}>{full ? 'Events and courses' : 'Events near you'}</Text>
-        <Pressable hitSlop={8} onPress={() => { tap(); openLink('/events') }}><Text style={st.secLink}>All events</Text></Pressable>
+        <Text style={st.secTitle}>{full ? 'Events and Courses' : 'Events Near You'}</Text>
+        <Pressable hitSlop={8} onPress={() => { tap(); openLink('/events') }}><Text style={st.secLink}>All Events</Text></Pressable>
       </View>
       <View style={{ gap: 16 }}>
         {(full ? events : events.slice(0, 2)).map(e => <EventRow key={e.id} e={e} />)}
@@ -275,7 +275,7 @@ export default function Home() {
     if (row.kind === 'events') return <EventsBlock events={row.events} full={row.full} />
     if (row.kind === 'cases-link') return (
       <Pressable style={[st.block, { alignItems: 'center' }]} onPress={() => { tap(); router.navigate('/cases') }}>
-        <Text style={st.secLink}>See all cases by specialty</Text>
+        <Text style={st.secLink}>See All Cases by Specialty</Text>
       </Pressable>
     )
     const it = row.item
@@ -315,7 +315,7 @@ export default function Home() {
         </Pressable>
         <Pressable style={st.search} onPress={() => { tap(); router.navigate('/dentists') }} accessibilityRole="search" accessibilityLabel="Search dentists">
           <Ionicons name="search" size={17} color={C.mute} />
-          <Text style={st.searchText} numberOfLines={1}>Search dentists</Text>
+          <Text style={st.searchText} numberOfLines={1}>Search Dentists</Text>
         </Pressable>
         {data?.messagesOn ? (
           <Pressable hitSlop={8} style={st.icon} onPress={() => { tap(); setTimeout(reload, 1500); router.push('/inbox') }} accessibilityLabel={data.messagesUnread ? `Messages, ${data.messagesUnread} unread` : 'Messages'}>
@@ -337,7 +337,7 @@ export default function Home() {
         ListEmptyComponent={data ? (
           <View style={[st.block, { alignItems: 'center', gap: 10, paddingVertical: 24 }]}>
             <Text style={{ fontSize: 15, color: C.body, textAlign: 'center' }}>{empty}</Text>
-            {tab === 'following' && <Button label="Find dentists to follow" kind="ghost" onPress={() => router.navigate('/dentists')} />}
+            {tab === 'following' && <Button label="Find Dentists to Follow" kind="ghost" onPress={() => router.navigate('/dentists')} />}
           </View>
         ) : null}
         ListFooterComponent={data && rows.length ? <Text style={st.end}>You're all caught up</Text> : null}

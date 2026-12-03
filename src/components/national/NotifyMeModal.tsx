@@ -109,7 +109,7 @@ export default function NotifyMeModal({ city, source, onClose }: Props) {
               <div style={{ display: 'flex', gap: 10, marginTop: 18 }}>
                 <button type="button" onClick={onClose} style={{ flex: '0 0 auto', padding: '11px 16px', minHeight: 44, background: '#fff', color: '#475569', border: '1px solid #E2E8F0', borderRadius: 8, fontFamily: 'var(--font-body)', fontSize: 14, fontWeight: 600, cursor: 'pointer' }}>Cancel</button>
                 <button type="submit" disabled={state === 'sending'} style={{ flex: 1, padding: '11px 16px', minHeight: 44, background: state === 'sending' ? '#93C5FD' : '#1D4ED8', color: '#fff', border: 'none', borderRadius: 8, fontFamily: 'var(--font-body)', fontSize: 14, fontWeight: 700, cursor: state === 'sending' ? 'wait' : 'pointer' }}>
-                  {state === 'sending' ? 'Saving…' : 'Notify me'}
+                  {state === 'sending' ? 'Saving…' : 'Notify Me'}
                 </button>
               </div>
             </form>

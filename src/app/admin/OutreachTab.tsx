@@ -532,20 +532,20 @@ export default function OutreachTab() {
       <section style={cardStyle}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12, marginBottom: 14 }}>
           <h2 style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: 18 }}>Campaigns</h2>
-          <button style={btnPrimary} onClick={() => setShowForm(v => !v)}>{showForm ? 'Close form' : '+ Create Campaign'}</button>
+          <button style={btnPrimary} onClick={() => setShowForm(v => !v)}>{showForm ? 'Close Form' : '+ Create Campaign'}</button>
         </div>
 
         {showForm && (
           <div style={{ background: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: 10, padding: 16, marginBottom: 16 }}>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12, marginBottom: 12 }}>
               <div>
-                <label style={labelStyle}>Campaign name (internal)</label>
+                <label style={labelStyle}>Campaign Name (Internal)</label>
                 <input value={cName} onChange={e => setCName(e.target.value)} placeholder="e.g. Pune Round 1" style={inputStyle} />
               </div>
               <div>
-                <label style={labelStyle}>City filter</label>
+                <label style={labelStyle}>City Filter</label>
                 <select value={cCity} onChange={e => setCCity(e.target.value)} style={inputStyle}>
-                  <option value="">All India (every pending contact)</option>
+                  <option value="">All India (Every Pending Contact)</option>
                   {CITY_ORDER.map(slug => <option key={slug} value={slug}>{CITY_CONFIGS[slug].cityName}</option>)}
                 </select>
               </div>
@@ -563,7 +563,7 @@ export default function OutreachTab() {
             )}
             <div style={{ display: 'flex', gap: 8 }}>
               <button style={btnGhost} onClick={() => setPreviewOpen(true)}>👁 Preview</button>
-              <button style={btnPrimary} disabled={savingCampaign} onClick={createCampaign}>{savingCampaign ? 'Saving…' : 'Save draft'}</button>
+              <button style={btnPrimary} disabled={savingCampaign} onClick={createCampaign}>{savingCampaign ? 'Saving…' : 'Save Draft'}</button>
             </div>
           </div>
         )}
@@ -629,7 +629,7 @@ export default function OutreachTab() {
                       </div>
                       {testEmailFor === c.id && (
                         <div style={{ marginTop: 8, display: 'flex', flexDirection: 'column', gap: 6 }}>
-                          <label style={{ ...labelStyle, marginBottom: 0 }}>Send test to</label>
+                          <label style={{ ...labelStyle, marginBottom: 0 }}>Send Test To</label>
                           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                             <input
                               type="email"

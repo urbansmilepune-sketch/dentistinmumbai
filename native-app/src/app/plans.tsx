@@ -45,7 +45,7 @@ export default function Plans() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }} edges={['top']}>
-      <TopBar title="Pending plans" />
+      <TopBar title="Pending Plans" />
       <FlatList
         data={data ? list : []}
         keyExtractor={p => p.id}
@@ -54,7 +54,7 @@ export default function Plans() {
         ListHeaderComponent={data ? (
           <View style={{ gap: 10, marginBottom: 2 }}>
             <View style={st.total}>
-              <Text style={st.totalLabel}>Treatment waiting for patients</Text>
+              <Text style={st.totalLabel}>Treatment Waiting for Patients</Text>
               <Text style={st.totalN}>{inr(sum(data.plans))}</Text>
             </View>
             <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
@@ -65,7 +65,7 @@ export default function Plans() {
         ) : null}
         ListEmptyComponent={
           error ? (
-            <Card style={{ gap: 10 }}><Text style={{ color: C.body }}>{error}</Text><Button label="Try again" kind="ghost" onPress={load} /></Card>
+            <Card style={{ gap: 10 }}><Text style={{ color: C.body }}>{error}</Text><Button label="Try Again" kind="ghost" onPress={load} /></Card>
           ) : !data ? (
             <View style={{ gap: 8 }}>{[0, 1, 2, 3].map(i => <Skeleton key={i} style={{ height: 80, borderRadius: R.card }} />)}</View>
           ) : (
@@ -87,7 +87,7 @@ export default function Plans() {
             </Pressable>
             <View style={{ flexDirection: 'row', gap: 8 }}>
               {p.phone ? <Button label="Remind" kind="light" style={{ flex: 1 }} icon={<Ionicons name="logo-whatsapp" size={17} color={C.whatsapp} />} onPress={() => remind(p)} /> : null}
-              <Button label="Book sitting" style={{ flex: 1 }} onPress={() => router.push({ pathname: '/walkin', params: { name: p.patientName, phone: p.phone || '' } })} />
+              <Button label="Book Sitting" style={{ flex: 1 }} onPress={() => router.push({ pathname: '/walkin', params: { name: p.patientName, phone: p.phone || '' } })} />
             </View>
           </View>
         )}

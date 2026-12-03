@@ -61,7 +61,7 @@ export default function Locations() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }} edges={['top']}>
-      <TopBar title="Branches" right={<BarIcon name="add" label="Add a branch" onPress={() => setForm(f => f ? null : { ...EMPTY })} />} />
+      <TopBar title="Branches" right={<BarIcon name="add" label="Add a Branch" onPress={() => setForm(f => f ? null : { ...EMPTY })} />} />
       <FlatList
         data={list ?? []}
         keyExtractor={l => l.id}
@@ -70,19 +70,19 @@ export default function Locations() {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load() }} colors={[C.tealDark]} />}
         ListHeaderComponent={form ? (
           <Card style={{ gap: 10, marginBottom: 2 }}>
-            <Text style={st.h}>{form.id ? 'Edit branch' : 'Add a branch'}</Text>
-            {field('name', 'Clinic name', { maxLength: 120 })}
+            <Text style={st.h}>{form.id ? 'Edit Branch' : 'Add a Branch'}</Text>
+            {field('name', 'Clinic Name', { maxLength: 120 })}
             {field('area', 'Area (e.g. Andheri West)', { maxLength: 80 })}
-            {field('address', 'Full address', { multiline: true, maxLength: 400, style: [st.input, { minHeight: 70, textAlignVertical: 'top', paddingTop: 12 }] })}
-            {field('phone', 'Clinic phone (optional)', { keyboardType: 'phone-pad', maxLength: 15 })}
-            <Button label={form.id ? 'Save changes' : 'Add branch'} busy={busy} onPress={save} />
+            {field('address', 'Full Address', { multiline: true, maxLength: 400, style: [st.input, { minHeight: 70, textAlignVertical: 'top', paddingTop: 12 }] })}
+            {field('phone', 'Clinic Phone (Optional)', { keyboardType: 'phone-pad', maxLength: 15 })}
+            <Button label={form.id ? 'Save Changes' : 'Add Branch'} busy={busy} onPress={save} />
             <Button label="Cancel" kind="ghost" onPress={() => setForm(null)} />
           </Card>
         ) : null}
         ListEmptyComponent={
-          error ? <Card style={{ gap: 10 }}><Text style={{ color: C.body }}>{error}</Text><Button label="Try again" kind="ghost" onPress={load} /></Card>
+          error ? <Card style={{ gap: 10 }}><Text style={{ color: C.body }}>{error}</Text><Button label="Try Again" kind="ghost" onPress={load} /></Card>
             : !list ? <View style={{ gap: 8 }}>{[0, 1].map(i => <Skeleton key={i} style={{ height: 72, borderRadius: R.card }} />)}</View>
-            : <Card style={{ alignItems: 'center', gap: 10, paddingVertical: 22 }}><Text style={{ color: C.body, fontSize: 15, textAlign: 'center' }}>Work from more than one clinic? Add each address so patients can pick the nearest.</Text>{!form ? <Button label="Add a branch" kind="ghost" onPress={() => setForm({ ...EMPTY })} /> : null}</Card>
+            : <Card style={{ alignItems: 'center', gap: 10, paddingVertical: 22 }}><Text style={{ color: C.body, fontSize: 15, textAlign: 'center' }}>Work from more than one clinic? Add each address so patients can pick the nearest.</Text>{!form ? <Button label="Add a Branch" kind="ghost" onPress={() => setForm({ ...EMPTY })} /> : null}</Card>
         }
         renderItem={({ item: l }) => (
           <Pressable style={st.row} onPress={() => more(l)}>

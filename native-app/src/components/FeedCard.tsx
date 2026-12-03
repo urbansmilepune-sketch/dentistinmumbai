@@ -37,7 +37,7 @@ function CaseOrRec({ item, flat }: { item: Exclude<FeedItem, { type: 'post' }>; 
           <Text style={st.name} numberOfLines={1}>{a.name}</Text>
           <Text style={st.meta} numberOfLines={1}>{[a.city, timeAgo(item.createdAt)].filter(Boolean).join(' · ')}</Text>
         </View>
-        {item.type === 'case' && item.inReview && <Text style={[st.badge, { backgroundColor: C.amberSoft, color: C.amberInk }]}>In review</Text>}
+        {item.type === 'case' && item.inReview && <Text style={[st.badge, { backgroundColor: C.amberSoft, color: C.amberInk }]}>In Review</Text>}
         {item.type === 'rec' && <Text style={[st.badge, { backgroundColor: C.tealSoft, color: C.tealDark }]}>Recommends</Text>}
       </View>
 

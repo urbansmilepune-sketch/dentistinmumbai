@@ -111,7 +111,7 @@ export default async function ExpertsPage({ searchParams }: { searchParams: Prom
         {experts.length === 0 ? (
           <div style={{ ...ui.card, borderStyle: 'dashed', padding: 28, textAlign: 'center' }}>
             <p style={{ ...ui.sub, marginBottom: 12 }}>No {spec.label.toLowerCase()} dentists here yet.</p>
-            <Link href={link({ c: undefined })} style={ui.btnGhost}>Search all of India</Link>
+            <Link href={link({ c: undefined })} style={ui.btnGhost}>Search All of India</Link>
           </div>
         ) : (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: 12 }}>
@@ -132,7 +132,7 @@ export default async function ExpertsPage({ searchParams }: { searchParams: Prom
                 <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                   {n > 0 ? <span style={ui.pill('#EFF6FF', '#1D4ED8')}>{n} {spec.label.toLowerCase()} case{n === 1 ? '' : 's'} shared</span> : <span style={ui.pill('#F1F5F9', '#334155')}>Lists {spec.label.toLowerCase()}</span>}
                   {followups > 0 && <span style={ui.pill('#ECFDF5', '#065F46')}>{followups} checked after treatment</span>}
-                  {d.is_verified && <span style={ui.pill('#ECFDF5', '#065F46')}>Registration verified</span>}
+                  {d.is_verified && <span style={ui.pill('#ECFDF5', '#065F46')}>Registration Verified</span>}
                   {isFoundingDentist(d.created_at) && <span style={ui.pill('#FEF3C7', '#78350F')}>Founding Dentist</span>}
                 </div>
               </Link>

@@ -62,8 +62,8 @@ export default function SaveButton({ caseId, initialSaved, signedIn, compact, ne
         onClick={toggle}
         disabled={busy}
         aria-pressed={saved}
-        aria-label={saved ? 'Remove bookmark' : 'Save case'}
-        title={err || (saved ? 'Saved' : 'Save for later')}
+        aria-label={saved ? 'Remove Bookmark' : 'Save Case'}
+        title={err || (saved ? 'Saved' : 'Save for Later')}
         style={{
           width: 32, height: 32,
           borderRadius: '50%',

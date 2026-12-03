@@ -15,6 +15,6 @@ export const SPECIALTIES: Array<{ slug: string; label: string }> = [
 export const PHOTO_KINDS: Array<{ kind: 'before' | 'after' | 'xray_before' | 'xray_after'; label: string }> = [
   { kind: 'before', label: 'Before' },
   { kind: 'after', label: 'After' },
-  { kind: 'xray_before', label: 'X-ray before' },
-  { kind: 'xray_after', label: 'X-ray after' },
+  { kind: 'xray_before', label: 'X-Ray Before' },
+  { kind: 'xray_after', label: 'X-Ray After' },
 ]

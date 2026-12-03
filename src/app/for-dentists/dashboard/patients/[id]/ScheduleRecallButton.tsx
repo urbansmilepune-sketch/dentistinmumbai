@@ -24,7 +24,7 @@ interface Props {
 
 const TYPE_OPTIONS: { value: ReminderType; label: string; months: number }[] = [
   { value: '6month_checkup',  label: '6-month checkup',   months: 6 },
-  { value: 'annual_cleaning', label: 'Annual cleaning',   months: 12 },
+  { value: 'annual_cleaning', label: 'Annual Cleaning',   months: 12 },
   { value: 'follow_up',       label: 'Follow-up',         months: 1 },
   { value: 'custom',          label: 'Custom',            months: 6 },
 ]
@@ -146,7 +146,7 @@ export default function ScheduleRecallButton({ patientId, dentistId, buttonStyle
                 </div>
               </div>
               <div style={{ marginBottom: 6 }}>
-                <label style={labelStyle}>Notes (optional)</label>
+                <label style={labelStyle}>Notes (Optional)</label>
                 <textarea value={notes} onChange={e => setNotes(e.target.value)} rows={2}
                   placeholder="Internal reminder — e.g. 'Check filling on #16'"
                   style={{ ...inputStyle, resize: 'vertical' }} />

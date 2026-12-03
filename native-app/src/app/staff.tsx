@@ -50,8 +50,8 @@ export default function StaffScreen() {
     showActions({
       title: s.name || s.email, message: `${ROLE[s.role] || s.role} · ${s.status === 'active' ? 'Active' : 'Invited'}`,
       options: [
-        ...(s.status !== 'active' ? [{ text: 'Send the invite again', onPress: async () => { try { await send('/api/dentist/staff', { name: s.name || '', email: s.email, role: s.role }); Alert.alert('Invite sent again') } catch (e) { Alert.alert('Could not send', (e as Error).message) } } }] : []),
-        { text: 'Remove from team', destructive: true, onPress: () => Alert.alert(`Remove ${s.name || s.email}?`, 'They can no longer sign in to your clinic.', [
+        ...(s.status !== 'active' ? [{ text: 'Send the Invite Again', onPress: async () => { try { await send('/api/dentist/staff', { name: s.name || '', email: s.email, role: s.role }); Alert.alert('Invite sent again') } catch (e) { Alert.alert('Could not send', (e as Error).message) } } }] : []),
+        { text: 'Remove From Team', destructive: true, onPress: () => Alert.alert(`Remove ${s.name || s.email}?`, 'They can no longer sign in to your clinic.', [
           { text: 'Keep', style: 'cancel' },
           { text: 'Remove', style: 'destructive', onPress: async () => { try { await send(`/api/dentist/staff/${s.id}`, undefined, 'DELETE'); load() } catch (e) { Alert.alert('Could not remove', (e as Error).message) } } },
         ]) },
@@ -70,16 +70,16 @@ export default function StaffScreen() {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load() }} colors={[C.tealDark]} />}
         ListHeaderComponent={adding ? (
           <Card style={{ gap: 10, marginBottom: 2 }}>
-            <Text style={st.h}>Invite to your clinic</Text>
+            <Text style={st.h}>Invite to Your Clinic</Text>
             <TextInput value={form.name} onChangeText={v => setForm(f => ({ ...f, name: v }))} placeholder="Name" placeholderTextColor={C.faint} style={st.input} maxLength={80} />
             <TextInput value={form.email} onChangeText={v => setForm(f => ({ ...f, email: v }))} placeholder="Email" placeholderTextColor={C.faint} style={st.input} keyboardType="email-address" autoCapitalize="none" autoCorrect={false} maxLength={160} />
             <View style={st.wrap}>{ROLES.map(([k, l]) => <Chip key={k} label={l} on={form.role === k} onPress={() => setForm(f => ({ ...f, role: k }))} />)}</View>
             <Text style={st.sub}>{ROLES.find(r => r[0] === form.role)?.[2]}</Text>
-            <Button label="Send invite" busy={busy} onPress={invite} />
+            <Button label="Send Invite" busy={busy} onPress={invite} />
           </Card>
         ) : null}
         ListEmptyComponent={
-          error ? <Card style={{ gap: 10 }}><Text style={{ color: C.body }}>{error}</Text><Button label="Try again" kind="ghost" onPress={load} /></Card>
+          error ? <Card style={{ gap: 10 }}><Text style={{ color: C.body }}>{error}</Text><Button label="Try Again" kind="ghost" onPress={load} /></Card>
             : !list ? <View style={{ gap: 8 }}>{[0, 1].map(i => <Skeleton key={i} style={{ height: 64, borderRadius: R.card }} />)}</View>
             : <Card style={{ alignItems: 'center', gap: 10, paddingVertical: 22 }}><Text style={{ color: C.body, fontSize: 15, textAlign: 'center' }}>Just you for now. Invite your receptionist so they can handle bookings.</Text>{!adding ? <Button label="Invite someone" kind="ghost" onPress={() => setAdding(true)} /> : null}</Card>
         }

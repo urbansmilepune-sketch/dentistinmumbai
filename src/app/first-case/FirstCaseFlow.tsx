@@ -21,7 +21,7 @@ type Kind = 'before' | 'after' | 'xray_before' | 'xray_after'
 interface Photo { id: number; url: string | null; preview: string; kind: Kind; userKind: boolean; err: string }
 
 const KINDS: Kind[] = ['before', 'after', 'xray_before', 'xray_after']
-const KIND_LABEL: Record<Kind, string> = { before: 'Before', after: 'After', xray_before: 'X-ray before', xray_after: 'X-ray after' }
+const KIND_LABEL: Record<Kind, string> = { before: 'Before', after: 'After', xray_before: 'X-Ray Before', xray_after: 'X-Ray After' }
 const MAX = 4
 
 interface Props {
@@ -35,7 +35,7 @@ const btn: React.CSSProperties = { display: 'inline-flex', alignItems: 'center',
 const ghost: React.CSSProperties = { ...btn, background: '#fff', color: '#0F1923', border: '1px solid #CBD5E1' }
 const label: React.CSSProperties = { display: 'flex', alignItems: 'center', gap: 8, fontSize: 14, fontWeight: 700, color: '#0F1923', marginBottom: 6 }
 const input: React.CSSProperties = { width: '100%', minHeight: 46, padding: '10px 12px', borderRadius: 10, border: '1px solid #CBD5E1', fontSize: 15, fontFamily: 'var(--font-body)', boxSizing: 'border-box', background: '#fff', color: '#0F1923' }
-const aiTag = <span style={{ fontSize: 11, fontWeight: 800, padding: '2px 7px', borderRadius: 999, background: '#F3E8FF', color: '#6B21A8' }}>AI draft</span>
+const aiTag = <span style={{ fontSize: 11, fontWeight: 800, padding: '2px 7px', borderRadius: 999, background: '#F3E8FF', color: '#6B21A8' }}>AI Draft</span>
 
 let nextId = 1
 
@@ -217,7 +217,7 @@ export default function FirstCaseFlow({ first, cityName, inviteLink, whatsappAle
     setPosting(false)
   }
 
-  const heading = first ? 'Your first case' : 'Post a case'
+  const heading = first ? 'Your First Case' : 'Post a Case'
   const progress = (
     <div style={{ display: 'flex', gap: 6 }} aria-label={`Step ${step} of 3`}>
       {[1, 2, 3].map(n => <span key={n} style={{ flex: 1, height: 5, borderRadius: 99, background: n <= step ? '#1D4ED8' : '#E2E8F0' }} />)}
@@ -252,7 +252,7 @@ export default function FirstCaseFlow({ first, cityName, inviteLink, whatsappAle
           </p>
         </section>
         <section style={{ background: '#fff', border: '1px solid #E2E8F0', borderRadius: 14, padding: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>
-          <div style={{ fontWeight: 800, fontSize: 15 }}>Who sees it first</div>
+          <div style={{ fontWeight: 800, fontSize: 15 }}>Who Sees It First</div>
           {cityName && (
             <div style={{ display: 'flex', gap: 10, alignItems: 'center', fontSize: 14, color: '#334155' }}>
               <span style={{ fontSize: 12, fontWeight: 700, padding: '3px 9px', borderRadius: 999, background: '#ECFDF5', color: '#0F766E' }}>{cityName}</span>
@@ -273,11 +273,11 @@ export default function FirstCaseFlow({ first, cityName, inviteLink, whatsappAle
           <section style={{ background: '#fff', border: '1px solid #E2E8F0', borderRadius: 14, padding: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>
             <div style={{ fontWeight: 800, fontSize: 15 }}>Know a colleague who would reply?</div>
             <div style={{ fontSize: 13.5, color: '#64748B' }}>Send them your case. They join free from the link.</div>
-            <a href={share} target="_blank" rel="noopener" style={{ ...btn, background: '#25D366' }}>Send to a colleague on WhatsApp</a>
+            <a href={share} target="_blank" rel="noopener" style={{ ...btn, background: '#25D366' }}>Send to a Colleague on WhatsApp</a>
           </section>
         )}
-        <Link href={`/cases/${posted.id}`} style={ghost}>See my case</Link>
-        <Link href="/" style={{ textAlign: 'center', fontSize: 14, fontWeight: 700, color: '#1D4ED8', textDecoration: 'none', padding: 8 }}>Back to home</Link>
+        <Link href={`/cases/${posted.id}`} style={ghost}>See My Case</Link>
+        <Link href="/" style={{ textAlign: 'center', fontSize: 14, fontWeight: 700, color: '#1D4ED8', textDecoration: 'none', padding: 8 }}>Back to Home</Link>
       </div>
     )
   }
@@ -288,7 +288,7 @@ export default function FirstCaseFlow({ first, cityName, inviteLink, whatsappAle
       <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
         {top(null)}
         {progress}
-        <div style={{ fontWeight: 800, fontSize: 17 }}>Add 1 to 4 photos</div>
+        <div style={{ fontWeight: 800, fontSize: 17 }}>Add 1 to 4 Photos</div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10 }}>
           {photos.map(p => (
             <div key={p.id} style={{ position: 'relative', aspectRatio: '1 / 1', maxWidth: '100%', borderRadius: 12, overflow: 'hidden', background: '#1E293B' }}>
@@ -347,7 +347,7 @@ export default function FirstCaseFlow({ first, cityName, inviteLink, whatsappAle
         )}
         {errBox}
         <button type="button" style={{ ...btn, opacity: drafting ? 0.7 : 1, cursor: drafting ? 'wait' : 'pointer' }} disabled={drafting} onClick={draft}>
-          {drafting ? 'Filling in the details…' : 'Next'}
+          {drafting ? 'Filling in the Details…' : 'Next'}
         </button>
         {drafting && <p style={{ margin: 0, fontSize: 13, color: '#64748B', textAlign: 'center' }}>Checking your photos and writing the details. About 10 seconds.</p>}
       </div>
@@ -376,7 +376,7 @@ export default function FirstCaseFlow({ first, cityName, inviteLink, whatsappAle
       <div>
         <label htmlFor="fc-specialty" style={label}>Specialty {aiKeys.specialty && aiTag}</label>
         <select id="fc-specialty" value={specialty} onChange={e => setSpecialty(e.target.value)} style={input}>
-          <option value="">Pick one</option>
+          <option value="">Pick One</option>
           {SPECIALTIES.map(s => <option key={s.slug} value={s.slug}>{s.label}</option>)}
         </select>
       </div>
@@ -400,7 +400,7 @@ export default function FirstCaseFlow({ first, cityName, inviteLink, whatsappAle
       </label>
       {errBox}
       <button type="button" style={{ ...btn, opacity: posting ? 0.7 : 1, cursor: posting ? 'wait' : 'pointer' }} disabled={posting} onClick={post}>
-        {posting ? 'Posting…' : first ? 'Post my first case' : 'Post my case'}
+        {posting ? 'Posting…' : first ? 'Post My First Case' : 'Post My Case'}
       </button>
       <Link href="/cases/new" style={{ textAlign: 'center', fontSize: 13.5, fontWeight: 600, color: '#475569', textDecoration: 'none' }}>Add more detail on the full form instead</Link>
     </div>

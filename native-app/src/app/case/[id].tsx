@@ -178,9 +178,9 @@ export default function CaseScreen() {
         title={data?.specialtyLabel || 'Case'}
         right={data ? (
           <>
-            <BarIcon name={data.saved ? 'bookmark' : 'bookmark-outline'} color={data.saved ? C.tealDark : C.ink} onPress={save} label="Save case" />
-            <BarIcon name="share-social-outline" onPress={share} label="Share case" />
-            {!data.isAuthor ? <BarIcon name="ellipsis-vertical" label="Report or block" onPress={() => reportOrBlock({ kind: 'case', id: data.id, author: data.author, onBlocked: load })} /> : null}
+            <BarIcon name={data.saved ? 'bookmark' : 'bookmark-outline'} color={data.saved ? C.tealDark : C.ink} onPress={save} label="Save Case" />
+            <BarIcon name="share-social-outline" onPress={share} label="Share Case" />
+            {!data.isAuthor ? <BarIcon name="ellipsis-vertical" label="Report or Block" onPress={() => reportOrBlock({ kind: 'case', id: data.id, author: data.author, onBlocked: load })} /> : null}
           </>
         ) : null}
       />
@@ -195,7 +195,7 @@ export default function CaseScreen() {
             error ? (
               <Card style={{ margin: 16, gap: 12 }}>
                 <Text style={st.body}>{error}</Text>
-                <Button label="Try again" kind="ghost" onPress={load} />
+                <Button label="Try Again" kind="ghost" onPress={load} />
               </Card>
             ) : <CaseSkeleton />
           ) : (
@@ -207,7 +207,7 @@ export default function CaseScreen() {
                       : data.status === 'pending' ? (data.isAuthor ? 'In review. Dentists can see and reply now. It goes public once our team checks it, usually the same day.' : 'New case, in review. Only dentists can see it for now.')
                         : 'This case was not approved.'}
                   </Text>
-                  {data.sentBack && data.isAuthor ? <Button label="Replace photos" style={{ marginTop: 8 }} onPress={() => router.push(`/case-photos/${data.id}`)} /> : null}
+                  {data.sentBack && data.isAuthor ? <Button label="Replace Photos" style={{ marginTop: 8 }} onPress={() => router.push(`/case-photos/${data.id}`)} /> : null}
                 </View>
               )}
 
@@ -238,7 +238,7 @@ export default function CaseScreen() {
                 </View>
                 {data.question ? (
                   <View style={st.question}>
-                    <Text style={st.qLabel}>{data.isAuthor ? 'You asked' : 'The question'}</Text>
+                    <Text style={st.qLabel}>{data.isAuthor ? 'You Asked' : 'The Question'}</Text>
                     <Text style={st.qText}>{data.question}</Text>
                   </View>
                 ) : null}
@@ -266,7 +266,7 @@ export default function CaseScreen() {
                 <Pressable style={st.askCard} onPress={() => { tap(); router.push({ pathname: '/colleagues', params: { caseId: data.id, title: data.title } }) }}>
                   <Ionicons name="people-outline" size={22} color={C.amberInk} />
                   <View style={{ flex: 1 }}>
-                    <Text style={st.askTitle}>Ask colleagues for an opinion</Text>
+                    <Text style={st.askTitle}>Ask Colleagues for an Opinion</Text>
                     <Text style={st.askSub}>Up to 3 dentists you trust get this case on WhatsApp</Text>
                   </View>
                   <Ionicons name="chevron-forward" size={18} color={C.amberInk} />

@@ -39,7 +39,7 @@ export default function Patients() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }} edges={['top']}>
-      <TopBar title="Patients" right={<BarIcon name="person-add-outline" label="Add walk-in" onPress={() => router.push('/walkin')} />} />
+      <TopBar title="Patients" right={<BarIcon name="person-add-outline" label="Add Walk-In" onPress={() => router.push('/walkin')} />} />
       <View style={st.searchWrap}>
         <Ionicons name="search" size={18} color={C.faint} />
         <TextInput
@@ -55,7 +55,7 @@ export default function Patients() {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(q) }} colors={[C.tealDark]} />}
         ListEmptyComponent={
           error ? (
-            <Card style={{ gap: 10 }}><Text style={{ color: C.body }}>{error}</Text><Button label="Try again" kind="ghost" onPress={() => load(q)} /></Card>
+            <Card style={{ gap: 10 }}><Text style={{ color: C.body }}>{error}</Text><Button label="Try Again" kind="ghost" onPress={() => load(q)} /></Card>
           ) : !list ? (
             <View style={{ gap: 8 }}>{[0, 1, 2, 3, 4].map(i => <Skeleton key={i} style={{ height: 64, borderRadius: R.card }} />)}</View>
           ) : (

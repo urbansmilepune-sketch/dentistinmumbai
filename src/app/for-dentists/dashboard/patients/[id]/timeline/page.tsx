@@ -94,7 +94,7 @@ export default function TimelinePage() {
       ;(visits ?? []).forEach((v: any) => merged.push({
         id: `visit:${v.id}`, type: 'visit',
         iso: isoFrom(v.visit_date),
-        title: 'Visit note',
+        title: 'Visit Note',
         summary: [v.chief_complaint, v.treatment_done].filter(Boolean).join(' · ') || 'Visit recorded',
         data: v,
       }))
@@ -116,7 +116,7 @@ export default function TimelinePage() {
         merged.push({
           id: `emr:${e.id}`, type: 'emr',
           iso: e.created_at,
-          title: e.template_used ? `EMR — ${e.template_used}` : 'EMR record',
+          title: e.template_used ? `EMR — ${e.template_used}` : 'EMR Record',
           summary: [
             procCount > 0 ? `${procCount} procedure${procCount !== 1 ? 's' : ''}` : null,
             medCount > 0 ? `${medCount} medication${medCount !== 1 ? 's' : ''}` : null,
@@ -265,13 +265,13 @@ function EventDetails({ type, data, iso }: { type: EventType; data: any; iso: st
     return (
       <div>
         <Row label="Date" value={fmtDate(iso)} />
-        <Row label="Chief complaint" value={data.chief_complaint} />
+        <Row label="Chief Complaint" value={data.chief_complaint} />
         <Row label="Findings" value={data.clinical_findings} />
-        <Row label="Treatment done" value={data.treatment_done} />
+        <Row label="Treatment Done" value={data.treatment_done} />
         {Array.isArray(data.materials_used) && data.materials_used.length > 0 && (
           <Row label="Materials" value={data.materials_used.join(', ')} />
         )}
-        <Row label="Next visit" value={data.next_appointment_recommended ? `${fmtDate(isoFrom(data.next_appointment_recommended))}${data.next_appointment_notes ? ' — ' + data.next_appointment_notes : ''}` : null} />
+        <Row label="Next Visit" value={data.next_appointment_recommended ? `${fmtDate(isoFrom(data.next_appointment_recommended))}${data.next_appointment_notes ? ' — ' + data.next_appointment_notes : ''}` : null} />
       </div>
     )
   }

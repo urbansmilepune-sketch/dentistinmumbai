@@ -81,7 +81,7 @@ export default function Consent() {
   function more(f: Form) {
     tap()
     showActions({ title: f.title, message: `${f.name} · ${shortDate(f.date)}`, options: [
-      ...(f.status !== 'signed' ? [{ text: 'Mark signed', onPress: async () => { try { await send(`/api/app/consent/${f.id}`, { status: 'signed' }); load() } catch (e) { Alert.alert('Could not update', (e as Error).message) } } }] : []),
+      ...(f.status !== 'signed' ? [{ text: 'Mark Signed', onPress: async () => { try { await send(`/api/app/consent/${f.id}`, { status: 'signed' }); load() } catch (e) { Alert.alert('Could not update', (e as Error).message) } } }] : []),
       { text: 'Delete', destructive: true, onPress: async () => { try { await send(`/api/app/consent/${f.id}`, undefined, 'DELETE'); load() } catch (e) { Alert.alert('Could not delete', (e as Error).message) } } },
     ] })
   }
@@ -90,14 +90,14 @@ export default function Consent() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }} edges={['top']}>
-      <TopBar title="Consent forms" />
+      <TopBar title="Consent Forms" />
       <ScrollView contentContainerStyle={{ padding: 12, gap: 12, paddingBottom: 28 }} keyboardShouldPersistTaps="handled"
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load() }} colors={[C.tealDark]} />}>
-        {error && !data ? <Card style={{ gap: 10 }}><Text style={{ color: C.body }}>{error}</Text><Button label="Try again" kind="ghost" onPress={load} /></Card>
+        {error && !data ? <Card style={{ gap: 10 }}><Text style={{ color: C.body }}>{error}</Text><Button label="Try Again" kind="ghost" onPress={load} /></Card>
           : !data ? [0, 1].map(i => <Skeleton key={i} style={{ height: 140, borderRadius: R.card }} />) : (
           <>
             <Card style={{ gap: 10 }}>
-              <Text style={st.h}>New consent</Text>
+              <Text style={st.h}>New Consent</Text>
               <View style={st.wrap}>{groups.map(([g, v]) => <Chip key={g} label={(v.find(x => x.language === 'en') || v[0]).title} on={group === g} onPress={() => pickGroup(g, v)} />)}</View>
               {tpl ? (
                 <>
@@ -113,11 +113,11 @@ export default function Consent() {
                   )}
                   <TextInput value={patient.phone} onChangeText={v => setPatient(p => ({ ...p, phone: v }))} placeholder="Mobile number" placeholderTextColor={C.faint} keyboardType="phone-pad" style={st.input} maxLength={15} />
                   <Button label="Send on WhatsApp" busy={busy} icon={<Ionicons name="logo-whatsapp" size={18} color="#fff" />} onPress={() => record('sent')} />
-                  <Button label="Signed on paper" kind="ghost" disabled={busy} onPress={() => record('signed')} />
+                  <Button label="Signed on Paper" kind="ghost" disabled={busy} onPress={() => record('signed')} />
                 </>
               ) : <Text style={st.sub}>Pick a form to start.</Text>}
             </Card>
-            <Text style={st.section}>Sent and signed</Text>
+            <Text style={st.section}>Sent and Signed</Text>
             {data.forms.length === 0 ? <Card><Text style={{ color: C.body }}>No consent forms yet.</Text></Card> : data.forms.map(f => (
               <Pressable key={f.id} onPress={() => more(f)} style={st.row}>
                 <View style={{ flex: 1 }}>

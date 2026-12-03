@@ -266,11 +266,11 @@ export default function ImageVault({ patientId, dentistId }: Props) {
               {IMAGE_TYPES.map(t => <option key={t.id} value={t.id}>{t.icon} {t.label}</option>)}
             </select>
           </Field>
-          <Field label="Tooth numbers">
+          <Field label="Tooth Numbers">
             <input value={uploadTeeth} onChange={e => setUploadTeeth(e.target.value)}
               placeholder="e.g. 11, 12, 21" style={inputStyle} />
           </Field>
-          <Field label="Taken on">
+          <Field label="Taken On">
             <input type="date" value={uploadDate} onChange={e => setUploadDate(e.target.value)}
               style={inputStyle} />
           </Field>
@@ -357,13 +357,13 @@ export default function ImageVault({ patientId, dentistId }: Props) {
                   {viewer && (
                     <a href={viewer} target="_blank" rel="noopener noreferrer"
                       style={{ fontSize: 11, color: 'var(--blue)', fontWeight: 600, textDecoration: 'none' }}>
-                      🧊 Open CBCT viewer →
+                      🧊 Open CBCT Viewer →
                     </a>
                   )}
                   <div style={{ display: 'flex', gap: 6, marginTop: 6, flexWrap: 'wrap' }}>
                     <a href={img.image_url} download target="_blank" rel="noopener noreferrer"
                       style={smallBtn}>⬇ Download</a>
-                    <button type="button" onClick={() => copyShareLink(img)} style={smallBtn}>🔗 Copy link</button>
+                    <button type="button" onClick={() => copyShareLink(img)} style={smallBtn}>🔗 Copy Link</button>
                     <button type="button" onClick={() => deleteImage(img)} style={{ ...smallBtn, color: '#991B1B', borderColor: '#FECACA' }}>✕</button>
                   </div>
                 </div>
@@ -392,7 +392,7 @@ export default function ImageVault({ patientId, dentistId }: Props) {
             <div style={{ display: 'flex', gap: 8, justifyContent: 'center', marginTop: 12, flexWrap: 'wrap' }}>
               <a href={enlarged.image_url} download target="_blank" rel="noopener noreferrer"
                 style={{ ...smallBtn, background: '#fff' }}>⬇ Download</a>
-              <button type="button" onClick={() => copyShareLink(enlarged)} style={{ ...smallBtn, background: '#fff' }}>🔗 Copy link</button>
+              <button type="button" onClick={() => copyShareLink(enlarged)} style={{ ...smallBtn, background: '#fff' }}>🔗 Copy Link</button>
             </div>
           </div>
         </div>

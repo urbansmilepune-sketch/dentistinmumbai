@@ -389,7 +389,7 @@ export default function AppointmentsPage() {
           .from('patients')
           .insert({
             dentist_id: dentistId,
-            name: a.patient_name || 'Walk-in patient',
+            name: a.patient_name || 'Walk-In Patient',
             phone: phoneRaw || null,
           })
           .select('id')
@@ -598,7 +598,7 @@ export default function AppointmentsPage() {
       <div style={{ marginBottom: 24, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
         <div>
           <h1 style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 24, marginBottom: 4 }}>Appointments</h1>
-          <p style={{ fontSize: 14, color: 'var(--muted)' }}>Manage all patient appointment requests</p>
+          <p style={{ fontSize: 14, color: 'var(--muted)' }}>Manage All Patient Appointment Requests</p>
         </div>
         <button onClick={() => setShowAdd(true)}
           style={{ padding: '12px 22px', minHeight: 48, background: 'var(--blue)', color: '#fff', border: 'none', borderRadius: 10, fontWeight: 700, fontSize: 14, cursor: 'pointer', fontFamily: 'var(--font-body)' }}>
@@ -666,7 +666,7 @@ export default function AppointmentsPage() {
                   <label style={{ fontSize: 12, fontWeight: 600, display: 'block', marginBottom: 4 }}>Time *</label>
                   <select value={editForm.time_slot} onChange={e => setEditForm(f => ({ ...f, time_slot: e.target.value }))}
                     style={{ width: '100%', padding: '12px', minHeight: 48, borderRadius: 8, border: '1.5px solid var(--border)', fontSize: 14, fontFamily: 'var(--font-body)', outline: 'none', boxSizing: 'border-box', background: '#fff' }}>
-                    <option value="">Select time</option>
+                    <option value="">Select Time</option>
                     {TIME_SLOTS.map(slot => (
                       <option key={slot} value={slot}>{slot}</option>
                     ))}
@@ -676,7 +676,7 @@ export default function AppointmentsPage() {
                   <label style={{ fontSize: 12, fontWeight: 600, display: 'block', marginBottom: 4 }}>Treatment</label>
                   <select value={editForm.treatment_id} onChange={e => setEditForm(f => ({ ...f, treatment_id: e.target.value }))}
                     style={{ width: '100%', padding: '12px', minHeight: 48, borderRadius: 8, border: '1.5px solid var(--border)', fontSize: 14, fontFamily: 'var(--font-body)', outline: 'none', boxSizing: 'border-box', background: '#fff' }}>
-                    <option value="">— No treatment</option>
+                    <option value="">— No Treatment</option>
                     {treatments.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
                   </select>
                 </div>
@@ -733,10 +733,10 @@ export default function AppointmentsPage() {
                 </div>
               )}
               <div>
-                <label style={{ fontSize: 12, fontWeight: 600, display: 'block', marginBottom: 4 }}>Consent form type *</label>
+                <label style={{ fontSize: 12, fontWeight: 600, display: 'block', marginBottom: 4 }}>Consent Form Type *</label>
                 <select value={consentType} onChange={e => selectConsentTemplate(e.target.value)}
                   style={{ width: '100%', padding: '12px', minHeight: 48, borderRadius: 8, border: '1.5px solid var(--border)', fontSize: 14, fontFamily: 'var(--font-body)', outline: 'none', boxSizing: 'border-box', background: '#fff' }}>
-                  <option value="">— Select form type</option>
+                  <option value="">— Select Form Type</option>
                   {consentTemplates.map(t => (
                     <option key={t.id} value={t.form_type}>{t.form_title}</option>
                   ))}
@@ -818,7 +818,7 @@ export default function AppointmentsPage() {
                   <label style={{ fontSize: 12, fontWeight: 600, display: 'block', marginBottom: 4 }}>Time *</label>
                   <select value={form.time_slot} onChange={e => setForm(f => ({ ...f, time_slot: e.target.value }))}
                     style={{ width: '100%', padding: '12px', minHeight: 48, borderRadius: 8, border: '1.5px solid var(--border)', fontSize: 14, fontFamily: 'var(--font-body)', outline: 'none', boxSizing: 'border-box', background: '#fff' }}>
-                    <option value="">Select time</option>
+                    <option value="">Select Time</option>
                     {TIME_SLOTS.map(slot => (
                       <option key={slot} value={slot}>{slot}</option>
                     ))}
@@ -828,7 +828,7 @@ export default function AppointmentsPage() {
                   <label style={{ fontSize: 12, fontWeight: 600, display: 'block', marginBottom: 4 }}>Treatment</label>
                   <select value={form.treatment_id} onChange={e => setForm(f => ({ ...f, treatment_id: e.target.value }))}
                     style={{ width: '100%', padding: '12px', minHeight: 48, borderRadius: 8, border: '1.5px solid var(--border)', fontSize: 14, fontFamily: 'var(--font-body)', outline: 'none', boxSizing: 'border-box', background: '#fff' }}>
-                    <option value="">— Select treatment (optional)</option>
+                    <option value="">— Select Treatment (Optional)</option>
                     {treatments.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
                   </select>
                 </div>
@@ -875,7 +875,7 @@ export default function AppointmentsPage() {
           <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--muted)' }}>Branch:</span>
           <select value={branchFilter} onChange={e => setBranchFilter(e.target.value)}
             style={{ padding: '8px 12px', borderRadius: 8, border: '1px solid var(--border)', fontSize: 13, fontFamily: 'var(--font-body)', background: '#fff', cursor: 'pointer', outline: 'none' }}>
-            <option value="all">All branches</option>
+            <option value="all">All Branches</option>
             {locations.map(l => (
               <option key={l.id} value={l.id}>{l.name || 'Branch'}{l.is_primary ? ' · primary' : ''}</option>
             ))}
@@ -1081,7 +1081,7 @@ export default function AppointmentsPage() {
                   })()}
 
                   {/* Consent form — available on every row */}
-                  <button onClick={() => openConsentModal(a)} title="Send a consent form via WhatsApp"
+                  <button onClick={() => openConsentModal(a)} title="Send a Consent Form via WhatsApp"
                     style={{ ...secondaryBtn, color: '#1D4ED8', borderColor: '#BFDBFE' }}>
                     📝 Consent
                   </button>
@@ -1089,14 +1089,14 @@ export default function AppointmentsPage() {
                   {/* Edit — reschedule date/time, swap treatment, fix typos.
                       Available on every row so closed-out appointments can
                       still be corrected after the fact. */}
-                  <button onClick={() => openEdit(a)} title="Edit appointment" style={secondaryBtn}>
+                  <button onClick={() => openEdit(a)} title="Edit Appointment" style={secondaryBtn}>
                     ✏ Edit
                   </button>
 
                   {/* Cancel — kept as a small secondary so live appointments aren't uncancellable */}
                   {!isClosed && (
                     <button onClick={() => updateStatus(a.id, 'cancelled')} disabled={updating === a.id}
-                      title="Cancel appointment"
+                      title="Cancel Appointment"
                       style={{ ...secondaryBtn, color: '#991B1B', borderColor: '#FECACA' }}>
                       ✕
                     </button>

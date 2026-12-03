@@ -158,12 +158,12 @@ export default function LoginBox() {
 
       {mode === 'wa' && step === 'email' && (
         <form onSubmit={sendWaCode} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-          <label htmlFor="nh-phone" style={{ fontSize: 13, fontWeight: 700, color: '#334155' }}>Mobile number on your DentistIn profile</label>
+          <label htmlFor="nh-phone" style={{ fontSize: 13, fontWeight: 700, color: '#334155' }}>Mobile Number on Your DentistIn Profile</label>
           <div style={{ display: 'flex', gap: 8, marginTop: -8 }}>
             <span style={{ ...input, width: 'auto', display: 'flex', alignItems: 'center', color: '#475569', background: '#F8FAFC' }}>+91</span>
             <input id="nh-phone" type="tel" inputMode="numeric" autoComplete="tel-national" value={phone} onChange={e => setPhone(e.target.value)} placeholder="98765 43210" style={input} />
           </div>
-          <button type="submit" disabled={busy} style={{ ...btn, background: WA_GREEN, opacity: busy ? 0.7 : 1 }}>{busy ? 'Sending code…' : 'Send code on WhatsApp'}</button>
+          <button type="submit" disabled={busy} style={{ ...btn, background: WA_GREEN, opacity: busy ? 0.7 : 1 }}>{busy ? 'Sending Code…' : 'Send Code on WhatsApp'}</button>
         </form>
       )}
 
@@ -171,7 +171,7 @@ export default function LoginBox() {
         <form onSubmit={sendCode} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
           <label htmlFor="nh-email" style={{ fontSize: 13, fontWeight: 700, color: '#334155' }}>Email</label>
           <input id="nh-email" type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="you@yourclinic.com" style={{ ...input, marginTop: -8 }} />
-          <button type="submit" disabled={busy} style={{ ...btn, opacity: busy ? 0.7 : 1 }}>{busy ? 'Sending code…' : 'Send login code'}</button>
+          <button type="submit" disabled={busy} style={{ ...btn, opacity: busy ? 0.7 : 1 }}>{busy ? 'Sending Code…' : 'Send Login Code'}</button>
         </form>
       )}
 
@@ -197,14 +197,14 @@ export default function LoginBox() {
               />
             ))}
           </div>
-          <button type="button" onClick={verify} disabled={busy} style={{ ...btn, opacity: busy ? 0.7 : 1 }}>{busy ? 'Signing in…' : 'Sign in'}</button>
+          <button type="button" onClick={verify} disabled={busy} style={{ ...btn, opacity: busy ? 0.7 : 1 }}>{busy ? 'Signing In…' : 'Sign In'}</button>
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
-            <button type="button" style={linkBtn} onClick={() => { setStep('email'); setError('') }}>{mode === 'wa' ? 'Use a different number' : 'Use a different email'}</button>
+            <button type="button" style={linkBtn} onClick={() => { setStep('email'); setError('') }}>{mode === 'wa' ? 'Use a Different Number' : 'Use a Different Email'}</button>
             <button type="button" style={{ ...linkBtn, color: resendIn > 0 ? '#94A3B8' : BLUE }} disabled={resendIn > 0 || busy} onClick={() => (mode === 'wa' ? sendWaCode() : sendCode())}>
-              {resendIn > 0 ? `Resend in ${resendIn}s` : 'Resend code'}
+              {resendIn > 0 ? `Resend in ${resendIn}s` : 'Resend Code'}
             </button>
             {mode === 'wa' && sentTo?.via === 'whatsapp' && resendIn <= 0 && (
-              <button type="button" style={linkBtn} disabled={busy} onClick={() => sendWaCode(undefined, 'sms')}>Send by SMS instead</button>
+              <button type="button" style={linkBtn} disabled={busy} onClick={() => sendWaCode(undefined, 'sms')}>Send by SMS Instead</button>
             )}
           </div>
         </div>
@@ -216,7 +216,7 @@ export default function LoginBox() {
           <input id="nh-email-pw" type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="you@yourclinic.com" style={{ ...input, marginTop: -6 }} />
           <label htmlFor="nh-pw" style={{ fontSize: 13, fontWeight: 700, color: '#334155' }}>Password</label>
           <input id="nh-pw" type="password" autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} placeholder="Your password" style={{ ...input, marginTop: -6 }} />
-          <button type="submit" disabled={busy} style={{ ...btn, opacity: busy ? 0.7 : 1 }}>{busy ? 'Signing in…' : 'Sign in'}</button>
+          <button type="submit" disabled={busy} style={{ ...btn, opacity: busy ? 0.7 : 1 }}>{busy ? 'Signing In…' : 'Sign In'}</button>
           <Link href="/for-dentists/forgot-password" style={{ fontSize: 13, color: BLUE, fontWeight: 600, textAlign: 'center' }}>Forgot password?</Link>
         </form>
       )}
@@ -224,7 +224,7 @@ export default function LoginBox() {
       {step === 'email' && (
         <div style={{ textAlign: 'center' }}>
           <button type="button" style={linkBtn} onClick={() => { setMode(mode === 'otp' ? 'password' : 'otp'); setError('') }}>
-            {mode === 'otp' ? 'Sign in with password instead' : 'Get an email login code instead'}
+            {mode === 'otp' ? 'Sign In with Password Instead' : 'Get an Email Login Code Instead'}
           </button>
         </div>
       )}

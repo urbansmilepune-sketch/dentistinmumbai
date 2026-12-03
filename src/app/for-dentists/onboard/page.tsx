@@ -443,7 +443,7 @@ export default function OnboardWizard() {
   const preview = (
     <div style={{ background: NAVY, color: '#fff', padding: '12px 16px 14px', display: 'grid', gap: 8 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#5EEAD4' }}>
-        <span>Patients see</span>
+        <span>Patients See</span>
         <span style={{ color: '#94A3B8', textTransform: 'none', letterSpacing: 0, fontWeight: 500 }}>live preview</span>
       </div>
       <div style={{ background: '#fff', color: NAVY, borderRadius: 12, padding: 10, display: 'grid', gridTemplateColumns: '52px 1fr', gap: 10, alignItems: 'center' }}>
@@ -455,7 +455,7 @@ export default function OnboardWizard() {
           {!saved.profile_photo && 'No photo'}
         </div>
         <div style={{ minWidth: 0 }}>
-          <div style={{ fontWeight: 800, fontSize: 14, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{form.name || 'Your name'}</div>
+          <div style={{ fontWeight: 800, fontSize: 14, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{form.name || 'Your Name'}</div>
           <div style={{ fontSize: 12, color: MUTED, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
             {subtitle || form.clinic_name}
           </div>
@@ -495,7 +495,7 @@ export default function OnboardWizard() {
               <div style={{ padding: '12px 20px 10px', borderBottom: `1px solid ${LINE}`, display: 'grid', gap: 8 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 13, fontWeight: 700 }}>
                   <span style={{ color: TEAL_DARK }}>Step {step} of 5</span>
-                  <button type="button" style={textLink} onClick={finishLater}>Finish later</button>
+                  <button type="button" style={textLink} onClick={finishLater}>Finish Later</button>
                 </div>
                 {stepBars}
               </div>
@@ -534,16 +534,16 @@ export default function OnboardWizard() {
                     <p style={{ ...sub, fontSize: 13 }}>Steps 1 to 4 are the essentials patients look for (80%). Step 5 takes you to 100%.</p>
                   </div>
                   <button type="button" style={btn} onClick={() => go(steps.find(s => !s.done)?.step ?? DONE)}>
-                    {(() => { const n = steps.find(s => !s.done)?.step; return n ? `Start step ${n} of 5` : 'See my profile' })()}
+                    {(() => { const n = steps.find(s => !s.done)?.step; return n ? `Start step ${n} of 5` : 'See My Profile' })()}
                   </button>
-                  <button type="button" style={{ ...textLink, alignSelf: 'center' }} onClick={finishLater}>Finish later</button>
+                  <button type="button" style={{ ...textLink, alignSelf: 'center' }} onClick={finishLater}>Finish Later</button>
                 </div>
               )}
 
               {/* STEP 1: Photo */}
               {step === 1 && (
                 <div style={col}>
-                  <h1 style={h1}>Add your photo</h1>
+                  <h1 style={h1}>Add Your Photo</h1>
                   <p style={sub}>A clear photo of your face. Patients pick a dentist they can see.</p>
                   <label style={{
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
@@ -558,7 +558,7 @@ export default function OnboardWizard() {
                   <p style={{ ...sub, fontSize: 13 }}>Tip: send the photo to yourself on WhatsApp first. It compresses automatically.</p>
                   <button type="button" style={form.profile_photo && !busy ? btn : btnOff} disabled={busy || !form.profile_photo}
                     onClick={() => go(after(1))}>
-                    {form.profile_photo ? 'Next: registration number' : 'Upload a photo to continue'}
+                    {form.profile_photo ? 'Next: Registration Number' : 'Upload a Photo to Continue'}
                   </button>
                 </div>
               )}
@@ -566,7 +566,7 @@ export default function OnboardWizard() {
               {/* STEP 2: Registration number (required, no skip) */}
               {step === 2 && (
                 <div style={col}>
-                  <h1 style={h1}>Your registration number</h1>
+                  <h1 style={h1}>Your Registration Number</h1>
                   <div style={{ ...card, background: '#EFF6FF', borderColor: '#BFDBFE', color: '#1E3A8A', display: 'grid', gap: 6 }}>
                     <b>Why we ask</b>
                     <p style={{ margin: 0, fontSize: 14, lineHeight: 1.5 }}>
@@ -574,7 +574,7 @@ export default function OnboardWizard() {
                     </p>
                   </div>
                   <div>
-                    <label style={fieldLabel} htmlFor="ob-reg">State Dental Council registration number</label>
+                    <label style={fieldLabel} htmlFor="ob-reg">State Dental Council Registration Number</label>
                     <input id="ob-reg" style={input} placeholder="e.g. A-23817" value={form.mci_number} autoComplete="off"
                       onChange={e => setForm(f => ({ ...f, mci_number: e.target.value }))} />
                   </div>
@@ -587,7 +587,7 @@ export default function OnboardWizard() {
                     </div>
                   </div>
                   <div>
-                    <label style={fieldLabel} htmlFor="ob-exp">Years in practice</label>
+                    <label style={fieldLabel} htmlFor="ob-exp">Years in Practice</label>
                     <input id="ob-exp" style={input} inputMode="numeric" placeholder="e.g. 8" value={form.experience_years}
                       onChange={e => {
                         const v = e.target.value.replace(/\D/g, '')
@@ -605,7 +605,7 @@ export default function OnboardWizard() {
                   </div>
                   <button type="button" style={form.mci_number.trim().length >= 3 && !busy ? btn : btnOff}
                     disabled={busy || form.mci_number.trim().length < 3} onClick={saveRegistration}>
-                    {busy ? 'Saving…' : 'Next: clinic location'}
+                    {busy ? 'Saving…' : 'Next: Clinic Location'}
                   </button>
                   <p style={{ ...sub, fontSize: 13, textAlign: 'center' }}>Needed for the Verified badge. &quot;Finish later&quot; saves your progress.</p>
                 </div>
@@ -616,10 +616,10 @@ export default function OnboardWizard() {
                 <div style={col}>
                   {form.maps_embed && !mapCandidate ? (
                     <>
-                      <h1 style={h1}>Your clinic on Google Maps</h1>
+                      <h1 style={h1}>Your Clinic on Google Maps</h1>
                       <div style={{ borderRadius: 12, overflow: 'hidden', border: `1.5px solid ${LINE}` }} dangerouslySetInnerHTML={{ __html: form.maps_embed }} />
                       <button type="button" style={btn} onClick={() => go(after(3))}>Looks right, next</button>
-                      <button type="button" style={btnGhost} onClick={() => setShowPaste(true)}>Change location</button>
+                      <button type="button" style={btnGhost} onClick={() => setShowPaste(true)}>Change Location</button>
                     </>
                   ) : (
                     <>
@@ -652,7 +652,7 @@ export default function OnboardWizard() {
                       <button type="button" style={(mapLink.trim() || mapQuery.trim()) && !busy ? { ...btn, background: NAVY } : { ...btnOff, background: NAVY }}
                         disabled={busy || !(mapLink.trim() || mapQuery.trim())}
                         onClick={() => findOnMaps(mapLink.trim(), mapQuery.trim())}>
-                        {busy ? 'Finding…' : 'Show on map'}
+                        {busy ? 'Finding…' : 'Show on Map'}
                       </button>
                     </div>
                   )}
@@ -662,7 +662,7 @@ export default function OnboardWizard() {
               {/* STEP 4: Fee + treatments */}
               {step === 4 && (
                 <div style={col}>
-                  <h1 style={h1}>Consultation fee</h1>
+                  <h1 style={h1}>Consultation Fee</h1>
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                     {FEE_CHIPS.map(v => (
                       <button key={v} type="button" style={chip(form.consultation_fee === String(v))}
@@ -674,7 +674,7 @@ export default function OnboardWizard() {
                     <input id="ob-fee" style={input} inputMode="numeric" placeholder="Other amount" value={form.consultation_fee}
                       onChange={e => setForm(f => ({ ...f, consultation_fee: e.target.value.replace(/\D/g, '') }))} />
                   </div>
-                  <div style={{ fontSize: 12, fontWeight: 700, color: MUTED, textTransform: 'uppercase', letterSpacing: '0.06em', marginTop: 4 }}>Treatments you offer</div>
+                  <div style={{ fontSize: 12, fontWeight: 700, color: MUTED, textTransform: 'uppercase', letterSpacing: '0.06em', marginTop: 4 }}>Treatments You Offer</div>
                   <p style={{ ...sub, fontSize: 14 }}>Patients search by treatment. Tick all you offer.</p>
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                     {TREATMENTS.map(t => {
@@ -687,7 +687,7 @@ export default function OnboardWizard() {
                     })}
                   </div>
                   <button type="button" style={feeValid && !busy ? btn : btnOff} disabled={busy || !feeValid} onClick={saveFeeAndTreatments}>
-                    {busy ? 'Saving…' : isSetupLive({ ...saved, consultation_fee: form.consultation_fee }) ? 'Save, essentials done!' : 'Save and continue'}
+                    {busy ? 'Saving…' : isSetupLive({ ...saved, consultation_fee: form.consultation_fee }) ? 'Save, essentials done!' : 'Save and Continue'}
                   </button>
                 </div>
               )}
@@ -704,7 +704,7 @@ export default function OnboardWizard() {
                       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
                         <a style={btnWa} target="_blank" rel="noopener noreferrer"
                           href={`https://wa.me/?text=${encodeURIComponent(`You can now book an appointment with me on DentistIn: ${profileUrl}`)}`}>Share on WhatsApp</a>
-                        <button type="button" style={btnGhost} onClick={copyLink}>{copied ? 'Copied' : 'Copy link'}</button>
+                        <button type="button" style={btnGhost} onClick={copyLink}>{copied ? 'Copied' : 'Copy Link'}</button>
                       </div>
                     </div>
                   )}
@@ -720,11 +720,11 @@ export default function OnboardWizard() {
                         <b style={{ color: NAVY }}>Last step: 100%</b><span style={timePill}>~1 min</span>
                       </div>
                       <p style={{ ...sub, fontSize: 14 }}>Check your about text and hours, and add a clinic photo. Complete profiles rank higher.</p>
-                      <button type="button" style={btn} onClick={() => go(5)}>Finish step 5</button>
+                      <button type="button" style={btn} onClick={() => go(5)}>Finish Step 5</button>
                     </div>
                   )}
-                  {profileUrl && <a href={profileUrl} target="_blank" rel="noopener noreferrer" style={btnGhost}>View my profile</a>}
-                  <button type="button" style={btnGhost} onClick={goDashboard}>Go to dashboard</button>
+                  {profileUrl && <a href={profileUrl} target="_blank" rel="noopener noreferrer" style={btnGhost}>View My Profile</a>}
+                  <button type="button" style={btnGhost} onClick={goDashboard}>Go to Dashboard</button>
                 </div>
               )}
 
@@ -739,9 +739,9 @@ export default function OnboardWizard() {
                   <div style={{ fontSize: 12, color: form.bio.trim().length >= BIO_MIN ? TEAL_DARK : MUTED }}>
                     {form.bio.trim().length} characters{form.bio.trim().length < BIO_MIN ? ` (at least ${BIO_MIN})` : ''}
                   </div>
-                  <div style={{ fontSize: 12, fontWeight: 700, color: MUTED, textTransform: 'uppercase', letterSpacing: '0.06em' }}>Clinic hours</div>
+                  <div style={{ fontSize: 12, fontWeight: 700, color: MUTED, textTransform: 'uppercase', letterSpacing: '0.06em' }}>Clinic Hours</div>
                   {hadHours ? (
-                    <p style={{ ...sub, fontSize: 14 }}>Your hours are already set. <a href="/for-dentists/dashboard/hours" style={{ color: TEAL_DARK, fontWeight: 700 }}>Edit hours</a></p>
+                    <p style={{ ...sub, fontSize: 14 }}>Your hours are already set. <a href="/for-dentists/dashboard/hours" style={{ color: TEAL_DARK, fontWeight: 700 }}>Edit Hours</a></p>
                   ) : (
                     <div style={{ ...card, display: 'grid', gap: 6, fontSize: 14 }}>
                       <div style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '4px 12px' }}>
@@ -751,7 +751,7 @@ export default function OnboardWizard() {
                       <p style={{ ...sub, fontSize: 13 }}>Saved with this step. Different hours? Change them any time from Dashboard → Hours.</p>
                     </div>
                   )}
-                  <div style={{ fontSize: 12, fontWeight: 700, color: MUTED, textTransform: 'uppercase', letterSpacing: '0.06em' }}>Clinic photo (optional)</div>
+                  <div style={{ fontSize: 12, fontWeight: 700, color: MUTED, textTransform: 'uppercase', letterSpacing: '0.06em' }}>Clinic Photo (Optional)</div>
                   <label style={{
                     display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 100,
                     border: `2px ${form.cover_photo ? 'solid' : 'dashed'} ${TEAL}`, borderRadius: 14, cursor: 'pointer',
@@ -781,8 +781,8 @@ export default function OnboardWizard() {
                       <span>{s.label}</span><span>→</span>
                     </button>
                   ))}
-                  {profileUrl && <a href={profileUrl} target="_blank" rel="noopener noreferrer" style={btnGhost}>View my profile</a>}
-                  <button type="button" style={btn} onClick={goDashboard}>Go to dashboard</button>
+                  {profileUrl && <a href={profileUrl} target="_blank" rel="noopener noreferrer" style={btnGhost}>View My Profile</a>}
+                  <button type="button" style={btn} onClick={goDashboard}>Go to Dashboard</button>
                 </div>
               )}
             </div>

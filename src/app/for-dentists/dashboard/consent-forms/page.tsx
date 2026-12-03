@@ -458,7 +458,7 @@ export default function ConsentFormsPage() {
 
             {/* Patient search */}
             <div style={{ position: 'relative' }}>
-              <label style={{ fontSize: 12, fontWeight: 600, display: 'block', marginBottom: 4 }}>Search existing patient</label>
+              <label style={{ fontSize: 12, fontWeight: 600, display: 'block', marginBottom: 4 }}>Search Existing Patient</label>
               <input value={patientQuery} onChange={e => { setPatientQuery(e.target.value); setSelectedPatient(null) }}
                 placeholder="Name or phone…" style={inp} />
               {patientResults.length > 0 && !selectedPatient && (
@@ -485,7 +485,7 @@ export default function ConsentFormsPage() {
             {!selectedPatient && (
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
                 <div>
-                  <label style={{ fontSize: 12, fontWeight: 600, display: 'block', marginBottom: 4 }}>Or enter name *</label>
+                  <label style={{ fontSize: 12, fontWeight: 600, display: 'block', marginBottom: 4 }}>Or Enter Name *</label>
                   <input value={manualName} onChange={e => setManualName(e.target.value)}
                     placeholder="Patient name" style={inp} />
                 </div>
@@ -499,9 +499,9 @@ export default function ConsentFormsPage() {
 
             {/* Form type */}
             <div>
-              <label style={{ fontSize: 12, fontWeight: 600, display: 'block', marginBottom: 4 }}>Consent form type *</label>
+              <label style={{ fontSize: 12, fontWeight: 600, display: 'block', marginBottom: 4 }}>Consent Form Type *</label>
               <select value={selectedGroupKey} onChange={e => handleSelectGroup(e.target.value)} style={{ ...inp }}>
-                <option value="">— Select form type</option>
+                <option value="">— Select Form Type</option>
                 {systemGroups.length > 0 && (
                   <optgroup label="System Templates">
                     {systemGroups.map(g => (

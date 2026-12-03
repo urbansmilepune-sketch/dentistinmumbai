@@ -42,7 +42,7 @@ export default function HomeColumns({ strip, left, mid, right }: Props) {
       <div className="dh-strip">{strip}</div>
       <div className="dh-tabs" role="tablist">
         <button type="button" role="tab" aria-selected={tab === 'feed'} style={tabBtn(tab === 'feed')} onClick={() => setTab('feed')}>Feed</button>
-        <button type="button" role="tab" aria-selected={tab === 'clinic'} style={tabBtn(tab === 'clinic')} onClick={() => setTab('clinic')}>My clinic</button>
+        <button type="button" role="tab" aria-selected={tab === 'clinic'} style={tabBtn(tab === 'clinic')} onClick={() => setTab('clinic')}>My Clinic</button>
       </div>
       <div className="dh-grid">
         <aside className="dh-col dh-left"><div className="dh-col dh-sticky">{left}</div></aside>

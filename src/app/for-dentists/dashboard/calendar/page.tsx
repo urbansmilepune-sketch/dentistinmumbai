@@ -186,7 +186,7 @@ export default function CalendarPage() {
         </div>
         <Link href="/for-dentists/dashboard/appointments"
           style={{ fontSize: 13, color: 'var(--blue)', fontWeight: 600, textDecoration: 'none' }}>
-          List view →
+          List View →
         </Link>
       </div>
 
@@ -356,7 +356,7 @@ export default function CalendarPage() {
                   <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                     {a.patient_id ? (
                       <Link href={`/for-dentists/dashboard/patients/${a.patient_id}`}
-                        title="Open the patient's full file"
+                        title="Open the Patient's Full File"
                         style={{ fontSize: 12, color: 'var(--blue)', fontWeight: 700, textDecoration: 'none', padding: '6px 10px', minHeight: 36, display: 'inline-flex', alignItems: 'center', borderRadius: 8, border: '1px solid #BFDBFE', background: 'var(--blue-light)' }}>
                         👤 Patient File
                       </Link>

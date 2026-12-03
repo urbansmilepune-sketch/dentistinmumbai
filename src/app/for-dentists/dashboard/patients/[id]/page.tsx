@@ -87,17 +87,17 @@ const PRESCRIPTION_TEMPLATES = {
 // editor. Selecting one appends its text to the Treatment Done field so the
 // dentist can fill the [  ] placeholders (tooth numbers, materials, shades).
 const QUICK_NOTE_TEMPLATES: { label: string; text: string }[] = [
-  { label: 'Extraction done', text: 'Tooth [  ] extracted under local anaesthesia. Haemostasis achieved. Post-op instructions given. Review after 1 week.' },
-  { label: 'RCT sitting 1', text: 'Access cavity prepared. Pulp extirpated. Canals negotiated and irrigated with NaOCl. Intra-canal medicament placed. Temporary restoration done.' },
-  { label: 'RCT sitting 2 (obturation)', text: 'Canals cleaned, shaped and dried. Obturation done with gutta percha and AH Plus sealer. Post-op X-ray taken. Patient advised for crown.' },
-  { label: 'Scaling done', text: 'Full mouth scaling and polishing done with ultrasonic scaler. Calculus and stains removed. Oral hygiene instructions reinforced. Review after 6 months.' },
-  { label: 'Composite filling done', text: 'Caries excavated under local anaesthesia on tooth [  ]. Cavity prepared, etched and bonding agent applied and light cured. Composite restoration placed incrementally, finished and polished. Occlusion checked.' },
-  { label: 'Crown cementation', text: 'Temporary crown removed. Permanent crown on tooth [  ] checked for fit, margins and occlusion. Crown cemented with luting GIC. Excess cement removed. Occlusion verified.' },
-  { label: 'Impression taken', text: 'Impression of [  ] arch recorded with [  ] impression material. Bite registration taken and shade selected. Case sent to lab. Patient advised for next appointment.' },
-  { label: 'Orthodontic adjustment', text: 'Orthodontic appliance checked. Arch wire [  ] in place. Elastomeric modules replaced and wire adjusted. Oral hygiene reinforced. Next adjustment after 3-4 weeks.' },
-  { label: 'Implant placed', text: 'Under local anaesthesia, full-thickness flap raised at site [  ]. Sequential osteotomy prepared. Implant [  ] placed with good primary stability. Cover screw placed and flap sutured. Post-op instructions and medications given.' },
-  { label: 'Abscess drained', text: 'Incision and drainage of abscess in relation to tooth [  ] done under local anaesthesia. Pus drained and site irrigated with saline. Antibiotics and analgesics prescribed. Review after 2 days.' },
-  { label: 'Denture delivered', text: 'Denture delivered. Fit, retention, extension and occlusion checked and adjusted. Pressure areas relieved. Denture-care and post-insertion instructions given. Review after 1 week.' },
+  { label: 'Extraction Done', text: 'Tooth [  ] extracted under local anaesthesia. Haemostasis achieved. Post-op instructions given. Review after 1 week.' },
+  { label: 'RCT Sitting 1', text: 'Access cavity prepared. Pulp extirpated. Canals negotiated and irrigated with NaOCl. Intra-canal medicament placed. Temporary restoration done.' },
+  { label: 'RCT Sitting 2 (Obturation)', text: 'Canals cleaned, shaped and dried. Obturation done with gutta percha and AH Plus sealer. Post-op X-ray taken. Patient advised for crown.' },
+  { label: 'Scaling Done', text: 'Full mouth scaling and polishing done with ultrasonic scaler. Calculus and stains removed. Oral hygiene instructions reinforced. Review after 6 months.' },
+  { label: 'Composite Filling Done', text: 'Caries excavated under local anaesthesia on tooth [  ]. Cavity prepared, etched and bonding agent applied and light cured. Composite restoration placed incrementally, finished and polished. Occlusion checked.' },
+  { label: 'Crown Cementation', text: 'Temporary crown removed. Permanent crown on tooth [  ] checked for fit, margins and occlusion. Crown cemented with luting GIC. Excess cement removed. Occlusion verified.' },
+  { label: 'Impression Taken', text: 'Impression of [  ] arch recorded with [  ] impression material. Bite registration taken and shade selected. Case sent to lab. Patient advised for next appointment.' },
+  { label: 'Orthodontic Adjustment', text: 'Orthodontic appliance checked. Arch wire [  ] in place. Elastomeric modules replaced and wire adjusted. Oral hygiene reinforced. Next adjustment after 3-4 weeks.' },
+  { label: 'Implant Placed', text: 'Under local anaesthesia, full-thickness flap raised at site [  ]. Sequential osteotomy prepared. Implant [  ] placed with good primary stability. Cover screw placed and flap sutured. Post-op instructions and medications given.' },
+  { label: 'Abscess Drained', text: 'Incision and drainage of abscess in relation to tooth [  ] done under local anaesthesia. Pus drained and site irrigated with saline. Antibiotics and analgesics prescribed. Review after 2 days.' },
+  { label: 'Denture Delivered', text: 'Denture delivered. Fit, retention, extension and occlusion checked and adjusted. Pressure areas relieved. Denture-care and post-insertion instructions given. Review after 1 week.' },
   { label: 'Review / follow-up', text: 'Patient reviewed. Healing satisfactory and uneventful, no complaints reported. Site examined / sutures removed. Patient advised to continue oral hygiene measures.' },
 ]
 
@@ -602,7 +602,7 @@ export default function PatientDetailPage() {
     <div ref={safetyRef} style={{ border: '1.5px dashed #94A3B8', background: '#fff', borderRadius: 14, display: 'flex', gap: 10, alignItems: 'center', padding: '10px 12px' }}>
       <span style={{ width: 26, height: 26, borderRadius: 8, background: '#E2E8F0', color: 'var(--muted)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, flexShrink: 0 }}>?</span>
       <div style={{ flex: 1 }}>
-        <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: 0.6, textTransform: 'uppercase', color: 'var(--muted)' }}>Allergies and medicines</div>
+        <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: 0.6, textTransform: 'uppercase', color: 'var(--muted)' }}>Allergies and Medicines</div>
         <div style={{ fontSize: 14, fontWeight: 700 }}>Nothing recorded yet</div>
       </div>
       <button type="button" onClick={openEdit} style={{ background: TEAL, color: '#fff', border: 'none', borderRadius: 8, padding: '7px 12px', fontWeight: 700, fontSize: 13, cursor: 'pointer', fontFamily: 'var(--font-body)' }}>Add</button>
@@ -625,7 +625,7 @@ export default function PatientDetailPage() {
   const actions = (
     <div style={{ display: 'grid', gap: 8 }}>
       <Link href={`/for-dentists/dashboard/visit/${patientId}`} style={{ ...actionBase, height: 50, fontSize: 15, background: TEAL, borderColor: TEAL, color: '#fff' }}>
-        <PlusIcon size={16} /> Start visit
+        <PlusIcon size={16} /> Start Visit
       </Link>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8 }}>
         <Link href={`/for-dentists/dashboard/billing?patient_id=${patientId}`} style={actionBase}><RupeeIcon size={16} /> Bill</Link>
@@ -665,10 +665,10 @@ export default function PatientDetailPage() {
     </div>
   )
   const moreItems: { key: string; label: string; sub?: string; icon: React.ReactNode; href?: string; onClick?: () => void }[] = [
-    ...(telHref ? [{ key: 'call', label: 'Call patient', sub: String(patient.phone), icon: <PhoneIcon size={18} />, href: telHref }] : []),
-    { key: 'edit', label: 'Edit patient details', icon: <span style={{ fontWeight: 800 }}>✎</span>, onClick: openEdit },
-    { key: 'portal', label: 'Patient portal', sub: 'Send the app link on WhatsApp', icon: <span style={{ fontWeight: 800 }}>↗</span>, onClick: goToPortal },
-    { key: 'history', label: 'Full history', sub: 'Every visit, bill, X-ray and appointment', icon: <RecallIcon size={18} />, href: `/for-dentists/dashboard/patients/${patientId}/timeline` },
+    ...(telHref ? [{ key: 'call', label: 'Call Patient', sub: String(patient.phone), icon: <PhoneIcon size={18} />, href: telHref }] : []),
+    { key: 'edit', label: 'Edit Patient Details', icon: <span style={{ fontWeight: 800 }}>✎</span>, onClick: openEdit },
+    { key: 'portal', label: 'Patient Portal', sub: 'Send the app link on WhatsApp', icon: <span style={{ fontWeight: 800 }}>↗</span>, onClick: goToPortal },
+    { key: 'history', label: 'Full History', sub: 'Every visit, bill, X-ray and appointment', icon: <RecallIcon size={18} />, href: `/for-dentists/dashboard/patients/${patientId}/timeline` },
   ]
 
   // ---- tabs ----
@@ -699,7 +699,7 @@ export default function PatientDetailPage() {
       <div key={pl.id} style={{ background: NAVY, color: '#fff', borderRadius: 14, padding: 16 }}>
         <div style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: 15 }}>Open treatment: {pl.title}</div>
         <div style={{ fontSize: 12.5, color: '#CBD5E1', marginTop: 2 }}>
-          {[steps.length ? `${done} of ${steps.length} done` : null, total > 0 ? `${rupees(total)} total` : null, pl.status === 'presented' ? 'Patient said later' : null].filter(Boolean).join(' · ')}
+          {[steps.length ? `${done} of ${steps.length} done` : null, total > 0 ? `${rupees(total)} total` : null, pl.status === 'presented' ? 'Patient Said Later' : null].filter(Boolean).join(' · ')}
         </div>
         {steps.length > 0 && (
           <>
@@ -720,8 +720,8 @@ export default function PatientDetailPage() {
           </>
         )}
         <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
-          <Link href={`/for-dentists/dashboard/visit/${patientId}`} style={{ flex: 1, textAlign: 'center', padding: 9, borderRadius: 10, fontWeight: 700, fontSize: 13, background: TEAL, color: NAVY, textDecoration: 'none' }}>Next sitting</Link>
-          <Link href={`/for-dentists/dashboard/patients/${patientId}/treatment-plan`} style={{ flex: 1, textAlign: 'center', padding: 9, borderRadius: 10, fontWeight: 700, fontSize: 13, border: '1px solid #334155', color: '#fff', textDecoration: 'none' }}>View plan</Link>
+          <Link href={`/for-dentists/dashboard/visit/${patientId}`} style={{ flex: 1, textAlign: 'center', padding: 9, borderRadius: 10, fontWeight: 700, fontSize: 13, background: TEAL, color: NAVY, textDecoration: 'none' }}>Next Sitting</Link>
+          <Link href={`/for-dentists/dashboard/patients/${patientId}/treatment-plan`} style={{ flex: 1, textAlign: 'center', padding: 9, borderRadius: 10, fontWeight: 700, fontSize: 13, border: '1px solid #334155', color: '#fff', textDecoration: 'none' }}>View Plan</Link>
         </div>
       </div>
     )
@@ -823,11 +823,11 @@ export default function PatientDetailPage() {
 
   // ---- Records folders ----
   const recordSections: { id: string; label: string; sub: string; icon: string }[] = [
-    { id: 'images', label: 'X-rays and photos', sub: imageCount == null ? 'Upload and view X-rays and photos' : imageCount === 0 ? 'Nothing yet' : `${imageCount} file${imageCount === 1 ? '' : 's'}`, icon: '▣' },
-    { id: 'dental-chart', label: 'Dental chart', sub: 'Tooth chart and gum chart', icon: '◠' },
-    { id: 'consent', label: 'Consent forms', sub: consentCount == null ? 'Patient signs on screen' : consentCount === 0 ? 'Nothing yet' : `${consentCount} signed`, icon: '✎' },
-    { id: 'lab', label: 'Lab work', sub: labWork.length === 0 ? 'Nothing sent yet' : `${labWork.length} case${labWork.length === 1 ? '' : 's'}`, icon: '⚗' },
-    { id: 'emr', label: 'Medical record (EMR)', sub: 'Full clinical record form', icon: '⎘' },
+    { id: 'images', label: 'X-Rays and Photos', sub: imageCount == null ? 'Upload and view X-rays and photos' : imageCount === 0 ? 'Nothing yet' : `${imageCount} file${imageCount === 1 ? '' : 's'}`, icon: '▣' },
+    { id: 'dental-chart', label: 'Dental Chart', sub: 'Tooth chart and gum chart', icon: '◠' },
+    { id: 'consent', label: 'Consent Forms', sub: consentCount == null ? 'Patient signs on screen' : consentCount === 0 ? 'Nothing yet' : `${consentCount} signed`, icon: '✎' },
+    { id: 'lab', label: 'Lab Work', sub: labWork.length === 0 ? 'Nothing sent yet' : `${labWork.length} case${labWork.length === 1 ? '' : 's'}`, icon: '⚗' },
+    { id: 'emr', label: 'Medical Record (EMR)', sub: 'Full clinical record form', icon: '⎘' },
   ]
 
   return (
@@ -882,7 +882,7 @@ export default function PatientDetailPage() {
             {openPlans.length > 1 && <button type="button" onClick={() => setActiveTab('visits')} style={{ ...linkBtn, textAlign: 'left' }}>{openPlans.length - 1} more open plan{openPlans.length > 2 ? 's' : ''} in Visits</button>}
             <div style={card}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
-                <h3 style={cardTitle}>{visits.length > 1 ? 'Recent visits' : 'Last visit'}</h3>
+                <h3 style={cardTitle}>{visits.length > 1 ? 'Recent Visits' : 'Last Visit'}</h3>
                 {visits.length > 0 && <button type="button" onClick={() => setActiveTab('visits')} style={linkBtn}>All {visits.length} ›</button>}
               </div>
               {visits.length === 0 && <div style={{ fontSize: 13, color: 'var(--muted)' }}>No visits yet. Tap Start visit when the patient is in the chair.</div>}
@@ -896,12 +896,12 @@ export default function PatientDetailPage() {
           </div>
           <div style={{ display: 'grid', gap: 12 }}>
             <div style={card}>
-              <h3 style={{ ...cardTitle, marginBottom: 4 }}>At a glance</h3>
+              <h3 style={{ ...cardTitle, marginBottom: 4 }}>At a Glance</h3>
               {[
-                { label: 'Next appointment', value: nextAppt ? `${fmtDay(nextAppt.appt_date, true)}${nextAppt.time_slot ? `, ${nextAppt.time_slot}` : ''}` : 'Not booked' },
-                { label: 'Amount due', value: due > 0 ? rupees(due) : 'Nothing due', color: due > 0 ? AMBER_INK : undefined },
+                { label: 'Next Appointment', value: nextAppt ? `${fmtDay(nextAppt.appt_date, true)}${nextAppt.time_slot ? `, ${nextAppt.time_slot}` : ''}` : 'Not booked' },
+                { label: 'Amount Due', value: due > 0 ? rupees(due) : 'Nothing due', color: due > 0 ? AMBER_INK : undefined },
                 { label: 'Recall', value: nextRecall ? fmtDay(nextRecall, true) : 'Not set' },
-                { label: 'Patient since', value: patient.created_at ? new Date(patient.created_at).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' }) : '' },
+                { label: 'Patient Since', value: patient.created_at ? new Date(patient.created_at).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' }) : '' },
                 { label: 'Visits', value: String(visits.length) },
               ].filter(r => r.value).map((r, i) => (
                 <div key={r.label} style={{ display: 'flex', justifyContent: 'space-between', gap: 10, padding: '9px 0', borderTop: i === 0 ? 'none' : '1px solid var(--border)', fontSize: 13.5 }}>
@@ -930,7 +930,7 @@ export default function PatientDetailPage() {
               that has them on file. Nothing for the dentist to switch on;
               this card just helps share the link. */}
           <div id="patient-portal" style={{ background: '#fff', border: '1px solid var(--border)', borderRadius: 14, padding: '16px', scrollMarginTop: 70 }}>
-            <h3 style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: 15, marginBottom: 8 }}>📱 Patient app</h3>
+            <h3 style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: 15, marginBottom: 8 }}>📱 Patient App</h3>
             <p style={{ fontSize: 13, color: 'var(--muted)', marginBottom: 12, lineHeight: 1.6 }}>
               {patient.name} can log in with {patient.phone ? 'this mobile number' : 'their mobile number'} to see appointments, treatment plans, prescriptions and bills.
             </p>
@@ -941,7 +941,7 @@ export default function PatientDetailPage() {
               return href ? (
                 <a href={href} target="_blank" rel="noopener noreferrer"
                   style={{ display: 'inline-block', padding: '9px 14px', borderRadius: 8, fontWeight: 700, fontSize: 13, background: '#25D366', color: '#fff', textDecoration: 'none' }}>
-                  Send app link on WhatsApp
+                  Send App Link on WhatsApp
                 </a>
               ) : null
             })()}
@@ -960,7 +960,7 @@ export default function PatientDetailPage() {
         <div style={{ display: 'grid', gap: 12 }}>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8 }}>
             {[
-              { key: 'v', label: '+ Visit note', onClick: () => { setVisitSaveError(null); setShowAddVisit(true) } },
+              { key: 'v', label: '+ Visit Note', onClick: () => { setVisitSaveError(null); setShowAddVisit(true) } },
               { key: 'rx', label: '+ Prescription', onClick: openNewRx },
             ].map(b => (
               <button key={b.key} type="button" onClick={b.onClick} style={{ padding: '10px 4px', borderRadius: 10, border: '1.5px dashed #CBD5E1', background: '#fff', color: TEAL_DARK, fontWeight: 700, fontSize: 13, cursor: 'pointer', fontFamily: 'var(--font-body)' }}>{b.label}</button>
@@ -1109,7 +1109,7 @@ export default function PatientDetailPage() {
                   {rxForm.medicines.map((med, i) => (
                     <div key={i} style={{ marginBottom: 8 }}>
                       {med.aiSuggested && (
-                        <span style={{ display: 'inline-block', marginBottom: 4, fontSize: 10, fontWeight: 700, color: '#5B21B6', background: '#EDE9FE', padding: '2px 8px', borderRadius: 10 }}>✨ AI suggested</span>
+                        <span style={{ display: 'inline-block', marginBottom: 4, fontSize: 10, fontWeight: 700, color: '#5B21B6', background: '#EDE9FE', padding: '2px 8px', borderRadius: 10 }}>✨ AI Suggested</span>
                       )}
                       <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr 2fr', gap: 8 }}>
                         <MedicineNameInput value={med.name} onChange={name => updateMed(i, { name })} onPick={pm => pickPastMedicine(i, pm)}
@@ -1121,7 +1121,7 @@ export default function PatientDetailPage() {
                     </div>
                   ))}
                   <button onClick={() => setRxForm(f => ({ ...f, medicines: [...f.medicines, { name: '', dosage: '', duration: '', instructions: '' }] }))}
-                    style={{ fontSize: 12, color: 'var(--blue)', background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'var(--font-body)' }}>+ Add medicine</button>
+                    style={{ fontSize: 12, color: 'var(--blue)', background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'var(--font-body)' }}>+ Add Medicine</button>
                 </div>
               <div style={{ marginBottom: 16 }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
@@ -1330,13 +1330,13 @@ export default function PatientDetailPage() {
                     {r.id === 'consent' && (
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
                         <p style={{ fontSize: 13, color: 'var(--muted)', margin: 0 }}>Implant, extraction, RCT and whitening forms. The patient signs on screen.</p>
-                        <Link href={`/for-dentists/dashboard/patients/${patientId}/consent`} style={{ padding: '8px 14px', background: TEAL, color: '#fff', borderRadius: 8, fontWeight: 700, fontSize: 13, textDecoration: 'none' }}>Open consent forms</Link>
+                        <Link href={`/for-dentists/dashboard/patients/${patientId}/consent`} style={{ padding: '8px 14px', background: TEAL, color: '#fff', borderRadius: 8, fontWeight: 700, fontSize: 13, textDecoration: 'none' }}>Open Consent Forms</Link>
                       </div>
                     )}
                     {r.id === 'emr' && (
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
                         <p style={{ fontSize: 13, color: 'var(--muted)', margin: 0 }}>Vitals, complaints, diagnosis, medicines, procedures and advice in one form.</p>
-                        <Link href={`/for-dentists/dashboard/patients/${patientId}/emr/new`} style={{ padding: '8px 14px', background: TEAL, color: '#fff', borderRadius: 8, fontWeight: 700, fontSize: 13, textDecoration: 'none' }}>+ New EMR record</Link>
+                        <Link href={`/for-dentists/dashboard/patients/${patientId}/emr/new`} style={{ padding: '8px 14px', background: TEAL, color: '#fff', borderRadius: 8, fontWeight: 700, fontSize: 13, textDecoration: 'none' }}>+ New EMR Record</Link>
                       </div>
                     )}
                     {r.id === 'lab' && (
@@ -1349,7 +1349,7 @@ export default function PatientDetailPage() {
             </p>
             <Link href="/for-dentists/dashboard/lab-work"
               style={{ padding: '8px 14px', background: 'var(--blue)', color: '#fff', borderRadius: 8, fontWeight: 700, fontSize: 13, textDecoration: 'none' }}>
-              Open Lab Work tracker →
+              Open Lab Work Tracker →
             </Link>
           </div>
           {labWork.length > 0 && (
@@ -1435,7 +1435,7 @@ export default function PatientDetailPage() {
           style={{ position: 'fixed', inset: 0, zIndex: 1000, background: 'rgba(15,23,42,.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
           <div style={{ background: '#fff', borderRadius: 16, width: '100%', maxWidth: 560, maxHeight: '92vh', display: 'flex', flexDirection: 'column' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '16px 20px', borderBottom: '1px solid var(--border)' }}>
-              <h2 style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: 17, margin: 0 }}>Edit patient details</h2>
+              <h2 style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: 17, margin: 0 }}>Edit Patient Details</h2>
               <button type="button" aria-label="Close" onClick={() => !editSaving && setEditOpen(false)} style={{ background: 'none', border: 'none', fontSize: 22, cursor: 'pointer', color: 'var(--muted)' }}>✕</button>
             </div>
             <div style={{ padding: 20, overflowY: 'auto', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
@@ -1446,7 +1446,7 @@ export default function PatientDetailPage() {
                   <input value={editForm.allergies || ''} onChange={e => setEditForm(f => ({ ...f, allergies: e.target.value }))} placeholder="e.g. Penicillin, Latex, or None" style={inputStyle} />
                 </div>
                 <div>
-                  <label style={labelStyle}>Medicines taken daily</label>
+                  <label style={labelStyle}>Medicines Taken Daily</label>
                   <input value={editForm.current_medications || ''} onChange={e => setEditForm(f => ({ ...f, current_medications: e.target.value }))} placeholder="e.g. Ecosprin 75, Metformin 500, or None" style={inputStyle} />
                 </div>
                 <div>
@@ -1471,7 +1471,7 @@ export default function PatientDetailPage() {
                 </select>
               </div>
               <div>
-                <label style={labelStyle}>Blood group</label>
+                <label style={labelStyle}>Blood Group</label>
                 <select value={editForm.blood_group || ''} onChange={e => setEditForm(f => ({ ...f, blood_group: e.target.value }))} style={{ ...inputStyle, cursor: 'pointer' }}>
                   <option value="">Select</option>
                   {['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'].map(b => <option key={b}>{b}</option>)}
@@ -1483,11 +1483,11 @@ export default function PatientDetailPage() {
                 <input value={editForm.address || ''} onChange={e => setEditForm(f => ({ ...f, address: e.target.value }))} style={inputStyle} />
               </div>
               <div>
-                <label style={labelStyle}>Emergency contact</label>
+                <label style={labelStyle}>Emergency Contact</label>
                 <input value={editForm.emergency_contact_name || ''} onChange={e => setEditForm(f => ({ ...f, emergency_contact_name: e.target.value }))} placeholder="Name" style={inputStyle} />
               </div>
               <div>
-                <label style={labelStyle}>Emergency phone</label>
+                <label style={labelStyle}>Emergency Phone</label>
                 <input type="tel" value={editForm.emergency_contact_phone || ''} onChange={e => setEditForm(f => ({ ...f, emergency_contact_phone: e.target.value }))} style={inputStyle} />
               </div>
             </div>

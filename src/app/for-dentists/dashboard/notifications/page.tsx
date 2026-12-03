@@ -15,9 +15,9 @@ const TEAL_DARK = '#0D9488'
 type View = 'loading' | 'unsupported' | 'install_first' | 'not_ready' | 'blocked' | 'off' | 'on'
 
 const ROWS: { key: keyof PushPrefs; label: string; hint: string; ownerOnly?: boolean }[] = [
-  { key: 'booking', label: 'New booking request', hint: 'A patient booked online' },
-  { key: 'change', label: 'Patient changed or cancelled', hint: 'From the patient app' },
-  { key: 'review', label: 'New review', hint: 'A review went live on your profile', ownerOnly: true },
+  { key: 'booking', label: 'New Booking Request', hint: 'A patient booked online' },
+  { key: 'change', label: 'Patient Changed or Cancelled', hint: 'From the patient app' },
+  { key: 'review', label: 'New Review', hint: 'A review went live on your profile', ownerOnly: true },
 ]
 
 export default function NotificationsPage() {
@@ -138,10 +138,10 @@ export default function NotificationsPage() {
       {view === 'off' && (
         <div style={{ ...card, padding: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
           <div>
-            <div style={{ fontWeight: 800, fontSize: 16 }}>Never miss a booking</div>
+            <div style={{ fontWeight: 800, fontSize: 16 }}>Never Miss a Booking</div>
             <div style={{ fontSize: 14, color: 'var(--muted)' }}>Get a phone alert the moment a patient books online, even when the app is closed.</div>
           </div>
-          <button type="button" onClick={turnOn} disabled={busy} style={primaryBtn}>{busy ? 'Turning on…' : 'Turn on alerts'}</button>
+          <button type="button" onClick={turnOn} disabled={busy} style={primaryBtn}>{busy ? 'Turning On…' : 'Turn On Alerts'}</button>
         </div>
       )}
 
@@ -150,7 +150,7 @@ export default function NotificationsPage() {
           <span style={{ alignSelf: 'flex-start', display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13, fontWeight: 700, background: '#DCFCE7', color: '#166534', padding: '6px 12px', borderRadius: 999 }}>
             ● Alerts are on for this phone
           </span>
-          <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--muted)', padding: '4px 4px 0' }}>Send me an alert for</div>
+          <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--muted)', padding: '4px 4px 0' }}>Send Me an Alert for</div>
           <div style={card}>
             {ROWS.filter(r => isOwner || !r.ownerOnly).map((r, i) => (
               <div key={r.key} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '13px 14px', borderTop: i === 0 ? 'none' : '1px solid var(--border)' }}>
@@ -165,7 +165,7 @@ export default function NotificationsPage() {
               </div>
             ))}
           </div>
-          <button type="button" onClick={sendTest} disabled={busy} style={outlineBtn}>Send a test alert</button>
+          <button type="button" onClick={sendTest} disabled={busy} style={outlineBtn}>Send a Test Alert</button>
           <button type="button" onClick={turnOff} disabled={busy}
             style={{ background: 'none', border: 'none', color: '#B91C1C', fontWeight: 600, fontSize: 14, cursor: 'pointer', padding: 8, fontFamily: 'inherit' }}>
             Turn off alerts on this phone

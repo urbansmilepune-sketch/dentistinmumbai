@@ -45,7 +45,7 @@ export default function EditForm({ slug, initial }: Props) {
   return (
     <form onSubmit={submit} style={{ background: '#fff', border: '1px solid #E2E8F0', borderRadius: 14, padding: 24 }}>
       <div style={{ marginBottom: 16 }}>
-        <label style={labelStyle} htmlFor="bio">Professional bio</label>
+        <label style={labelStyle} htmlFor="bio">Professional Bio</label>
         <textarea id="bio" rows={5} value={bio} onChange={e => setBio(e.target.value)}
           placeholder="A few lines about your background, focus areas, and clinical philosophy."
           style={{ ...taStyle, minHeight: 130 }} />
@@ -57,7 +57,7 @@ export default function EditForm({ slug, initial }: Props) {
           style={taStyle} />
       </div>
       <div style={{ marginBottom: 18 }}>
-        <label style={labelStyle} htmlFor="affil">Hospital affiliations</label>
+        <label style={labelStyle} htmlFor="affil">Hospital Affiliations</label>
         <textarea id="affil" rows={4} value={affil} onChange={e => setAffil(e.target.value)}
           placeholder="One per line — hospitals or specialist centres you visit or consult at."
           style={taStyle} />
@@ -66,7 +66,7 @@ export default function EditForm({ slug, initial }: Props) {
       <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
         <button type="submit" disabled={state === 'saving'}
           style={{ padding: '11px 22px', minHeight: 44, background: state === 'saving' ? '#93C5FD' : '#1D4ED8', color: '#fff', border: 'none', borderRadius: 8, fontFamily: 'var(--font-body)', fontSize: 14, fontWeight: 700, cursor: state === 'saving' ? 'wait' : 'pointer' }}>
-          {state === 'saving' ? 'Saving…' : 'Save changes'}
+          {state === 'saving' ? 'Saving…' : 'Save Changes'}
         </button>
       </div>
     </form>

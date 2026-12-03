@@ -44,11 +44,11 @@ export default function DeleteAccountForm({ name, email }: { name: string; email
       <p style={{ margin: 0, fontSize: 14.5, color: '#334155' }}>Signed in as <b>{name}</b> ({email}).</p>
       <label htmlFor="del-reason" style={{ fontSize: 13, fontWeight: 700, color: '#334155' }}>Why are you leaving? (optional)</label>
       <textarea id="del-reason" value={reason} onChange={e => setReason(e.target.value)} rows={2} maxLength={1000} style={{ ...input, padding: 10, minHeight: 64, resize: 'vertical' }} />
-      <label htmlFor="del-confirm" style={{ fontSize: 13, fontWeight: 700, color: '#334155' }}>Type DELETE to confirm</label>
+      <label htmlFor="del-confirm" style={{ fontSize: 13, fontWeight: 700, color: '#334155' }}>Type DELETE to Confirm</label>
       <input id="del-confirm" value={confirm} onChange={e => setConfirm(e.target.value)} autoComplete="off" autoCapitalize="characters" style={input} />
       {err && <div role="alert" style={{ fontSize: 13, color: '#991B1B' }}>{err}</div>}
       <button type="submit" disabled={!ready || state === 'busy'} style={{ minHeight: 48, borderRadius: 10, border: 'none', background: '#DC2626', color: '#fff', fontWeight: 700, fontSize: 15, fontFamily: 'var(--font-body)', cursor: ready ? 'pointer' : 'not-allowed', opacity: ready && state !== 'busy' ? 1 : 0.5 }}>
-        {state === 'busy' ? 'Deleting…' : 'Delete my account'}
+        {state === 'busy' ? 'Deleting…' : 'Delete My Account'}
       </button>
       <p style={{ margin: 0, fontSize: 12.5, color: '#64748B' }}>This can&apos;t be undone.</p>
     </form>

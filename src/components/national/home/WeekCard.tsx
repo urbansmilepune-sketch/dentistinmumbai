@@ -86,7 +86,7 @@ export default function WeekCard({ week, dentistId, inviteLink, inviteMessage, j
     }}>
       <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <h2 style={{ margin: 0, fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 17, color: ink }}>Your week on DentistIn</h2>
+          <h2 style={{ margin: 0, fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 17, color: ink }}>Your Week on DentistIn</h2>
           <div style={{ fontSize: 12.5, color: soft }}>{week.label} · {subtitle}</div>
         </div>
         {!onWeekPage && <button type="button" onClick={close} aria-label="Hide until next week"
@@ -126,7 +126,7 @@ export default function WeekCard({ week, dentistId, inviteLink, inviteMessage, j
         <div style={{ background: '#fff', color: '#0F1923', borderRadius: 11, padding: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
           <div style={{ fontSize: 14, fontWeight: 600 }}>Great week. Know a dentist who should see this?</div>
           {inviteLink && (
-            <button type="button" onClick={() => setSheet(true)} style={{ ...btn, background: '#15803D', color: '#fff' }}>Invite a colleague</button>
+            <button type="button" onClick={() => setSheet(true)} style={{ ...btn, background: '#15803D', color: '#fff' }}>Invite a Colleague</button>
           )}
           {joined > 0 && <div style={{ fontSize: 12, color: '#475569', textAlign: 'center' }}>{joined} colleague{joined === 1 ? '' : 's'} joined from your link</div>}
         </div>
@@ -136,7 +136,7 @@ export default function WeekCard({ week, dentistId, inviteLink, inviteMessage, j
             {week.isNew ? "Here's how to get noticed: dentists who post cases get the most views and followers." : 'Dentists who post cases get the most views and followers. Post one this week?'}
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-            <Link href="/cases/new" style={{ ...btn, background: '#1D4ED8', color: '#fff' }}>Post a case</Link>
+            <Link href="/cases/new" style={{ ...btn, background: '#1D4ED8', color: '#fff' }}>Post a Case</Link>
             <a href={POST_BY_WHATSAPP} target="_blank" rel="noopener noreferrer" style={{ ...btn, background: '#fff', color: '#0F1923', border: '1px solid #CBD5E1' }}>Post by WhatsApp</a>
           </div>
           <Link href="/experts" style={{ fontSize: 13, fontWeight: 700, color: '#1D4ED8', textAlign: 'center', textDecoration: 'none' }}>Or follow 3 dentists in your city →</Link>
@@ -155,7 +155,7 @@ export default function WeekCard({ week, dentistId, inviteLink, inviteMessage, j
           style={{ position: 'fixed', inset: 0, zIndex: 100, background: 'rgba(11,27,51,0.5)', display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}>
           <div style={{ width: '100%', maxWidth: 480, background: '#fff', color: '#0F1923', borderRadius: '20px 20px 0 0', padding: '12px 16px calc(18px + env(safe-area-inset-bottom, 0px))', display: 'flex', flexDirection: 'column', gap: 12 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <h3 style={{ flex: 1, margin: 0, fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 17 }}>Invite a colleague</h3>
+              <h3 style={{ flex: 1, margin: 0, fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 17 }}>Invite a Colleague</h3>
               <button type="button" onClick={() => setSheet(false)} aria-label="Close" style={{ width: 36, height: 36, border: 'none', background: 'transparent', fontSize: 18, cursor: 'pointer', color: '#64748B' }}>✕</button>
             </div>
             <label htmlFor="week-invite-msg" style={{ fontSize: 12.5, color: '#64748B' }}>You can edit the message. It goes from your own WhatsApp.</label>
@@ -166,9 +166,9 @@ export default function WeekCard({ week, dentistId, inviteLink, inviteMessage, j
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8 }}>
               <a href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(inviteLink)}`} target="_blank" rel="noopener noreferrer" onClick={track}
                 style={{ ...btn, background: '#fff', color: '#0A66C2', border: '1px solid #CBD5E1', fontSize: 13 }}>LinkedIn</a>
-              <button type="button" onClick={copy} style={{ ...btn, background: copied ? '#DCFCE7' : '#fff', color: copied ? '#166534' : '#0F1923', border: '1px solid #CBD5E1', fontSize: 13 }}>{copied ? 'Copied' : 'Copy link'}</button>
+              <button type="button" onClick={copy} style={{ ...btn, background: copied ? '#DCFCE7' : '#fff', color: copied ? '#166534' : '#0F1923', border: '1px solid #CBD5E1', fontSize: 13 }}>{copied ? 'Copied' : 'Copy Link'}</button>
               <a href={inviteLink.replace('/invite/', '/api/og/invite/') + '?format=story'} target="_blank" rel="noopener noreferrer" onClick={track}
-                style={{ ...btn, background: '#fff', color: '#0F1923', border: '1px solid #CBD5E1', fontSize: 13 }}>Story card</a>
+                style={{ ...btn, background: '#fff', color: '#0F1923', border: '1px solid #CBD5E1', fontSize: 13 }}>Story Card</a>
             </div>
             {joined > 0 && (
               <div style={{ background: '#ECFDF5', color: '#0F766E', borderRadius: 10, padding: '9px 12px', fontSize: 13 }}>

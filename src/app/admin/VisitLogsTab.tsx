@@ -46,7 +46,7 @@ const OUTCOME_STYLE: Record<string, { bg: string; fg: string; label: string }> =
   registered:     { bg: '#DCFCE7', fg: '#166534', label: 'Registered' },
   interested:     { bg: '#DBEAFE', fg: '#1D4ED8', label: 'Interested' },
   not_interested: { bg: '#FEE2E2', fg: '#991B1B', label: 'Not interested' },
-  follow_up:      { bg: '#FEF3C7', fg: '#92400E', label: 'Follow up' },
+  follow_up:      { bg: '#FEF3C7', fg: '#92400E', label: 'Follow Up' },
 }
 
 function OutcomeBadge({ outcome }: { outcome: string | null }) {
@@ -112,7 +112,7 @@ export default function VisitLogsTab() {
       {/* City filter */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', marginBottom: 20, padding: '10px 14px', background: '#fff', border: '1px solid var(--border)', borderRadius: 10 }}>
         <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-          🌆 City filter
+          🌆 City Filter
         </span>
         <select
           value={city}
@@ -139,7 +139,7 @@ export default function VisitLogsTab() {
               <tr style={{ background: '#F8FAFC', borderBottom: '1px solid #E2E8F0' }}>
                 <th style={th}>Employee</th>
                 <th style={th}>Dentist</th>
-                <th style={th}>Visit date</th>
+                <th style={th}>Visit Date</th>
                 <th style={th}>Outcome</th>
                 <th style={th}>Notes</th>
               </tr>

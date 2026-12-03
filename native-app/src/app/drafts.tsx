@@ -26,7 +26,7 @@ export default function Drafts() {
           <Card style={{ alignItems: 'center', gap: 12, paddingVertical: 28 }}>
             <Ionicons name="document-text-outline" size={34} color={C.faint} />
             <Text style={{ fontSize: 15, color: C.body, textAlign: 'center' }}>No drafts. A case you start is saved here until you post it, even without internet.</Text>
-            <Button label="Post a case" onPress={() => router.replace('/post')} />
+            <Button label="Post a Case" onPress={() => router.replace('/post')} />
           </Card>
         ) : null}
         renderItem={({ item }) => {
@@ -35,7 +35,7 @@ export default function Drafts() {
             <Pressable style={st.row} onPress={() => { tap(); router.push({ pathname: '/post', params: { draftId: item.id, ask: item.question && !item.description ? '1' : undefined } }) }}>
               {item.photos[0] ? <Image source={item.photos[0].uri} style={st.thumb} contentFit="cover" /> : <View style={[st.thumb, st.noPhoto]}><Ionicons name="image-outline" size={22} color={C.faint} /></View>}
               <View style={{ flex: 1 }}>
-                <Text style={st.title} numberOfLines={1}>{item.title.trim() || item.question.trim() || 'Untitled case'}</Text>
+                <Text style={st.title} numberOfLines={1}>{item.title.trim() || item.question.trim() || 'Untitled Case'}</Text>
                 <Text style={st.meta}>
                   {item.photos.length} {item.photos.length === 1 ? 'photo' : 'photos'}{up && up < item.photos.length ? ` (${up} uploaded)` : ''} · {timeAgo(new Date(item.updatedAt).toISOString())}
                 </Text>

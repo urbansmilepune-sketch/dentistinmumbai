@@ -83,7 +83,7 @@ export default function HeaderMenus({ cityName, patientOnly = false }: { cityNam
         onClick={() => toggle('login')}
       >
         <PersonIcon />
-        Log in
+        Log In
         <svg className="hm-caret" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="m6 9 6 6 6-6" />
         </svg>
@@ -92,7 +92,7 @@ export default function HeaderMenus({ cityName, patientOnly = false }: { cityNam
       {!patientOnly && (
         <>
           <span className="hm-sep" aria-hidden="true" />
-          <Link href="/for-dentists/register" className="hm-cta hm-cta-desk">List your clinic</Link>
+          <Link href="/for-dentists/register" className="hm-cta hm-cta-desk">List Your Clinic</Link>
         </>
       )}
 
@@ -116,7 +116,7 @@ export default function HeaderMenus({ cityName, patientOnly = false }: { cityNam
       {open === 'login' && (
         <div className="hm-pop" role="menu" aria-label="Log in as">
           <div className="hm-grab" aria-hidden="true" />
-          <div className="hm-title">Log in as</div>
+          <div className="hm-title">Log In as</div>
           <LoginChoices onPick={close} />
         </div>
       )}
@@ -133,7 +133,7 @@ export default function HeaderMenus({ cityName, patientOnly = false }: { cityNam
           {!patientOnly && <div className="hm-dent">
             <b>Are you a dentist?</b>
             <small>Get found by patients in {cityName}. Free to list.</small>
-            <Link href="/for-dentists/register" className="hm-cta" onClick={close}>List your clinic</Link>
+            <Link href="/for-dentists/register" className="hm-cta" onClick={close}>List Your Clinic</Link>
           </div>}
         </div>
       )}

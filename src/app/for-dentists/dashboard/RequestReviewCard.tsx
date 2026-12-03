@@ -72,7 +72,7 @@ export default function RequestReviewCard({ clinicName, profileUrl, dentistName 
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 6 }}>
         <span style={{ fontSize: 28 }}>⭐</span>
         <div>
-          <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#F59E0B' }}>Grow your reputation</div>
+          <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#F59E0B' }}>Grow Your Reputation</div>
           <h3 style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 18 }}>Get Your First Review</h3>
         </div>
       </div>
@@ -83,7 +83,7 @@ export default function RequestReviewCard({ clinicName, profileUrl, dentistName 
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12, marginBottom: 16 }}>
         <div>
-          <label htmlFor="rr-name" style={{ display: 'block', fontSize: 12, fontWeight: 600, color: 'var(--muted)', marginBottom: 6 }}>Patient name</label>
+          <label htmlFor="rr-name" style={{ display: 'block', fontSize: 12, fontWeight: 600, color: 'var(--muted)', marginBottom: 6 }}>Patient Name</label>
           <input
             id="rr-name"
             type="text"
@@ -111,7 +111,7 @@ export default function RequestReviewCard({ clinicName, profileUrl, dentistName 
         type="button"
         onClick={handleSend}
         disabled={!canSend}
-        title={canSend ? 'Open WhatsApp with the review request' : 'Enter the patient name first'}
+        title={canSend ? 'Open WhatsApp with the Review Request' : 'Enter the patient name first'}
         style={{
           display: 'inline-flex', alignItems: 'center', gap: 8,
           padding: '12px 20px', minHeight: 48,

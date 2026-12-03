@@ -42,7 +42,7 @@ export default function InviteBox({ dentistId, code, sent, joined, recent }: Pro
 
   return (
     <section style={{ background: '#fff', border: '1px solid #E2E8F0', borderRadius: 14, padding: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
-      <h2 style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 18, margin: 0, color: '#0F1923' }}>Invite a colleague</h2>
+      <h2 style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 18, margin: 0, color: '#0F1923' }}>Invite a Colleague</h2>
       <p style={{ fontSize: 14, color: '#334155', lineHeight: 1.5, margin: 0 }}>
         More dentists means faster answers on your cases. Send your personal link to a friend, batchmate or study group.
       </p>

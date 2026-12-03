@@ -80,7 +80,7 @@ export default function ExpoPricingSection() {
               <span style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 36, color: '#fff' }}>₹0</span>
               <span style={{ color: 'rgba(255,255,255,0.6)', fontSize: 14 }}> forever</span>
             </div>
-            {['Basic clinic profile', 'Appear in search', 'Booking system', 'Patient reviews', 'WhatsApp button'].map(f => (
+            {['Basic clinic profile', 'Appear in search', 'Booking system', 'Patient Reviews', 'WhatsApp button'].map(f => (
               <div key={f} style={{ display: 'flex', gap: 8, marginBottom: 10, fontSize: 14, color: 'rgba(255,255,255,0.75)' }}>
                 <span style={{ color: '#00A878' }}>✓</span> {f}
               </div>

@@ -9,7 +9,7 @@ import DeleteDraft from './DeleteDraft'
 export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
-  title: 'My case drafts | DentistIn India',
+  title: 'My Case Drafts | DentistIn India',
   robots: { index: false, follow: false },
 }
 
@@ -49,7 +49,7 @@ export default async function CaseDraftsPage() {
       const photos = Array.isArray(d.data?.photos) ? d.data.photos : []
       return {
         id: d.id, source: 'form' as const,
-        title: d.title || 'Untitled case',
+        title: d.title || 'Untitled Case',
         specialty: typeof d.data?.specialty === 'string' ? d.data.specialty : null,
         thumb: photos[0]?.url ?? null, photoCount: photos.length,
         updatedAt: d.updated_at, href: `/cases/new?draft=${d.id}`,
@@ -59,7 +59,7 @@ export default async function CaseDraftsPage() {
       .filter(d => Array.isArray(d.photo_urls) && d.photo_urls.length > 0)
       .map(d => ({
         id: d.id, source: 'whatsapp' as const,
-        title: (d.note || '').replace(/(?:\+?91[\s-]?)?[6-9](?:[\s-]?\d){9}/g, '').trim().slice(0, 80) || 'Case sent on WhatsApp',
+        title: (d.note || '').replace(/(?:\+?91[\s-]?)?[6-9](?:[\s-]?\d){9}/g, '').trim().slice(0, 80) || 'Case Sent on WhatsApp',
         specialty: null, thumb: d.photo_urls[0] ?? null, photoCount: d.photo_urls.length,
         updatedAt: d.created_at, href: `/cases/new?wa=${d.id}`,
       })),
@@ -70,10 +70,10 @@ export default async function CaseDraftsPage() {
       <main style={{ ...ui.page, maxWidth: 880 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, flexWrap: 'wrap', marginBottom: 20 }}>
           <div>
-            <h1 style={ui.h1}>My drafts</h1>
+            <h1 style={ui.h1}>My Drafts</h1>
             <p style={ui.sub}>Cases you started but have not posted yet. Only you can see them.</p>
           </div>
-          <Link href="/cases/new" style={ui.btn}>Post a case</Link>
+          <Link href="/cases/new" style={ui.btn}>Post a Case</Link>
         </div>
 
         {rows.length === 0 ? (
@@ -102,7 +102,7 @@ export default async function CaseDraftsPage() {
                       {r.photoCount} photo{r.photoCount === 1 ? '' : 's'} · {r.source === 'whatsapp' ? 'Sent' : 'Saved'} {new Date(r.updatedAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' })}
                     </div>
                     <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 10 }}>
-                      <Link href={r.href} style={{ ...ui.btn, minHeight: 40, fontSize: 14 }}>Continue and publish</Link>
+                      <Link href={r.href} style={{ ...ui.btn, minHeight: 40, fontSize: 14 }}>Continue and Publish</Link>
                       <DeleteDraft id={r.id} source={r.source} />
                     </div>
                   </div>

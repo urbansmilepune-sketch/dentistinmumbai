@@ -20,10 +20,10 @@ export default function AskShare({ url, text, storyUrl, sharerId }: { url: strin
         style={{ ...btn, background: '#25D366', borderColor: '#25D366', color: '#fff' }}>
         Share on WhatsApp
       </a>
-      <a href={storyUrl} download="ask-dentistin.png" onClick={track} style={btn}>Save card for Status</a>
+      <a href={storyUrl} download="ask-dentistin.png" onClick={track} style={btn}>Save Card for Status</a>
       <button type="button" style={btn} onClick={async () => {
         try { await navigator.clipboard.writeText(url); setCopied(true); track(); setTimeout(() => setCopied(false), 2000) } catch { /* ignore */ }
-      }}>{copied ? 'Link copied ✓' : 'Copy link'}</button>
+      }}>{copied ? 'Link Copied ✓' : 'Copy Link'}</button>
     </div>
   )
 }

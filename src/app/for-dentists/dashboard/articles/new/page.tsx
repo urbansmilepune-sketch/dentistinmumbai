@@ -126,8 +126,8 @@ export default function NewArticlePage() {
         <h1 style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 24, marginBottom: 8 }}>Submitted!</h1>
         <p style={{ fontSize: 15, color: 'var(--muted)', marginBottom: 24 }}>We&apos;ll review within 24 hours.</p>
         <div style={{ display: 'flex', gap: 10, justifyContent: 'center' }}>
-          <Link href="/for-dentists/dashboard/articles" style={{ padding: '11px 20px', background: 'var(--blue)', color: '#fff', borderRadius: 10, fontWeight: 700, fontSize: 14, textDecoration: 'none' }}>View my articles</Link>
-          <button onClick={() => router.refresh()} style={{ padding: '11px 20px', background: '#fff', color: 'var(--text)', border: '1px solid var(--border)', borderRadius: 10, fontWeight: 600, fontSize: 14, cursor: 'pointer', fontFamily: 'var(--font-body)' }}>Write another</button>
+          <Link href="/for-dentists/dashboard/articles" style={{ padding: '11px 20px', background: 'var(--blue)', color: '#fff', borderRadius: 10, fontWeight: 700, fontSize: 14, textDecoration: 'none' }}>View My Articles</Link>
+          <button onClick={() => router.refresh()} style={{ padding: '11px 20px', background: '#fff', color: 'var(--text)', border: '1px solid var(--border)', borderRadius: 10, fontWeight: 600, fontSize: 14, cursor: 'pointer', fontFamily: 'var(--font-body)' }}>Write Another</button>
         </div>
       </div>
     )
@@ -143,7 +143,7 @@ export default function NewArticlePage() {
       {/* Header */}
       <div style={{ marginBottom: 20 }}>
         <Link href="/for-dentists/dashboard/articles" style={{ fontSize: 13, color: 'var(--blue)', textDecoration: 'none', fontWeight: 600 }}>← My Articles</Link>
-        <h1 style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 24, marginTop: 8 }}>{needsConsent ? 'Publish a patient case' : 'Write an Article'}</h1>
+        <h1 style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 24, marginTop: 8 }}>{needsConsent ? 'Publish a Patient Case' : 'Write an Article'}</h1>
         <p style={{ fontSize: 14, color: 'var(--muted)', marginTop: 2 }}>Share your expertise. Patients searching for a dentist read these — and they help your profile rank.</p>
       </div>
 
@@ -189,7 +189,7 @@ export default function NewArticlePage() {
           </div>
 
           {/* STEP 2 — Title + Get AI Draft */}
-          <label style={{ display: 'block', fontSize: 13, fontWeight: 700, marginBottom: 6 }}>Article title</label>
+          <label style={{ display: 'block', fontSize: 13, fontWeight: 700, marginBottom: 6 }}>Article Title</label>
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 20 }}>
             <input
               value={title}
@@ -206,7 +206,7 @@ export default function NewArticlePage() {
                 cursor: drafting ? 'wait' : 'pointer', fontFamily: 'var(--font-body)', whiteSpace: 'nowrap',
               }}
             >
-              {drafting ? 'Writing your article…' : '✨ Get AI Draft'}
+              {drafting ? 'Writing Your Article…' : '✨ Get AI Draft'}
             </button>
           </div>
 

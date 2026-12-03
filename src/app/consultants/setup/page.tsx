@@ -44,7 +44,7 @@ export default async function SetupPage() {
     <NationalShell badge="Consultants">
       <main style={{ ...ui.page, maxWidth: 640, display: 'flex', flexDirection: 'column', gap: 16 }}>
         <div>
-          <h1 style={ui.h1}>My consultant profile</h1>
+          <h1 style={ui.h1}>My Consultant Profile</h1>
           <p style={ui.sub}>Do you visit other clinics as an endodontist, implantologist, orthodontist or oral surgeon? List the days and areas once. GP dentists near you can then request a visit, and you answer on WhatsApp with one tap.</p>
         </div>
         {!viewer.is_verified && (
@@ -54,8 +54,8 @@ export default async function SetupPage() {
         )}
         {p && consultantsEnabled() && (
           <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', fontSize: 14 }}>
-            <Link href={`/consultants/${viewer.slug}`} style={{ color: '#1D4ED8', fontWeight: 700 }}>See how GPs see you ›</Link>
-            <Link href="/consultants/requests" style={{ color: '#1D4ED8', fontWeight: 700 }}>My requests ›</Link>
+            <Link href={`/consultants/${viewer.slug}`} style={{ color: '#1D4ED8', fontWeight: 700 }}>See How GPs See You ›</Link>
+            <Link href="/consultants/requests" style={{ color: '#1D4ED8', fontWeight: 700 }}>My Requests ›</Link>
           </div>
         )}
         <SetupForm

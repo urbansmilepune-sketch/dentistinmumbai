@@ -20,7 +20,7 @@ type Article = {
 }
 
 const STATUS_STYLE: Record<string, { bg: string; color: string; label: string }> = {
-  pending:   { bg: '#FEF3C7', color: '#92400E', label: 'Pending review' },
+  pending:   { bg: '#FEF3C7', color: '#92400E', label: 'Pending Review' },
   published: { bg: '#DCFCE7', color: '#166534', label: 'Published' },
   rejected:  { bg: '#FEE2E2', color: '#991B1B', label: 'Rejected' },
 }
@@ -79,7 +79,7 @@ export default function ArticlesListPage() {
           <div style={{ fontSize: 40, marginBottom: 10 }}>✍️</div>
           <p style={{ fontSize: 15, fontWeight: 600, marginBottom: 4 }}>No articles yet</p>
           <p style={{ fontSize: 13, color: 'var(--muted)', marginBottom: 20 }}>Write your first patient-education article — the AI can draft it for you in seconds.</p>
-          <Link href="/for-dentists/dashboard/articles/new" style={{ padding: '11px 20px', background: 'var(--blue)', color: '#fff', borderRadius: 10, fontWeight: 700, fontSize: 14, textDecoration: 'none' }}>Write your first article</Link>
+          <Link href="/for-dentists/dashboard/articles/new" style={{ padding: '11px 20px', background: 'var(--blue)', color: '#fff', borderRadius: 10, fontWeight: 700, fontSize: 14, textDecoration: 'none' }}>Write Your First Article</Link>
         </div>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -108,7 +108,7 @@ export default function ArticlesListPage() {
                 {a.status === 'published' && liveUrl && (
                   <div style={{ marginTop: 12 }}>
                     <a href={liveUrl} target="_blank" rel="noopener noreferrer" style={{ fontSize: 13, color: 'var(--blue)', fontWeight: 600, textDecoration: 'none' }}>
-                      View live article →
+                      View Live Article →
                     </a>
                   </div>
                 )}

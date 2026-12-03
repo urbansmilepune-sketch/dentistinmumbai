@@ -14,12 +14,12 @@ export const metadata: Metadata = { title: 'Opinions asked of you | Dentist In I
 export default async function OpinionsPage() {
   if (!(await isNationalRequest())) notFound()
   const viewer = await getViewerDentist()
-  if (!viewer) return <DentistsOnly next="/opinions" title="Opinions colleagues asked of you" />
+  if (!viewer) return <DentistsOnly next="/opinions" title="Opinions Colleagues Asked of You" />
   const rows = await loadAskedOfMe(viewer.id)
   return (
     <NationalShell badge="Opinions">
       <main style={{ ...ui.page, maxWidth: 640, display: 'flex', flexDirection: 'column', gap: 12 }}>
-        <h1 style={ui.h1}>Colleagues asked for your opinion</h1>
+        <h1 style={ui.h1}>Colleagues Asked for Your Opinion</h1>
         {rows.length === 0 && <p style={ui.sub}>Nothing waiting. When a colleague asks you about a case, it shows here and on WhatsApp.</p>}
         {rows.map(r => (
           <Link key={r.token} href={`/opinion/${r.token}`} style={{ ...ui.card, padding: 14, textDecoration: 'none', color: '#0F1923', display: 'flex', justifyContent: 'space-between', gap: 12 }}>

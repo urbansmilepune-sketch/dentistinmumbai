@@ -138,12 +138,12 @@ export default function AiHelper({ photos, notes, onReplaceUrl, onUseTitle, onUs
     <section style={box} aria-live="polite">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
         <div>
-          <div style={{ fontWeight: 800, fontSize: 15, color: '#4C1D95' }}>AI case helper</div>
+          <div style={{ fontWeight: 800, fontSize: 15, color: '#4C1D95' }}>AI Case Helper</div>
           <div style={{ fontSize: 13, color: '#5B21B6' }}>Checks photos for faces and patient names, and drafts the write-up. You decide what to use.</div>
         </div>
         <button type="button" onClick={() => run()} disabled={busy || photos.length === 0}
           style={{ ...btn, minHeight: 44, background: busy || !photos.length ? '#C4B5FD' : '#6D28D9', color: '#fff', borderColor: 'transparent', cursor: busy ? 'wait' : photos.length ? 'pointer' : 'not-allowed' }}>
-          {busy ? (autoRun && !result ? 'Drafting from your photos…' : 'Checking…') : result ? 'Check again' : 'Check my photos'}
+          {busy ? (autoRun && !result ? 'Drafting From Your Photos…' : 'Checking…') : result ? 'Check Again' : 'Check My Photos'}
         </button>
       </div>
       {photos.length === 0 && <div style={{ fontSize: 12, color: '#6D28D9', marginTop: 8 }}>Upload photos below first.</div>}
@@ -161,11 +161,11 @@ export default function AiHelper({ photos, notes, onReplaceUrl, onUseTitle, onUs
                   Photo {i + 1}: {[p.face_visible && 'a face is visible', p.identifying_text && 'a patient name or ID may be printed on it'].filter(Boolean).join(', and ')}.
                 </div>
                 {p.face_visible && (used[`face${i}`]
-                  ? <span style={usedBtn}>Face blurred ✓</span>
-                  : <button type="button" style={btn} onClick={() => blur(i)}>Blur face</button>)}
+                  ? <span style={usedBtn}>Face Blurred ✓</span>
+                  : <button type="button" style={btn} onClick={() => blur(i)}>Blur Face</button>)}
                 {p.identifying_text && p.text_box && (used[`text${i}`]
-                  ? <span style={usedBtn}>Name covered ✓</span>
-                  : <button type="button" style={btn} disabled={fixing === i} onClick={() => cover(i, p.text_box!)}>{fixing === i ? 'Covering…' : 'Cover name'}</button>)}
+                  ? <span style={usedBtn}>Name Covered ✓</span>
+                  : <button type="button" style={btn} disabled={fixing === i} onClick={() => cover(i, p.text_box!)}>{fixing === i ? 'Covering…' : 'Cover Name'}</button>)}
                 {p.identifying_text && !p.text_box && <span style={{ fontSize: 12, color: '#92400E' }}>Crop it out and upload again.</span>}
               </div>
             )
@@ -180,7 +180,7 @@ export default function AiHelper({ photos, notes, onReplaceUrl, onUseTitle, onUs
           {[
             { key: 'title', label: 'Title', value: result.title, use: onUseTitle },
             { key: 'specialty', label: 'Specialty', value: result.specialty, show: getSpecialty(result.specialty)?.label, use: onUseSpecialty },
-            { key: 'question', label: 'Question to other dentists', value: result.question, use: onUseQuestion },
+            { key: 'question', label: 'Question to Other Dentists', value: result.question, use: onUseQuestion },
             { key: 'summary', label: 'Summary', value: result.summary, use: onUseSummary },
           ].filter(s => s.value).map(s => (
             <div key={s.key} style={{ background: '#fff', borderRadius: 10, padding: 10, display: 'flex', gap: 10, alignItems: 'flex-start', flexWrap: 'wrap' }}>

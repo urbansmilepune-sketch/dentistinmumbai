@@ -72,14 +72,14 @@ export default async function NewCasePage({ searchParams }: { searchParams: Prom
       <main style={{ maxWidth: 880, margin: '0 auto', padding: '40px 20px 64px' }}>
         <header style={{ marginBottom: 24 }}>
           <h1 style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 30, color: '#0F1923', marginBottom: 8 }}>
-            Post a clinical case
+            Post a Clinical Case
           </h1>
           <p style={{ fontSize: 14, color: '#475569', lineHeight: 1.6 }}>
             Share a treatment for the dental community to review. Your first three submissions need admin approval; everything after that goes live automatically.
           </p>
         </header>
         <p style={{ fontSize: 14, marginBottom: 18 }}>
-          <a href="/cases/drafts" style={{ color: '#1D4ED8', fontWeight: 700 }}>My drafts</a>
+          <a href="/cases/drafts" style={{ color: '#1D4ED8', fontWeight: 700 }}>My Drafts</a>
         </p>
         {saved && (
           <div style={{ background: '#EFF6FF', border: '1px solid #BFDBFE', color: '#1E3A8A', borderRadius: 12, padding: '12px 16px', marginBottom: 18, fontSize: 14, fontWeight: 600 }}>

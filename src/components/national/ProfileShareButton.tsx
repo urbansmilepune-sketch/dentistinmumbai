@@ -38,8 +38,8 @@ export default function ProfileShareButton({ slug, name, dentistId, isOwner }: P
       tweetText={`${who} on DentistIn India`}
       storyImageUrl={`/api/og/profile/${slug}?format=story`}
       storyFileName={`dentistin-${slug}.png`}
-      label={isOwner ? 'Share my profile' : '↗ Share'}
-      title={isOwner ? 'Share my profile' : 'Share this profile'}
+      label={isOwner ? 'Share My Profile' : '↗ Share'}
+      title={isOwner ? 'Share My Profile' : 'Share this profile'}
       primary={isOwner}
       onShare={track}
     />

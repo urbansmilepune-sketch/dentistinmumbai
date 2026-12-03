@@ -2,14 +2,14 @@ import Link from 'next/link'
 
 // "Find a visiting consultant" on the dentist home (1 Dec 2026). Shown once
 // CONSULTANTS_ENABLED=true.
-const CHIPS = [['endodontics', 'Endo'], ['implants', 'Implants'], ['orthodontics', 'Ortho'], ['oral-surgery', 'Oral surgery']]
+const CHIPS = [['endodontics', 'Endo'], ['implants', 'Implants'], ['orthodontics', 'Ortho'], ['oral-surgery', 'Oral Surgery']]
 
 export default function ConsultantsCard() {
   return (
     <section style={{ background: '#fff', border: '1px solid #E2E8F0', borderRadius: 14, padding: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'baseline', flexWrap: 'wrap' }}>
-        <Link href="/consultants" style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 15, color: '#0F1923', textDecoration: 'none' }}>Find a visiting consultant</Link>
-        <Link href="/consultants/requests" style={{ fontSize: 13, fontWeight: 600, color: '#1D4ED8', textDecoration: 'none' }}>My requests</Link>
+        <Link href="/consultants" style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 15, color: '#0F1923', textDecoration: 'none' }}>Find a Visiting Consultant</Link>
+        <Link href="/consultants/requests" style={{ fontSize: 13, fontWeight: 600, color: '#1D4ED8', textDecoration: 'none' }}>My Requests</Link>
       </div>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
         {CHIPS.map(([s, l]) => (

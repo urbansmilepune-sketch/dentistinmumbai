@@ -24,7 +24,7 @@ export default async function GoogleBookingPage() {
   if (!dentist.slug) {
     return (
       <div style={{ maxWidth: 560, margin: '0 auto', fontSize: 14, color: 'var(--muted)' }}>
-        Your profile link isn&apos;t ready yet. <Link href="/for-dentists/dashboard/profile">Finish your profile</Link> first.
+        Your profile link isn&apos;t ready yet. <Link href="/for-dentists/dashboard/profile">Finish Your Profile</Link> first.
       </div>
     )
   }

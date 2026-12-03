@@ -26,7 +26,7 @@ export default function SendBackModal({ title, busy, onCancel, onConfirm }: {
   return (
     <div role="dialog" aria-modal="true" style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.5)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }} onClick={onCancel}>
       <div onClick={e => e.stopPropagation()} style={{ background: '#fff', borderRadius: 16, width: '100%', maxWidth: 460, maxHeight: '94vh', overflowY: 'auto', padding: 20 }}>
-        <div style={{ fontWeight: 800, fontSize: 17, color: '#0F172A' }}>Send back for new photos</div>
+        <div style={{ fontWeight: 800, fontSize: 17, color: '#0F172A' }}>Send Back for New Photos</div>
         <div style={{ fontSize: 12, color: '#64748B', marginBottom: 12 }}>{title}</div>
         <div style={{ fontWeight: 700, fontSize: 14, marginBottom: 4 }}>Why are you sending it back?</div>
         {REASONS.map((r, i) => (
@@ -46,7 +46,7 @@ export default function SendBackModal({ title, busy, onCancel, onConfirm }: {
           <button onClick={onCancel} style={{ padding: '9px 14px', minHeight: 38, background: '#fff', border: '1px solid #E2E8F0', borderRadius: 9, fontSize: 13, fontWeight: 600, cursor: 'pointer', fontFamily: 'var(--font-body)' }}>Cancel</button>
           <button disabled={busy} onClick={() => { if (!text.trim()) { setErr('Write a short message for the dentist.'); return } onConfirm(text.trim()) }}
             style={{ padding: '9px 14px', minHeight: 38, background: '#DC2626', color: '#fff', border: 'none', borderRadius: 9, fontSize: 13, fontWeight: 700, cursor: busy ? 'wait' : 'pointer', fontFamily: 'var(--font-body)' }}>
-            {busy ? 'Sending back…' : 'Unpublish and tell dentist'}
+            {busy ? 'Sending Back…' : 'Unpublish and Tell Dentist'}
           </button>
         </div>
       </div>

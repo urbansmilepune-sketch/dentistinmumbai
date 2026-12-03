@@ -6,16 +6,16 @@ import { useState } from 'react'
 type Prefs = { push_replies: boolean; push_summary: boolean; whatsapp_summary: boolean; whatsapp_digest: boolean; whatsapp_week: boolean; show_my_views: boolean; push_messages: boolean; whatsapp_messages: boolean }
 
 const GROUPS: { title: string; rows: { key: keyof Prefs; label: string; hint: string }[] }[] = [
-  { title: 'Phone alerts', rows: [
-    { key: 'push_replies', label: 'Replies and comments', hint: 'Right away, max 1 per case per hour' },
-    { key: 'push_summary', label: 'Likes and new followers', hint: 'One summary at 7 PM' },
-    { key: 'push_messages', label: 'Private messages', hint: 'Right away. You can also mute one chat' },
+  { title: 'Phone Alerts', rows: [
+    { key: 'push_replies', label: 'Replies and Comments', hint: 'Right away, max 1 per case per hour' },
+    { key: 'push_summary', label: 'Likes and New Followers', hint: 'One summary at 7 PM' },
+    { key: 'push_messages', label: 'Private Messages', hint: 'Right away. You can also mute one chat' },
   ] },
   { title: 'WhatsApp', rows: [
-    { key: 'whatsapp_summary', label: 'Activity summary', hint: 'At most twice a week, only if you missed something' },
-    { key: 'whatsapp_digest', label: 'Monday cases digest', hint: 'New cases from dentists you follow' },
+    { key: 'whatsapp_summary', label: 'Activity Summary', hint: 'At most twice a week, only if you missed something' },
+    { key: 'whatsapp_digest', label: 'Monday Cases Digest', hint: 'New cases from dentists you follow' },
     { key: 'whatsapp_week', label: 'Monday "Your week" recap', hint: 'Only after a good week, instead of the cases digest' },
-    { key: 'whatsapp_messages', label: 'Unread messages', hint: 'At most once a day, after 2 hours unread. Never the message itself' },
+    { key: 'whatsapp_messages', label: 'Unread Messages', hint: 'At most once a day, after 2 hours unread. Never the message itself' },
   ] },
   { title: 'Privacy', rows: [
     { key: 'show_my_views', label: 'Show my name when I view a case', hint: 'Off: the author only sees that a dentist viewed privately' },

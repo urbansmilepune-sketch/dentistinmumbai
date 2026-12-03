@@ -45,12 +45,12 @@ export default async function WaCaseLinkPage({ params, searchParams }: {
   const btn: React.CSSProperties = { display: 'block', width: '100%', padding: '14px 18px', borderRadius: 12, border: 0, background: '#0F766E', color: '#fff', fontSize: 16, fontWeight: 700, cursor: 'pointer', textDecoration: 'none' }
 
   return (
-    <NationalShell badge={messages ? 'Messages' : consultants ? 'Consultants' : week ? 'Your week' : firstCase ? 'Post a Case' : alerts ? 'Alerts' : 'Post a Case'}>
+    <NationalShell badge={messages ? 'Messages' : consultants ? 'Consultants' : week ? 'Your Week' : firstCase ? 'Post a Case' : alerts ? 'Alerts' : 'Post a Case'}>
       <main style={{ padding: '0 16px' }}>
         <div style={card}>
           {name && !failed ? (
             <>
-              <h1 style={{ fontSize: 22, fontWeight: 800, color: '#0F1923', marginBottom: 8 }}>{messages ? 'Read your message' : consultants ? 'See your consultant requests' : week ? 'See your week on DentistIn India' : firstCase ? 'Post your first case' : alerts ? 'See your DentistIn India alerts' : 'Your WhatsApp photos are ready'}</h1>
+              <h1 style={{ fontSize: 22, fontWeight: 800, color: '#0F1923', marginBottom: 8 }}>{messages ? 'Read Your Message' : consultants ? 'See Your Consultant Requests' : week ? 'See Your Week on DentistIn India' : firstCase ? 'Post Your First Case' : alerts ? 'See Your DentistIn India Alerts' : 'Your WhatsApp photos are ready'}</h1>
               <p style={{ fontSize: 14, color: '#475569', lineHeight: 1.6, marginBottom: 20 }}>
                 {messages ? `Continue as ${name} to read the private message from a colleague and reply.` : consultants ? `Continue as ${name} to see the request, X-rays and replies.` : week ? `Continue as ${name} to see who viewed your cases, followed you and replied this week.` : firstCase ? `Continue as ${name}. Add 1 to 4 photos and one line, and we fill in the rest.` : alerts ? `Continue as ${name} to see who followed you, liked your cases and replied.` : `Continue as ${name} to add the case details and patient consent.`}
               </p>
@@ -58,7 +58,7 @@ export default async function WaCaseLinkPage({ params, searchParams }: {
                 <input type="hidden" name="token" value={token} />
                 {alerts && <input type="hidden" name="to" value={dest} />}
                 {messages && chat && <input type="hidden" name="chat" value={chat} />}
-                <button type="submit" style={btn}>{messages ? 'Read message' : consultants ? 'See my requests' : week ? 'See my week' : firstCase ? 'Post my first case' : alerts ? 'See my alerts' : 'Continue to my case'}</button>
+                <button type="submit" style={btn}>{messages ? 'Read Message' : consultants ? 'See My Requests' : week ? 'See My Week' : firstCase ? 'Post My First Case' : alerts ? 'See My Alerts' : 'Continue to My Case'}</button>
               </form>
             </>
           ) : (
@@ -69,7 +69,7 @@ export default async function WaCaseLinkPage({ params, searchParams }: {
               <p style={{ fontSize: 14, color: '#475569', lineHeight: 1.6, marginBottom: 20 }}>
                 {messages ? 'Sign in with the same email you use on your city site to read your messages.' : consultants ? 'Sign in with the same email you use on your city site to see your consultant requests.' : week ? 'Sign in with the same email you use on your city site to see your week.' : firstCase ? 'Sign in with the same email you use on your city site to post your first case.' : alerts ? 'Sign in with the same email you use on your city site to see your alerts.' : 'Your photos are still saved. Sign in with the same email you use on your city site and they will be waiting for you.'}
               </p>
-              <Link href={alerts ? `/for-dentists/login?next=/${loginDest}` : '/for-dentists/login?next=/cases/new'} style={btn}>{messages ? 'Sign in and read messages' : consultants ? 'Sign in and see my requests' : week ? 'Sign in and see my week' : firstCase ? 'Sign in and post my case' : alerts ? 'Sign in and see my alerts' : 'Sign in and finish my case'}</Link>
+              <Link href={alerts ? `/for-dentists/login?next=/${loginDest}` : '/for-dentists/login?next=/cases/new'} style={btn}>{messages ? 'Sign In and Read Messages' : consultants ? 'Sign In and See My Requests' : week ? 'Sign In and See My Week' : firstCase ? 'Sign In and Post My Case' : alerts ? 'Sign In and See My Alerts' : 'Sign In and Finish My Case'}</Link>
             </>
           )}
         </div>

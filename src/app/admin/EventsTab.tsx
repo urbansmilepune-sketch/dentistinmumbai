@@ -113,22 +113,22 @@ export default function EventsTab() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 14, maxWidth: 900 }}>
       <div>
-        <h2 style={{ margin: '0 0 4px', fontSize: 22, fontWeight: 800 }}>Events and courses</h2>
+        <h2 style={{ margin: '0 0 4px', fontSize: 22, fontWeight: 800 }}>Events and Courses</h2>
         <p style={{ margin: 0, fontSize: 14, color: '#475569' }}>Everything here waits for you before it shows on dentistinindia.in/events.</p>
       </div>
 
       <div style={card}>
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
           <div>
-            <b style={{ fontSize: 14 }}>Monthly search</b>
+            <b style={{ fontSize: 14 }}>Monthly Search</b>
             <div style={{ fontSize: 13, color: '#475569' }}>
               {lastRun
-                ? `Last run ${fmtDate(lastRun.started_at)} (${lastRun.trigger === 'manual' ? 'Search now' : 'monthly'}) · found ${lastRun.found}, ${lastRun.added} new${lastRun.cost_usd != null ? ` · about $${lastRun.cost_usd}` : ''}${lastRun.finished_at ? '' : ' · still running or stopped'}`
+                ? `Last run ${fmtDate(lastRun.started_at)} (${lastRun.trigger === 'manual' ? 'Search Now' : 'monthly'}) · found ${lastRun.found}, ${lastRun.added} new${lastRun.cost_usd != null ? ` · about $${lastRun.cost_usd}` : ''}${lastRun.finished_at ? '' : ' · still running or stopped'}`
                 : 'No run yet. Runs by itself on the 1st of every month.'}
             </div>
             {lastRun?.error && <div style={{ fontSize: 12, color: '#B91C1C', marginTop: 4 }}>Problem: {lastRun.error}</div>}
           </div>
-          <button type="button" onClick={searchNow} disabled={searching} style={{ ...btn('blue'), minHeight: 44, padding: '0 18px' }}>{searching ? 'Searching…' : 'Search now'}</button>
+          <button type="button" onClick={searchNow} disabled={searching} style={{ ...btn('blue'), minHeight: 44, padding: '0 18px' }}>{searching ? 'Searching…' : 'Search Now'}</button>
         </div>
         {searchMsg && <div style={{ fontSize: 13, color: '#334155', background: '#F8FAFC', borderRadius: 8, padding: 10 }}>{searchMsg}</div>}
       </div>
@@ -137,7 +137,7 @@ export default function EventsTab() {
         {[
           ['To review', String(counts.review)],
           ['Paid this month', rs(paidMonth)],
-          ['Payment pending', String(counts.unpaid)],
+          ['Payment Pending', String(counts.unpaid)],
           ['Refund due', String(counts.refund)],
         ].map(([l, v]) => (
           <div key={l} style={{ ...card, alignItems: 'center', padding: 12 }}>
@@ -151,7 +151,7 @@ export default function EventsTab() {
       </div>
 
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-        {chip('review', `To review (${counts.review})`)}{chip('paid', 'Featured')}{chip('search', 'Found by search')}{chip('live', 'Live')}{chip('rejected', 'Rejected')}{chip('all', 'All')}
+        {chip('review', `To review (${counts.review})`)}{chip('paid', 'Featured')}{chip('search', 'Found by Search')}{chip('live', 'Live')}{chip('rejected', 'Rejected')}{chip('all', 'All')}
       </div>
 
       {loading && <div style={{ color: '#475569', fontSize: 14 }}>Loading…</div>}
@@ -169,10 +169,10 @@ export default function EventsTab() {
               {e.payment_status === 'refund_due' && <span style={pill('#FEF2F2', '#B91C1C')}>Refund due · {rs(e.amount_rupees)}</span>}
               {e.payment_status === 'refunded' && <span style={pill('#F1F5F9', '#334155')}>Refunded</span>}
               {!featured && <span style={pill('#ECFDF5', '#065F46')}>Free</span>}
-              {e.source === 'search' && <span style={pill('#FEF3C7', '#92400E')}>Found by search</span>}
+              {e.source === 'search' && <span style={pill('#FEF3C7', '#92400E')}>Found by Search</span>}
               <span style={pill('#EFF6FF', '#1D4ED8')}>{e.kind === 'course' ? 'Course' : e.kind}</span>
               <span style={pill(e.status === 'approved' ? '#DCFCE7' : e.status === 'rejected' ? '#FEE2E2' : '#F1F5F9', e.status === 'approved' ? '#166534' : e.status === 'rejected' ? '#991B1B' : '#334155')}>{e.status === 'approved' ? 'Live' : e.status}</span>
-              {e.custom_alert_request && <span style={pill('#F5F3FF', '#5B21B6')}>Custom alert asked</span>}
+              {e.custom_alert_request && <span style={pill('#F5F3FF', '#5B21B6')}>Custom Alert Asked</span>}
             </div>
             <div style={{ fontWeight: 700, fontSize: 16 }}>{e.title}</div>
             <div style={{ fontSize: 13, color: '#475569' }}>
@@ -199,12 +199,12 @@ export default function EventsTab() {
                 <button type="button" style={btn('no')} disabled={b('reject')} onClick={() => {
                   const note = window.prompt(e.payment_status === 'paid' ? 'Reason (it will be marked refund due):' : 'Reason (optional):') ?? null
                   if (note !== null) act(e.id, 'reject', { note })
-                }}>{e.payment_status === 'paid' ? 'Reject + refund' : 'Reject'}</button>
+                }}>{e.payment_status === 'paid' ? 'Reject + Refund' : 'Reject'}</button>
               )}
-              {featured && e.payment_status === 'pending' && !e.payment_link_url && paymentsOn && <button type="button" style={btn()} disabled={b('create_link')} onClick={() => act(e.id, 'create_link')}>Create pay link</button>}
-              {featured && e.payment_status === 'pending' && <button type="button" style={btn()} disabled={b('mark_paid')} onClick={() => { if (window.confirm(`Mark ${rs(e.amount_rupees)} as received outside Razorpay?`)) act(e.id, 'mark_paid') }}>Mark paid</button>}
-              {featured && e.payment_status === 'pending' && <button type="button" style={btn()} disabled={b('make_free')} onClick={() => act(e.id, 'make_free')}>Make free</button>}
-              {e.payment_status === 'refund_due' && <button type="button" style={btn()} disabled={b('mark_refunded')} onClick={() => { if (window.confirm('Refunded in the Razorpay dashboard?')) act(e.id, 'mark_refunded') }}>Mark refunded</button>}
+              {featured && e.payment_status === 'pending' && !e.payment_link_url && paymentsOn && <button type="button" style={btn()} disabled={b('create_link')} onClick={() => act(e.id, 'create_link')}>Create Pay Link</button>}
+              {featured && e.payment_status === 'pending' && <button type="button" style={btn()} disabled={b('mark_paid')} onClick={() => { if (window.confirm(`Mark ${rs(e.amount_rupees)} as received outside Razorpay?`)) act(e.id, 'mark_paid') }}>Mark Paid</button>}
+              {featured && e.payment_status === 'pending' && <button type="button" style={btn()} disabled={b('make_free')} onClick={() => act(e.id, 'make_free')}>Make Free</button>}
+              {e.payment_status === 'refund_due' && <button type="button" style={btn()} disabled={b('mark_refunded')} onClick={() => { if (window.confirm('Refunded in the Razorpay dashboard?')) act(e.id, 'mark_refunded') }}>Mark Refunded</button>}
             </div>
           </div>
         )
@@ -213,7 +213,7 @@ export default function EventsTab() {
       {editing && (
         <div role="dialog" aria-modal="true" aria-label="Edit listing" style={{ position: 'fixed', inset: 0, background: 'rgba(15,25,35,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16, zIndex: 1000 }}>
           <div style={{ background: '#fff', borderRadius: 16, padding: 18, width: '100%', maxWidth: 520, maxHeight: '90vh', overflow: 'auto', display: 'flex', flexDirection: 'column', gap: 10 }}>
-            <b style={{ fontSize: 17 }}>Edit listing</b>
+            <b style={{ fontSize: 17 }}>Edit Listing</b>
             {([['title', 'Name'], ['organiser', 'Organiser'], ['country', 'Country (India for Indian events)'], ['city', 'City (slug like pune, or a name abroad)'], ['fee_text', 'Fee'], ['link', 'Link'], ['admin_note', 'Private note']] as const).map(([k, l]) => (
               <label key={k} style={{ fontSize: 13, fontWeight: 600, display: 'flex', flexDirection: 'column', gap: 4 }}>{l}
                 <input style={input} value={editing[k] ?? ''} onChange={ev => setEditing({ ...editing, [k]: ev.target.value })} />

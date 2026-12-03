@@ -53,7 +53,7 @@ export default function CityOpeningHome({ city, areas, dentistCount, waitingCoun
                 <span><b>{joined} of {OPENING_MIN_DENTISTS}</b> founding dentists</span>
                 <span className="op-bar" aria-hidden="true"><i style={{ width: `${(joined / OPENING_MIN_DENTISTS) * 100}%` }} /></span>
               </div>
-              <Link className="op-btn" href="/for-dentists/register">Register your clinic free</Link>
+              <Link className="op-btn" href="/for-dentists/register">Register Your Clinic Free</Link>
             </div>
           </div>
         </section>

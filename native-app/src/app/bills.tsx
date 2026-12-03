@@ -78,13 +78,13 @@ export default function Bills() {
             ) : null}
             <View style={{ flexDirection: 'row', gap: 8 }}>
               <Chip label="Unpaid" on={show === 'unpaid'} onPress={() => { setData(null); setShow('unpaid') }} />
-              <Chip label="All bills" on={show === 'all'} onPress={() => { setData(null); setShow('all') }} />
+              <Chip label="All Bills" on={show === 'all'} onPress={() => { setData(null); setShow('all') }} />
             </View>
           </View>
         }
         ListEmptyComponent={
           error ? (
-            <Card style={{ gap: 10 }}><Text style={{ color: C.body }}>{error}</Text><Button label="Try again" kind="ghost" onPress={() => load(show)} /></Card>
+            <Card style={{ gap: 10 }}><Text style={{ color: C.body }}>{error}</Text><Button label="Try Again" kind="ghost" onPress={() => load(show)} /></Card>
           ) : !data ? (
             <View style={{ gap: 8 }}>{[0, 1, 2, 3].map(i => <Skeleton key={i} style={{ height: 76, borderRadius: R.card }} />)}</View>
           ) : (
@@ -112,9 +112,9 @@ export default function Bills() {
               </Pressable>
               {paid ? (
                 <Pressable onPress={() => Alert.alert('Mark as unpaid?', `${inr(b.total)} from ${b.patientName} goes back to unpaid.`, [
-                  { text: 'Keep paid', style: 'cancel' }, { text: 'Mark unpaid', onPress: () => mark(b, 'pending') },
+                  { text: 'Keep Paid', style: 'cancel' }, { text: 'Mark Unpaid', onPress: () => mark(b, 'pending') },
                 ])} hitSlop={6}>
-                  <Text style={st.undo}>Mark unpaid</Text>
+                  <Text style={st.undo}>Mark Unpaid</Text>
                 </Pressable>
               ) : open === b.id ? (
                 <View style={{ gap: 8 }}>
@@ -129,7 +129,7 @@ export default function Bills() {
               ) : (
                 <View style={{ flexDirection: 'row', gap: 8 }}>
                   {b.phone ? <Button label="Remind" kind="light" style={{ flex: 1 }} icon={<Ionicons name="logo-whatsapp" size={17} color={C.whatsapp} />} onPress={() => remind(b)} /> : null}
-                  <Button label="Mark paid" style={{ flex: 1 }} busy={busy === b.id} onPress={() => setOpen(b.id)} />
+                  <Button label="Mark Paid" style={{ flex: 1 }} busy={busy === b.id} onPress={() => setOpen(b.id)} />
                 </View>
               )}
             </View>

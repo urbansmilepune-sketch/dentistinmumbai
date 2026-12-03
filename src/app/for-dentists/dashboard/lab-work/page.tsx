@@ -445,25 +445,25 @@ export default function LabWorkPage() {
               <div style={{ gridColumn: '1/-1' }}>
                 <Label>Patient *</Label>
                 <select value={form.patient_id} onChange={e => setForm(f => ({ ...f, patient_id: e.target.value }))} style={inputStyle}>
-                  <option value="">Select patient</option>
+                  <option value="">Select Patient</option>
                   {patients.map(p => <option key={p.id} value={p.id}>{p.name || 'Unnamed'} — {p.phone}</option>)}
                 </select>
               </div>
               <div>
-                <Label>Work type *</Label>
+                <Label>Work Type *</Label>
                 <select value={form.work_type} onChange={e => setForm(f => ({ ...f, work_type: e.target.value }))} style={inputStyle}>
                   {WORK_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
                 </select>
               </div>
               {form.work_type === 'Other' && (
                 <div>
-                  <Label>Custom work type *</Label>
+                  <Label>Custom Work Type *</Label>
                   <input value={form.custom_work_type} onChange={e => setForm(f => ({ ...f, custom_work_type: e.target.value }))}
                     placeholder="e.g. Splint" style={inputStyle} />
                 </div>
               )}
               <div>
-                <Label>Tooth numbers</Label>
+                <Label>Tooth Numbers</Label>
                 <input value={form.tooth_numbers} onChange={e => setForm(f => ({ ...f, tooth_numbers: e.target.value }))}
                   placeholder="e.g. 11, 21" style={inputStyle} />
               </div>
@@ -473,21 +473,21 @@ export default function LabWorkPage() {
                   placeholder="e.g. A2, B1" style={inputStyle} />
               </div>
               <div>
-                <Label>Lab name</Label>
+                <Label>Lab Name</Label>
                 <input value={form.lab_name} onChange={e => setForm(f => ({ ...f, lab_name: e.target.value }))}
                   placeholder="e.g. Smile Dental Lab" style={inputStyle} />
               </div>
               <div>
-                <Label>Lab phone</Label>
+                <Label>Lab Phone</Label>
                 <input value={form.lab_phone} onChange={e => setForm(f => ({ ...f, lab_phone: e.target.value }))}
                   placeholder="10-digit number" style={inputStyle} />
               </div>
               <div>
-                <Label>Sent date</Label>
+                <Label>Sent Date</Label>
                 <input type="date" value={form.sent_date} onChange={e => setForm(f => ({ ...f, sent_date: e.target.value }))} style={inputStyle} />
               </div>
               <div>
-                <Label>Expected return</Label>
+                <Label>Expected Return</Label>
                 <input type="date" value={form.expected_return_date} onChange={e => setForm(f => ({ ...f, expected_return_date: e.target.value }))} style={inputStyle} />
               </div>
               <div>
@@ -513,7 +513,7 @@ export default function LabWorkPage() {
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, padding: '14px 22px', borderTop: '1px solid var(--border)' }}>
               <button onClick={() => !saving && setShowModal(false)} style={ghostBtn}>Cancel</button>
               <button onClick={save} disabled={saving} style={{ ...primaryBtn, opacity: saving ? 0.7 : 1 }}>
-                {saving ? 'Saving…' : (editingId ? 'Update' : 'Create case')}
+                {saving ? 'Saving…' : (editingId ? 'Update' : 'Create Case')}
               </button>
             </div>
           </div>

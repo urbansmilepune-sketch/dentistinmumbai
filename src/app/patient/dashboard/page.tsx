@@ -161,9 +161,9 @@ function planActiveCount(p: any): number {
 }
 
 const PLAN_LABEL: Record<string, { text: string; bg: string; fg: string }> = {
-  presented: { text: 'Waiting for you', bg: AMBER_BG, fg: AMBER },
+  presented: { text: 'Waiting for You', bg: AMBER_BG, fg: AMBER },
   accepted: { text: 'Agreed', bg: '#DBEAFE', fg: '#1D4ED8' },
-  in_progress: { text: 'In progress', bg: TEAL_LIGHT, fg: TEAL_DARK },
+  in_progress: { text: 'In Progress', bg: TEAL_LIGHT, fg: TEAL_DARK },
   completed: { text: 'Completed', bg: '#E2E8F0', fg: '#334155' },
 }
 
@@ -327,8 +327,8 @@ export default function PatientAppPage() {
       <div style={{ minHeight: '100dvh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', background: '#F1F5F9', fontFamily: 'var(--font-body)', padding: 24, textAlign: 'center', gap: 16 }}>
         <p style={{ color: '#991B1B', fontSize: 16, maxWidth: 360 }}>{error || 'Could not load your records.'}</p>
         <div style={{ display: 'flex', gap: 10 }}>
-          <button onClick={reload} style={btn(TEAL, '#fff')}>Try again</button>
-          <button onClick={logout} style={btn('#E2E8F0', NAVY)}>Back to login</button>
+          <button onClick={reload} style={btn(TEAL, '#fff')}>Try Again</button>
+          <button onClick={logout} style={btn('#E2E8F0', NAVY)}>Back to Login</button>
         </div>
       </div>
     )
@@ -338,7 +338,7 @@ export default function PatientAppPage() {
   const patient = data.patient || {}
   const upcoming: any[] = data.appointments || []
   const next = upcoming[0] || null
-  const clinicLabel = clinic.clinic_name || drName(clinic.dentist_name) || 'Your clinic'
+  const clinicLabel = clinic.clinic_name || drName(clinic.dentist_name) || 'Your Clinic'
   const contactPhone = clinic.phone || clinic.whatsapp
   const bookUrl = clinic.slug ? `/book/${clinic.slug}` : null
 
@@ -379,8 +379,8 @@ export default function PatientAppPage() {
                 <div style={{ fontWeight: 800, fontSize: 17 }}>No upcoming visit</div>
                 <div style={{ fontSize: 13.5, color: '#CBD5E1', marginTop: 4 }}>Book your next visit with {clinicLabel}.</div>
                 <div style={{ display: 'flex', gap: 8, marginTop: 14, flexWrap: 'wrap' }}>
-                  {bookUrl && <a href={bookUrl} style={btn(TEAL, NAVY)}><Icon name="plus" size={16} /> Book a visit</a>}
-                  {contactPhone && <a href={`tel:${contactPhone}`} style={btn('rgba(255,255,255,.12)', '#fff')}><Icon name="phone" size={16} /> Call clinic</a>}
+                  {bookUrl && <a href={bookUrl} style={btn(TEAL, NAVY)}><Icon name="plus" size={16} /> Book a Visit</a>}
+                  {contactPhone && <a href={`tel:${contactPhone}`} style={btn('rgba(255,255,255,.12)', '#fff')}><Icon name="phone" size={16} /> Call Clinic</a>}
                 </div>
               </div>
             )}
@@ -446,7 +446,7 @@ export default function PatientAppPage() {
           </div>
           {clinics.length > 1 && (
             <>
-              <div style={sectionTitle}>Your clinics</div>
+              <div style={sectionTitle}>Your Clinics</div>
               <p style={{ fontSize: 12.5, color: MUTED, margin: '-2px 4px 8px' }}>Every clinic that added this mobile number, in any city. Each clinic sees only its own records.</p>
               {clinics.map(c => (
                 <button key={c.patient_id} onClick={() => switchClinic(c.patient_id)}
@@ -460,7 +460,7 @@ export default function PatientAppPage() {
               ))}
             </>
           )}
-          <button onClick={logout} style={{ ...btn('#FEE2E2', '#991B1B'), width: '100%', marginTop: 12 }}>Log out</button>
+          <button onClick={logout} style={{ ...btn('#FEE2E2', '#991B1B'), width: '100%', marginTop: 12 }}>Log Out</button>
           <p style={{ fontSize: 12, color: '#94A3B8', textAlign: 'center', marginTop: 12 }}>To change your details, please ask your clinic.</p>
         </BottomSheet>
       )}
@@ -539,7 +539,7 @@ function NextVisitCard({ appt, clinic, onReschedule }: { appt: any; clinic: any;
             {[drName(clinic.dentist_name), clinic.clinic_name, clinic.area].filter(Boolean).join(' · ')}
           </div>
         </div>
-        <span style={chip(confirmed ? TEAL_LIGHT : AMBER_BG, confirmed ? TEAL_DARK : AMBER)}>{confirmed ? 'Confirmed' : 'Waiting for clinic'}</span>
+        <span style={chip(confirmed ? TEAL_LIGHT : AMBER_BG, confirmed ? TEAL_DARK : AMBER)}>{confirmed ? 'Confirmed' : 'Waiting for Clinic'}</span>
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: wa ? 'repeat(3, minmax(0, 1fr))' : 'repeat(2, minmax(0, 1fr))', gap: 6, marginTop: 14 }}>
         <a href={directionsUrl(clinic)} target="_blank" rel="noopener noreferrer" style={{ ...btn('rgba(255,255,255,.12)', '#fff'), ...compactBtn }}><Icon name="pin" size={15} /> Directions</a>
@@ -580,7 +580,7 @@ function TodayMedicines({ rx, onOpen }: { rx: any; onOpen: () => void }) {
   return (
     <button onClick={onOpen} style={{ ...card, width: '100%', textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit', color: NAVY, marginTop: 12 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-        <div style={{ fontWeight: 800 }}>Your medicines now</div>
+        <div style={{ fontWeight: 800 }}>Your Medicines Now</div>
         <Icon name="chev" size={18} color={MUTED} />
       </div>
       {meds.slice(0, 3).map((m, i) => (
@@ -602,7 +602,7 @@ function VisitsTab({ data, clinic, bookUrl, onReschedule, onCancel }: { data: an
   const visits: any[] = data.visits || []
   return (
     <>
-      {bookUrl && <a href={bookUrl} style={{ ...btn(TEAL, NAVY), width: '100%', boxSizing: 'border-box', marginBottom: 6 }}><Icon name="plus" size={17} /> Book a new visit</a>}
+      {bookUrl && <a href={bookUrl} style={{ ...btn(TEAL, NAVY), width: '100%', boxSizing: 'border-box', marginBottom: 6 }}><Icon name="plus" size={17} /> Book a New Visit</a>}
       <div style={sectionTitle}>Upcoming</div>
       {upcoming.length === 0 && <Empty text="No upcoming visits." />}
       {upcoming.map(a => {
@@ -620,7 +620,7 @@ function VisitsTab({ data, clinic, bookUrl, onReschedule, onCancel }: { data: an
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginTop: 12 }}>
               <button onClick={() => onReschedule(a)} style={btn(TEAL_LIGHT, TEAL_DARK)}><Icon name="move" size={16} /> Reschedule</button>
               <button onClick={() => onCancel(a)} style={btn('#F1F5F9', '#991B1B')}><Icon name="x" size={16} /> Cancel</button>
-              <button onClick={() => downloadIcs(a, clinic)} style={btn('#F1F5F9', NAVY)}><Icon name="calendar" size={16} /> Add to calendar</button>
+              <button onClick={() => downloadIcs(a, clinic)} style={btn('#F1F5F9', NAVY)}><Icon name="calendar" size={16} /> Add to Calendar</button>
               <a href={directionsUrl(clinic)} target="_blank" rel="noopener noreferrer" style={btn('#F1F5F9', NAVY)}><Icon name="pin" size={16} /> Directions</a>
             </div>
             {!confirmed && <div style={{ fontSize: 12.5, color: MUTED, marginTop: 10 }}>The clinic will confirm this time.</div>}
@@ -691,7 +691,7 @@ function TreatmentTab({ data, due, paid, onBills }: { data: any; due: number; pa
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ fontWeight: 700, fontSize: 14.5 }}>{s.treatment_name}</div>
                       <div style={{ fontSize: 12.5, color: MUTED, marginTop: 1 }}>
-                        {[tooth ? `Tooth ${tooth}` : '', isDone ? `Done${s.completed_at ? ` ${fmtDate(s.completed_at, { day: 'numeric', month: 'short' })}` : ''}` : going ? 'In progress' : 'Not started'].filter(Boolean).join(' · ')}
+                        {[tooth ? `Tooth ${tooth}` : '', isDone ? `Done${s.completed_at ? ` ${fmtDate(s.completed_at, { day: 'numeric', month: 'short' })}` : ''}` : going ? 'In Progress' : 'Not started'].filter(Boolean).join(' · ')}
                       </div>
                     </div>
                     {Number(s.estimated_cost) > 0 && <div style={{ fontWeight: 700, fontSize: 14 }}>{rupees(Number(s.estimated_cost))}</div>}
@@ -754,7 +754,7 @@ function RxTab({ data, onChemist }: { data: any; onChemist: (rx: any) => void })
               </div>
             ))}
             {rx.instructions && <div style={{ fontSize: 13.5, background: '#F8FAFC', borderRadius: 10, padding: '10px 12px', marginTop: 6 }}>{rx.instructions}</div>}
-            <button onClick={() => onChemist(rx)} style={{ ...btn(TEAL, NAVY), width: '100%', marginTop: 12 }}>Show at chemist</button>
+            <button onClick={() => onChemist(rx)} style={{ ...btn(TEAL, NAVY), width: '100%', marginTop: 12 }}>Show at Chemist</button>
           </div>
         )}
       </div>
@@ -788,7 +788,7 @@ function BillsTab({ data, due, paid }: { data: any; due: number; paid: number })
         </div>
       </div>
       {due > 0 && <div style={{ fontSize: 12.5, color: MUTED, margin: '8px 4px 0' }}>Pay at the clinic on your next visit. Ask the clinic for UPI details.</div>}
-      <div style={sectionTitle}>All bills</div>
+      <div style={sectionTitle}>All Bills</div>
       {invoices.map(inv => {
         const isPaid = inv.payment_status === 'paid'
         const items: any[] = Array.isArray(inv.items) ? inv.items : []
@@ -811,7 +811,7 @@ function BillsTab({ data, due, paid }: { data: any; due: number; paid: number })
                 { ...inv, patients: { name: patient.name, phone: null } },
                 { name: clinic.dentist_name, degree: clinic.degree, clinic_name: clinic.clinic_name, phone: clinic.phone, whatsapp: clinic.whatsapp, address: clinic.address, mci_number: clinic.mci_number, city: clinic.city, areas: clinic.area ? { name: clinic.area } : null },
               )}
-              style={{ ...btn('#F1F5F9', NAVY), marginTop: 12 }}><Icon name="download" size={16} /> Download bill</button>
+              style={{ ...btn('#F1F5F9', NAVY), marginTop: 12 }}><Icon name="download" size={16} /> Download Bill</button>
           </div>
         )
       })}
@@ -921,13 +921,13 @@ function RescheduleSheet({ appt, clinic, patientId, onClose, onCancel, onDone }:
       <div style={{ display: 'flex', gap: 12, alignItems: 'center', background: '#F8FAFC', borderRadius: 12, padding: 12, marginBottom: 14 }}>
         <DateTile iso={appt.appt_date} />
         <div>
-          <div style={{ fontSize: 12, color: MUTED, fontWeight: 700 }}>Moving from</div>
+          <div style={{ fontSize: 12, color: MUTED, fontWeight: 700 }}>Moving From</div>
           <div style={{ fontWeight: 800 }}>{fmtDate(appt.appt_date, { weekday: 'short', day: 'numeric', month: 'short' })} · {slotLabel(appt.time_slot)}</div>
           <div style={{ fontSize: 12.5, color: MUTED }}>{appt.treatments?.name || 'Consultation'}{clinic.dentist_name ? ` · ${drName(clinic.dentist_name)}` : ''}</div>
         </div>
       </div>
 
-      <div style={{ fontWeight: 800, marginBottom: 8 }}>Pick a new day</div>
+      <div style={{ fontWeight: 800, marginBottom: 8 }}>Pick a New Day</div>
       <div style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 6, marginBottom: 10 }}>
         {days.map(d => {
           const closed = slotsForDate(hours, d) === null
@@ -959,9 +959,9 @@ function RescheduleSheet({ appt, clinic, patientId, onClose, onCancel, onDone }:
       {err && <div style={{ background: '#FEF2F2', color: '#991B1B', borderRadius: 10, padding: '10px 12px', fontSize: 13.5, marginBottom: 10 }}>{err}</div>}
       <button onClick={confirm} disabled={!slot || busy || sameAsNow}
         style={{ ...btn(slot && !sameAsNow ? TEAL : '#CBD5E1', NAVY), width: '100%', fontSize: 15, minHeight: 50 }}>
-        {busy ? 'Saving…' : slot ? `Confirm ${fmtDate(date, { weekday: 'short', day: 'numeric', month: 'short' })}, ${slotLabel(slot)}` : 'Pick a time'}
+        {busy ? 'Saving…' : slot ? `Confirm ${fmtDate(date, { weekday: 'short', day: 'numeric', month: 'short' })}, ${slotLabel(slot)}` : 'Pick a Time'}
       </button>
-      <button onClick={onCancel} style={{ ...btn('transparent', '#991B1B'), width: '100%', marginTop: 6 }}>Cancel appointment instead</button>
+      <button onClick={onCancel} style={{ ...btn('transparent', '#991B1B'), width: '100%', marginTop: 6 }}>Cancel Appointment Instead</button>
     </BottomSheet>
   )
 }
@@ -994,7 +994,7 @@ function CancelSheet({ appt, patientId, onClose, onDone }: { appt: any; patientI
       </p>
       {err && <div style={{ background: '#FEF2F2', color: '#991B1B', borderRadius: 10, padding: '10px 12px', fontSize: 13.5, marginBottom: 10 }}>{err}</div>}
       <button onClick={cancel} disabled={busy} style={{ ...btn('#DC2626', '#fff'), width: '100%', minHeight: 50, fontSize: 15 }}>{busy ? 'Cancelling…' : 'Yes, cancel it'}</button>
-      <button onClick={onClose} style={{ ...btn('#F1F5F9', NAVY), width: '100%', marginTop: 8 }}>Keep appointment</button>
+      <button onClick={onClose} style={{ ...btn('#F1F5F9', NAVY), width: '100%', marginTop: 8 }}>Keep Appointment</button>
     </BottomSheet>
   )
 }

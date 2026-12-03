@@ -68,7 +68,7 @@ function ReviewCard({ r, drName }: { r: Review; drName: string }) {
     <article style={{ padding: '14px 16px', background: '#fff', border: '1px solid var(--border)', borderRadius: 14, display: 'grid', gap: 8 }}>
       <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8 }}>
         <div style={{ display: 'grid', gap: 2 }}>
-          <span style={{ fontWeight: 700, color: NAVY }}>{r.patient_name || 'Verified patient'}</span>
+          <span style={{ fontWeight: 700, color: NAVY }}>{r.patient_name || 'Verified Patient'}</span>
           {meta && <span style={{ fontSize: 12, color: 'var(--muted)' }}>{meta}</span>}
         </div>
         <Stars rating={r.rating} />

@@ -43,15 +43,15 @@ export default function OpeningNotifyForm({ citySlug, areas }: { citySlug: strin
     <form className="op-form" onSubmit={submit}>
       {areas.length > 0 && (
         <label className="op-field">
-          <span>Your area</span>
+          <span>Your Area</span>
           <select id="op-area" value={area} onChange={e => setArea(e.target.value)}>
-            <option value="">Choose area</option>
+            <option value="">Choose Area</option>
             {areas.map(a => <option key={a} value={a}>{a}</option>)}
           </select>
         </label>
       )}
       <label className="op-field">
-        <span>WhatsApp number</span>
+        <span>WhatsApp Number</span>
         <input
           id="op-phone"
           type="tel"
@@ -64,7 +64,7 @@ export default function OpeningNotifyForm({ citySlug, areas }: { citySlug: strin
         />
       </label>
       <button className="op-wa" type="submit" disabled={state === 'sending'}>
-        {state === 'sending' ? 'Saving…' : 'Notify me on WhatsApp'}
+        {state === 'sending' ? 'Saving…' : 'Notify Me on WhatsApp'}
       </button>
       {state === 'error' && <p className="op-err" role="alert">{error}</p>}
     </form>

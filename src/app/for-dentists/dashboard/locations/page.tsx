@@ -167,7 +167,7 @@ export default function LocationsPage() {
           <span>🔒 You&apos;ve used all <strong>{limit}</strong> locations on the {tier} plan.</span>
           <a href="/for-dentists/dashboard/upgrade"
             style={{ color: 'var(--blue)', fontWeight: 700, textDecoration: 'none', marginLeft: 'auto' }}>
-            Upgrade for more →
+            Upgrade for More →
           </a>
         </div>
       )}
@@ -203,7 +203,7 @@ export default function LocationsPage() {
                 </div>
                 <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                   {!loc.is_primary && (
-                    <button onClick={() => setPrimary(loc.id)} style={subtleBtn}>Set primary</button>
+                    <button onClick={() => setPrimary(loc.id)} style={subtleBtn}>Set Primary</button>
                   )}
                   <button onClick={() => openEdit(loc)} style={subtleBtn}>Edit</button>
                   <button onClick={() => remove(loc.id)} style={dangerBtn}>Delete</button>

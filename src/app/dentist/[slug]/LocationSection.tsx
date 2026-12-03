@@ -42,7 +42,7 @@ export default function LocationSection({ mapsHtml, address, directionsUrl, work
           )}
           {directionsUrl && (
             <a href={directionsUrl} target="_blank" rel="noopener noreferrer" style={{ display: 'inline-flex', alignItems: 'center', gap: 7, padding: '10px 16px', background: NAVY, color: '#fff', borderRadius: 10, fontWeight: 700, fontSize: 13, textDecoration: 'none', whiteSpace: 'nowrap' }}>
-              <DirectionsIcon size={16} color="#fff" /> Get directions
+              <DirectionsIcon size={16} color="#fff" /> Get Directions
             </a>
           )}
         </div>
@@ -52,7 +52,7 @@ export default function LocationSection({ mapsHtml, address, directionsUrl, work
         <LocationTabs locations={locations as any} />
       ) : hasHours ? (
         <div style={{ background: '#fff', border: '1px solid var(--border)', borderRadius: 14, padding: '18px 20px' }}>
-          <h3 style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: 15, color: NAVY, marginBottom: 12 }}>Working hours</h3>
+          <h3 style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: 15, color: NAVY, marginBottom: 12 }}>Working Hours</h3>
           {DAY_KEYS.map(day => {
             const dh = workingHours?.[day]
             return (

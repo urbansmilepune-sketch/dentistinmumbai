@@ -52,7 +52,7 @@ export default function MoveAppointment() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }} edges={['top', 'bottom']}>
-      <TopBar title="Move to another time" />
+      <TopBar title="Move to Another Time" />
       <ScrollView contentContainerStyle={{ padding: 12, gap: 12, paddingBottom: 24 }}>
         <Card style={{ gap: 2 }}>
           <Text style={st.name}>{p.name || 'Patient'}</Text>
@@ -62,7 +62,7 @@ export default function MoveAppointment() {
         {today && date ? <DayStrip days={days} today={today} value={date} onChange={setDate} /> : <Skeleton style={{ height: 62 }} />}
 
         {error ? (
-          <Card style={{ gap: 10 }}><Text style={{ color: C.body }}>{error}</Text><Button label="Try again" kind="ghost" onPress={() => { setError(null); setTries(n => n + 1) }} /></Card>
+          <Card style={{ gap: 10 }}><Text style={{ color: C.body }}>{error}</Text><Button label="Try Again" kind="ghost" onPress={() => { setError(null); setTries(n => n + 1) }} /></Card>
         ) : !day ? (
           <Skeleton style={{ height: 180, borderRadius: R.card }} />
         ) : day.closed ? (
@@ -89,7 +89,7 @@ export default function MoveAppointment() {
         <Text style={st.hint}>Greyed times are booked or already past. The patient gets a WhatsApp and email with the new time.</Text>
       </ScrollView>
       <View style={st.foot}>
-        <Button label={pick && date ? `Move to ${longDate(date)}, ${slot(pick)}` : 'Pick a new time'} disabled={!pick} busy={busy} onPress={save} />
+        <Button label={pick && date ? `Move to ${longDate(date)}, ${slot(pick)}` : 'Pick a New Time'} disabled={!pick} busy={busy} onPress={save} />
       </View>
     </SafeAreaView>
   )

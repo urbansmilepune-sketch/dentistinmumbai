@@ -80,7 +80,7 @@ export default function UnsubscribePage() {
                 marginTop: 12,
               }}
             >
-              {state === 'submitting' ? 'Unsubscribing…' : 'Confirm unsubscribe'}
+              {state === 'submitting' ? 'Unsubscribing…' : 'Confirm Unsubscribe'}
             </button>
           </>
         )}

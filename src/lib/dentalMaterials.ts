@@ -15,7 +15,7 @@ export interface MaterialGroup {
 
 export const MATERIAL_GROUPS: MaterialGroup[] = [
   {
-    label: 'Implant systems',
+    label: 'Implant Systems',
     items: [
       'Nobel Biocare Active',
       'Nobel Biocare Replace',
@@ -31,7 +31,7 @@ export const MATERIAL_GROUPS: MaterialGroup[] = [
     ],
   },
   {
-    label: 'Bone graft & membranes',
+    label: 'Bone Graft & Membranes',
     items: [
       'Bio-Oss xenograft',
       'Bio-Gide collagen membrane',
@@ -42,7 +42,7 @@ export const MATERIAL_GROUPS: MaterialGroup[] = [
     ],
   },
   {
-    label: 'Crowns & bridges',
+    label: 'Crowns & Bridges',
     items: [
       'Zirconia (monolithic)',
       'Zirconia (layered)',
@@ -54,7 +54,7 @@ export const MATERIAL_GROUPS: MaterialGroup[] = [
     ],
   },
   {
-    label: 'Veneers & cosmetic',
+    label: 'Veneers & Cosmetic',
     items: [
       'E.max veneer',
       'Feldspathic veneer',
@@ -65,7 +65,7 @@ export const MATERIAL_GROUPS: MaterialGroup[] = [
     ],
   },
   {
-    label: 'Composites & restoratives',
+    label: 'Composites & Restoratives',
     items: [
       '3M Filtek Z350 XT',
       '3M Filtek Supreme Ultra',
@@ -77,7 +77,7 @@ export const MATERIAL_GROUPS: MaterialGroup[] = [
     ],
   },
   {
-    label: 'Adhesives & bonding',
+    label: 'Adhesives & Bonding',
     items: [
       '3M Single Bond Universal',
       'Kuraray Clearfil SE Bond 2',
@@ -115,7 +115,7 @@ export const MATERIAL_GROUPS: MaterialGroup[] = [
     ],
   },
   {
-    label: 'Impression & lab',
+    label: 'Impression & Lab',
     items: [
       '3M Imprint 4 PVS',
       'Kerr Take 1 Advanced PVS',

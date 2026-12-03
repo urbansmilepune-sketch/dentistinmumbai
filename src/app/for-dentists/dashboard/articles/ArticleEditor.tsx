@@ -110,9 +110,9 @@ const ArticleEditor = forwardRef<ArticleEditorHandle, Props>(function ArticleEdi
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, padding: 10, borderBottom: '1px solid var(--border)', background: 'var(--bg)' }}>
         <button type="button" title="Bold" onClick={() => editor?.chain().focus().toggleBold().run()} style={btn(!!editor?.isActive('bold'))}><b>B</b></button>
         <button type="button" title="Italic" onClick={() => editor?.chain().focus().toggleItalic().run()} style={btn(!!editor?.isActive('italic'))}><i>I</i></button>
-        <button type="button" title="Bullet list" onClick={() => editor?.chain().focus().toggleBulletList().run()} style={btn(!!editor?.isActive('bulletList'))}>• List</button>
-        <button type="button" title="Numbered list" onClick={() => editor?.chain().focus().toggleOrderedList().run()} style={btn(!!editor?.isActive('orderedList'))}>1. List</button>
-        <button type="button" title="Add image" onClick={() => fileInputRef.current?.click()} disabled={uploading} style={{ ...btn(false), cursor: uploading ? 'wait' : 'pointer' }}>
+        <button type="button" title="Bullet List" onClick={() => editor?.chain().focus().toggleBulletList().run()} style={btn(!!editor?.isActive('bulletList'))}>• List</button>
+        <button type="button" title="Numbered List" onClick={() => editor?.chain().focus().toggleOrderedList().run()} style={btn(!!editor?.isActive('orderedList'))}>1. List</button>
+        <button type="button" title="Add Image" onClick={() => fileInputRef.current?.click()} disabled={uploading} style={{ ...btn(false), cursor: uploading ? 'wait' : 'pointer' }}>
           {uploading ? 'Uploading…' : '🖼️ Image'}
         </button>
         <button type="button" title="Undo" onClick={() => editor?.chain().focus().undo().run()} style={btn(false)}>↶ Undo</button>

@@ -49,7 +49,7 @@ export default function Templates() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }} edges={['top']}>
-      <TopBar title="Prescription templates" right={<BarIcon name="add" label="New template" onPress={() => setEdit({ id: null, name: '', medicines: [{ ...BLANK }], advice: '' })} />} />
+      <TopBar title="Prescription Templates" right={<BarIcon name="add" label="New Template" onPress={() => setEdit({ id: null, name: '', medicines: [{ ...BLANK }], advice: '' })} />} />
       <FlatList
         data={edit ? [] : list ?? []}
         keyExtractor={t => t.id}
@@ -58,7 +58,7 @@ export default function Templates() {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load() }} colors={[C.tealDark]} />}
         ListHeaderComponent={edit ? (
           <Card style={{ gap: 10 }}>
-            <Text style={st.h}>{edit.id ? 'Edit template' : 'New template'}</Text>
+            <Text style={st.h}>{edit.id ? 'Edit Template' : 'New Template'}</Text>
             <TextInput value={edit.name} onChangeText={v => setEdit(e => e && { ...e, name: v })} placeholder="Name, e.g. After implant" placeholderTextColor={C.faint} style={st.input} maxLength={80} />
             {edit.medicines.map((m, i) => (
               <View key={i} style={st.med}>
@@ -73,17 +73,17 @@ export default function Templates() {
                 </View>
               </View>
             ))}
-            <Pressable onPress={() => setEdit(e => e && { ...e, medicines: [...e.medicines, { ...BLANK }] })}><Text style={st.link}>+ Add medicine</Text></Pressable>
+            <Pressable onPress={() => setEdit(e => e && { ...e, medicines: [...e.medicines, { ...BLANK }] })}><Text style={st.link}>+ Add Medicine</Text></Pressable>
             <TextInput value={edit.advice} onChangeText={v => setEdit(e => e && { ...e, advice: v })} placeholder="Advice for the patient (optional)" placeholderTextColor={C.faint} style={[st.input, { minHeight: 64, textAlignVertical: 'top', paddingTop: 10 }]} multiline maxLength={1000} />
             <View style={{ flexDirection: 'row', gap: 8 }}>
               <Button label="Cancel" kind="ghost" style={{ flex: 1 }} onPress={() => setEdit(null)} />
               <Button label="Save" style={{ flex: 1 }} busy={busy} onPress={save} />
             </View>
-            {edit.id ? <Pressable onPress={() => remove(edit.id!)}><Text style={st.remove}>Delete template</Text></Pressable> : null}
+            {edit.id ? <Pressable onPress={() => remove(edit.id!)}><Text style={st.remove}>Delete Template</Text></Pressable> : null}
           </Card>
         ) : null}
         ListEmptyComponent={edit ? null :
-          error ? <Card style={{ gap: 10 }}><Text style={{ color: C.body }}>{error}</Text><Button label="Try again" kind="ghost" onPress={load} /></Card>
+          error ? <Card style={{ gap: 10 }}><Text style={{ color: C.body }}>{error}</Text><Button label="Try Again" kind="ghost" onPress={load} /></Card>
             : !list ? <View style={{ gap: 8 }}>{[0, 1].map(i => <Skeleton key={i} style={{ height: 64, borderRadius: R.card }} />)}</View>
             : <Card style={{ alignItems: 'center', gap: 10, paddingVertical: 22 }}><Text style={{ color: C.body, fontSize: 15, textAlign: 'center' }}>No templates yet. Save the medicines you prescribe often and pick them in one tap during a visit.</Text></Card>
         }

@@ -48,7 +48,7 @@ export default function OwnerBanner({ completionPct, checklist }: Props) {
 
         {checklist.length > 0 && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-            <span style={{ fontSize: 11.5, fontWeight: 700, letterSpacing: '0.05em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.55)' }}>Top things to fix</span>
+            <span style={{ fontSize: 11.5, fontWeight: 700, letterSpacing: '0.05em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.55)' }}>Top Things to Fix</span>
             {checklist.map(item => (
               <div key={item.href + item.label} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 12px', background: 'rgba(255,255,255,0.06)', borderRadius: 10 }}>
                 <div style={{ flex: 1, minWidth: 0 }}>

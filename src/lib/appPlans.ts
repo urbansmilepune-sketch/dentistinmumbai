@@ -37,7 +37,7 @@ export function shapePlan(p: PlanRow) {
   }))
   const total = steps.length ? steps.reduce((s, x) => s + x.cost, 0) : Number(p.total_estimated_cost || p.total_cost || 0)
   return {
-    id: p.id, title: p.title || 'Treatment plan', status: p.status || 'draft', notes: p.notes,
+    id: p.id, title: p.title || 'Treatment Plan', status: p.status || 'draft', notes: p.notes,
     created: p.created_at.slice(0, 10), total, steps,
     done: steps.filter(s => s.status === 'completed').length,
   }

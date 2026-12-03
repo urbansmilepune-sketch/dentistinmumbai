@@ -165,12 +165,12 @@ export default function PatientLoginPage() {
         <div style={{ textAlign: 'center', marginTop: 12, marginBottom: 24, color: '#fff' }}>
           <img src="/icons/dentist-app-192.png" alt="" width={56} height={56} style={{ borderRadius: 14, display: 'block', margin: '0 auto 10px' }} />
           <div style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 20 }}>DentistIn</div>
-          <div style={{ fontSize: 13, color: '#5EEAD4', marginTop: 2 }}>For patients</div>
+          <div style={{ fontSize: 13, color: '#5EEAD4', marginTop: 2 }}>For Patients</div>
         </div>
 
         <div style={card}>
           <h1 style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 26, color: '#0F172A', marginBottom: 6, textAlign: 'center' }}>
-            Your dental records
+            Your Dental Records
           </h1>
           <p style={{ fontSize: 15, color: '#64748B', textAlign: 'center', marginBottom: 24, lineHeight: 1.5 }}>
             Appointments, treatment plan, prescriptions and bills from your dentist
@@ -190,7 +190,7 @@ export default function PatientLoginPage() {
           {step === 'phone' && (
             <>
               <div role="tablist" style={{ display: 'flex', background: '#F1F5F9', borderRadius: 12, padding: 4, marginBottom: 16 }}>
-                {([['phone', 'Mobile number'], ['email', 'Email']] as const).map(([m, label]) => (
+                {([['phone', 'Mobile Number'], ['email', 'Email']] as const).map(([m, label]) => (
                   <button key={m} role="tab" aria-selected={mode === m} type="button"
                     onClick={() => { setMode(m); setError(null); setInfo(null) }}
                     style={{ flex: 1, padding: '10px 6px', borderRadius: 9, border: 'none', cursor: 'pointer', fontFamily: 'var(--font-body)', fontSize: 14, fontWeight: 700, background: mode === m ? '#fff' : 'transparent', color: mode === m ? NAVY : '#64748B', boxShadow: mode === m ? '0 1px 3px rgba(15,23,42,0.12)' : 'none' }}>
@@ -200,7 +200,7 @@ export default function PatientLoginPage() {
               </div>
               {mode === 'phone' ? (
                 <>
-                  <label style={{ fontSize: 14, fontWeight: 600, color: '#334155', display: 'block', marginBottom: 8 }}>Mobile number</label>
+                  <label style={{ fontSize: 14, fontWeight: 600, color: '#334155', display: 'block', marginBottom: 8 }}>Mobile Number</label>
                   <input
                     type="tel" inputMode="numeric" autoFocus
                     value={phone} onChange={e => setPhone(e.target.value)}
@@ -219,7 +219,7 @@ export default function PatientLoginPage() {
                   />
                 </>
               )}
-              <button onClick={sendOtp} disabled={busy} style={button}>{busy ? 'Sending…' : mode === 'email' ? 'Email me a code' : 'Send OTP'}</button>
+              <button onClick={sendOtp} disabled={busy} style={button}>{busy ? 'Sending…' : mode === 'email' ? 'Email Me a Code' : 'Send OTP'}</button>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, margin: '18px 0 4px', color: '#94A3B8', fontSize: 13 }}>
                 <span style={{ flex: 1, height: 1, background: '#E2E8F0' }} />or<span style={{ flex: 1, height: 1, background: '#E2E8F0' }} />
               </div>

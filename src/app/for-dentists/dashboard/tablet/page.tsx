@@ -24,8 +24,8 @@ const T = {
   step: { en: 'Step', hi: 'चरण', mr: 'पायरी' },
   of: { en: 'of', hi: 'में से', mr: 'पैकी' },
   about_you: { en: 'Tell us about you', hi: 'अपने बारे में बताएं', mr: 'तुमच्याबद्दल सांगा' },
-  mobile: { en: 'Mobile number', hi: 'मोबाइल नंबर', mr: 'मोबाईल नंबर' },
-  name: { en: 'Full name', hi: 'पूरा नाम', mr: 'पूर्ण नाव' },
+  mobile: { en: 'Mobile Number', hi: 'मोबाइल नंबर', mr: 'मोबाईल नंबर' },
+  name: { en: 'Full Name', hi: 'पूरा नाम', mr: 'पूर्ण नाव' },
   age: { en: 'Age', hi: 'उम्र', mr: 'वय' },
   gender: { en: 'Gender', hi: 'लिंग', mr: 'लिंग' },
   male: { en: 'Male', hi: 'पुरुष', mr: 'पुरुष' },
@@ -280,7 +280,7 @@ export default function TabletCheckInPage() {
         {h(t('start_title'))}
         <p style={{ color: MUTED, fontSize: 18, margin: 0 }}>{t('start_sub')}</p>
         {bigBtn(t('begin'), () => setStep('about'))}
-        <Link href="/for-dentists/dashboard/visit" style={{ color: MUTED, fontSize: 14, textDecoration: 'underline' }}>Clinic: exit tablet mode</Link>
+        <Link href="/for-dentists/dashboard/visit" style={{ color: MUTED, fontSize: 14, textDecoration: 'underline' }}>Clinic: Exit Tablet Mode</Link>
       </div>
     )
   } else if (step === 'about') {
@@ -396,7 +396,7 @@ export default function TabletCheckInPage() {
         <p style={{ color: MUTED, fontSize: 18, margin: 0, maxWidth: 420 }}>{t('seat')}</p>
         <div style={{ background: NAVY, color: '#fff', borderRadius: 16, padding: '18px 24px', fontWeight: 700, fontSize: 19 }}>{t('hand_back')}</div>
         <button type="button" onClick={reset} style={{ marginTop: 30, border: `1px solid ${LINE}`, background: '#fff', borderRadius: 12, padding: '12px 20px', fontSize: 15, color: MUTED, cursor: 'pointer', fontFamily: 'var(--font-body)' }}>
-          Reception: start next patient
+          Reception: Start Next Patient
         </button>
       </div>
     )

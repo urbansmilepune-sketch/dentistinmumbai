@@ -187,7 +187,7 @@ export default function WorkingHoursPage() {
                   {/* Lunch break toggle */}
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                     <input type="checkbox" checked={hours[key]?.has_break || false} onChange={e => updateDay(key, 'has_break', e.target.checked)} style={{ accentColor: 'var(--blue)', width: 14, height: 14 }} />
-                    <span style={{ fontSize: 12, color: 'var(--muted)' }}>Lunch break</span>
+                    <span style={{ fontSize: 12, color: 'var(--muted)' }}>Lunch Break</span>
                   </div>
 
                   {hours[key]?.has_break && (
@@ -203,7 +203,7 @@ export default function WorkingHoursPage() {
                   )}
 
                   <button onClick={() => applyToAll(key)} style={{ fontSize: 11, color: 'var(--blue)', border: 'none', cursor: 'pointer', fontFamily: 'var(--font-body)', padding: '4px 8px', borderRadius: 6, background: 'var(--blue-light)' }}>
-                    Apply to all
+                    Apply to All
                   </button>
                 </>
               ) : (

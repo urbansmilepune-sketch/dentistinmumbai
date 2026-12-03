@@ -39,7 +39,7 @@ const QUADRANTS: Array<[string, number[]]> = [
   ['Lower left', [31, 32, 33, 34, 35, 36, 37, 38]],
 ]
 const REMIND: Array<[string, number]> = [['1 week', 7], ['2 weeks', 14], ['1 month', 30], ['3 months', 91], ['6 months', 182]]
-const PAY: Array<[string, string]> = [['cash', 'Cash'], ['upi', 'UPI'], ['card', 'Card'], ['bank', 'Bank'], ['later', 'Pay later']]
+const PAY: Array<[string, string]> = [['cash', 'Cash'], ['upi', 'UPI'], ['card', 'Card'], ['bank', 'Bank'], ['later', 'Pay Later']]
 const inr = (n: number) => `₹${Math.round(n).toLocaleString('en-IN')}`
 const toggle = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter(x => x !== v) : [...list, v])
 
@@ -187,7 +187,7 @@ export default function Visit() {
       <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }} edges={['top']}>
         <TopBar title="Visit" />
         <View style={{ padding: 12 }}>
-          <Card style={{ gap: 10 }}><Text style={{ color: C.body }}>{loadError}</Text><Button label="Try again" kind="ghost" onPress={() => setTries(n => n + 1)} /></Card>
+          <Card style={{ gap: 10 }}><Text style={{ color: C.body }}>{loadError}</Text><Button label="Try Again" kind="ghost" onPress={() => setTries(n => n + 1)} /></Card>
         </View>
       </SafeAreaView>
     )
@@ -212,7 +212,7 @@ export default function Visit() {
           <ScrollView contentContainerStyle={{ padding: 12, gap: 12, paddingBottom: 28 }} keyboardShouldPersistTaps="handled">
             <View style={st.okBox}>
               <Ionicons name="checkmark-circle" size={24} color="#166534" />
-              <Text style={st.okText}>Visit saved</Text>
+              <Text style={st.okText}>Visit Saved</Text>
             </View>
             {saved.warnings.map(w => <Text key={w} style={st.warn}>{w}</Text>)}
 
@@ -231,7 +231,7 @@ export default function Visit() {
                   </View>
                 ))}
                 <Pressable onPress={() => { tap(); setLines(ls => [...ls, { key: Date.now(), name: '', amount: '' }]) }} hitSlop={6}>
-                  <Text style={st.link}>+ Add item</Text>
+                  <Text style={st.link}>+ Add Item</Text>
                 </Pressable>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                   <Text style={[st.sub, { flex: 1 }]}>Discount</Text>
@@ -245,12 +245,12 @@ export default function Visit() {
                 <Text style={st.label}>Paid by</Text>
                 <View style={st.wrap}>{PAY.map(([k, label]) => <Chip key={k} label={label} on={method === k} onPress={() => setMethod(k)} />)}</View>
                 {billError ? <Text style={st.err}>{billError}</Text> : null}
-                <Button label="Save bill" busy={billBusy} onPress={saveBill} />
+                <Button label="Save Bill" busy={billBusy} onPress={saveBill} />
                 <Pressable onPress={() => { tap(); setBillDone('skipped') }} hitSlop={6}><Text style={st.skip}>Skip, no bill today</Text></Pressable>
               </Card>
             ) : billDone !== 'skipped' ? (
               <Card style={{ gap: 4 }}>
-                <Text style={st.h}>Bill saved</Text>
+                <Text style={st.h}>Bill Saved</Text>
                 <Text style={st.sub}>{billDone.paid ? `Paid ${inr(billDone.total)}` : `${inr(billDone.total)} unpaid. It shows in Bills.`}</Text>
               </Card>
             ) : null}
@@ -258,7 +258,7 @@ export default function Visit() {
             {billDone ? (
               <>
                 {p.phone ? (
-                  <Button label="Send summary on WhatsApp" kind="ghost" icon={<Ionicons name="logo-whatsapp" size={18} color={C.whatsapp} />} onPress={whatsapp} />
+                  <Button label="Send Summary on WhatsApp" kind="ghost" icon={<Ionicons name="logo-whatsapp" size={18} color={C.whatsapp} />} onPress={whatsapp} />
                 ) : null}
                 <Button label="Done" onPress={() => router.back()} />
               </>
@@ -308,12 +308,12 @@ export default function Visit() {
           </Card>
 
           <Card style={{ gap: 8 }}>
-            <Text style={st.h}>What you found</Text>
+            <Text style={st.h}>What You Found</Text>
             <View style={st.wrap}>{setup.diagnoses.map(d => <Chip key={d} label={d} on={dx.includes(d)} onPress={() => setDx(x => toggle(x, d))} />)}</View>
           </Card>
 
           <Card style={{ gap: 8 }}>
-            <Text style={st.h}>Done today</Text>
+            <Text style={st.h}>Done Today</Text>
             <Text style={st.sub}>Leave empty for a consultation only.{suggested.size ? ' Suggested ones are marked ★.' : ''}</Text>
             <View style={st.wrap}>
               {setup.treatments.map(t => (
@@ -352,11 +352,11 @@ export default function Visit() {
           </Card>
 
           <Card style={{ gap: 8 }}>
-            <Text style={st.h}>Next visit</Text>
+            <Text style={st.h}>Next Visit</Text>
             <View style={st.wrap}>
               <Chip label="Not needed" on={mode === 'none'} onPress={() => { setMode('none'); setNextDate(null); setNextTime(null) }} />
-              <Chip label="Book a time" on={mode === 'book'} onPress={() => { setMode('book'); setNextDate(addDays(setup.today, 7)); setNextTime(null) }} />
-              <Chip label="WhatsApp reminder" on={mode === 'remind'} onPress={() => { setMode('remind'); setNextDate(null); setNextTime(null) }} />
+              <Chip label="Book a Time" on={mode === 'book'} onPress={() => { setMode('book'); setNextDate(addDays(setup.today, 7)); setNextTime(null) }} />
+              <Chip label="WhatsApp Reminder" on={mode === 'remind'} onPress={() => { setMode('remind'); setNextDate(null); setNextTime(null) }} />
             </View>
             {mode === 'book' && nextDate ? (
               <>
@@ -391,7 +391,7 @@ export default function Visit() {
           {error ? <Text style={st.err}>{error}</Text> : null}
         </ScrollView>
         <View style={st.foot}>
-          <Button label="Save visit" busy={saving} onPress={save} />
+          <Button label="Save Visit" busy={saving} onPress={save} />
         </View>
       </KeyboardAvoidingView>
     </SafeAreaView>

@@ -191,7 +191,7 @@ export default function EmrTemplatesPage() {
         <aside style={{ background: '#fff', border: '1px solid var(--border)', borderRadius: 14, padding: '16px 18px', position: 'sticky', top: 0 }} className="emr-tpl-sidebar">
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
             <h3 style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: 14 }}>
-              Filter by section
+              Filter by Section
             </h3>
             {activeSections.size > 0 && (
               <button type="button" onClick={() => setActiveSections(new Set())}
@@ -228,7 +228,7 @@ export default function EmrTemplatesPage() {
               {templates.length === 0 && (
                 <button type="button" onClick={() => setCreating(true)}
                   style={{ padding: '10px 20px', minHeight: 44, background: 'var(--blue)', color: '#fff', border: 'none', borderRadius: 10, fontWeight: 700, fontSize: 14, cursor: 'pointer', fontFamily: 'var(--font-body)' }}>
-                  + Create your first template
+                  + Create Your First Template
                 </button>
               )}
             </div>
@@ -378,7 +378,7 @@ function TemplateModal({ initial, onCancel, onSave }: {
               </table>
             </div>
             <button type="button" onClick={() => setProcedures(prev => [...prev, { name: '', tooth_number: '', price: '' }])}
-              style={{ marginTop: 8, fontSize: 13, color: 'var(--blue)', background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'var(--font-body)', fontWeight: 600 }}>+ Add procedure</button>
+              style={{ marginTop: 8, fontSize: 13, color: 'var(--blue)', background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'var(--font-body)', fontWeight: 600 }}>+ Add Procedure</button>
           </div>
 
           <div style={{ marginBottom: 18 }}>
@@ -409,7 +409,7 @@ function TemplateModal({ initial, onCancel, onSave }: {
               </table>
             </div>
             <button type="button" onClick={() => setMedications(prev => [...prev, { name: '', dosage: '', frequency: '', duration: '' }])}
-              style={{ marginTop: 8, fontSize: 13, color: 'var(--blue)', background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'var(--font-body)', fontWeight: 600 }}>+ Add medication</button>
+              style={{ marginTop: 8, fontSize: 13, color: 'var(--blue)', background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'var(--font-body)', fontWeight: 600 }}>+ Add Medication</button>
           </div>
 
           <div style={{ marginBottom: 8 }}>
@@ -426,7 +426,7 @@ function TemplateModal({ initial, onCancel, onSave }: {
           </button>
           <button type="button" onClick={submit} disabled={saving || !name.trim()}
             style={{ padding: '10px 22px', minHeight: 44, background: 'var(--blue)', color: '#fff', border: 'none', borderRadius: 10, fontSize: 14, fontWeight: 700, cursor: (saving || !name.trim()) ? 'not-allowed' : 'pointer', opacity: (saving || !name.trim()) ? 0.6 : 1, fontFamily: 'var(--font-body)' }}>
-            {saving ? 'Saving…' : (initial ? 'Save changes' : 'Create template')}
+            {saving ? 'Saving…' : (initial ? 'Save Changes' : 'Create Template')}
           </button>
         </div>
       </div>

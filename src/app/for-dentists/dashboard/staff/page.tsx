@@ -180,7 +180,7 @@ export default function StaffPage() {
         <button
           onClick={() => { if (!canInvite) return; setError(null); setInviteOpen(true) }}
           disabled={!canInvite}
-          title={isFreeLocked ? 'Upgrade to Silver to invite staff' : atLimit ? `Silver allows up to ${limit} staff — upgrade to Gold for unlimited` : ''}
+          title={isFreeLocked ? 'Upgrade to Silver to Invite Staff' : atLimit ? `Silver allows up to ${limit} staff — upgrade to Gold for unlimited` : ''}
           style={{ ...primaryBtn, opacity: canInvite ? 1 : 0.55, cursor: canInvite ? 'pointer' : 'not-allowed' }}
         >+ Invite Staff</button>
       </div>
@@ -263,7 +263,7 @@ export default function StaffPage() {
                       <td style={cell}>
                         <select value={s.location_id || ''} onChange={e => reassignBranch(s.id, e.target.value)}
                           style={{ padding: '6px 8px', borderRadius: 6, border: '1px solid var(--border)', fontSize: 12, background: '#fff', fontFamily: 'var(--font-body)', cursor: 'pointer', outline: 'none' }}>
-                          <option value="">All branches</option>
+                          <option value="">All Branches</option>
                           {locations.map(l => (
                             <option key={l.id} value={l.id}>{l.name || 'Branch'}{l.is_primary ? ' · primary' : ''}</option>
                           ))}
@@ -301,7 +301,7 @@ export default function StaffPage() {
               <Field label="Email *">
                 <input type="email" value={inviteEmail} onChange={e => setInviteEmail(e.target.value)} style={inputStyle} placeholder="them@example.com" autoFocus />
               </Field>
-              <Field label="Name (optional)">
+              <Field label="Name (Optional)">
                 <input value={inviteName} onChange={e => setInviteName(e.target.value)} style={inputStyle} placeholder="As you'd like it to appear in their portal" />
               </Field>
               <Field label="Role *">
@@ -331,7 +331,7 @@ export default function StaffPage() {
                 <Field label="Branch">
                   <select value={inviteLocationId} onChange={e => setInviteLocationId(e.target.value)}
                     style={inputStyle}>
-                    <option value="">All branches</option>
+                    <option value="">All Branches</option>
                     {locations.map(l => (
                       <option key={l.id} value={l.id}>{l.name || 'Branch'}{l.is_primary ? ' · primary' : ''}</option>
                     ))}

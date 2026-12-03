@@ -25,12 +25,12 @@ export default function AnswerScreen() {
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }} edges={['top']}>
       <TopBar
         title="Ask DentistIn"
-        right={data ? <BarIcon name="share-social-outline" label="Share answer" onPress={() => Share.share({ message: `${data.question}\n${data.shareUrl}` }).catch(() => {})} /> : null}
+        right={data ? <BarIcon name="share-social-outline" label="Share Answer" onPress={() => Share.share({ message: `${data.question}\n${data.shareUrl}` }).catch(() => {})} /> : null}
       />
       <ScrollView contentContainerStyle={{ padding: 14, gap: 12, paddingBottom: 32 }}>
         {!data ? (
           error ? (
-            <Card style={{ gap: 10 }}><Text style={st.body}>{error}</Text><Button label="Try again" kind="ghost" onPress={load} /></Card>
+            <Card style={{ gap: 10 }}><Text style={st.body}>{error}</Text><Button label="Try Again" kind="ghost" onPress={load} /></Card>
           ) : (
             <View style={{ gap: 10 }}>
               <Skeleton style={{ height: 24, width: '80%' }} />
@@ -46,7 +46,7 @@ export default function AnswerScreen() {
             ) : (
               <>
                 <View style={st.short}>
-                  <Text style={st.shortLabel}>Short answer</Text>
+                  <Text style={st.shortLabel}>Short Answer</Text>
                   <Text style={st.shortText}>{a?.short}</Text>
                 </View>
                 {!!a?.points.length && (
@@ -79,7 +79,7 @@ export default function AnswerScreen() {
             )}
             {!!a?.cases.length && (
               <Card style={{ gap: 2 }}>
-                <Text style={st.label}>Related cases on DentistIn</Text>
+                <Text style={st.label}>Related Cases on DentistIn</Text>
                 {a.cases.map(c => (
                   <Pressable key={c.id} style={st.source} onPress={() => { tap(); router.push({ pathname: '/case/[id]', params: { id: c.id } }) }}>
                     <Ionicons name="images-outline" size={18} color={C.tealDark} />

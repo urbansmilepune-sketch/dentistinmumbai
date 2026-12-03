@@ -55,7 +55,7 @@ export default function VerifyTab() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12, maxWidth: 820 }}>
       <div>
-        <h2 style={{ fontSize: 20, fontWeight: 800, margin: 0 }}>Verify dentists</h2>
+        <h2 style={{ fontSize: 20, fontWeight: 800, margin: 0 }}>Verify Dentists</h2>
         <p style={{ fontSize: 13.5, color: '#475569', margin: '4px 0 0' }}>
           {counts.verified} verified · {rows.length} waiting · {counts.no_number} with no registration number. Check each number on the State Dental Council register before verifying. Rows marked &quot;Listed&quot; are already on the city site but their number was never checked; patients only see &quot;Registration checked&quot; after you verify. &quot;Can&apos;t verify&quot; does not remove anyone from the site.
         </p>
@@ -80,7 +80,7 @@ export default function VerifyTab() {
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
             <button style={btn('ok')} disabled={busy === d.id} onClick={() => act(d.id, 'verify')}>✓ Verify</button>
             <button style={btn('no')} disabled={busy === d.id || !counts.sql_run} onClick={() => { setRejecting(rejecting === d.id ? null : d.id); setNote('') }}>Can&apos;t verify</button>
-            <a href={`https://www.google.com/search?q=${encodeURIComponent(`${d.council_state || ''} state dental council register ${d.mci_number}`)}`} target="_blank" rel="noopener noreferrer" style={{ fontSize: 13, fontWeight: 700, color: '#1D4ED8' }}>Find the register ↗</a>
+            <a href={`https://www.google.com/search?q=${encodeURIComponent(`${d.council_state || ''} state dental council register ${d.mci_number}`)}`} target="_blank" rel="noopener noreferrer" style={{ fontSize: 13, fontWeight: 700, color: '#1D4ED8' }}>Find the Register ↗</a>
             {d.slug && <a href={`https://dentistinindia.in/professional/${d.slug}`} target="_blank" rel="noopener noreferrer" style={{ fontSize: 13, color: '#1D4ED8' }}>Profile ↗</a>}
           </div>
           {rejecting === d.id && (

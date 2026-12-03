@@ -63,7 +63,7 @@ export default function TourismEnquiryForm() {
     return (
       <div style={{ background: '#F0FDF4', border: '1px solid #BBF7D0', borderRadius: 16, padding: 32, textAlign: 'center' }}>
         <div style={{ fontSize: 40, marginBottom: 10 }}>✓</div>
-        <h3 style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 22, color: '#166534', marginBottom: 8 }}>Enquiry received</h3>
+        <h3 style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 22, color: '#166534', marginBottom: 8 }}>Enquiry Received</h3>
         <p style={{ fontSize: 14, color: '#166534', lineHeight: 1.6 }}>
           Our dental tourism team will email you within one business day with cost estimates, recommended clinics, and travel guidance.
         </p>
@@ -83,7 +83,7 @@ export default function TourismEnquiryForm() {
     <form onSubmit={submit} style={{ background: '#fff', border: '1px solid #E2E8F0', borderRadius: 16, padding: 28, boxShadow: '0 2px 6px rgba(15, 25, 35, 0.04)' }}>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14, marginBottom: 14 }}>
         <div>
-          <label htmlFor="t-name" style={labelStyle}>Full name</label>
+          <label htmlFor="t-name" style={labelStyle}>Full Name</label>
           <input id="t-name" required value={name} onChange={e => setName(e.target.value)} style={inputStyle} placeholder="Your name" />
         </div>
         <div>
@@ -146,7 +146,7 @@ export default function TourismEnquiryForm() {
         disabled={state === 'sending'}
         style={{ width: '100%', padding: '13px 16px', minHeight: 48, background: state === 'sending' ? '#93C5FD' : '#1D4ED8', color: '#fff', border: 'none', borderRadius: 10, fontFamily: 'var(--font-body)', fontSize: 14, fontWeight: 700, cursor: state === 'sending' ? 'wait' : 'pointer' }}
       >
-        {state === 'sending' ? 'Sending…' : 'Send my enquiry'}
+        {state === 'sending' ? 'Sending…' : 'Send My Enquiry'}
       </button>
       <p style={{ fontSize: 11, color: '#94A3B8', marginTop: 10, textAlign: 'center' }}>
         We respond within one business day. Your details are stored only for follow-up — no marketing, no third-party sharing.

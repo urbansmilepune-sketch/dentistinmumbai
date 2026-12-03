@@ -102,7 +102,7 @@ export default function GoogleBookingGuide({
     <div style={{ maxWidth: 560, margin: '0 auto', display: 'grid', gap: 14 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
         <Link href="/for-dentists/dashboard" aria-label="Back to dashboard" style={{ width: 36, height: 36, borderRadius: 10, border: '1px solid var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none', color: 'var(--text)', background: '#fff', fontSize: 16 }}>←</Link>
-        <h1 style={{ margin: 0, fontFamily: 'var(--font-heading)', fontSize: 19, fontWeight: 800 }}>Add Book button on Google</h1>
+        <h1 style={{ margin: 0, fontFamily: 'var(--font-heading)', fontSize: 19, fontWeight: 800 }}>Add Book Button on Google</h1>
       </div>
 
       {added && (
@@ -129,7 +129,7 @@ export default function GoogleBookingGuide({
       )}
 
       <div style={card}>
-        <b style={{ fontSize: 14 }}>Your booking link</b>
+        <b style={{ fontSize: 14 }}>Your Booking Link</b>
         <div style={{ display: 'flex', gap: 8, alignItems: 'center', background: '#F8FAFC', border: `1px dashed ${TEAL}`, borderRadius: 12, padding: '8px 8px 8px 12px' }}>
           <span style={{ flex: 1, minWidth: 0, fontSize: 13, fontWeight: 600, overflowWrap: 'anywhere' }}>{displayLink}</span>
           <button type="button" onClick={handleCopy} style={{ height: 38, padding: '0 14px', borderRadius: 10, border: 'none', background: copied ? '#16A34A' : TEAL, color: '#fff', fontWeight: 700, fontSize: 13, cursor: 'pointer', whiteSpace: 'nowrap', fontFamily: 'var(--font-body)' }}>
@@ -141,24 +141,24 @@ export default function GoogleBookingGuide({
 
       <div style={card}>
         <div style={{ display: 'grid', gap: 16 }}>
-          {step(1, 'Open your clinic on Google', linkedPlace
+          {step(1, 'Open Your Clinic on Google', linkedPlace
             ? 'Tap "Open my Google listing" below while signed in to the Google account that manages the clinic. Your listing shows an edit panel on top.'
             : 'Search your clinic name on Google while signed in to the Google account that manages it. Your listing shows an edit panel on top.', (
             <div style={shotBox}>
-              <div style={shotRow(true)}><span>Edit profile</span><span>›</span></div>
-              <div style={shotRow(false)}><span>Read reviews</span><span>›</span></div>
+              <div style={shotRow(true)}><span>Edit Profile</span><span>›</span></div>
+              <div style={shotRow(false)}><span>Read Reviews</span><span>›</span></div>
               <div style={caption}>Tap Edit profile</div>
             </div>
           ))}
           {step(2, 'Go to Contact, then Appointment links', 'Find "Appointment links" (sometimes called "Bookings") and tap the pencil.', (
             <div style={shotBox}>
-              <div style={shotRow(false)}><span>Phone number</span><span>✎</span></div>
+              <div style={shotRow(false)}><span>Phone Number</span><span>✎</span></div>
               <div style={shotRow(false)}><span>Website</span><span>✎</span></div>
-              <div style={shotRow(true)}><span>Appointment links</span><span>✎</span></div>
+              <div style={shotRow(true)}><span>Appointment Links</span><span>✎</span></div>
               <div style={caption}>Not Website. Use Appointment links.</div>
             </div>
           ))}
-          {step(3, 'Paste the link and Save', 'Paste your DentistIn link and tap Save. Google may take a few hours to show it.', (
+          {step(3, 'Paste the Link and Save', 'Paste your DentistIn link and tap Save. Google may take a few hours to show it.', (
             <div style={shotBox}>
               <div style={shotRow(true)}><span style={{ overflowWrap: 'anywhere' }}>{displayLink}</span></div>
               <div style={caption}>Paste, then Save</div>
@@ -167,7 +167,7 @@ export default function GoogleBookingGuide({
         </div>
         {linkedPlace ? (
           <a href={linkedPlace.mapsUrl} target="_blank" rel="noopener noreferrer" style={{ height: 46, borderRadius: 12, background: NAVY, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: 14, textDecoration: 'none' }}>
-            Open my Google listing ↗
+            Open My Google Listing ↗
           </a>
         ) : (
           <a href="https://business.google.com/" target="_blank" rel="noopener noreferrer" style={{ height: 46, borderRadius: 12, border: `1.5px solid ${NAVY}`, color: NAVY, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: 14, textDecoration: 'none' }}>

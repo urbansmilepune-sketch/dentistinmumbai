@@ -30,7 +30,7 @@ const SPECIALIZATIONS = [
 ]
 
 const EXPERIENCE_BANDS: Array<{ slug: string; label: string; min: number; max: number }> = [
-  { slug: 'any',   label: 'Any experience', min: 0,  max: 999 },
+  { slug: 'any',   label: 'Any Experience', min: 0,  max: 999 },
   { slug: '0-3',   label: '0 – 3 years',     min: 0,  max: 3 },
   { slug: '4-9',   label: '4 – 9 years',     min: 4,  max: 9 },
   { slug: '10-19', label: '10 – 19 years',   min: 10, max: 19 },
@@ -38,9 +38,9 @@ const EXPERIENCE_BANDS: Array<{ slug: string; label: string; min: number; max: n
 ]
 
 const SORT_OPTIONS = [
-  { slug: 'cases',     label: 'Most cases' },
-  { slug: 'followers', label: 'Most followers' },
-  { slug: 'recent',    label: 'Recently joined' },
+  { slug: 'cases',     label: 'Most Cases' },
+  { slug: 'followers', label: 'Most Followers' },
+  { slug: 'recent',    label: 'Recently Joined' },
   { slug: 'alpha',     label: 'Alphabetical' },
 ] as const
 
@@ -171,7 +171,7 @@ export default async function NationalDentistsDiscover({ searchParams }: Props) 
       <section style={{ padding: '40px 20px 16px', background: 'linear-gradient(180deg, #F8FAFC 0%, #fff 100%)' }}>
         <div style={{ maxWidth: 920, margin: '0 auto', textAlign: 'center' }}>
           <h1 style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 36, lineHeight: 1.15, color: '#0F1923', marginBottom: 10 }}>
-            Discover dentists
+            Discover Dentists
           </h1>
           <p style={{ fontSize: 15, color: '#475569', lineHeight: 1.55 }}>
             Verified State Dental Council-registered professionals from {LIVE_CITY_CONFIGS.length} cities across India. Browse by specialty, city, experience.
@@ -196,7 +196,7 @@ export default async function NationalDentistsDiscover({ searchParams }: Props) 
           </form>
 
           <FilterRow label="City">
-            <Pill href={buildHref({ city: null })} active={!cityFilter}>All cities</Pill>
+            <Pill href={buildHref({ city: null })} active={!cityFilter}>All Cities</Pill>
             {(Object.entries(CITY_CONFIGS) as Array<[CitySlug, { cityName: string }]>).sort((a, b) => a[1].cityName.localeCompare(b[1].cityName)).map(([slug, cfg]) => (
               <Pill key={slug} href={buildHref({ city: slug })} active={cityFilter === slug}>{cfg.cityName}</Pill>
             ))}
@@ -226,7 +226,7 @@ export default async function NationalDentistsDiscover({ searchParams }: Props) 
           <div style={{ background: '#fff', border: '1px solid #E2E8F0', borderRadius: 14, padding: 48, textAlign: 'center', color: '#64748B' }}>
             <div style={{ fontSize: 36, marginBottom: 8 }}>🦷</div>
             <p style={{ fontSize: 15, fontWeight: 600, color: '#0F1923', marginBottom: 6 }}>No dentists match these filters.</p>
-            <p style={{ fontSize: 13 }}><Link href="/dentists" style={{ color: '#1D4ED8', fontWeight: 600, textDecoration: 'none' }}>Clear filters →</Link></p>
+            <p style={{ fontSize: 13 }}><Link href="/dentists" style={{ color: '#1D4ED8', fontWeight: 600, textDecoration: 'none' }}>Clear Filters →</Link></p>
           </div>
         ) : (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: 14 }}>

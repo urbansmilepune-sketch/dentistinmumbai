@@ -459,7 +459,7 @@ export default function CaseForm({ dentistName, isVerified, initialPhotos = [], 
             style={{ ...inputStyle, minHeight: 76, resize: 'vertical' }} />
         </div>
         <div>
-          <label style={labelStyle} htmlFor="medical-history">Medical history</label>
+          <label style={labelStyle} htmlFor="medical-history">Medical History</label>
           <textarea id="medical-history" rows={3} value={medicalHistory} onChange={e => setMedicalHistory(e.target.value)}
             placeholder="Relevant medical conditions, medications, allergies. e.g. Diabetic, on Metformin"
             style={{ ...inputStyle, minHeight: 76, resize: 'vertical' }} />
@@ -505,7 +505,7 @@ export default function CaseForm({ dentistName, isVerified, initialPhotos = [], 
             style={{ ...inputStyle, minHeight: 110, resize: 'vertical' }} />
         </div>
         <div style={{ maxWidth: 220 }}>
-          <label style={labelStyle} htmlFor="num-sittings">Number of sittings</label>
+          <label style={labelStyle} htmlFor="num-sittings">Number of Sittings</label>
           <input id="num-sittings" inputMode="numeric" maxLength={3} placeholder="e.g. 4" value={numSittings}
             onChange={e => setNumSittings(e.target.value.replace(/\D/g, ''))} style={inputStyle} />
         </div>
@@ -522,19 +522,19 @@ export default function CaseForm({ dentistName, isVerified, initialPhotos = [], 
       <section style={sectionStyle}>
         <h2 style={sectionHeadingStyle}>✅ Dentist Conclusion</h2>
         <div style={{ marginBottom: 14 }}>
-          <label style={labelStyle} htmlFor="outcome-summary">Outcome summary</label>
+          <label style={labelStyle} htmlFor="outcome-summary">Outcome Summary</label>
           <textarea id="outcome-summary" rows={3} value={outcomeSummary} onChange={e => setOutcomeSummary(e.target.value)}
             placeholder="e.g. Patient reports complete pain relief. Implants osseointegrated successfully. Patient highly satisfied with aesthetic outcome."
             style={{ ...inputStyle, minHeight: 88, resize: 'vertical' }} />
         </div>
         <div style={{ marginBottom: 14 }}>
-          <label style={labelStyle} htmlFor="key-learning">Key learning</label>
+          <label style={labelStyle} htmlFor="key-learning">Key Learning</label>
           <textarea id="key-learning" rows={3} value={keyLearning} onChange={e => setKeyLearning(e.target.value)}
             placeholder="What would you do differently? Any tips for peers?"
             style={{ ...inputStyle, minHeight: 76, resize: 'vertical' }} />
         </div>
         <div style={{ maxWidth: 260 }}>
-          <label style={labelStyle} htmlFor="patient-satisfaction">Patient satisfaction</label>
+          <label style={labelStyle} htmlFor="patient-satisfaction">Patient Satisfaction</label>
           <select id="patient-satisfaction" value={patientSatisfaction} onChange={e => setPatientSatisfaction(e.target.value)} style={inputStyle}>
             <option value="">Select…</option>
             {SATISFACTION_OPTIONS.map(o => <option key={o} value={o}>{o}</option>)}
@@ -544,7 +544,7 @@ export default function CaseForm({ dentistName, isVerified, initialPhotos = [], 
 
       {/* Materials */}
       <section style={sectionStyle}>
-        <h2 style={sectionHeadingStyle}>Materials used</h2>
+        <h2 style={sectionHeadingStyle}>Materials Used</h2>
         <p style={{ fontSize: 12, color: '#64748B', marginBottom: 12 }}>Tap any that apply. Selected: {materials.size}</p>
         {MATERIAL_GROUPS.map(g => (
           <div key={g.label} style={{ marginBottom: 14 }}>
@@ -568,7 +568,7 @@ export default function CaseForm({ dentistName, isVerified, initialPhotos = [], 
       <section style={sectionStyle}>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 14 }}>
           <div>
-            <label style={labelStyle} htmlFor="cost-min">Cost range (₹)</label>
+            <label style={labelStyle} htmlFor="cost-min">Cost Range (₹)</label>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <input id="cost-min" inputMode="numeric" placeholder="Min" value={costMin} onChange={e => setCostMin(e.target.value.replace(/\D/g, ''))} style={inputStyle} />
               <span style={{ color: '#94A3B8' }}>–</span>
@@ -576,7 +576,7 @@ export default function CaseForm({ dentistName, isVerified, initialPhotos = [], 
             </div>
           </div>
           <div>
-            <label style={labelStyle} htmlFor="duration">Duration (weeks)</label>
+            <label style={labelStyle} htmlFor="duration">Duration (Weeks)</label>
             <input id="duration" inputMode="numeric" placeholder="e.g. 16" value={durationWeeks} onChange={e => setDurationWeeks(e.target.value.replace(/\D/g, ''))} style={inputStyle} />
           </div>
         </div>
@@ -584,7 +584,7 @@ export default function CaseForm({ dentistName, isVerified, initialPhotos = [], 
 
       {/* Clinical notes */}
       <section style={sectionStyle}>
-        <label style={labelStyle} htmlFor="notes">Clinical notes</label>
+        <label style={labelStyle} htmlFor="notes">Clinical Notes</label>
         <textarea id="notes" rows={4} value={clinicalNotes} onChange={e => setClinicalNotes(e.target.value)}
           placeholder="Technical details for peers — torque values, occlusal scheme, complications, etc."
           style={{ ...inputStyle, minHeight: 90, resize: 'vertical' }} />
@@ -594,7 +594,7 @@ export default function CaseForm({ dentistName, isVerified, initialPhotos = [], 
         </label>
         <label style={{ display: 'inline-flex', alignItems: 'center', gap: 8, marginTop: 6, fontSize: 13, color: '#475569', marginLeft: 18 }}>
           <input type="checkbox" checked={discussionEnabled} onChange={e => setDiscussionEnabled(e.target.checked)} />
-          Allow other verified dentists to reply
+          Allow Other Verified Dentists to Reply
         </label>
       </section>
 
@@ -606,18 +606,18 @@ export default function CaseForm({ dentistName, isVerified, initialPhotos = [], 
       {submitErr && <div style={{ color: '#DC2626', fontSize: 13, marginBottom: 12, fontWeight: 600 }}>{submitErr}</div>}
       {draftMsg && (
         <div style={{ color: draftMsg.ok ? '#065F46' : '#DC2626', fontSize: 13, marginBottom: 12, fontWeight: 600 }}>
-          {draftMsg.text}{draftMsg.ok && <> <a href="/cases/drafts" style={{ color: '#1D4ED8' }}>My drafts</a></>}
+          {draftMsg.text}{draftMsg.ok && <> <a href="/cases/drafts" style={{ color: '#1D4ED8' }}>My Drafts</a></>}
         </div>
       )}
 
       <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, flexWrap: 'wrap' }}>
         <button type="button" onClick={saveDraft} disabled={savingDraft || submitting}
           style={{ padding: '13px 22px', minHeight: 48, background: '#fff', color: '#1D4ED8', border: '1.5px solid #BFDBFE', borderRadius: 10, fontFamily: 'var(--font-body)', fontSize: 14, fontWeight: 700, cursor: savingDraft ? 'wait' : 'pointer' }}>
-          {savingDraft ? 'Saving…' : 'Save draft'}
+          {savingDraft ? 'Saving…' : 'Save Draft'}
         </button>
         <button type="submit" disabled={submitting}
           style={{ padding: '13px 22px', minHeight: 48, background: submitting ? '#93C5FD' : '#1D4ED8', color: '#fff', border: 'none', borderRadius: 10, fontFamily: 'var(--font-body)', fontSize: 14, fontWeight: 700, cursor: submitting ? 'wait' : 'pointer' }}>
-          {submitting ? 'Submitting…' : 'Submit case'}
+          {submitting ? 'Submitting…' : 'Submit Case'}
         </button>
       </div>
     </form>

@@ -326,7 +326,7 @@ export default function PerioChart({ patientId, dentistId }: Props) {
         </div>
         <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
           <label style={{ fontSize: 12, color: 'var(--muted)', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-            Chart date
+            Chart Date
             <input type="date" value={chartDate} onChange={e => { setChartDate(e.target.value); setDirty(true) }}
               style={{ padding: '6px 10px', borderRadius: 6, border: '1px solid var(--border)', fontSize: 12, fontFamily: 'var(--font-body)', outline: 'none' }} />
           </label>
@@ -341,7 +341,7 @@ export default function PerioChart({ patientId, dentistId }: Props) {
             🖨 Print Report
           </button>
           <button onClick={saveChart} disabled={saving || !dirty}
-            title={!dirty ? 'No unsaved changes' : 'Save as new dated snapshot'}
+            title={!dirty ? 'No unsaved changes' : 'Save as New Dated Snapshot'}
             style={{ padding: '7px 14px', background: dirty ? 'var(--blue)' : 'var(--bg)', color: dirty ? '#fff' : 'var(--muted)', border: 'none', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: (saving || !dirty) ? 'not-allowed' : 'pointer', fontFamily: 'var(--font-body)' }}>
             {saving ? 'Saving…' : dirty ? '💾 Save Snapshot' : 'Saved'}
           </button>
@@ -354,11 +354,11 @@ export default function PerioChart({ patientId, dentistId }: Props) {
 
       {/* Summary tiles */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: 10, marginBottom: 16 }}>
-        <SummaryTile label="Probed sites"    value={String(summary.probed)} />
+        <SummaryTile label="Probed Sites"    value={String(summary.probed)} />
         <SummaryTile label="Moderate · 4–5mm" value={String(summary.mod)}    accent="#F59E0B" />
         <SummaryTile label="Severe · ≥6mm"    value={String(summary.severe)} accent="#DC2626" />
         <SummaryTile label="BOP %"            value={`${summary.bopPct}%`}   accent="#EF4444" />
-        <SummaryTile label="Last chart"       value={previousChart ? new Date(previousChart.chart_date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'} />
+        <SummaryTile label="Last Chart"       value={previousChart ? new Date(previousChart.chart_date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'} />
       </div>
 
       {/* Tooth grid — click to drill in. Color of each thumbnail tracks the
@@ -377,7 +377,7 @@ export default function PerioChart({ patientId, dentistId }: Props) {
         <LegendChip color="#00A878" label="1–3 mm · healthy" />
         <LegendChip color="#F59E0B" label="4–5 mm · moderate" />
         <LegendChip color="#DC2626" label="≥6 mm · severe" />
-        <LegendChip color="#DC2626" label="● BOP positive" dot />
+        <LegendChip color="#DC2626" label="● BOP Positive" dot />
       </div>
 
       {/* Detail editor for the selected tooth */}

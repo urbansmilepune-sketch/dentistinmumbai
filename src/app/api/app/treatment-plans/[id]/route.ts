@@ -113,7 +113,7 @@ export async function POST(request: NextRequest, ctx: Ctx) {
       const { data, error } = await supabase.from('invoices').insert({
         invoice_no: `INV-${Date.now().toString().slice(-6)}`, dentist_id: dentist.id, patient_id: plan.patient_id,
         invoice_date: today, items, subtotal, discount: 0, gst_amount: 0, total: subtotal,
-        notes: `Generated from treatment plan: ${plan.title || 'Treatment plan'}`, payment_status: 'pending',
+        notes: `Generated from treatment plan: ${plan.title || 'Treatment Plan'}`, payment_status: 'pending',
       }).select('id, invoice_no, total').single()
       if (error || !data) return fail('The bill was not saved. Please try again.', 500)
       return ok({ bill: { id: data.id, no: data.invoice_no, total: Number(data.total || 0) } })

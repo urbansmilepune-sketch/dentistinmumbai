@@ -39,33 +39,33 @@ const PRIMARY: NavItem[] = [
 // The Enquiries page still exists at its URL but is not linked: nothing in
 // the app writes to the enquiries table, so it always showed 0.
 const GROUPS: NavGroup[] = [
-  { label: 'My clinic profile', items: [
-    { href: `${D}/profile`,    label: 'Edit profile', hint: 'Name, bio, fees, phone', staffRoles: ['owner'] },
+  { label: 'My Clinic Profile', items: [
+    { href: `${D}/profile`,    label: 'Edit Profile', hint: 'Name, bio, fees, phone', staffRoles: ['owner'] },
     { href: `${D}/photos`,     label: 'Photos', staffRoles: ['owner', 'associate_dentist'] },
-    { href: `${D}/treatments`, label: 'Treatments and fees', staffRoles: ['owner', 'associate_dentist'] },
-    { href: `${D}/hours`,      label: 'Working hours', staffRoles: ['owner'] },
+    { href: `${D}/treatments`, label: 'Treatments and Fees', staffRoles: ['owner', 'associate_dentist'] },
+    { href: `${D}/hours`,      label: 'Working Hours', staffRoles: ['owner'] },
     { href: `${D}/locations`,  label: 'Locations', staffRoles: ['owner'] },
   ] },
-  { label: 'Patient care', items: [
-    { href: `${D}/visit`,          label: "Today's visits", hint: 'Who is waiting, start a visit', staffRoles: ALL },
-    { href: `${D}/pending-plans`,  label: 'Pending plans', hint: 'Treatment waiting for patients', staffRoles: ['owner', 'associate_dentist'] },
+  { label: 'Patient Care', items: [
+    { href: `${D}/visit`,          label: "Today's Visits", hint: 'Who is waiting, start a visit', staffRoles: ALL },
+    { href: `${D}/pending-plans`,  label: 'Pending Plans', hint: 'Treatment waiting for patients', staffRoles: ['owner', 'associate_dentist'] },
     { href: `${D}/calendar`,       label: 'Calendar', staffRoles: ALL },
     { href: `${D}/recalls`,        label: 'Recalls', hint: 'Patients due for a check-up', staffRoles: ['owner', 'reception'] },
-    { href: `${D}/lab-work`,       label: 'Lab work', staffRoles: ['owner', 'associate_dentist'] },
-    { href: `${D}/consent-forms`,  label: 'Consent forms', staffRoles: ALL },
-    { href: `${D}/emr-templates`,  label: 'EMR templates', staffRoles: ['owner', 'associate_dentist'] },
-    { href: `${D}/communications`, label: 'Messages to patients', staffRoles: ['owner'] },
+    { href: `${D}/lab-work`,       label: 'Lab Work', staffRoles: ['owner', 'associate_dentist'] },
+    { href: `${D}/consent-forms`,  label: 'Consent Forms', staffRoles: ALL },
+    { href: `${D}/emr-templates`,  label: 'EMR Templates', staffRoles: ['owner', 'associate_dentist'] },
+    { href: `${D}/communications`, label: 'Messages to Patients', staffRoles: ['owner'] },
   ] },
-  { label: 'Money and stock', items: [
+  { label: 'Money and Stock', items: [
     { href: `${D}/expenses`,  label: 'Expenses', staffRoles: ['owner'] },
     { href: `${D}/inventory`, label: 'Inventory', staffRoles: ['owner'] },
     { href: `${D}/staff`,     label: 'Staff', staffRoles: ['owner'] },
   ] },
   { label: 'Grow', items: [
-    { href: `${D}/reviews`,   label: 'Patient reviews', hint: 'Your rating, replies, ask for reviews', staffRoles: ALL },
+    { href: `${D}/reviews`,   label: 'Patient Reviews', hint: 'Your rating, replies, ask for reviews', staffRoles: ALL },
     { href: `${D}/analytics`, label: 'Analytics', hint: 'Views and clicks over time', staffRoles: ['owner'] },
     { href: `${D}/articles`,  label: 'Articles', staffRoles: ['owner', 'associate_dentist'] },
-    { href: `${D}/badge`,     label: 'Website badge', staffRoles: ['owner'] },
+    { href: `${D}/badge`,     label: 'Website Badge', staffRoles: ['owner'] },
   ] },
   { label: 'Settings', items: [
     { href: `${D}/notifications`, label: 'Notifications', hint: 'Phone alerts for bookings', staffRoles: ALL },
@@ -203,7 +203,7 @@ export default function DashboardShell({ dentist, completionPct, staffRole = nul
           <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
             {groupLabel('DentistIn India')}
             <a href={indiaLink} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '9px 12px', borderRadius: 8, textDecoration: 'none', fontSize: 14, fontWeight: 700, color: '#1D4ED8' }}>
-              {globe()}<span style={{ flex: 1 }}>My India profile</span>{indiaPill(india.unseen)}
+              {globe()}<span style={{ flex: 1 }}>My India Profile</span>{indiaPill(india.unseen)}
             </a>
           </div>
         )}
@@ -217,12 +217,12 @@ export default function DashboardShell({ dentist, completionPct, staffRole = nul
       <div style={{ padding: 12, borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 2, flexShrink: 0 }}>
         <a href={`/dentist/${dentist.slug}`} target="_blank" rel="noopener noreferrer"
           style={{ padding: '8px 12px', borderRadius: 8, fontSize: 13, color: 'var(--muted)', textDecoration: 'none' }}>
-          View my public profile
+          View My Public Profile
         </a>
         <BugReportButton />
         <button onClick={handleLogout}
           style={{ padding: '8px 12px', borderRadius: 8, fontSize: 13, color: '#B91C1C', background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'var(--font-body)', textAlign: 'left' }}>
-          Log out
+          Log Out
         </button>
       </div>
     </div>
@@ -272,7 +272,7 @@ export default function DashboardShell({ dentist, completionPct, staffRole = nul
                   <span style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 700, color: '#1D4ED8' }}>My India profile {india.unseen > 0 && <span style={{ background: '#DC2626', color: '#fff', fontSize: 11, fontWeight: 800, padding: '1px 8px', borderRadius: 99 }}>{india.unseen} new</span>}</span>
                   <span style={{ display: 'block', fontSize: 12, color: 'var(--muted)' }}>Cases, followers, alerts</span>
                 </span>{chev}</a>, true)}
-              {moreRow('india-post', <a href={indiaHref('post')} style={rowStyle}>{rowText('Post a case', 'Share with dentists across India')}{chev}</a>, false)}
+              {moreRow('india-post', <a href={indiaHref('post')} style={rowStyle}>{rowText('Post a Case', 'Share with dentists across India')}{chev}</a>, false)}
             </>)}
           </div>
         )}
@@ -286,10 +286,10 @@ export default function DashboardShell({ dentist, completionPct, staffRole = nul
         <div>
           <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--muted)', padding: '0 4px 6px' }}>Help</div>
           {card(<>
-            {moreRow('profile', <a href={`/dentist/${dentist.slug}`} target="_blank" rel="noopener noreferrer" style={rowStyle}>{rowText('View my public profile', 'See what patients see')}{chev}</a>, true)}
-            {moreRow('support', <a href={supportHref} target="_blank" rel="noopener noreferrer" style={rowStyle}>{rowText('Help and support', 'Chat with the DentistIn team on WhatsApp')}{chev}</a>, false)}
+            {moreRow('profile', <a href={`/dentist/${dentist.slug}`} target="_blank" rel="noopener noreferrer" style={rowStyle}>{rowText('View My Public Profile', 'See what patients see')}{chev}</a>, true)}
+            {moreRow('support', <a href={supportHref} target="_blank" rel="noopener noreferrer" style={rowStyle}>{rowText('Help and Support', 'Chat with the DentistIn team on WhatsApp')}{chev}</a>, false)}
             {moreRow('bug', <div style={{ padding: '6px 2px' }}><BugReportButton /></div>, false)}
-            {moreRow('logout', <button type="button" onClick={handleLogout} style={rowStyle}>{rowText('Log out', undefined, '#B91C1C')}</button>, false)}
+            {moreRow('logout', <button type="button" onClick={handleLogout} style={rowStyle}>{rowText('Log Out', undefined, '#B91C1C')}</button>, false)}
           </>)}
         </div>
       </div>
@@ -340,8 +340,8 @@ export default function DashboardShell({ dentist, completionPct, staffRole = nul
             {addOpen && (
               <div role="menu" style={{ position: 'absolute', top: 'calc(100% + 6px)', right: 0, background: '#fff', border: '1px solid var(--border)', borderRadius: 12, padding: 6, boxShadow: '0 8px 24px rgba(0,0,0,0.12)', minWidth: 210, zIndex: 70 }}>
                 {[
-                  { href: `${D}/patients?new=1`, label: 'Walk-in patient' },
-                  { href: `${D}/appointments?new=1`, label: 'Book appointment' },
+                  { href: `${D}/patients?new=1`, label: 'Walk-In Patient' },
+                  { href: `${D}/appointments?new=1`, label: 'Book Appointment' },
                 ].map(o => (
                   <Link key={o.href} href={o.href} role="menuitem" onClick={() => setAddOpen(false)}
                     style={{ display: 'flex', alignItems: 'center', padding: '12px 14px', minHeight: 44, borderRadius: 8, textDecoration: 'none', fontSize: 14, fontWeight: 600, color: 'var(--text)' }}>
@@ -352,13 +352,13 @@ export default function DashboardShell({ dentist, completionPct, staffRole = nul
             )}
           </div>
           {isDentist && (
-            <a href={indiaLink} aria-label={india.unseen ? `My India profile, ${india.unseen} new alerts` : 'My India profile'}
+            <a href={indiaLink} aria-label={india.unseen ? `My India profile, ${india.unseen} new alerts` : 'My India Profile'}
               style={{ display: 'inline-flex', alignItems: 'center', gap: 7, height: 38, padding: '0 12px', borderRadius: 10, background: '#EFF6FF', color: '#1D4ED8', border: '1px solid #BFDBFE', fontWeight: 700, fontSize: 13.5, textDecoration: 'none', whiteSpace: 'nowrap' }}>
               {globe()} My India profile {indiaPill(india.unseen)}
             </a>
           )}
           <a href={`/dentist/${dentist.slug}`} target="_blank" rel="noopener noreferrer"
-            style={{ fontSize: 13, color: TEAL_DARK, fontWeight: 700, textDecoration: 'none' }}>View profile</a>
+            style={{ fontSize: 13, color: TEAL_DARK, fontWeight: 700, textDecoration: 'none' }}>View Profile</a>
           {avatar(32)}
         </div>
 

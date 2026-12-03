@@ -65,11 +65,11 @@ export default async function InvitePage({ params }: { params: Promise<{ code: s
           Post a case, get second opinions from other dentists, and build a profile patients find when they search your name. Free forever.
         </p>
         <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 8, fontSize: 15 }}>
-          <li>✓ Case library and second opinions</li>
-          <li>✓ Your national expert profile</li>
-          <li>✓ Events and courses near you</li>
+          <li>✓ Case Library and Second Opinions</li>
+          <li>✓ Your National Expert Profile</li>
+          <li>✓ Events and Courses Near You</li>
         </ul>
-        <Link href={joinHref} style={{ ...ui.btn, minHeight: 50, fontSize: 16 }}>Join free</Link>
+        <Link href={joinHref} style={{ ...ui.btn, minHeight: 50, fontSize: 16 }}>Join Free</Link>
         <Link href="/claim" style={ui.btnGhost}>Already on a DentistIn city site? Claim your profile</Link>
         <Link href={`/professional/${d.slug}`} style={{ fontSize: 13, fontWeight: 600, color: '#1D4ED8', textAlign: 'center' }}>See {drName(d.name)}&apos;s profile</Link>
       </main>

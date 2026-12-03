@@ -80,7 +80,7 @@ export default function EventForm({ cities, coverageCities, counts, topics, defa
             ? `You chose Featured (${rupees(quote.total)}). We'll check the details and send you a payment link by email. It goes live once paid and approved.`
             : 'We’ll check the details, usually within a day, and email you when it’s live.'}
         </div>
-        {result?.id && <a href={`/events/listing/${result.id}`} style={{ display: 'inline-block', marginTop: 12, fontWeight: 700, color: '#065F46' }}>See your listing status →</a>}
+        {result?.id && <a href={`/events/listing/${result.id}`} style={{ display: 'inline-block', marginTop: 12, fontWeight: 700, color: '#065F46' }}>See Your Listing Status →</a>}
       </div>
     )
   }
@@ -104,7 +104,7 @@ export default function EventForm({ cities, coverageCities, counts, topics, defa
       <div style={{ fontWeight: 700, fontSize: 15, marginBottom: 10 }}>What do you want to list?</div>
       <div style={{ display: 'flex', gap: 10, marginBottom: 18 }}>
         <button type="button" onClick={() => setMode('event')} style={pick(!isCourse)} aria-pressed={!isCourse}>
-          <div style={{ fontWeight: 700, fontSize: 14 }}>An event</div>
+          <div style={{ fontWeight: 700, fontSize: 14 }}>An Event</div>
           <div style={{ fontSize: 12, color: '#475569', lineHeight: 1.4, marginTop: 4 }}>Conference, CDE, seminar, exhibition</div>
         </button>
         <button type="button" onClick={() => setMode('course')} style={pick(isCourse)} aria-pressed={isCourse}>
@@ -123,7 +123,7 @@ export default function EventForm({ cities, coverageCities, counts, topics, defa
         <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
           <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <span aria-hidden="true" style={{ width: 22, height: 22, borderRadius: 999, flexShrink: 0, border: '2px solid #F59E0B', background: plan === 'featured' ? '#F59E0B' : '#fff', boxShadow: plan === 'featured' ? 'inset 0 0 0 3px #fff' : 'none' }} />
-            <span style={{ fontWeight: 800, fontSize: 17 }}>Featured listing</span>
+            <span style={{ fontWeight: 800, fontSize: 17 }}>Featured Listing</span>
           </span>
           <span style={{ textAlign: 'right' }}>
             <span style={{ display: 'block', fontWeight: 800, fontSize: 17 }}>{plan === 'featured' ? rupees(quote.total) : 'from ₹499'}</span>
@@ -177,7 +177,7 @@ export default function EventForm({ cities, coverageCities, counts, topics, defa
           </div>
           <label style={{ display: 'flex', alignItems: 'flex-start', gap: 10, fontSize: 14, marginTop: 14 }}>
             <input type="checkbox" checked={wantsCustom} onChange={e => setWantsCustom(e.target.checked)} style={{ width: 20, height: 20, marginTop: 1 }} />
-            <span><b>Add-on: custom notification</b><br /><span style={{ fontSize: 12, color: '#475569' }}>An extra message on a date you choose, or only to one speciality. Price to be set: we&apos;ll confirm it before you pay for it.</span></span>
+            <span><b>Add-On: Custom Notification</b><br /><span style={{ fontSize: 12, color: '#475569' }}>An extra message on a date you choose, or only to one speciality. Price to be set: we&apos;ll confirm it before you pay for it.</span></span>
           </label>
           {wantsCustom && (
             <textarea rows={2} maxLength={400} value={customText} onChange={e => setCustomText(e.target.value)} placeholder="What should go out, to whom, and when?" style={{ ...input, padding: 12, minHeight: 70, marginTop: 10, resize: 'vertical' }} />
@@ -190,14 +190,14 @@ export default function EventForm({ cities, coverageCities, counts, topics, defa
           border: plan === 'free' ? '2px solid #1D4ED8' : '1px solid #E2E8F0', background: plan === 'free' ? '#EFF6FF' : '#F8FAFC', color: '#0F1923' }}>
         <span aria-hidden="true" style={{ width: 18, height: 18, borderRadius: 999, flexShrink: 0, border: '2px solid #94A3B8', background: plan === 'free' ? '#1D4ED8' : '#fff', boxShadow: plan === 'free' ? 'inset 0 0 0 3px #fff' : 'none' }} />
         <span style={{ flex: 1 }}>
-          <span style={{ display: 'block', fontWeight: 600, fontSize: 14 }}>Standard listing</span>
+          <span style={{ display: 'block', fontWeight: 600, fontSize: 14 }}>Standard Listing</span>
           <span style={{ display: 'block', fontSize: 12, color: '#64748B', lineHeight: 1.45, marginTop: 2 }}>Shows in the calendar by date only. No alerts to dentists.</span>
         </span>
         <span style={{ fontWeight: 700, color: '#475569' }}>Free</span>
       </button>
 
       <div style={row}>
-        <label style={label} htmlFor="ev-title">{isCourse ? 'Course name' : 'Event name'}</label>
+        <label style={label} htmlFor="ev-title">{isCourse ? 'Course Name' : 'Event Name'}</label>
         <input id="ev-title" required value={f.title} onChange={e => set('title', e.target.value)} style={input} />
       </div>
       <div style={grid2}>
@@ -219,11 +219,11 @@ export default function EventForm({ cities, coverageCities, counts, topics, defa
       </div>
       <div style={grid2}>
         <div>
-          <label style={label} htmlFor="ev-start">Start date</label>
+          <label style={label} htmlFor="ev-start">Start Date</label>
           <input id="ev-start" type="date" required value={f.starts_on} onChange={e => set('starts_on', e.target.value)} style={input} />
         </div>
         <div>
-          <label style={label} htmlFor="ev-end">End date (optional)</label>
+          <label style={label} htmlFor="ev-end">End Date (Optional)</label>
           <input id="ev-end" type="date" value={f.ends_on} onChange={e => set('ends_on', e.target.value)} style={input} />
         </div>
       </div>
@@ -236,7 +236,7 @@ export default function EventForm({ cities, coverageCities, counts, topics, defa
         <select id="ev-country" value={f.country} onChange={e => setF(prev => ({ ...prev, country: e.target.value, city: e.target.value === INDIA ? defaultCity : '' }))} style={input}>
           <option value={INDIA}>India</option>
           {COUNTRIES.map(c => <option key={c} value={c}>{c}</option>)}
-          <option value="other">Other country…</option>
+          <option value="other">Other Country…</option>
         </select>
         {f.country === 'other' && (
           <input aria-label="Country name" required value={f.otherCountry} onChange={e => set('otherCountry', e.target.value)} placeholder="Type the country" style={{ ...input, marginTop: 8 }} />
@@ -247,7 +247,7 @@ export default function EventForm({ cities, coverageCities, counts, topics, defa
           <label style={label} htmlFor="ev-city">City</label>
           {f.country === INDIA ? (
             <select id="ev-city" value={f.city} onChange={e => set('city', e.target.value)} style={input}>
-              <option value="">Select a city</option>
+              <option value="">Select a City</option>
               {cities.map(c => <option key={c.slug} value={c.slug}>{c.name}</option>)}
             </select>
           ) : (
@@ -266,11 +266,11 @@ export default function EventForm({ cities, coverageCities, counts, topics, defa
         </div>
       </div>
       <div style={row}>
-        <label style={label} htmlFor="ev-link">Link for details or registration</label>
+        <label style={label} htmlFor="ev-link">Link for Details or Registration</label>
         <input id="ev-link" type="url" value={f.link} onChange={e => set('link', e.target.value)} placeholder="https://" style={input} />
       </div>
       <div style={row}>
-        <label style={label} htmlFor="ev-desc">Short description</label>
+        <label style={label} htmlFor="ev-desc">Short Description</label>
         <textarea id="ev-desc" rows={3} maxLength={600} value={f.description} onChange={e => set('description', e.target.value)} style={{ ...input, padding: 12, minHeight: 90, resize: 'vertical' }} />
       </div>
       <label style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 14, marginBottom: 14, minHeight: 32 }}>
@@ -283,7 +283,7 @@ export default function EventForm({ cities, coverageCities, counts, topics, defa
           <input id="ev-email" type="email" required value={f.email} onChange={e => set('email', e.target.value)} style={input} />
         </div>
         <div>
-          <label style={label} htmlFor="ev-phone">WhatsApp number (optional)</label>
+          <label style={label} htmlFor="ev-phone">WhatsApp Number (Optional)</label>
           <input id="ev-phone" type="tel" inputMode="tel" value={f.phone} onChange={e => set('phone', e.target.value)} placeholder="10-digit mobile" style={input} />
         </div>
       </div>
@@ -294,7 +294,7 @@ export default function EventForm({ cities, coverageCities, counts, topics, defa
 
       {err && <div style={{ color: '#B91C1C', fontSize: 14, fontWeight: 600, marginBottom: 12 }}>{err}</div>}
       <button type="submit" disabled={state === 'saving'} style={{ width: '100%', minHeight: 50, borderRadius: 12, border: 'none', background: state === 'saving' ? '#93C5FD' : '#1D4ED8', color: '#fff', fontSize: 16, fontWeight: 700, cursor: state === 'saving' ? 'wait' : 'pointer', fontFamily: 'var(--font-body)' }}>
-        {state === 'saving' ? 'Sending…' : plan === 'featured' ? (paymentsOn ? `Pay ${rupees(quote.total)} and submit` : `Submit Featured request (${rupees(quote.total)})`) : 'Submit for approval'}
+        {state === 'saving' ? 'Sending…' : plan === 'featured' ? (paymentsOn ? `Pay ${rupees(quote.total)} and submit` : `Submit Featured request (${rupees(quote.total)})`) : 'Submit for Approval'}
       </button>
       <p style={{ fontSize: 12, color: '#475569', textAlign: 'center', margin: '10px 0 0', lineHeight: 1.5 }}>
         {plan === 'featured'

@@ -34,15 +34,15 @@ export default function FirstCaseCard({ cityName }: { cityName: string | null })
   return (
     <section aria-labelledby="first-case-title" style={{ background: 'linear-gradient(160deg, #0B1B33 0%, #13325E 100%)', color: '#fff', borderRadius: 14, padding: 16, display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }}>
       <div>
-        <h2 id="first-case-title" style={{ margin: 0, fontFamily: 'var(--font-heading)', fontSize: 19, fontWeight: 800 }}>Post your first case</h2>
+        <h2 id="first-case-title" style={{ margin: 0, fontFamily: 'var(--font-heading)', fontSize: 19, fontWeight: 800 }}>Post Your First Case</h2>
         <p style={{ margin: '2px 0 0', fontSize: 13, color: '#B9C8E3' }}>
           {cityName ? `Dentists in ${cityName} see it at the top of their feed for 2 days.` : 'Dentists across India see it at the top of their feed for 2 days.'} It takes about 2 minutes.
         </p>
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 6 }}>
-        {step('✓', 'Profile live', 'done')}
-        {step('2', 'Post one case', 'now')}
-        {step('3', 'Get your first reply', 'next')}
+        {step('✓', 'Profile Live', 'done')}
+        {step('2', 'Post One Case', 'now')}
+        {step('3', 'Get Your First Reply', 'next')}
       </div>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'stretch' }}>
         <button type="button" onClick={() => fileRef.current?.click()}
@@ -50,14 +50,14 @@ export default function FirstCaseCard({ cityName }: { cityName: string | null })
           onDragLeave={() => setOver(false)}
           onDrop={e => { e.preventDefault(); setOver(false); go(e.dataTransfer.files) }}
           style={{ flex: '1 1 220px', minWidth: 0, minHeight: 96, borderRadius: 12, border: `1.5px dashed ${over ? '#fff' : '#7C9CCB'}`, background: over ? 'rgba(255,255,255,.14)' : 'rgba(255,255,255,.05)', color: '#fff', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 4, padding: 12, cursor: 'pointer', fontFamily: 'var(--font-body)' }}>
-          <span style={{ fontWeight: 800, fontSize: 15 }}>Pick 1 to 4 photos</span>
+          <span style={{ fontWeight: 800, fontSize: 15 }}>Pick 1 to 4 Photos</span>
           <span style={{ fontSize: 12.5, color: '#B9C8E3' }}>or drop them here. Faces and names get hidden.</span>
         </button>
         <input ref={fileRef} id="first-case-card-photos" type="file" accept="image/*" multiple hidden onChange={e => go(e.target.files)} />
         <div style={{ flex: '1 1 180px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 6, justifyContent: 'center' }}>
           <a href={POST_BY_WHATSAPP_URL} target="_blank" rel="noopener"
             style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 46, borderRadius: 10, background: '#25D366', color: '#fff', fontWeight: 800, fontSize: 14.5, textDecoration: 'none' }}>
-            Send photos on WhatsApp
+            Send Photos on WhatsApp
           </a>
           <span style={{ fontSize: 12, color: '#B9C8E3', textAlign: 'center' }}>Send photos to 77190 13232. We make the case for you.</span>
         </div>

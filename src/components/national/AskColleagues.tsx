@@ -103,12 +103,12 @@ export default function AskColleagues(props: {
     <section id="opinions" style={{ background: '#fff', border: '1px solid #E2E8F0', borderRadius: 14, padding: 16, marginBottom: 18, display: 'flex', flexDirection: 'column', gap: 12 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10, flexWrap: 'wrap' }}>
         <div style={{ minWidth: 0, flex: '1 1 240px' }}>
-          <h2 style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 17, color: '#0F1923', margin: 0 }}>Ask colleagues for an opinion</h2>
+          <h2 style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 17, color: '#0F1923', margin: 0 }}>Ask Colleagues for an Opinion</h2>
           <p style={{ margin: '4px 0 0', fontSize: 13.5, color: '#475569', lineHeight: 1.5 }}>
             Pick up to 3 dentists you trust, even if they are not on DentistIn yet. They get a private link on WhatsApp and reply in one tap.
           </p>
         </div>
-        {!open && <button type="button" style={pri} onClick={() => setOpen(true)}>Ask colleagues</button>}
+        {!open && <button type="button" style={pri} onClick={() => setOpen(true)}>Ask Colleagues</button>}
       </div>
 
       {props.asked.length > 0 && (

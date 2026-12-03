@@ -391,11 +391,11 @@ export default function InventoryPage() {
               active={statusFilter === 'expired'} onClick={() => setStatusFilter(statusFilter === 'expired' ? 'all' : 'expired')} />
           )}
           {statusCounts.expiring > 0 && (
-            <AlertTile emoji="🟡" label="Expiring ≤30 days" count={statusCounts.expiring} bg="#FEF3C7" color="#92400E"
+            <AlertTile emoji="🟡" label="Expiring ≤30 Days" count={statusCounts.expiring} bg="#FEF3C7" color="#92400E"
               active={statusFilter === 'expiring'} onClick={() => setStatusFilter(statusFilter === 'expiring' ? 'all' : 'expiring')} />
           )}
           {statusCounts.low > 0 && (
-            <AlertTile emoji="🟠" label="Low stock" count={statusCounts.low} bg="#FFEDD5" color="#9A3412"
+            <AlertTile emoji="🟠" label="Low Stock" count={statusCounts.low} bg="#FFEDD5" color="#9A3412"
               active={statusFilter === 'low'} onClick={() => setStatusFilter(statusFilter === 'low' ? 'all' : 'low')} />
           )}
         </div>
@@ -541,7 +541,7 @@ export default function InventoryPage() {
             </div>
             <div style={{ padding: 22, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
               <div style={{ gridColumn: '1/-1' }}>
-                <Label>Item name *</Label>
+                <Label>Item Name *</Label>
                 <input value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
                   placeholder="e.g. Composite resin A2, Surgical gloves" style={inputStyle} />
               </div>
@@ -557,26 +557,26 @@ export default function InventoryPage() {
                   placeholder="e.g. box, piece, ml" style={inputStyle} />
               </div>
               <div>
-                <Label>Current stock</Label>
+                <Label>Current Stock</Label>
                 <input type="number" value={form.current_stock} onChange={e => setForm(f => ({ ...f, current_stock: e.target.value }))}
                   placeholder="0" min="0" style={inputStyle} />
               </div>
               <div>
-                <Label>Min stock level</Label>
+                <Label>Min Stock Level</Label>
                 <input type="number" value={form.min_stock_level} onChange={e => setForm(f => ({ ...f, min_stock_level: e.target.value }))}
                   placeholder="0" min="0" style={inputStyle} />
               </div>
               <div>
-                <Label>Expiry date</Label>
+                <Label>Expiry Date</Label>
                 <input type="date" value={form.expiry_date} onChange={e => setForm(f => ({ ...f, expiry_date: e.target.value }))} style={inputStyle} />
               </div>
               <div>
-                <Label>Unit cost (₹)</Label>
+                <Label>Unit Cost (₹)</Label>
                 <input type="number" value={form.unit_cost} onChange={e => setForm(f => ({ ...f, unit_cost: e.target.value }))}
                   placeholder="Cost per unit" min="0" style={inputStyle} />
               </div>
               <div>
-                <Label>Supplier name</Label>
+                <Label>Supplier Name</Label>
                 <input value={form.supplier_name} onChange={e => setForm(f => ({ ...f, supplier_name: e.target.value }))}
                   placeholder="Distributor or company" style={inputStyle} />
               </div>
@@ -620,7 +620,7 @@ export default function InventoryPage() {
                 <input type="number" min="1" autoFocus value={useQty} onChange={e => setUseQty(e.target.value)} placeholder="0" style={inputStyle} />
               </div>
               <div>
-                <Label>Link to appointment (optional)</Label>
+                <Label>Link to Appointment (Optional)</Label>
                 <select value={useApptId} onChange={e => setUseApptId(e.target.value)} style={inputStyle}>
                   <option value="">— None</option>
                   {appointments.map(a => <option key={a.id} value={a.id}>{a.label}</option>)}
@@ -631,7 +631,7 @@ export default function InventoryPage() {
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, padding: '14px 22px', borderTop: '1px solid var(--border)' }}>
               <button onClick={() => setUseItem(null)} style={ghostBtn}>Cancel</button>
               <button onClick={submitUse} disabled={busyRow === useItem.id} style={{ ...primaryBtn, background: '#3730A3', opacity: busyRow === useItem.id ? 0.7 : 1 }}>
-                {busyRow === useItem.id ? 'Saving…' : 'Deduct stock'}
+                {busyRow === useItem.id ? 'Saving…' : 'Deduct Stock'}
               </button>
             </div>
           </div>

@@ -14,7 +14,7 @@ import { feeLabel, feeUnitLabel, inr } from '@/lib/consultantFees'
 export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
-  title: 'Visiting consultant | Dentist In India',
+  title: 'Visiting Consultant | Dentist In India',
   robots: { index: false, follow: false },
 }
 
@@ -29,7 +29,7 @@ export default async function ConsultantPage({ params }: { params: Promise<{ slu
     return (
       <NationalShell badge="Consultants">
         <main style={{ ...ui.page, maxWidth: 640 }}>
-          <div style={ui.card}><p style={{ ...ui.sub, margin: 0 }}>Consultant requests open soon. <Link href="/consultants/setup" style={{ color: '#1D4ED8', fontWeight: 700 }}>List your own visit days</Link></p></div>
+          <div style={ui.card}><p style={{ ...ui.sub, margin: 0 }}>Consultant requests open soon. <Link href="/consultants/setup" style={{ color: '#1D4ED8', fontWeight: 700 }}>List Your Own Visit Days</Link></p></div>
         </main>
       </NationalShell>
     )
@@ -49,7 +49,7 @@ export default async function ConsultantPage({ params }: { params: Promise<{ slu
   return (
     <NationalShell badge="Consultants">
       <main style={{ ...ui.page, maxWidth: 720, display: 'flex', flexDirection: 'column', gap: 14 }}>
-        <Link href="/consultants" style={{ fontSize: 14, color: '#1D4ED8', fontWeight: 600, textDecoration: 'none' }}>‹ All consultants</Link>
+        <Link href="/consultants" style={{ fontSize: 14, color: '#1D4ED8', fontWeight: 600, textDecoration: 'none' }}>‹ All Consultants</Link>
         <section style={{ ...ui.card, display: 'flex', flexDirection: 'column', gap: 14 }}>
           <div style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
             <ConsultantAvatar name={card.name} photo={card.photo} size={64} />
@@ -86,7 +86,7 @@ export default async function ConsultantPage({ params }: { params: Promise<{ slu
               <div style={{ display: 'flex', flexDirection: 'column' }}>
                 {card.fees.map(f => (
                   <div key={f.name} style={{ display: 'flex', justifyContent: 'space-between', gap: 10, padding: '7px 0', borderTop: '1px solid #F1F5F9', fontSize: 14 }}>
-                    <span>{f.name}<span style={{ display: 'block', fontSize: 12.5, color: '#64748B' }}>{f.amount != null ? feeUnitLabel(f) : 'Ask on request'}</span></span>
+                    <span>{f.name}<span style={{ display: 'block', fontSize: 12.5, color: '#64748B' }}>{f.amount != null ? feeUnitLabel(f) : 'Ask on Request'}</span></span>
                     <b style={{ whiteSpace: 'nowrap', color: f.amount == null ? '#64748B' : '#0F1923' }}>{f.amount == null ? 'Ask' : f.type === 'percent' ? feeLabel(f) : `from ${feeLabel(f)}`}</b>
                   </div>
                 ))}
@@ -98,7 +98,7 @@ export default async function ConsultantPage({ params }: { params: Promise<{ slu
             ) : <p style={{ ...ui.sub, margin: 0 }}>Fees: ask when you request.</p>}
             <p style={{ fontSize: 12.5, color: '#64748B', margin: '6px 0 0' }}>{card.openToNegotiation ? 'Open to negotiation. ' : 'Fixed fees, no negotiation. '}Only dentists see these, never patients.</p>
           </div>
-          <Link href={`/professional/${card.slug}`} style={{ fontSize: 14, color: '#1D4ED8', fontWeight: 600, textDecoration: 'none' }}>Cases and profile ›</Link>
+          <Link href={`/professional/${card.slug}`} style={{ fontSize: 14, color: '#1D4ED8', fontWeight: 600, textDecoration: 'none' }}>Cases and Profile ›</Link>
         </section>
 
         <ProfileRecs dentist={{ id: card.id, name: card.name, slug: card.slug }} viewerId={viewer.id} showGiven={false} />
@@ -106,13 +106,13 @@ export default async function ConsultantPage({ params }: { params: Promise<{ slu
         {self ? (
           <div style={{ ...ui.card, background: '#EFF6FF', borderColor: '#BFDBFE' }}>
             <p style={{ margin: '0 0 10px', fontSize: 14.5 }}>This is how GPs see you.</p>
-            <Link href="/consultants/setup" style={ui.btn}>Edit my consultant profile</Link>
+            <Link href="/consultants/setup" style={ui.btn}>Edit My Consultant Profile</Link>
           </div>
         ) : paused ? (
           <div style={ui.card}><p style={{ ...ui.sub, margin: 0 }}>{drName(card.name)} is not taking new requests right now.</p></div>
         ) : (
           <section style={{ ...ui.card, display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <h2 style={{ ...ui.h2, margin: 0 }}>Request a visit</h2>
+            <h2 style={{ ...ui.h2, margin: 0 }}>Request a Visit</h2>
             <RequestForm consultantId={card.id} consultantName={drName(card.name)} takesReferrals={card.takes_referrals}
               canVisit={card.days.length > 0} slots={slots} clinicLabel={[clinic?.clinic_name, clinic?.area_name].filter(Boolean).join(', ')}
               fees={card.fees} visitCharge={card.visitCharge} openToNegotiation={card.openToNegotiation} />

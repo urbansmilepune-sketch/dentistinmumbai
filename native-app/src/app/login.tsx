@@ -109,11 +109,11 @@ export default function Login() {
           <View style={st.sheet}>
             {!sentTo ? (
               <>
-                <Text style={st.h}>Sign in</Text>
+                <Text style={st.h}>Sign In</Text>
                 <View style={st.seg}>
                   {(mobileOn ? ['phone', 'email'] as Mode[] : ['email'] as Mode[]).map(m => (
                     <Pressable key={m} onPress={() => switchMode(m)} style={[st.segBtn, mode === m && st.segOn]}>
-                      <Text style={[st.segText, mode === m && { color: C.ink }]}>{m === 'phone' ? 'Mobile number' : 'Email'}</Text>
+                      <Text style={[st.segText, mode === m && { color: C.ink }]}>{m === 'phone' ? 'Mobile Number' : 'Email'}</Text>
                     </Pressable>
                   ))}
                 </View>
@@ -127,7 +127,7 @@ export default function Login() {
                   />
                 </View>
                 {error && <Text style={st.err}>{error}</Text>}
-                <Button label={mode === 'phone' ? 'Get code on WhatsApp' : 'Email me a code'} onPress={send} busy={busy === 'send'} style={{ marginTop: 14 }} />
+                <Button label={mode === 'phone' ? 'Get Code on WhatsApp' : 'Email Me a Code'} onPress={send} busy={busy === 'send'} style={{ marginTop: 14 }} />
                 {GOOGLE_WEB_CLIENT_ID ? (
                   <>
                     <View style={st.or}><View style={st.orLine} /><Text style={st.orText}>or</Text><View style={st.orLine} /></View>
@@ -150,16 +150,16 @@ export default function Login() {
                   maxLength={6} placeholder="••••••" placeholderTextColor={C.faint}
                 />
                 {error && <Text style={st.err}>{error}</Text>}
-                <Button label="Sign in" onPress={() => verify()} busy={busy === 'verify'} disabled={code.length !== 6} style={{ marginTop: 14 }} />
+                <Button label="Sign In" onPress={() => verify()} busy={busy === 'verify'} disabled={code.length !== 6} style={{ marginTop: 14 }} />
                 <Pressable onPress={send} hitSlop={10} style={{ marginTop: 16, alignSelf: 'center' }}>
-                  <Text style={{ color: C.mute, fontSize: 14 }}>Didn&apos;t get it? <Text style={{ color: C.tealDark, fontWeight: '700' }}>Send again</Text></Text>
+                  <Text style={{ color: C.mute, fontSize: 14 }}>Didn&apos;t get it? <Text style={{ color: C.tealDark, fontWeight: '700' }}>Send Again</Text></Text>
                 </Pressable>
               </>
             )}
             <View style={{ flex: 1 }} />
             <Text style={st.foot}>
               New to DentistIn?{' '}
-              <Text style={{ color: C.tealDark, fontWeight: '700' }} onPress={() => Linking.openURL(webUrl('/claim'))}>Register your profile</Text>
+              <Text style={{ color: C.tealDark, fontWeight: '700' }} onPress={() => Linking.openURL(webUrl('/claim'))}>Register Your Profile</Text>
             </Text>
           </View>
         </ScrollView>

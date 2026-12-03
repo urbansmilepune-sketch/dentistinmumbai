@@ -66,7 +66,7 @@ export default function ReviewByLinkForm({ token, patientFirstName, drName, good
           Your review will show on {drName}&apos;s profile after a quick check, usually within a day.
         </p>
         <a href={profileHref} style={{ marginTop: 6, minHeight: 46, padding: '0 20px', display: 'inline-flex', alignItems: 'center', borderRadius: 12, border: '1.5px solid #CBD5E1', background: '#fff', color: NAVY, fontWeight: 700, fontSize: 14, textDecoration: 'none' }}>
-          See the profile
+          See the Profile
         </a>
       </div>
     )
@@ -155,7 +155,7 @@ export default function ReviewByLinkForm({ token, patientFirstName, drName, good
               background: rating ? TEAL : '#E2E8F0', color: rating ? '#04211D' : '#64748B',
               cursor: rating && !busy ? 'pointer' : 'not-allowed', opacity: busy ? 0.7 : 1,
             }}
-          >{busy ? 'Saving…' : 'Submit review'}</button>
+          >{busy ? 'Saving…' : 'Submit Review'}</button>
         </div>
       </div>
     </div>

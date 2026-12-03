@@ -113,7 +113,7 @@ export default function PushAlertsCard() {
             </>
           ) : (
             <>
-              <div style={{ fontWeight: 800, fontSize: 15.5 }}>Never miss a booking</div>
+              <div style={{ fontWeight: 800, fontSize: 15.5 }}>Never Miss a Booking</div>
               <div style={{ fontSize: 13, color: '#CBD5E1' }}>Get a phone alert the moment a patient books online, even when the app is closed.</div>
             </>
           )}
@@ -122,15 +122,15 @@ export default function PushAlertsCard() {
       {(mode === 'ask' || mode === 'working' || mode === 'error') && (
         <>
           <ul style={{ margin: 0, paddingLeft: 18, color: '#E2E8F0', fontSize: 13, display: 'flex', flexDirection: 'column', gap: 2 }}>
-            <li>New booking requests</li>
-            <li>Patient changed or cancelled</li>
-            <li>New review</li>
+            <li>New Booking Requests</li>
+            <li>Patient Changed or Cancelled</li>
+            <li>New Review</li>
           </ul>
           {mode === 'error' && <div role="alert" style={{ fontSize: 13, color: '#FCA5A5' }}>{error}</div>}
           <div style={{ display: 'flex', gap: 8 }}>
             <button type="button" onClick={turnOn} disabled={mode === 'working'}
               style={{ ...btn, flex: 1, background: TEAL, color: '#042F2E', opacity: mode === 'working' ? 0.7 : 1 }}>
-              {mode === 'working' ? 'Turning on…' : mode === 'error' ? 'Try again' : 'Turn on alerts'}
+              {mode === 'working' ? 'Turning On…' : mode === 'error' ? 'Try Again' : 'Turn On Alerts'}
             </button>
             <button type="button" onClick={later} style={{ ...btn, background: 'transparent', color: '#CBD5E1' }}>Later</button>
           </div>
@@ -138,7 +138,7 @@ export default function PushAlertsCard() {
       )}
       {mode === 'blocked' && (
         <div style={{ display: 'flex', gap: 8 }}>
-          <Link href={ALERTS_PAGE} style={{ ...btn, flex: 1, background: 'rgba(255,255,255,.1)', color: '#fff', textAlign: 'center', textDecoration: 'none' }}>Alert settings</Link>
+          <Link href={ALERTS_PAGE} style={{ ...btn, flex: 1, background: 'rgba(255,255,255,.1)', color: '#fff', textAlign: 'center', textDecoration: 'none' }}>Alert Settings</Link>
           <button type="button" onClick={later} style={{ ...btn, background: 'transparent', color: '#CBD5E1' }}>Close</button>
         </div>
       )}

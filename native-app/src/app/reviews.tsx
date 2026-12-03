@@ -70,7 +70,7 @@ export default function Reviews() {
               ))}
             </View>
             <Card style={{ gap: 8 }}>
-              <Text style={st.h}>Ask a patient for a review</Text>
+              <Text style={st.h}>Ask a Patient for a Review</Text>
               <Text style={st.sub}>They get a WhatsApp link and just tap the stars.</Text>
               <TextInput value={ask.name} onChangeText={v => setAsk(a => ({ ...a, name: v }))} placeholder="Patient name" placeholderTextColor={C.faint} style={st.input} maxLength={80} />
               <TextInput value={ask.phone} onChangeText={v => setAsk(a => ({ ...a, phone: v }))} placeholder="Mobile number" placeholderTextColor={C.faint} keyboardType="phone-pad" style={st.input} maxLength={15} />
@@ -79,7 +79,7 @@ export default function Reviews() {
           </View>
         ) : null}
         ListEmptyComponent={
-          error ? <Card style={{ gap: 10 }}><Text style={{ color: C.body }}>{error}</Text><Button label="Try again" kind="ghost" onPress={load} /></Card>
+          error ? <Card style={{ gap: 10 }}><Text style={{ color: C.body }}>{error}</Text><Button label="Try Again" kind="ghost" onPress={load} /></Card>
             : !data ? <View style={{ gap: 8 }}>{[0, 1, 2].map(i => <Skeleton key={i} style={{ height: 90, borderRadius: R.card }} />)}</View>
             : <Card style={{ alignItems: 'center', paddingVertical: 22 }}><Text style={{ color: C.body, fontSize: 15, textAlign: 'center' }}>No reviews yet. Patients get a review link after a visit is marked done.</Text></Card>
         }
@@ -95,7 +95,7 @@ export default function Reviews() {
                 {!r.live ? <Text style={st.pill}>Being checked</Text> : null}
               </View>
             </View>
-            {r.verified ? <Text style={st.verified}>Verified visit</Text> : null}
+            {r.verified ? <Text style={st.verified}>Verified Visit</Text> : null}
             {r.text ? <Text style={st.text}>{r.text}</Text> : null}
             {r.tags.length ? <Text style={st.sub}>{r.tags.join(' · ')}</Text> : null}
             {r.live ? (replyTo === r.id ? (
@@ -103,12 +103,12 @@ export default function Reviews() {
                 <TextInput value={reply} onChangeText={setReply} placeholder="Your reply (shows on your profile)" placeholderTextColor={C.faint} style={[st.input, { minHeight: 70, textAlignVertical: 'top', paddingTop: 10 }]} multiline maxLength={600} autoFocus />
                 <View style={{ flexDirection: 'row', gap: 8 }}>
                   <Button label="Cancel" kind="ghost" style={{ flex: 1 }} onPress={() => setReplyTo(null)} />
-                  <Button label="Save reply" style={{ flex: 1 }} busy={busy} onPress={() => saveReply(r)} />
+                  <Button label="Save Reply" style={{ flex: 1 }} busy={busy} onPress={() => saveReply(r)} />
                 </View>
               </View>
             ) : r.reply ? (
               <Pressable onPress={() => { tap(); setReply(r.reply || ''); setReplyTo(r.id) }} style={st.replyBox}>
-                <Text style={st.replyLabel}>Your reply · tap to edit</Text>
+                <Text style={st.replyLabel}>Your Reply · Tap to Edit</Text>
                 <Text style={st.text}>{r.reply}</Text>
               </Pressable>
             ) : (

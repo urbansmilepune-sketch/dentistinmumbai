@@ -24,10 +24,10 @@ interface Draft { key: number; name: string; teeth: string; cost: string }
 const inr = (n: number) => `₹${Math.round(n).toLocaleString('en-IN')}`
 const PLAN: Record<string, { label: string; bg: string; fg: string }> = {
   draft: { label: 'Draft', bg: '#F3F4F6', fg: '#374151' },
-  presented: { label: 'Patient said later', bg: '#DBEAFE', fg: '#1D4ED8' },
+  presented: { label: 'Patient Said Later', bg: '#DBEAFE', fg: '#1D4ED8' },
   accepted: { label: 'Agreed', bg: '#DCFCE7', fg: '#166534' },
   declined: { label: 'Declined', bg: '#FEE2E2', fg: '#991B1B' },
-  in_progress: { label: 'In progress', bg: '#FEF3C7', fg: '#92400E' },
+  in_progress: { label: 'In Progress', bg: '#FEF3C7', fg: '#92400E' },
   completed: { label: 'Completed', bg: '#E0E7FF', fg: '#4338CA' },
 }
 const STEP_LABEL: Record<string, string> = { pending: 'To do', scheduled: 'Booked', completed: 'Done', skipped: 'Skipped' }
@@ -72,7 +72,7 @@ export default function PlansForPatient() {
     if (!steps.length) return Alert.alert('Add at least one treatment')
     setBusy('new')
     try {
-      await send('/api/app/treatment-plans', { patientId, title: title.trim() || 'Treatment plan', notes: notes.trim(), steps })
+      await send('/api/app/treatment-plans', { patientId, title: title.trim() || 'Treatment Plan', notes: notes.trim(), steps })
       tap(); setCreating(false); setTitle(''); setNotes(''); setDrafts([]); clearHomeMemory()
       await load()
     } catch (e) { Alert.alert('Could not save the plan', (e as Error).message) }
@@ -98,17 +98,17 @@ export default function PlansForPatient() {
     showActions({
       title: plan.title, message: `${PLAN[plan.status]?.label || plan.status} · ${inr(plan.total)}`,
       options: [
-        { text: 'Send to patient on WhatsApp', onPress: () => sendToPatient(plan) },
-        ...(plan.status !== 'accepted' && plan.status !== 'in_progress' && plan.status !== 'completed' ? [status('accepted', 'Patient agreed')] : []),
-        ...(plan.status === 'draft' || plan.status === 'accepted' ? [status('presented', 'Patient said later')] : []),
-        ...(plan.status !== 'declined' && plan.status !== 'completed' ? [status('declined', 'Patient declined')] : []),
-        ...(plan.status === 'declined' ? [status('draft', 'Back to draft')] : []),
-        { text: 'Add a step', onPress: () => { setAddFor(plan.id); setOne({ key: 0, name: '', teeth: '', cost: '' }) } },
+        { text: 'Send to Patient on WhatsApp', onPress: () => sendToPatient(plan) },
+        ...(plan.status !== 'accepted' && plan.status !== 'in_progress' && plan.status !== 'completed' ? [status('accepted', 'Patient Agreed')] : []),
+        ...(plan.status === 'draft' || plan.status === 'accepted' ? [status('presented', 'Patient Said Later')] : []),
+        ...(plan.status !== 'declined' && plan.status !== 'completed' ? [status('declined', 'Patient Declined')] : []),
+        ...(plan.status === 'declined' ? [status('draft', 'Back to Draft')] : []),
+        { text: 'Add a Step', onPress: () => { setAddFor(plan.id); setOne({ key: 0, name: '', teeth: '', cost: '' }) } },
         { text: 'Make a bill from this plan', onPress: () => Alert.alert('Make a bill?', `An unpaid bill of ${inr(plan.steps.filter(s => s.status !== 'skipped').reduce((a, s) => a + s.cost, 0))} for this plan’s steps.`, [
           { text: 'Not now', style: 'cancel' },
-          { text: 'Make bill', onPress: async () => { const r = await act(plan, { action: 'bill' }, 'make the bill'); if (r?.bill) Alert.alert('Bill made', `${r.bill.no} · ${inr(r.bill.total)} · unpaid. Find it in Bills.`) } },
+          { text: 'Make Bill', onPress: async () => { const r = await act(plan, { action: 'bill' }, 'make the bill'); if (r?.bill) Alert.alert('Bill made', `${r.bill.no} · ${inr(r.bill.total)} · unpaid. Find it in Bills.`) } },
         ]) },
-        { text: 'Delete plan', destructive: true, onPress: () => Alert.alert('Delete this plan?', 'This cannot be undone.', [
+        { text: 'Delete Plan', destructive: true, onPress: () => Alert.alert('Delete this plan?', 'This cannot be undone.', [
           { text: 'Keep', style: 'cancel' },
           { text: 'Delete', style: 'destructive', onPress: async () => {
             try { await send(`/api/app/treatment-plans/${plan.id}`, undefined, 'DELETE'); clearHomeMemory(); setD(x => x && { ...x, plans: x.plans.filter(p => p.id !== plan.id) }) }
@@ -125,11 +125,11 @@ export default function PlansForPatient() {
     showActions({
       title: `${s.n}. ${s.name}`, message: [s.teeth ? `Tooth ${s.teeth}` : null, s.cost ? inr(s.cost) : null, STEP_LABEL[s.status]].filter(Boolean).join(' · '),
       options: [
-        ...(s.status !== 'completed' ? [to('completed', 'Mark done')] : []),
-        ...(s.status === 'pending' ? [to('scheduled', 'Mark as booked')] : []),
-        ...(s.status !== 'pending' ? [to('pending', 'Back to to-do')] : []),
+        ...(s.status !== 'completed' ? [to('completed', 'Mark Done')] : []),
+        ...(s.status === 'pending' ? [to('scheduled', 'Mark as Booked')] : []),
+        ...(s.status !== 'pending' ? [to('pending', 'Back to To-Do')] : []),
         ...(s.status !== 'skipped' ? [to('skipped', 'Skip this step')] : []),
-        { text: 'Remove step', destructive: true, onPress: () => { act(plan, { action: 'deleteStep', stepId: s.id }, 'remove the step') } },
+        { text: 'Remove Step', destructive: true, onPress: () => { act(plan, { action: 'deleteStep', stepId: s.id }, 'remove the step') } },
       ],
     })
   }
@@ -139,19 +139,19 @@ export default function PlansForPatient() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }} edges={['top']}>
-      <TopBar title={d ? `Plans · ${d.patient.name}` : 'Treatment plans'} right={<BarIcon name="add" label="New plan" onPress={() => setCreating(c => !c)} />} />
+      <TopBar title={d ? `Plans · ${d.patient.name}` : 'Treatment Plans'} right={<BarIcon name="add" label="New Plan" onPress={() => setCreating(c => !c)} />} />
       <ScrollView
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ padding: 12, gap: 12, paddingBottom: 32 }}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load() }} colors={[C.tealDark]} />}
       >
-        {error && !d ? <Card style={{ gap: 10 }}><Text style={{ color: C.body }}>{error}</Text><Button label="Try again" kind="ghost" onPress={load} /></Card>
+        {error && !d ? <Card style={{ gap: 10 }}><Text style={{ color: C.body }}>{error}</Text><Button label="Try Again" kind="ghost" onPress={load} /></Card>
           : !d ? [0, 1].map(i => <Skeleton key={i} style={{ height: 140, borderRadius: R.card }} />)
           : (
             <>
               {creating ? (
                 <Card style={{ gap: 10 }}>
-                  <Text style={st.h}>New treatment plan</Text>
+                  <Text style={st.h}>New Treatment Plan</Text>
                   <TextInput value={title} onChangeText={setTitle} placeholder="Plan name (e.g. Full mouth rehab)" placeholderTextColor={C.faint} style={st.input} maxLength={160} />
                   <Text style={st.label}>Tap to add treatments</Text>
                   <View style={st.wrap}>
@@ -174,7 +174,7 @@ export default function PlansForPatient() {
                   ))}
                   <TextInput value={notes} onChangeText={setNotes} placeholder="Note for the patient (optional)" placeholderTextColor={C.faint} style={[st.input, { minHeight: 64, textAlignVertical: 'top', paddingTop: 10 }]} multiline maxLength={2000} />
                   {drafts.length ? <Text style={st.total}>Total {inr(total)}</Text> : null}
-                  <Button label="Save plan" busy={busy === 'new'} onPress={create} />
+                  <Button label="Save Plan" busy={busy === 'new'} onPress={create} />
                   <Button label="Cancel" kind="ghost" onPress={() => setCreating(false)} />
                 </Card>
               ) : null}
@@ -183,7 +183,7 @@ export default function PlansForPatient() {
                 <Card style={{ alignItems: 'center', gap: 10, paddingVertical: 24 }}>
                   <Ionicons name="clipboard-outline" size={32} color={C.faint} />
                   <Text style={{ color: C.body, fontSize: 15, textAlign: 'center' }}>No treatment plans yet for {d.patient.name}.</Text>
-                  <Button label="Make a plan" kind="ghost" onPress={() => setCreating(true)} />
+                  <Button label="Make a Plan" kind="ghost" onPress={() => setCreating(true)} />
                 </Card>
               ) : null}
 
@@ -218,14 +218,14 @@ export default function PlansForPatient() {
                           <TextInput value={one.teeth} onChangeText={v => setOne(o => ({ ...o, teeth: v }))} placeholder="Tooth" placeholderTextColor={C.faint} style={[st.input, { flex: 1 }]} maxLength={80} />
                           <TextInput value={one.cost} onChangeText={v => setOne(o => ({ ...o, cost: v }))} placeholder="₹ Cost" placeholderTextColor={C.faint} style={[st.input, { width: 110 }]} keyboardType="number-pad" maxLength={9} />
                         </View>
-                        <Button label="Add step" busy={busy === plan.id} onPress={() => addStep(plan)} />
+                        <Button label="Add Step" busy={busy === plan.id} onPress={() => addStep(plan)} />
                         <Button label="Cancel" kind="ghost" onPress={() => setAddFor(null)} />
                       </View>
                     ) : (
                       <View style={{ flexDirection: 'row', gap: 8, paddingTop: 2 }}>
                         <Button label="Send on WhatsApp" kind="light" style={{ flex: 1 }} icon={<Ionicons name="logo-whatsapp" size={17} color={C.whatsapp} />} onPress={() => sendToPatient(plan)} />
                         {plan.status !== 'completed' && plan.status !== 'declined'
-                          ? <Button label="Book sitting" kind="light" style={{ flex: 1 }} onPress={() => router.push({ pathname: '/walkin', params: { name: d.patient.name, phone: d.patient.phone || '' } })} />
+                          ? <Button label="Book Sitting" kind="light" style={{ flex: 1 }} onPress={() => router.push({ pathname: '/walkin', params: { name: d.patient.name, phone: d.patient.phone || '' } })} />
                           : null}
                       </View>
                     )}

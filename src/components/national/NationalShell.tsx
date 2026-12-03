@@ -31,7 +31,7 @@ const BASE_NAV = [
   { href: '/cases', label: 'Cases' },
   { href: '/events', label: 'Events' },
   { href: '/products', label: 'Products' },
-  { href: '/experts', label: 'Find an expert' },
+  { href: '/experts', label: 'Find an Expert' },
 ]
 // "Consultants" (find a visiting consultant, 1 Dec 2026) shows once CONSULTANTS_ENABLED=true.
 const NAV = process.env.CONSULTANTS_ENABLED === 'true'
@@ -68,7 +68,7 @@ export default function NationalShell({ badge, right, hideNav, children }: Props
             <AlertBell />
             {right ?? (
               <Link href="/claim" style={{ display: 'inline-flex', alignItems: 'center', minHeight: 40, padding: '0 14px', marginLeft: 4, borderRadius: 8, background: '#1D4ED8', color: '#fff', fontSize: 14, fontWeight: 700, textDecoration: 'none' }}>
-                For dentists
+                For Dentists
               </Link>
             )}
           </div>
@@ -83,7 +83,7 @@ export default function NationalShell({ badge, right, hideNav, children }: Props
             {NAV.map(n => (
               <Link key={n.href} href={n.href} style={{ color: '#CBD5E1', textDecoration: 'none', fontWeight: 600 }}>{n.label}</Link>
             ))}
-            <Link href="/cities" style={{ color: '#CBD5E1', textDecoration: 'none', fontWeight: 600 }}>All cities</Link>
+            <Link href="/cities" style={{ color: '#CBD5E1', textDecoration: 'none', fontWeight: 600 }}>All Cities</Link>
           </div>
           <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
             {FOOTER_LINKS.map(n => (

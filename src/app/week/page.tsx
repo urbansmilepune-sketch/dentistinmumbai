@@ -16,7 +16,7 @@ import { NATIONAL_ORIGIN } from '@/config/cities'
 // you, liked and replied in the last 7 days, with one-tap follow back.
 export const dynamic = 'force-dynamic'
 export const metadata: Metadata = {
-  title: 'Your week | DentistIn India',
+  title: 'Your Week | DentistIn India',
   robots: { index: false, follow: false },
 }
 
@@ -80,10 +80,10 @@ export default async function WeekPage({ searchParams }: { searchParams: Promise
   }
 
   return (
-    <NationalShell badge="Your week">
+    <NationalShell badge="Your Week">
       <main style={{ maxWidth: 680, margin: '0 auto', padding: '20px 16px 48px', display: 'flex', flexDirection: 'column', gap: 16 }}>
         <div style={{ display: 'flex', alignItems: 'baseline', gap: 10 }}>
-          <h1 style={{ flex: 1, margin: 0, fontFamily: 'var(--font-heading)', fontSize: 24, color: '#0F1923' }}>Your week</h1>
+          <h1 style={{ flex: 1, margin: 0, fontFamily: 'var(--font-heading)', fontSize: 24, color: '#0F1923' }}>Your Week</h1>
           <span style={{ fontSize: 13, color: '#64748B' }}>{week.label}</span>
         </div>
 
@@ -125,7 +125,7 @@ export default async function WeekPage({ searchParams }: { searchParams: Promise
                 {iFollow.has(p.id)
                   ? <span style={{ fontSize: 12, fontWeight: 700, padding: '4px 10px', borderRadius: 999, background: '#ECFDF5', color: '#0F766E' }}>Following</span>
                   : <FollowButton slug={p.slug} initialFollowing={false} compact />}
-                {followsMe.has(p.id) && tab !== 'followed' && <span style={{ fontSize: 11.5, color: '#64748B' }}>Follows you</span>}
+                {followsMe.has(p.id) && tab !== 'followed' && <span style={{ fontSize: 11.5, color: '#64748B' }}>Follows You</span>}
               </div>
             </div>
           ))}
@@ -142,7 +142,7 @@ export default async function WeekPage({ searchParams }: { searchParams: Promise
           </p>
         )}
         <p style={{ margin: 0, fontSize: 12.5, color: '#64748B', textAlign: 'center' }}>
-          Views count once per dentist per case per day. Want to view cases without your name showing? Turn off &ldquo;Show my name when I view a case&rdquo; in <Link href="/alerts#settings" style={{ color: '#1D4ED8' }}>Alert settings</Link>.
+          Views count once per dentist per case per day. Want to view cases without your name showing? Turn off &ldquo;Show my name when I view a case&rdquo; in <Link href="/alerts#settings" style={{ color: '#1D4ED8' }}>Alert Settings</Link>.
         </p>
       </main>
     </NationalShell>

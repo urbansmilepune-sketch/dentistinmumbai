@@ -82,7 +82,7 @@ export default async function SavedCasesPage() {
       <main style={{ maxWidth: 1100, margin: '0 auto', padding: '40px 20px 64px' }}>
         <header style={{ marginBottom: 24 }}>
           <h1 style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 28, color: '#0F1923', marginBottom: 6 }}>
-            My saved cases
+            My Saved Cases
           </h1>
           <p style={{ fontSize: 13, color: '#64748B' }}>
             {cards.length} bookmarked case{cards.length === 1 ? '' : 's'}. Only you can see this list.

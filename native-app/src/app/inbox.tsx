@@ -37,7 +37,7 @@ export default function Inbox() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }} edges={['top']}>
-      <TopBar title="Messages" right={<BarIcon name="search" label="Find a dentist" onPress={() => Linking.openURL(webUrl('/experts'))} />} />
+      <TopBar title="Messages" right={<BarIcon name="search" label="Find a Dentist" onPress={() => Linking.openURL(webUrl('/experts'))} />} />
       <View style={st.tabs}>
         <Chip label="Chats" on={tab === 'chats'} onPress={() => setTab('chats')} />
         <Chip label={`Requests${data?.requests.length ? ` · ${data.requests.length}` : ''}`} on={tab === 'requests'} onPress={() => setTab('requests')} />
@@ -49,7 +49,7 @@ export default function Inbox() {
         ListHeaderComponent={error ? (
           <Card style={{ gap: 10, margin: 12 }}>
             <Text style={{ color: C.body, fontSize: 14.5 }}>{error}</Text>
-            <Button label="Try again" kind="ghost" onPress={load} />
+            <Button label="Try Again" kind="ghost" onPress={load} />
           </Card>
         ) : data && !data.enabled ? (
           <Card style={{ margin: 12 }}><Text style={{ color: C.body, fontSize: 14.5 }}>Messages open soon.</Text></Card>

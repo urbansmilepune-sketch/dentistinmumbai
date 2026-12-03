@@ -145,13 +145,13 @@ export async function GET(request: NextRequest, ctx: { params: Promise<{ id: str
     // Text sections, in the order the website shows them. Empty ones are left out.
     sections: [
       ['Description', row.description],
-      ['Chief complaint', row.chief_complaint],
-      ['Medical history', row.medical_history],
+      ['Chief Complaint', row.chief_complaint],
+      ['Medical History', row.medical_history],
       ['Diagnosis', row.diagnosis],
-      ['Treatment plan', row.treatment_plan_detail],
+      ['Treatment Plan', row.treatment_plan_detail],
       ['Outcome', row.outcome_summary],
-      ['Key learning', row.key_learning],
-      ['Clinical notes', showNotes ? row.clinical_notes : null],
+      ['Key Learning', row.key_learning],
+      ['Clinical Notes', showNotes ? row.clinical_notes : null],
     ].filter(([, v]) => typeof v === 'string' && v.trim()).map(([label, body]) => ({ label, body: String(body).trim() })),
     facts: [
       row.patient_age != null ? `${row.patient_age} yrs` : null,

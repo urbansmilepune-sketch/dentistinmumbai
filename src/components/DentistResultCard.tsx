@@ -89,7 +89,7 @@ export default function DentistResultCard({ dentist: d, highlight = null, treatm
             {/* Tick only after a real council check (verified_at), not for
                 every listed dentist. Hidden until the list select carries it. */}
             {d.verified_at && (
-              <span className="drc-verified" title="Registration checked">
+              <span className="drc-verified" title="Registration Checked">
                 <CheckIcon size={11} color="#fff" strokeWidth={3} />
               </span>
             )}
@@ -120,10 +120,10 @@ export default function DentistResultCard({ dentist: d, highlight = null, treatm
       <div className="drc-footer">
         <div className="drc-fee">
           <span className="drc-fee-label">Consultation</span>
-          <span className="drc-fee-amount">{d.consultation_fee ? `₹${d.consultation_fee.toLocaleString('en-IN')}` : 'Call for price'}</span>
+          <span className="drc-fee-amount">{d.consultation_fee ? `₹${d.consultation_fee.toLocaleString('en-IN')}` : 'Call for Price'}</span>
         </div>
         <div className="drc-cta-row">
-          <Link href={`/dentist/${d.slug}`} className="drc-cta drc-cta-secondary">View profile</Link>
+          <Link href={`/dentist/${d.slug}`} className="drc-cta drc-cta-secondary">View Profile</Link>
           <Link href={`/book/${d.slug}`} className="drc-cta drc-cta-primary" rel="nofollow">Book</Link>
         </div>
       </div>

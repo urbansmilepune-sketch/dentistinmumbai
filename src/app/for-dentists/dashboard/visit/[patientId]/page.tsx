@@ -39,7 +39,7 @@ type DentistRow = InvoiceDentist & { id: string; name: string; clinic_name: stri
 type BillLine = { key: string; stepId: string | null; name: string; note: string; amount: string; custom?: boolean }
 type PayMethod = 'Cash' | 'UPI' | 'Card' | 'later'
 const PAY_CHOICES: { value: PayMethod; label: string }[] = [
-  { value: 'Cash', label: 'Cash' }, { value: 'UPI', label: 'UPI' }, { value: 'Card', label: 'Card' }, { value: 'later', label: 'Pay later' },
+  { value: 'Cash', label: 'Cash' }, { value: 'UPI', label: 'UPI' }, { value: 'Card', label: 'Card' }, { value: 'later', label: 'Pay Later' },
 ]
 type NextMode = 'book' | 'remind' | 'none'
 
@@ -572,7 +572,7 @@ export default function VisitPage() {
   // ---- Render -------------------------------------------------------------
 
   if (loading) return <div style={{ padding: 40, color: MUTED }}>Loading…</div>
-  if (loadError || !patient) return <div style={{ padding: 40 }}>{loadError || 'Patient not found.'} <Link href="/for-dentists/dashboard/visit" style={{ color: TEAL_DARK }}>Back to waiting list</Link></div>
+  if (loadError || !patient) return <div style={{ padding: 40 }}>{loadError || 'Patient not found.'} <Link href="/for-dentists/dashboard/visit" style={{ color: TEAL_DARK }}>Back to Waiting List</Link></div>
 
   if (result) {
     let message = result.message
@@ -586,15 +586,15 @@ export default function VisitPage() {
     const billCard = billSkipped ? null : billSaved ? (
       <div style={{ ...card, borderColor: '#86EFAC' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-          <span style={{ fontWeight: 700 }}>Bill saved</span>
+          <span style={{ fontWeight: 700 }}>Bill Saved</span>
           <span style={{ fontSize: 12, fontWeight: 700, borderRadius: 6, padding: '2px 8px', background: billSaved.payment_status === 'paid' ? TINT : AMBER_BG, color: billSaved.payment_status === 'paid' ? TEAL_DARK : AMBER_INK }}>
-            {billSaved.payment_status === 'paid' ? `Paid · ${billSaved.payment_method}` : 'Pay later'}
+            {billSaved.payment_status === 'paid' ? `Paid · ${billSaved.payment_method}` : 'Pay Later'}
           </span>
         </div>
         <div style={smallMuted}>{billSaved.invoice_no} · {rupees(Number(billSaved.total || 0))}. It is in Billing and in the patient&apos;s Bills.</div>
         {billError && <div role="alert" style={{ color: '#991B1B', fontSize: 13 }}>{billError}</div>}
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-          <button type="button" onClick={downloadBill} style={{ border: `1px solid ${LINE}`, background: '#fff', borderRadius: 12, padding: 12, fontWeight: 700, color: NAVY, cursor: 'pointer', fontFamily: 'var(--font-body)', fontSize: 14 }}>Download bill</button>
+          <button type="button" onClick={downloadBill} style={{ border: `1px solid ${LINE}`, background: '#fff', borderRadius: 12, padding: 12, fontWeight: 700, color: NAVY, cursor: 'pointer', fontFamily: 'var(--font-body)', fontSize: 14 }}>Download Bill</button>
           <Link href={`/for-dentists/dashboard/billing?patient_id=${patient.id}`} style={{ border: `1px solid ${LINE}`, borderRadius: 12, padding: 12, textAlign: 'center', fontWeight: 700, color: NAVY, textDecoration: 'none' }}>Open Billing</Link>
         </div>
       </div>
@@ -618,7 +618,7 @@ export default function VisitPage() {
             </div>
           ))}
           <button type="button" onClick={() => setBillLines(ls => [...ls, { key: `custom-${Date.now()}`, stepId: null, name: '', note: '', amount: '', custom: true }])}
-            style={{ border: 0, background: 'none', color: TEAL_DARK, fontWeight: 700, fontSize: 14, textAlign: 'left', padding: '10px 0', cursor: 'pointer', fontFamily: 'var(--font-body)' }}>+ Add an item</button>
+            style={{ border: 0, background: 'none', color: TEAL_DARK, fontWeight: 700, fontSize: 14, textAlign: 'left', padding: '10px 0', cursor: 'pointer', fontFamily: 'var(--font-body)' }}>+ Add an Item</button>
         </div>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, fontSize: 14, color: MUTED }}>
           <span>Discount</span>
@@ -644,7 +644,7 @@ export default function VisitPage() {
     return (
       <div style={{ maxWidth: 560, margin: '0 auto', padding: '24px 16px', display: 'grid', gap: 14 }}>
         <div style={{ ...card, borderColor: '#86EFAC', background: '#F0FDF4' }}>
-          <div style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 20 }}>Visit saved</div>
+          <div style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 20 }}>Visit Saved</div>
           <div style={{ fontSize: 14, color: '#166534' }}>{patient.name} · {prettyDate(today)}</div>
         </div>
         {result.warnings.length > 0 && (
@@ -654,16 +654,16 @@ export default function VisitPage() {
         )}
         {billCard}
         <div style={card}>
-          <div style={{ fontWeight: 700 }}>Message for the patient</div>
+          <div style={{ fontWeight: 700 }}>Message for the Patient</div>
           <pre style={{ whiteSpace: 'pre-wrap', fontFamily: 'var(--font-body)', fontSize: 14, margin: 0, color: NAVY }}>{message}</pre>
           {wa
             ? <a href={wa} target="_blank" rel="noopener noreferrer" style={{ background: WHATSAPP, color: '#fff', borderRadius: 12, padding: 14, textAlign: 'center', fontWeight: 700, textDecoration: 'none' }}>Send on WhatsApp</a>
             : <div style={smallMuted}>No mobile number saved for this patient.</div>}
-          {result.rxId && <a href={`/api/prescriptions/pdf?id=${result.rxId}`} target="_blank" rel="noopener noreferrer" style={{ border: `1px solid ${LINE}`, borderRadius: 12, padding: 12, textAlign: 'center', fontWeight: 700, color: NAVY, textDecoration: 'none' }}>Print prescription</a>}
+          {result.rxId && <a href={`/api/prescriptions/pdf?id=${result.rxId}`} target="_blank" rel="noopener noreferrer" style={{ border: `1px solid ${LINE}`, borderRadius: 12, padding: 12, textAlign: 'center', fontWeight: 700, color: NAVY, textDecoration: 'none' }}>Print Prescription</a>}
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-          <Link href="/for-dentists/dashboard/visit" style={{ background: NAVY, color: '#fff', borderRadius: 12, padding: 12, textAlign: 'center', fontWeight: 700, textDecoration: 'none' }}>Next patient</Link>
-          <Link href={`/for-dentists/dashboard/patients/${patient.id}`} style={{ border: `1px solid ${LINE}`, borderRadius: 12, padding: 12, textAlign: 'center', fontWeight: 700, color: NAVY, textDecoration: 'none' }}>Open patient file</Link>
+          <Link href="/for-dentists/dashboard/visit" style={{ background: NAVY, color: '#fff', borderRadius: 12, padding: 12, textAlign: 'center', fontWeight: 700, textDecoration: 'none' }}>Next Patient</Link>
+          <Link href={`/for-dentists/dashboard/patients/${patient.id}`} style={{ border: `1px solid ${LINE}`, borderRadius: 12, padding: 12, textAlign: 'center', fontWeight: 700, color: NAVY, textDecoration: 'none' }}>Open Patient File</Link>
         </div>
       </div>
     )
@@ -703,7 +703,7 @@ export default function VisitPage() {
   const progressChips = (value: Progress, set: (p: Progress) => void, multiSitting: boolean) => (
     <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
       <button type="button" onClick={() => set('none')} style={chipStyle(value === 'none')}>Not today</button>
-      {multiSitting && <button type="button" onClick={() => set('sitting')} style={chipStyle(value === 'sitting')}>Sitting done</button>}
+      {multiSitting && <button type="button" onClick={() => set('sitting')} style={chipStyle(value === 'sitting')}>Sitting Done</button>}
       <button type="button" onClick={() => set('finished')} style={chipStyle(value === 'finished')}>Finished</button>
     </div>
   )
@@ -721,7 +721,7 @@ export default function VisitPage() {
         </div>
       )}
       <button type="button" onClick={handleSave} disabled={saving} style={{ background: TEAL, color: '#fff', border: 0, borderRadius: 14, padding: 16, fontSize: 16, fontWeight: 700, cursor: saving ? 'wait' : 'pointer', fontFamily: 'var(--font-heading)', opacity: saving ? 0.7 : 1 }}>
-        {saving ? 'Saving…' : 'Save visit'}
+        {saving ? 'Saving…' : 'Save Visit'}
       </button>
       <div style={{ ...smallMuted, textAlign: 'center' }}>Nothing is saved until you press Save. After saving you can send everything on WhatsApp.</div>
     </>
@@ -731,11 +731,11 @@ export default function VisitPage() {
   const nextText = nextMode === 'book' ? `${prettyDate(nextDate)}, ${nextSlot}` : nextMode === 'remind' ? `WhatsApp reminder ${prettyDate(nextDate)}` : 'Nothing needed'
   const recapRows: { id: string; n: number; label: string; value: string; done: boolean }[] = [
     { id: 'step-dx', n: 1, label: 'Diagnosis', value: dx.length ? `${dx.join(', ')}${toothLabel ? ` · ${toothLabel}` : ''}` : toothLabel ? `Tooth ${toothLabel}` : 'Not picked yet', done: dx.length > 0 },
-    { id: 'step-plan', n: 2, label: 'Treatment plan', value: planLines.length ? `${planLines.map(l => l.label).join(' + ')} · ${rupees(planTotal)}` : 'Not picked yet', done: planLines.length > 0 },
-    ...(picked.length ? [{ id: 'step-answer', n: 3, label: "Patient's answer", value: answer === 'start' ? 'Starting today' : answer === 'later' ? 'Later, plan saved' : 'Waiting', done: !!answer }] : []),
-    ...(answer === 'start' && planLines.length ? [{ id: 'step-done', n: 4, label: 'Done today', value: planLines.filter(l => (doneNew[l.name] || 'none') !== 'none').map(l => l.label).join(', ') || 'Nothing ticked', done: planLines.some(l => (doneNew[l.name] || 'none') !== 'none') }] : []),
+    { id: 'step-plan', n: 2, label: 'Treatment Plan', value: planLines.length ? `${planLines.map(l => l.label).join(' + ')} · ${rupees(planTotal)}` : 'Not picked yet', done: planLines.length > 0 },
+    ...(picked.length ? [{ id: 'step-answer', n: 3, label: "Patient's Answer", value: answer === 'start' ? 'Starting today' : answer === 'later' ? 'Later, plan saved' : 'Waiting', done: !!answer }] : []),
+    ...(answer === 'start' && planLines.length ? [{ id: 'step-done', n: 4, label: 'Done Today', value: planLines.filter(l => (doneNew[l.name] || 'none') !== 'none').map(l => l.label).join(', ') || 'Nothing ticked', done: planLines.some(l => (doneNew[l.name] || 'none') !== 'none') }] : []),
     { id: 'step-rx', n: 5, label: 'Prescription', value: rxName ? `${rxName}${meds.length ? ` · ${meds.length} medicine${meds.length > 1 ? 's' : ''}` : ''}` : 'Not picked yet', done: !!rxName },
-    { id: 'step-next', n: 6, label: 'Next visit', value: nextText, done: true },
+    { id: 'step-next', n: 6, label: 'Next Visit', value: nextText, done: true },
   ]
   const recapCard = (
     <div style={card}>
@@ -779,7 +779,7 @@ export default function VisitPage() {
                 <h1 style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 22, margin: 0 }}>{patient.name}</h1>
                 <div style={smallMuted}>{[patient.age ? `${patient.age} yrs` : null, patient.gender, patient.phone].filter(Boolean).join(' · ')}</div>
               </div>
-              <Link href={`/for-dentists/dashboard/patients/${patient.id}`} style={{ fontSize: 13, color: TEAL_DARK, fontWeight: 700, textDecoration: 'none' }}>Full file ›</Link>
+              <Link href={`/for-dentists/dashboard/patients/${patient.id}`} style={{ fontSize: 13, color: TEAL_DARK, fontWeight: 700, textDecoration: 'none' }}>Full File ›</Link>
             </div>
             {(allergyText || patient.medical_history || patient.current_medications) && (
               <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
@@ -790,7 +790,7 @@ export default function VisitPage() {
             )}
             {complaint && (
               <div style={{ background: '#F8FAFC', border: `1px solid ${LINE}`, borderRadius: 12, padding: '10px 12px' }}>
-                <div style={{ fontSize: 11, fontWeight: 700, color: TEAL_DARK, textTransform: 'uppercase', letterSpacing: '0.06em' }}>From the tablet</div>
+                <div style={{ fontSize: 11, fontWeight: 700, color: TEAL_DARK, textTransform: 'uppercase', letterSpacing: '0.06em' }}>From the Tablet</div>
                 <div style={{ fontSize: 15, fontWeight: 600 }}>{complaintSummary(complaint)}</div>
               </div>
             )}
@@ -798,7 +798,7 @@ export default function VisitPage() {
 
           <div style={card}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
-              <span style={{ fontWeight: 700 }}>Dental chart</span>
+              <span style={{ fontWeight: 700 }}>Dental Chart</span>
               <span style={smallMuted}>Tap the tooth (or several)</span>
             </div>
             <div style={{ display: 'grid', gap: 8 }}>
@@ -809,7 +809,7 @@ export default function VisitPage() {
               <span><i style={{ display: 'inline-block', width: 10, height: 10, borderRadius: 3, background: TEAL, marginRight: 4 }} />Selected</span>
               <span><i style={{ display: 'inline-block', width: 10, height: 10, borderRadius: 3, background: '#FEE2E2', border: '1.5px solid #EF4444', marginRight: 4 }} />Decay / infection</span>
               <span><i style={{ display: 'inline-block', width: 10, height: 10, borderRadius: 3, background: '#DBEAFE', border: '1.5px solid #60A5FA', marginRight: 4 }} />Treated</span>
-              {hintTeeth.length > 0 && <span><i style={{ display: 'inline-block', width: 10, height: 10, borderRadius: 3, border: '1.5px solid #F59E0B', marginRight: 4 }} />Where it hurts</span>}
+              {hintTeeth.length > 0 && <span><i style={{ display: 'inline-block', width: 10, height: 10, borderRadius: 3, border: '1.5px solid #F59E0B', marginRight: 4 }} />Where It Hurts</span>}
             </div>
             {!wide && (teeth.length > 0 || dx.length > 0) && (
               <div style={{ background: '#F8FAFC', border: `1px solid ${LINE}`, borderRadius: 12, padding: '10px 12px', fontSize: 14 }}>
@@ -822,7 +822,7 @@ export default function VisitPage() {
 
           {openPlans.length > 0 && (
             <div style={card}>
-              <span style={{ fontWeight: 700 }}>Ongoing plans</span>
+              <span style={{ fontWeight: 700 }}>Ongoing Plans</span>
               {openPlans.map(plan => (
                 <div key={plan.id} style={{ border: `1px solid ${LINE}`, borderRadius: 12, padding: 12, display: 'grid', gap: 10 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
@@ -831,7 +831,7 @@ export default function VisitPage() {
                   </div>
                   {plan.status === 'presented' && (
                     <button type="button" onClick={() => setAcceptOld(a => ({ ...a, [plan.id]: !a[plan.id] }))} style={{ ...chipStyle(!!acceptOld[plan.id], true), justifySelf: 'start' }}>
-                      {acceptOld[plan.id] ? 'Patient said yes ✓' : 'Waiting for patient · tap if she says yes'}
+                      {acceptOld[plan.id] ? 'Patient Said Yes ✓' : 'Waiting for patient · tap if she says yes'}
                     </button>
                   )}
                   {(plan.treatment_plan_steps || []).sort((a: any, b: any) => a.step_number - b.step_number).map((s: any) => (
@@ -851,7 +851,7 @@ export default function VisitPage() {
 
           {pastVisits.length > 0 && (
             <div style={card}>
-              <span style={{ fontWeight: 700 }}>Past visits</span>
+              <span style={{ fontWeight: 700 }}>Past Visits</span>
               {pastVisits.map(v => (
                 <div key={v.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 10, fontSize: 13.5, borderBottom: `1px dashed ${LINE}`, paddingBottom: 6 }}>
                   <span>{v.treatment_done || v.clinical_findings || v.chief_complaint || 'Visit'}</span>
@@ -877,7 +877,7 @@ export default function VisitPage() {
           </div>
 
           <div id="step-plan" style={{ ...card, scrollMarginTop: 12 }}>
-            <StepHead n={2} title="Treatment plan" hint="Prices remember your last entry" done={picked.length > 0} />
+            <StepHead n={2} title="Treatment Plan" hint="Prices remember your last entry" done={picked.length > 0} />
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
               {TREATMENTS.map(t => <button key={t.name} type="button" onClick={() => togglePick(t.name)} style={chipStyle(picked.includes(t.name), suggestedTx.includes(t.name))}>{t.name}</button>)}
             </div>
@@ -920,10 +920,10 @@ export default function VisitPage() {
 
           {picked.length > 0 && (
             <div id="step-answer" style={{ ...card, scrollMarginTop: 12 }}>
-              <StepHead n={3} title="Patient's answer" done={!!answer} />
-              <button type="button" onClick={() => setShowPatientView(true)} style={{ border: `1px solid ${LINE}`, background: '#F8FAFC', borderRadius: 12, padding: 11, fontWeight: 700, cursor: 'pointer', fontFamily: 'var(--font-body)', color: NAVY }}>Show plan to patient</button>
+              <StepHead n={3} title="Patient's Answer" done={!!answer} />
+              <button type="button" onClick={() => setShowPatientView(true)} style={{ border: `1px solid ${LINE}`, background: '#F8FAFC', borderRadius: 12, padding: 11, fontWeight: 700, cursor: 'pointer', fontFamily: 'var(--font-body)', color: NAVY }}>Show Plan to Patient</button>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-                <button type="button" onClick={() => chooseAnswer('start')} style={{ ...chipStyle(answer === 'start'), padding: 12 }}>Start today</button>
+                <button type="button" onClick={() => chooseAnswer('start')} style={{ ...chipStyle(answer === 'start'), padding: 12 }}>Start Today</button>
                 <button type="button" onClick={() => chooseAnswer('later')} style={{ ...chipStyle(answer === 'later'), padding: 12 }}>Later, save plan</button>
               </div>
               {answer === 'later' && <div style={smallMuted}>The plan is saved under Pending plans and the patient gets a reminder.</div>}
@@ -932,7 +932,7 @@ export default function VisitPage() {
 
           {answer === 'start' && planLines.length > 0 && (
             <div id="step-done" style={{ ...card, scrollMarginTop: 12 }}>
-              <StepHead n={4} title="Done today" hint="Tick what you did" />
+              <StepHead n={4} title="Done Today" hint="Tick what you did" />
               {planLines.map(l => (
                 <div key={l.name} style={{ display: 'grid', gap: 6 }}>
                   <b style={{ fontSize: 14 }}>{l.label}{l.def.perTooth && toothLabel ? `, ${toothLabel}` : ''}</b>
@@ -944,7 +944,7 @@ export default function VisitPage() {
 
           <div id="step-rx" style={{ ...card, scrollMarginTop: 12 }}>
             <StepHead n={5} title="Prescription" done={!!rxName} />
-            <span style={sectionLabel}>Start from a template</span>
+            <span style={sectionLabel}>Start From a Template</span>
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: -6 }}>
               <button type="button" onClick={startNewRx} style={chipStyle(rxName === NEW_RX)}>+ {NEW_RX}</button>
               {rxChoices.map(tpl => <button key={`${tpl.mine ? 'm' : 'd'}-${tpl.name}`} type="button" onClick={() => pickRx(tpl)} style={chipStyle(rxName === tpl.name)}>{tpl.name}</button>)}
@@ -991,10 +991,10 @@ export default function VisitPage() {
           </div>
 
           <div id="step-next" style={{ ...card, scrollMarginTop: 12 }}>
-            <StepHead n={6} title="Next visit" />
+            <StepHead n={6} title="Next Visit" />
             <div role="radiogroup" aria-label="Next visit" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 8 }}>
               {([
-                { id: 'book', title: 'Book a sitting', sub: 'Pick a date and time now' },
+                { id: 'book', title: 'Book a Sitting', sub: 'Pick a date and time now' },
                 { id: 'remind', title: 'Remind on WhatsApp', sub: 'Patient books when ready' },
                 { id: 'none', title: 'Nothing needed', sub: 'No follow-up' },
               ] as { id: NextMode; title: string; sub: string }[]).map(o => {
@@ -1016,7 +1016,7 @@ export default function VisitPage() {
             {nextMode !== 'none' && (
               <div style={{ display: 'grid', gap: 10, background: '#F8FAFC', border: `1px solid ${LINE}`, borderRadius: 12, padding: 12 }}>
                 <div style={{ display: 'grid', gap: 6 }}>
-                  <span style={sectionLabel}>{nextMode === 'book' ? 'When' : 'Remind after'}</span>
+                  <span style={sectionLabel}>{nextMode === 'book' ? 'When' : 'Remind After'}</span>
                   <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                     {[3, 7, 14, 30].map(d => (
                       <button key={d} type="button" onClick={() => setNextDate(addDaysIso(today, d))} style={chipStyle(nextDate === addDaysIso(today, d))}>
@@ -1060,7 +1060,7 @@ export default function VisitPage() {
             </div>
             {dx.length > 0 && (
               <div style={{ background: '#FEE2E2', color: '#991B1B', borderRadius: 14, padding: '12px 16px', fontSize: 16 }}>
-                <b>What the doctor found:</b> {dx.map(d => DIAGNOSIS_PLAIN[d] || d).join(', ')}.
+                <b>What the Doctor Found:</b> {dx.map(d => DIAGNOSIS_PLAIN[d] || d).join(', ')}.
               </div>
             )}
             <div style={{ border: `1px solid ${LINE}`, borderRadius: 14, overflow: 'hidden', background: '#fff' }}>
@@ -1078,7 +1078,7 @@ export default function VisitPage() {
             </div>
             {picked.includes('Crown') && (
               <div style={{ display: 'grid', gap: 8 }}>
-                <div style={{ fontWeight: 700, fontSize: 17 }}>Choose your cap</div>
+                <div style={{ fontWeight: 700, fontSize: 17 }}>Choose Your Cap</div>
                 {CROWN_TYPES.map(ct => {
                   const p = defaultPrice(TREATMENTS.find(t => t.name === 'Crown')!, ct.id) * Math.max(1, teeth.length)
                   return (

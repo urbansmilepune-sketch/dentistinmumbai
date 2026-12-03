@@ -123,7 +123,7 @@ export function NeedHero({ needs, areas, cityName, dentistCount }: HeroProps) {
             <div className="nh-where">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#64748B" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></svg>
               {coords ? (
-                <span className="nh-here">Near your location</span>
+                <span className="nh-here">Near Your Location</span>
               ) : (
                 <select id="nh-area" className="nh-select" value={area} onChange={e => setArea(e.target.value)}>
                   <option value="">Anywhere in {cityName}</option>
@@ -146,8 +146,8 @@ export function NeedHero({ needs, areas, cityName, dentistCount }: HeroProps) {
 
         <ul className="nh-trust">
           {dentistCount > 0 && <li><Tick /><span><b>{dentistCount} dentists</b> in {cityName}</span></li>}
-          <li><Tick />Registration checked</li>
-          <li><Tick />Free to book</li>
+          <li><Tick />Registration Checked</li>
+          <li><Tick />Free to Book</li>
         </ul>
       </div>
 
@@ -261,7 +261,7 @@ export function NeedSpotlight({ cityName, cards, defaultIds, byTreatment }: Spot
       <div className="container">
         <div className="hm-head">
           <h2 className="hm-h2" aria-live="polite">{title}</h2>
-          <Link href={seeAll} className="hm-more hm-seeall">See all →</Link>
+          <Link href={seeAll} className="hm-more hm-seeall">See All →</Link>
         </div>
         <p className="hm-sub">Degree, fee and timings on every card. Free to book.</p>
         {ids.length > 0 ? (

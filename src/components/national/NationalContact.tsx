@@ -26,7 +26,7 @@ export default function NationalContact() {
             <h2 style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 18, color: '#0F1923', marginBottom: 16 }}>{COMPANY.legalName}</h2>
             <div style={{ display: 'grid', gap: 16 }}>
               <div>
-                <div style={label}>Registered office</div>
+                <div style={label}>Registered Office</div>
                 <address style={{ fontStyle: 'normal', fontSize: 15, color: '#0F1923', lineHeight: 1.6 }}>
                   {COMPANY.addressLines.map(l => <div key={l}>{l}</div>)}
                 </address>
@@ -48,7 +48,7 @@ export default function NationalContact() {
               Want to list your clinic or claim your profile? It&apos;s free.
             </p>
             <Link href="/claim" style={{ display: 'inline-flex', alignItems: 'center', minHeight: 44, padding: '0 18px', borderRadius: 8, background: '#1D4ED8', color: '#fff', fontSize: 14, fontWeight: 700, textDecoration: 'none' }}>
-              Claim your profile
+              Claim Your Profile
             </Link>
           </div>
 

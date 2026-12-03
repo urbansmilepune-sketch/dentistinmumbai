@@ -10,7 +10,7 @@ import VerifyForm from './VerifyForm'
 
 export const dynamic = 'force-dynamic'
 export const metadata: Metadata = {
-  title: 'Get verified | Dentist In India',
+  title: 'Get Verified | Dentist In India',
   robots: { index: false, follow: false },
 }
 
@@ -20,21 +20,21 @@ export default async function VerifyPage({ searchParams }: { searchParams: Promi
   const sp = await searchParams
   const next = typeof sp.next === 'string' && sp.next.startsWith('/') && !sp.next.startsWith('//') ? sp.next : undefined
   const viewer = await getViewerDentist()
-  if (!viewer) return <DentistsOnly next="/verify" title="Get your verified dentist badge" />
+  if (!viewer) return <DentistsOnly next="/verify" title="Get Your Verified Dentist Badge" />
   const v = await loadVerifyInfo(viewer.id)
 
   return (
     <NationalShell badge="Verify">
       <main style={{ ...ui.page, maxWidth: 560, display: 'flex', flexDirection: 'column', gap: 18 }}>
         <div>
-          <h1 style={ui.h1}>Verified dentist badge</h1>
+          <h1 style={ui.h1}>Verified Dentist Badge</h1>
           <p style={ui.sub}>The badge shows next to your name on Ask DentistIn, cases and your profile. It tells colleagues and patients that we checked your State Dental Council registration.</p>
         </div>
         {v.state === 'verified' ? (
           <section style={{ ...ui.card, display: 'flex', flexDirection: 'column', gap: 10 }}>
             <div><VerifiedBadge /></div>
             <p style={{ margin: 0, fontSize: 15, color: '#334155' }}>You are verified{v.councilState ? ` with the ${v.councilState} State Dental Council` : ''}{v.regNumber ? ` (reg. no. ${v.regNumber})` : ''}.</p>
-            <Link href={next || '/ask'} style={ui.btn}>{next ? 'Continue' : 'Ask DentistIn a question'}</Link>
+            <Link href={next || '/ask'} style={ui.btn}>{next ? 'Continue' : 'Ask DentistIn a Question'}</Link>
           </section>
         ) : (
           <section style={{ ...ui.card, display: 'flex', flexDirection: 'column', gap: 12 }}>

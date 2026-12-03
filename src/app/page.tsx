@@ -116,14 +116,14 @@ const ZONE_COLORS: Record<string, { bg: string; text: string; border: string }> 
 // so a chip silently drops out if a city has no such treatment. They link to
 // the filtered dentist list, as the old intent tiles did.
 const NEED_CHIPS: { label: string; match: string }[] = [
-  { label: 'Tooth pain', match: 'root canal' },
-  { label: 'Root canal', match: 'root canal' },
-  { label: 'Teeth cleaning', match: 'cleaning' },
-  { label: 'Braces & aligners', match: 'braces' },
-  { label: 'Dental implants', match: 'implant' },
-  { label: 'Tooth extraction', match: 'extraction' },
-  { label: 'Kids dentist', match: 'kids' },
-  { label: 'Wisdom tooth', match: 'wisdom' },
+  { label: 'Tooth Pain', match: 'root canal' },
+  { label: 'Root Canal', match: 'root canal' },
+  { label: 'Teeth Cleaning', match: 'cleaning' },
+  { label: 'Braces & Aligners', match: 'braces' },
+  { label: 'Dental Implants', match: 'implant' },
+  { label: 'Tooth Extraction', match: 'extraction' },
+  { label: 'Kids Dentist', match: 'kids' },
+  { label: 'Wisdom Tooth', match: 'wisdom' },
 ]
 
 // Price list order: the treatments patients most often price-check first.
@@ -315,7 +315,7 @@ export default async function HomePage() {
                     List your clinic free on {brandName}. Patients in {city.cityName} find and book you here, and you get the clinic dashboard too.
                   </p>
                 </div>
-                <Link href="/for-dentists/register" className="hm-dcta-btn">Register your clinic free</Link>
+                <Link href="/for-dentists/register" className="hm-dcta-btn">Register Your Clinic Free</Link>
               </div>
             </div>
           </section>
@@ -324,7 +324,7 @@ export default async function HomePage() {
         {/* WHAT PATIENTS SAY: real reviews once there are enough, else how reviews work */}
         <section className="hm-sec" style={{ background: 'var(--bg)' }}>
           <div className="container">
-            <div className="hm-head"><h2 className="hm-h2">What patients say</h2></div>
+            <div className="hm-head"><h2 className="hm-h2">What Patients Say</h2></div>
             {showReviews ? (
               <>
                 <div className="hm-rsum">
@@ -367,7 +367,7 @@ export default async function HomePage() {
         <section className="hm-sec" style={{ background: 'var(--bg)' }}>
           <div className="container hm-two">
             <div>
-              <h2 className="hm-h2">Pick your area</h2>
+              <h2 className="hm-h2">Pick Your Area</h2>
               <p className="hm-sub">Dentists listed in each area of {city.cityName}</p>
               {areaGroups.map(g => (
                 <div key={g.zone ?? 'all'} style={{ marginBottom: g.zone ? 16 : 0 }}>
@@ -413,7 +413,7 @@ export default async function HomePage() {
               )}
               {otherTreatments.length > 0 && (
                 <>
-                  <p className="hm-more-label">{priceRows.length > 0 ? 'More treatments' : 'Treatments'}</p>
+                  <p className="hm-more-label">{priceRows.length > 0 ? 'More Treatments' : 'Treatments'}</p>
                   <div className="hm-tlinks">
                     {otherTreatments.map(t => (
                       <Link key={t.id} href={`/treatment/${t.slug}`} className="hm-tlink">{t.name}</Link>
@@ -431,9 +431,9 @@ export default async function HomePage() {
             <h2 className="hm-h2">How we check every dentist</h2>
             <p className="hm-sub">Done before a profile goes live. The registration number is on each dentist&apos;s profile.</p>
             <ul className="hm-trust">
-              <li><ShieldIcon /><span><b>Registration number checked</b> with the State Dental Council.</span></li>
-              <li><PinIcon /><span><b>Clinic and phone confirmed</b>, so you can visit or call.</span></li>
-              <li><RupeeIcon /><span><b>Fees and timings shown</b> by the clinic before you book.</span></li>
+              <li><ShieldIcon /><span><b>Registration Number Checked</b> with the State Dental Council.</span></li>
+              <li><PinIcon /><span><b>Clinic and Phone Confirmed</b>, so you can visit or call.</span></li>
+              <li><RupeeIcon /><span><b>Fees and Timings Shown</b> by the clinic before you book.</span></li>
             </ul>
           </div>
         </section>
@@ -442,7 +442,7 @@ export default async function HomePage() {
         <section className="hm-sec" style={{ background: 'var(--bg)' }}>
           <div className="container hm-faqrow">
             <div>
-              <h2 className="hm-h2">Questions patients ask</h2>
+              <h2 className="hm-h2">Questions Patients Ask</h2>
               <p className="hm-sub">Still unsure? Call the clinic straight from its profile.</p>
             </div>
             <div style={{ minWidth: 0 }}>

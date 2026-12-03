@@ -56,7 +56,7 @@ function addDaysIso(iso: string, days: number): string {
 
 const TYPE_LABEL: Record<ReminderType, string> = {
   '6month_checkup': '6-month checkup',
-  annual_cleaning: 'Annual cleaning',
+  annual_cleaning: 'Annual Cleaning',
   follow_up: 'Follow-up',
   custom: 'Custom',
 }
@@ -324,7 +324,7 @@ export default function RecallsPage() {
                         style={{ fontWeight: 700, fontSize: 15, color: 'var(--text)', textDecoration: 'none' }}>
                         {r.patients.name || 'Patient'}
                       </Link>
-                    ) : <span style={{ fontWeight: 700, fontSize: 15 }}>Unlinked patient</span>}
+                    ) : <span style={{ fontWeight: 700, fontSize: 15 }}>Unlinked Patient</span>}
                     {r.reminder_type && (
                       <span style={{ fontSize: 11, fontWeight: 600, padding: '2px 8px', borderRadius: 20, background: '#EDE9FE', color: '#5B21B6' }}>
                         {TYPE_LABEL[r.reminder_type]}
@@ -352,9 +352,9 @@ export default function RecallsPage() {
                   )}
                   {r.status === 'pending' && (
                     <button onClick={() => snooze(r)} disabled={busyRow === r.id}
-                      title="Push due date out 7 days"
+                      title="Push Due Date Out 7 Days"
                       style={{ ...rowBtn, background: '#FEF3C7', color: '#92400E' }}>
-                      ⏰ Snooze 1 wk
+                      ⏰ Snooze 1 Wk
                     </button>
                   )}
                   {!isClosed && (
@@ -366,7 +366,7 @@ export default function RecallsPage() {
                   )}
                   {!isClosed && (
                     <button onClick={() => cancel(r)} disabled={busyRow === r.id}
-                      title="Cancel without notifying patient"
+                      title="Cancel Without Notifying Patient"
                       style={ghostBtn}>
                       ✕ Cancel
                     </button>

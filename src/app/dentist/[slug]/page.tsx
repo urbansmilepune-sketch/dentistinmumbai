@@ -100,7 +100,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const reviewCount = (cached?.approvedReviews || []).length
   const factBits = [
     reviewCount > 0 ? `${reviewCount} patient ${reviewCount === 1 ? 'review' : 'reviews'}` : null,
-    isCouncilChecked(d) ? 'Registration checked' : null,
+    isCouncilChecked(d) ? 'Registration Checked' : null,
   ].filter(Boolean)
   const factSegment = factBits.length ? ` ${factBits.join(' · ')}.` : ''
   const description = `Book appointment with ${drName} at ${clinicLabel} in ${areaName}, ${city.cityName}. ${qualifications}.${experienceSegment}${factSegment} Online booking available.`
@@ -445,10 +445,10 @@ export default async function DentistProfilePage({ params }: Props) {
   // breakdown of completionPct — only items actually missing are listed.
   const checklist: ChecklistItem[] = []
   if (isOwner) {
-    if (!dentist.profile_photo) checklist.push({ label: 'Add your photo', href: '/for-dentists/dashboard/profile', impact: '3× more profile views' })
-    if (gallery.length === 0) checklist.push({ label: 'Add clinic photos', href: '/for-dentists/dashboard/photos', impact: '2× more bookings' })
-    if (!dentist.maps_embed) checklist.push({ label: 'Add location on map', href: '/for-dentists/dashboard/locations' })
-    if (openDays.length === 0) checklist.push({ label: 'Set working hours', href: '/for-dentists/dashboard/hours' })
+    if (!dentist.profile_photo) checklist.push({ label: 'Add Your Photo', href: '/for-dentists/dashboard/profile', impact: '3× more profile views' })
+    if (gallery.length === 0) checklist.push({ label: 'Add Clinic Photos', href: '/for-dentists/dashboard/photos', impact: '2× more bookings' })
+    if (!dentist.maps_embed) checklist.push({ label: 'Add Location on Map', href: '/for-dentists/dashboard/locations' })
+    if (openDays.length === 0) checklist.push({ label: 'Set Working Hours', href: '/for-dentists/dashboard/hours' })
   }
   const ownerCompletion = isOwner
     ? completionPct({
@@ -547,12 +547,12 @@ export default async function DentistProfilePage({ params }: Props) {
               {dentist.phone && (
                 <TrackedLink dentistId={dentist.id} eventType="call_click" href={`tel:${dentist.phone}`}
                   style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, padding: '11px 20px', background: '#fff', color: NAVY, border: `2px solid ${NAVY}`, borderRadius: 10, fontWeight: 700, fontSize: 14, textDecoration: 'none' }}>
-                  <PhoneIcon size={18} color={NAVY} /> Call clinic
+                  <PhoneIcon size={18} color={NAVY} /> Call Clinic
                 </TrackedLink>
               )}
               <TrackedBookingLink dentistId={dentist.id} href={`/book/${dentist.slug}`}
                 style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, padding: '12px 20px', background: TEAL, color: '#fff', borderRadius: 10, fontWeight: 700, fontSize: 14, textDecoration: 'none' }}>
-                <CalendarIcon size={18} color="#fff" /> Book appointment
+                <CalendarIcon size={18} color="#fff" /> Book Appointment
               </TrackedBookingLink>
             </div>
           </div>
@@ -580,7 +580,7 @@ export default async function DentistProfilePage({ params }: Props) {
         <div className="container profile-sections">
           {/* ─── SECTION 6: LOCATION ───────────────────────────────────── */}
           <section id="location" className="profile-section">
-            <h2 className="profile-section-title">Find the clinic</h2>
+            <h2 className="profile-section-title">Find the Clinic</h2>
             <LocationSection
               mapsHtml={mapsHtml}
               address={dentist.address || null}
@@ -618,7 +618,7 @@ export default async function DentistProfilePage({ params }: Props) {
               <TreatmentsList treatments={treatments} dentistId={dentist.id} slug={dentist.slug} />
               {areaTreatmentLinks.length > 0 && (
                 <div style={{ marginTop: 14 }}>
-                  <p style={{ fontSize: 13, color: '#64748B', marginBottom: 8 }}>Compare other dentists nearby</p>
+                  <p style={{ fontSize: 13, color: '#64748B', marginBottom: 8 }}>Compare Other Dentists Nearby</p>
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                     {areaTreatmentLinks.map(l => (
                       <Link key={l.href} href={l.href} style={{ display: 'inline-block', padding: '8px 12px', background: '#fff', border: '1px solid var(--border)', borderRadius: 999, fontSize: 13, fontWeight: 600, color: NAVY, textDecoration: 'none' }}>{l.label}</Link>
@@ -651,7 +651,7 @@ export default async function DentistProfilePage({ params }: Props) {
           {/* ─── SECTION 9: REVIEWS ────────────────────────────────────── */}
           {REVIEWS_ENABLED && (
             <section id="reviews" className="profile-section">
-              <h2 className="profile-section-title">Patient reviews</h2>
+              <h2 className="profile-section-title">Patient Reviews</h2>
               <ReviewsSection
                 reviews={approvedReviews as any}
                 avgRating={avgRating}
@@ -665,7 +665,7 @@ export default async function DentistProfilePage({ params }: Props) {
           {/* ─── FAQ (preserved; feeds FAQPage JSON-LD above) ──────────── */}
           {faqItems.length > 0 && (
             <section id="faq" className="profile-section">
-              <h2 className="profile-section-title">Frequently asked questions</h2>
+              <h2 className="profile-section-title">Frequently Asked Questions</h2>
               <FaqAccordion items={faqItems} />
             </section>
           )}
