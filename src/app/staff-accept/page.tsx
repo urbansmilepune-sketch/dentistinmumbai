@@ -47,7 +47,7 @@ export default async function StaffAcceptPage({ searchParams }: PageProps) {
     return <Shell><Message kind="error" title="Invite link is no longer valid" body="This invite has either already been accepted or been replaced by a newer one. Ask your clinic owner to send a fresh invite." /></Shell>
   }
   if (row.status !== 'pending') {
-    return <Shell><Message kind="info" title="Invite already accepted" body="You've already set up your account. Use the regular sign-in page to log in." cta={{ href: '/for-dentists/login', label: 'Go to sign in' }} /></Shell>
+    return <Shell><Message kind="info" title="Invite already accepted" body="You've already set up your account. Use the regular sign-in page to log in." cta={{ href: '/for-dentists/login', label: 'Sign In' }} /></Shell>
   }
 
   // Mirror the 30-day expiry from /api/staff/accept so the staff
@@ -55,7 +55,7 @@ export default async function StaffAcceptPage({ searchParams }: PageProps) {
   // and getting rejected at submit.
   const invitedAtMs = row.invited_at ? new Date(row.invited_at).getTime() : 0
   if (!invitedAtMs || Date.now() - invitedAtMs > INVITE_TTL_MS) {
-    return <Shell><Message kind="error" title="Invite link expired" body="Please ask your dentist to send a new invite. Invite links are valid for 30 days." /></Shell>
+    return <Shell><Message kind="error" title="Invite Link Expired" body="Please ask your dentist to send a new invite. Invite links are valid for 30 days." /></Shell>
   }
 
   const dentistRow = row.dentists as any

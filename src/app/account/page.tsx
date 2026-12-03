@@ -9,11 +9,11 @@ import BlockedList from './BlockedList'
 // Account settings for the network and the store app's Me > Settings
 // (1 Dec 2026): blocked dentists (unblock) and Delete my account.
 
-export const metadata: Metadata = { title: 'Account settings', robots: { index: false, follow: false } }
+export const metadata: Metadata = { title: 'Account Settings', robots: { index: false, follow: false } }
 
 export default async function AccountPage() {
   const viewer = await getViewerDentist()
-  if (!viewer) return <DentistsOnly next="/account" title="Sign in to see your account" />
+  if (!viewer) return <DentistsOnly next="/account" title="Sign In to See Your Account" />
 
   const db = createServiceClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!)
   const { data, error } = await db.from('dentist_blocks')
@@ -26,19 +26,19 @@ export default async function AccountPage() {
   return (
     <NationalShell>
       <main style={{ maxWidth: 600, margin: '0 auto', padding: '32px 16px 64px', display: 'flex', flexDirection: 'column', gap: 14 }}>
-        <h1 style={{ ...ui.h1, fontSize: 26 }}>Account settings</h1>
+        <h1 style={{ ...ui.h1, fontSize: 26 }}>Account Settings</h1>
         <p style={{ ...ui.sub, marginTop: -6 }}>{viewer.name} · {viewer.email}</p>
 
         <section style={ui.card}>
-          <h2 style={{ ...ui.h2, fontSize: 16, marginBottom: 6 }}>Blocked dentists</h2>
+          <h2 style={{ ...ui.h2, fontSize: 16, marginBottom: 6 }}>Blocked Dentists</h2>
           <p style={{ ...ui.sub, fontSize: 13.5, marginBottom: 10 }}>You don&apos;t see their cases, posts or comments. They aren&apos;t told.</p>
           <BlockedList initial={blocked} />
         </section>
 
         <section style={{ ...ui.card, display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <h2 style={{ ...ui.h2, fontSize: 16, margin: 0 }}>Delete my account</h2>
+          <h2 style={{ ...ui.h2, fontSize: 16, margin: 0 }}>Delete My Account</h2>
           <p style={{ ...ui.sub, fontSize: 13.5 }}>Removes your network profile content and starts closing your clinic account.</p>
-          <Link href="/delete-account" style={{ ...ui.btnGhost, color: '#B91C1C', borderColor: '#FECACA', alignSelf: 'flex-start' }}>Delete my account</Link>
+          <Link href="/delete-account" style={{ ...ui.btnGhost, color: '#B91C1C', borderColor: '#FECACA', alignSelf: 'flex-start' }}>Delete My Account</Link>
         </section>
       </main>
     </NationalShell>

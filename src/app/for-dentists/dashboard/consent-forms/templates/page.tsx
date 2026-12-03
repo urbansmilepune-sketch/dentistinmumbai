@@ -368,7 +368,7 @@ export default function ConsentTemplatesPage() {
                   <div style={{ fontSize: 11, color: 'var(--muted)', marginTop: 2 }}>{t.form_type}</div>
                 </button>
                 <button onClick={() => handleDelete(t)} disabled={deleting === t.id}
-                  title="Delete template"
+                  title="Delete Template"
                   style={{ padding: '4px 8px', background: 'none', border: 'none', cursor: 'pointer', color: '#EF4444', fontSize: 14, opacity: deleting === t.id ? 0.4 : 1 }}>
                   ✕
                 </button>

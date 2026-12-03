@@ -541,7 +541,7 @@ export default async function AreaTreatmentPage({ params, searchParams }: { para
               {indexedNearbyAreas.length > 0 && (
                 <div style={{ marginTop: 48 }}>
                   <h2 style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 20, marginBottom: 16 }}>
-                    Explore dentists in nearby areas
+                    Explore Dentists in Nearby Areas
                   </h2>
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
                     {indexedNearbyAreas.map(a => (
@@ -580,12 +580,12 @@ export default async function AreaTreatmentPage({ params, searchParams }: { para
                     { label: 'Area', value: area.name },
                     // Zone is Mumbai-only context (Western/Central/Harbour…).
                     ...(isMumbai && area.zone ? [{ label: 'Zone', value: area.zone }] : []),
-                    { label: 'Dentists listed', value: String(totalOffering) },
-                    ...(feeRange ? [{ label: 'Published fees', value: feeRange }] : []),
-                    ...(facts.maxExperience ? [{ label: 'Most experience', value: `${facts.maxExperience} years` }] : []),
+                    { label: 'Dentists Listed', value: String(totalOffering) },
+                    ...(feeRange ? [{ label: 'Published Fees', value: feeRange }] : []),
+                    ...(facts.maxExperience ? [{ label: 'Most Experience', value: `${facts.maxExperience} years` }] : []),
                     { label: 'Open on Sunday', value: facts.sundayCount > 0 ? plural(facts.sundayCount, 'clinic', 'clinics') : 'None listed' },
-                    { label: 'EMI available', value: facts.emiCount > 0 ? plural(facts.emiCount, 'dentist', 'dentists') : 'None listed' },
-                    ...(facts.femaleCount > 0 ? [{ label: 'Women dentists', value: String(facts.femaleCount) }] : []),
+                    { label: 'EMI Available', value: facts.emiCount > 0 ? plural(facts.emiCount, 'dentist', 'dentists') : 'None listed' },
+                    ...(facts.femaleCount > 0 ? [{ label: 'Women Dentists', value: String(facts.femaleCount) }] : []),
                   ].map((row, i) => (
                     <div key={row.label} style={{
                       display: 'flex', padding: '11px 20px',
@@ -608,7 +608,7 @@ export default async function AreaTreatmentPage({ params, searchParams }: { para
                 <Link href={`/area/${slug}`} style={{
                   display: 'block', textAlign: 'center', padding: '11px 16px', background: TEAL, color: '#fff',
                   borderRadius: 10, fontSize: 13, fontWeight: 700,
-                }}>View All Dentists →</Link>
+                }}>All Dentists →</Link>
               </div>
 
               {/* Top Rated */}

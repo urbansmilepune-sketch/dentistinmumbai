@@ -13,7 +13,7 @@ import { addDays, shortDate } from '../lib/clinic'
 import { C, R } from '../lib/theme'
 
 interface Expense { id: string; category: string; description: string | null; amount: number; expense_date: string; payment_mode: string | null }
-const CATS: Array<[string, string]> = [['rent_emi', 'Rent/EMI'], ['utilities', 'Utilities'], ['marketing', 'Marketing'], ['equipment', 'Equipment'], ['lab_work', 'Lab work'], ['miscellaneous', 'Other']]
+const CATS: Array<[string, string]> = [['rent_emi', 'Rent/EMI'], ['utilities', 'Utilities'], ['marketing', 'Marketing'], ['equipment', 'Equipment'], ['lab_work', 'Lab Work'], ['miscellaneous', 'Other']]
 const CAT = Object.fromEntries(CATS)
 const MODES: Array<[string, string]> = [['cash', 'Cash'], ['upi', 'UPI'], ['card', 'Card'], ['bank', 'Bank']]
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
@@ -63,7 +63,7 @@ export default function Expenses() {
     showActions({
       title: `${CAT[e.category] || 'Expense'} · ${inr(Number(e.amount))}`,
       message: [e.description, shortDate(e.expense_date)].filter(Boolean).join(' · '),
-      options: [{ text: 'Delete expense', destructive: true, onPress: () => Alert.alert('Delete this expense?', '', [
+      options: [{ text: 'Delete Expense', destructive: true, onPress: () => Alert.alert('Delete this expense?', '', [
         { text: 'Keep', style: 'cancel' },
         { text: 'Delete', style: 'destructive', onPress: async () => { try { await send(`/api/dentist/expenses/${e.id}`, undefined, 'DELETE'); load() } catch (x) { Alert.alert('Could not delete', (x as Error).message) } } },
       ]) }],
@@ -72,7 +72,7 @@ export default function Expenses() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }} edges={['top']}>
-      <TopBar title="Expenses" right={<BarIcon name="add" label="Add expense" onPress={() => setAdding(a => !a)} />} />
+      <TopBar title="Expenses" right={<BarIcon name="add" label="Add Expense" onPress={() => setAdding(a => !a)} />} />
       <FlatList
         data={list ?? []}
         keyExtractor={e => e.id}
@@ -93,7 +93,7 @@ export default function Expenses() {
             </View>
             {adding ? (
               <Card style={{ gap: 10 }}>
-                <Text style={st.h}>Add expense</Text>
+                <Text style={st.h}>Add Expense</Text>
                 <View style={st.wrap}>{CATS.map(([k, l]) => <Chip key={k} label={l} on={form.category === k} onPress={() => setForm(f => ({ ...f, category: k }))} />)}</View>
                 <TextInput value={form.amount} onChangeText={v => setForm(f => ({ ...f, amount: v.replace(/[^\d]/g, '') }))} placeholder="Amount ₹" placeholderTextColor={C.faint} keyboardType="number-pad" style={st.input} maxLength={9} />
                 <TextInput value={form.description} onChangeText={v => setForm(f => ({ ...f, description: v }))} placeholder="What for (optional)" placeholderTextColor={C.faint} style={st.input} maxLength={200} />
@@ -102,17 +102,17 @@ export default function Expenses() {
                   <Chip label="Yesterday" on={form.date === addDays(today, -1)} onPress={() => setForm(f => ({ ...f, date: addDays(today, -1) }))} />
                 </View>
                 <View style={st.wrap}>{MODES.map(([k, l]) => <Chip key={k} label={l} on={form.mode === k} onPress={() => setForm(f => ({ ...f, mode: k }))} />)}</View>
-                <Button label="Save expense" busy={busy} onPress={save} />
+                <Button label="Save Expense" busy={busy} onPress={save} />
               </Card>
             ) : null}
           </View>
         }
         ListEmptyComponent={
-          error ? <Card style={{ gap: 10 }}><Text style={{ color: C.body }}>{error}</Text><Button label="Try again" kind="ghost" onPress={load} /></Card>
+          error ? <Card style={{ gap: 10 }}><Text style={{ color: C.body }}>{error}</Text><Button label="Try Again" kind="ghost" onPress={load} /></Card>
             : !list ? <View style={{ gap: 8 }}>{[0, 1, 2].map(i => <Skeleton key={i} style={{ height: 60, borderRadius: R.card }} />)}</View>
             : <Card style={{ alignItems: 'center', paddingVertical: 22, gap: 10 }}>
                 <Text style={{ color: C.body, fontSize: 15 }}>No expenses this month.</Text>
-                {isThisMonth && !adding ? <Button label="Add expense" kind="ghost" onPress={() => setAdding(true)} /> : null}
+                {isThisMonth && !adding ? <Button label="Add Expense" kind="ghost" onPress={() => setAdding(true)} /> : null}
               </Card>
         }
         renderItem={({ item: e }) => (

@@ -143,7 +143,7 @@ export default function ReviewForm({ dentistId, dentistName }: Props) {
           </button>
           <button onClick={() => { setStep('form'); setOtp(''); setError('') }}
             style={{ background: 'none', border: 'none', color: 'var(--muted)', fontSize: 13, cursor: 'pointer', fontFamily: 'var(--font-body)' }}>
-            ← Edit my review
+            ← Edit My Review
           </button>
         </div>
       )}

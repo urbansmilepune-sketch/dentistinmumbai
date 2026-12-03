@@ -81,7 +81,7 @@ export default function ResetPasswordPage() {
             <h1 style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 22, marginBottom: 10 }}>Verifying reset link…</h1>
             <p style={{ fontSize: 14, color: 'var(--muted)', lineHeight: 1.6 }}>
               If this hangs for more than a few seconds, the link may have expired.{' '}
-              <Link href="/for-dentists/forgot-password" style={{ color: 'var(--blue)', fontWeight: 600 }}>Request a new one</Link>.
+              <Link href="/for-dentists/forgot-password" style={{ color: 'var(--blue)', fontWeight: 600 }}>Request a New One</Link>.
             </p>
           </div>
         ) : (

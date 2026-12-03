@@ -426,7 +426,7 @@ export default async function DentistsPage({ searchParams }: { searchParams: Pro
               </span>
               <Link href={clearLocationUrl()}
                 style={{ fontSize: 13, color: '#166534', fontWeight: 600, textDecoration: 'underline' }}>
-                Clear location
+                Clear Location
               </Link>
             </div>
           )}
@@ -438,7 +438,7 @@ export default async function DentistsPage({ searchParams }: { searchParams: Pro
               </span>
               <Link href={clearLocationUrl()}
                 style={{ fontSize: 13, color: '#92400E', fontWeight: 600, textDecoration: 'underline' }}>
-                Clear location
+                Clear Location
               </Link>
             </div>
           )}
@@ -505,7 +505,7 @@ export default async function DentistsPage({ searchParams }: { searchParams: Pro
                     display: 'inline-flex', alignItems: 'center', gap: 4,
                     padding: '5px 12px', background: '#FEE2E2', color: '#991B1B',
                     border: '1px solid #FECACA', borderRadius: 20, fontSize: 13, fontWeight: 500,
-                  }}>Clear all ✕</Link>
+                  }}>Clear All ✕</Link>
                 </div>
               )}
 
@@ -542,7 +542,7 @@ export default async function DentistsPage({ searchParams }: { searchParams: Pro
                   treatment filter, which is a multi-select (not a link). */}
               {(allTreatments || []).length > 0 && (
                 <div style={{ marginTop: 40 }}>
-                  <h2 style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: 16, marginBottom: 12 }}>Browse by treatment</h2>
+                  <h2 style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: 16, marginBottom: 12 }}>Browse by Treatment</h2>
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                     {(allTreatments || []).map(t => (
                       <Link key={t.slug} href={`/treatment/${t.slug}`} style={{

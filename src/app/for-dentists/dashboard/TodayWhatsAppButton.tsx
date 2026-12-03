@@ -64,7 +64,7 @@ export default function TodayWhatsAppButton({
 
   return (
     <button type="button" onClick={handleClick}
-      title="Share today's schedule on WhatsApp"
+      title="Share Today's Schedule on WhatsApp"
       style={{
         display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
         width: '100%', padding: '10px 18px', minHeight: 46,

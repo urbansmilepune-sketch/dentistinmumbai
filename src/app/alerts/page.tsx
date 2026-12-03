@@ -59,7 +59,7 @@ export default async function AlertsPage({ searchParams }: { searchParams: Promi
           </section>
         )}
         <section id="settings">
-          <h2 style={label}>Alert settings</h2>
+          <h2 style={label}>Alert Settings</h2>
           <AlertSettings initial={prefs} highlight={sp.settings === '1'} />
         </section>
       </main>

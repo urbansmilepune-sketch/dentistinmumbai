@@ -41,7 +41,7 @@ export default function CitySelector() {
             background: '#fff', color: '#0F1923',
           }}
         >
-          <option value="">Select your city…</option>
+          <option value="">Select Your City…</option>
           {ORDERED_CITY_SLUGS.map(s => {
             const c = (CITY_CONFIGS as any)[s]
             return <option key={s} value={s}>{c.cityName} — {c.domain}</option>

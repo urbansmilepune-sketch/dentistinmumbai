@@ -14,7 +14,7 @@ const DATE = /^\d{4}-\d{2}-\d{2}$/
 function shapeLab(r: Record<string, unknown>) {
   const p = (Array.isArray(r.patients) ? r.patients[0] : r.patients) as { id?: string; name?: string; phone?: string } | null
   return {
-    id: r.id as string, workType: (r.work_type as string) || 'Lab work', status: (r.status as string) || 'sent',
+    id: r.id as string, workType: (r.work_type as string) || 'Lab Work', status: (r.status as string) || 'sent',
     labName: (r.lab_name as string) || null, labPhone: (r.lab_phone as string) || null,
     teeth: (r.tooth_numbers as string) || null, shade: (r.shade as string) || null,
     sent: (r.sent_date as string) || null, expected: (r.expected_return_date as string) || null, returned: (r.actual_return_date as string) || null,

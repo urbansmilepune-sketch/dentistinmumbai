@@ -80,7 +80,7 @@ export default function ProductsTab() {
             </div>
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
               <button type="button" style={btn('plain')} disabled={!!busy} onClick={() => setEditing(r)}>Edit</button>
-              {r.status === 'live' && <button type="button" style={btn('plain')} disabled={!!busy} onClick={() => { setMerging(r.id); setKeepId('') }}>Merge into…</button>}
+              {r.status === 'live' && <button type="button" style={btn('plain')} disabled={!!busy} onClick={() => { setMerging(r.id); setKeepId('') }}>Merge Into…</button>}
               <button type="button" style={btn(r.status === 'live' ? 'no' : 'ok')} disabled={!!busy} onClick={() => act({ id: r.id, action: r.status === 'live' ? 'hide' : 'show' })}>{r.status === 'live' ? 'Hide' : 'Show'}</button>
             </div>
           </div>
@@ -88,7 +88,7 @@ export default function ProductsTab() {
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
               <span style={{ fontSize: 13 }}>Keep:</span>
               <select value={keepId} onChange={e => setKeepId(e.target.value)} style={{ ...input, flex: 1 }}>
-                <option value="">Pick the product to keep</option>
+                <option value="">Pick the Product to Keep</option>
                 {live.filter(o => o.id !== r.id).map(o => <option key={o.id} value={o.id}>{o.name}{o.brand ? ` · ${o.brand}` : ''} ({o.recs})</option>)}
               </select>
               <button type="button" style={btn('ok')} disabled={!keepId || !!busy} onClick={() => act({ id: r.id, action: 'merge', keepId })}>Merge</button>

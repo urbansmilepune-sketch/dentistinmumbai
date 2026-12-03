@@ -45,12 +45,12 @@ export default function Photos() {
       } catch (e) { Alert.alert('Could not add the photo', (e as Error).message) }
       finally { setBusy(null) }
     }
-    showActions({ title: type === 'profile' ? 'Your photo' : type === 'cover' ? 'Cover photo' : SECTIONS.find(s => s[0] === category)?.[1], options: [{ text: 'Take a photo', onPress: () => go('camera') }, { text: 'Choose from gallery', onPress: () => go('library') }] })
+    showActions({ title: type === 'profile' ? 'Your Photo' : type === 'cover' ? 'Cover Photo' : SECTIONS.find(s => s[0] === category)?.[1], options: [{ text: 'Take a Photo', onPress: () => go('camera') }, { text: 'Choose From Gallery', onPress: () => go('library') }] })
   }
 
   function remove(p: Photo) {
     tap()
-    showActions({ title: 'This photo', options: [{ text: 'Delete photo', destructive: true, onPress: async () => {
+    showActions({ title: 'This photo', options: [{ text: 'Delete Photo', destructive: true, onPress: async () => {
       try { await send(`/api/app/photos/${p.id}`, undefined, 'DELETE'); load() } catch (e) { Alert.alert('Could not delete', (e as Error).message) }
     } }] })
   }
@@ -60,17 +60,17 @@ export default function Photos() {
       <TopBar title="Photos" />
       <ScrollView contentContainerStyle={{ padding: 12, gap: 12, paddingBottom: 28 }}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load() }} colors={[C.tealDark]} />}>
-        {error && !data ? <Card style={{ gap: 10 }}><Text style={{ color: C.body }}>{error}</Text><Button label="Try again" kind="ghost" onPress={load} /></Card>
+        {error && !data ? <Card style={{ gap: 10 }}><Text style={{ color: C.body }}>{error}</Text><Button label="Try Again" kind="ghost" onPress={load} /></Card>
           : !data ? [0, 1, 2].map(i => <Skeleton key={i} style={{ height: 140, borderRadius: R.card }} />) : (
           <>
             <Card style={{ gap: 10 }}>
-              <Text style={st.h}>Profile and cover</Text>
+              <Text style={st.h}>Profile and Cover</Text>
               <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
                 <Pressable onPress={() => add('profile')} style={st.avatar} accessibilityLabel="Change your photo">
                   {busy === 'profile' ? <ActivityIndicator color={C.tealDark} /> : data.photo ? <Image source={{ uri: data.photo }} style={{ width: '100%', height: '100%' }} contentFit="cover" /> : <Ionicons name="person" size={34} color={C.faint} />}
                 </Pressable>
                 <Pressable onPress={() => add('cover')} style={st.cover} accessibilityLabel="Change cover photo">
-                  {busy === 'cover' ? <ActivityIndicator color={C.tealDark} /> : data.cover ? <Image source={{ uri: data.cover }} style={{ width: '100%', height: '100%' }} contentFit="cover" /> : <Text style={st.sub}>Add a cover photo</Text>}
+                  {busy === 'cover' ? <ActivityIndicator color={C.tealDark} /> : data.cover ? <Image source={{ uri: data.cover }} style={{ width: '100%', height: '100%' }} contentFit="cover" /> : <Text style={st.sub}>Add a Cover Photo</Text>}
                 </Pressable>
               </View>
               <Text style={st.sub}>Tap a photo to change it.</Text>

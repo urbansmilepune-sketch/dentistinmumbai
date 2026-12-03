@@ -36,7 +36,7 @@ export default function Calendar() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }} edges={['top']}>
-      <TopBar title="Week" right={<BarIcon name="add" label="Add appointment" onPress={() => router.push('/walkin')} />} />
+      <TopBar title="Week" right={<BarIcon name="add" label="Add Appointment" onPress={() => router.push('/walkin')} />} />
       <View style={st.nav}>
         <Pressable onPress={() => go(-7)} hitSlop={8} style={st.arrow} accessibilityLabel="Previous week"><Ionicons name="chevron-back" size={22} color={C.ink} /></Pressable>
         <View style={{ flex: 1, alignItems: 'center' }}>
@@ -50,7 +50,7 @@ export default function Calendar() {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(start) }} colors={[C.tealDark]} />}
       >
         {error && !week ? (
-          <Card style={{ gap: 10 }}><Text style={{ color: C.body }}>{error}</Text><Button label="Try again" kind="ghost" onPress={() => load(start)} /></Card>
+          <Card style={{ gap: 10 }}><Text style={{ color: C.body }}>{error}</Text><Button label="Try Again" kind="ghost" onPress={() => load(start)} /></Card>
         ) : !week ? (
           [0, 1, 2, 3].map(i => <Skeleton key={i} style={{ height: 90, borderRadius: R.card }} />)
         ) : week.days.map(d => (

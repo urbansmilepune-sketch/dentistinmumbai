@@ -12,7 +12,7 @@ import { followingSet, groupByItem, loadRecsFor, summarise } from '@/lib/recomme
 export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
-  title: 'Products dentists recommend | DentistIn India',
+  title: 'Products Dentists Recommend | DentistIn India',
   robots: { index: false, follow: false },
 }
 
@@ -35,7 +35,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
     return (
       <NationalShell>
         <main style={{ ...ui.page, maxWidth: 720 }}>
-          <h1 style={ui.h1}>Products dentists recommend</h1>
+          <h1 style={ui.h1}>Products Dentists Recommend</h1>
           <div style={ui.card}><p style={{ ...ui.sub, margin: 0 }}>Opening soon.</p></div>
         </main>
       </NationalShell>
@@ -62,18 +62,18 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
       <main style={{ ...ui.page, maxWidth: 820 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, flexWrap: 'wrap', marginBottom: 14 }}>
           <div style={{ minWidth: 0 }}>
-            <h1 style={ui.h1}>Products dentists recommend</h1>
+            <h1 style={ui.h1}>Products Dentists Recommend</h1>
             <p style={ui.sub}>Materials, equipment and software, recommended by verified dentists who use them. Nothing here is paid for.</p>
           </div>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            <Link href={`/products/ask${category ? `?c=${category}` : ''}`} style={ui.btnGhost}>Ask colleagues</Link>
-            <Link href="/products/new" style={ui.btn}>+ Recommend a product</Link>
+            <Link href={`/products/ask${category ? `?c=${category}` : ''}`} style={ui.btnGhost}>Ask Colleagues</Link>
+            <Link href="/products/new" style={ui.btn}>+ Recommend a Product</Link>
           </div>
         </div>
 
         <form action="/products" style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
           {category && <input type="hidden" name="c" value={category} />}
-          <label htmlFor="pq" style={{ position: 'absolute', left: -9999 }}>Search products</label>
+          <label htmlFor="pq" style={{ position: 'absolute', left: -9999 }}>Search Products</label>
           <input id="pq" name="q" defaultValue={q} placeholder="Search a product or brand"
             style={{ flex: 1, minWidth: 0, minHeight: 44, border: '1px solid #CBD5E1', borderRadius: 10, padding: '0 12px', fontSize: 16, fontFamily: 'var(--font-body)' }} />
           <button type="submit" style={ui.btnGhost}>Search</button>
@@ -87,7 +87,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
         {rows.length === 0 ? (
           <div style={{ ...ui.card, borderStyle: 'dashed', textAlign: 'center', padding: 28 }}>
             <p style={{ ...ui.sub, marginBottom: 14 }}>{q ? `Nothing found for "${q}".` : 'No products here yet.'} Using something you trust? Be the first to recommend it.</p>
-            <Link href="/products/new" style={ui.btn}>Recommend a product</Link>
+            <Link href="/products/new" style={ui.btn}>Recommend a Product</Link>
           </div>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -99,7 +99,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
                     <div style={{ fontWeight: 700, fontSize: 15.5 }}>{p.name}</div>
                     <div style={{ fontSize: 13, color: '#64748B' }}>{[p.brand, categoryLabel(p.category)].filter(Boolean).join(' · ')}</div>
                   </div>
-                  {s.mine && <span style={ui.pill('#ECFDF5', '#0F766E')}>You recommend</span>}
+                  {s.mine && <span style={ui.pill('#ECFDF5', '#0F766E')}>You Recommend</span>}
                 </div>
                 {s.count > 0 ? <RecSummaryLine s={s} /> : <div style={{ fontSize: 13, color: '#64748B' }}>No recommendations yet</div>}
               </Link>

@@ -168,7 +168,7 @@ export default function InstallAppBanner({
           <div style={{ fontSize: 12.5, color: '#CBD5E1' }}>{pitch}</div>
         ) : mode === 'android' ? (
           <div style={{ fontSize: 12.5, color: '#CBD5E1' }}>
-            Tap the <b style={{ color: '#fff' }}>⋮ menu</b> at the top, then <b style={{ color: '#fff' }}>Install app</b> or <b style={{ color: '#fff' }}>Add to Home screen</b>.
+            Tap the <b style={{ color: '#fff' }}>⋮ menu</b> at the top, then <b style={{ color: '#fff' }}>Install App</b> or <b style={{ color: '#fff' }}>Add to Home Screen</b>.
           </div>
         ) : (
           <div style={{ fontSize: 12.5, color: '#CBD5E1' }}>

@@ -2,7 +2,7 @@
 // checked the dentist's State Dental Council registration (is_verified).
 // Server-safe: plain markup, no hooks.
 
-export default function VerifiedBadge({ size = 'md', label = 'Verified dentist' }: { size?: 'sm' | 'md'; label?: string }) {
+export default function VerifiedBadge({ size = 'md', label = 'Verified Dentist' }: { size?: 'sm' | 'md'; label?: string }) {
   const sm = size === 'sm'
   return (
     <span title="State Dental Council registration checked by DentistIn" style={{

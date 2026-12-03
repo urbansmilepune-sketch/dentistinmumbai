@@ -82,7 +82,7 @@ const TEMPLATES: TemplateDef[] = [
   },
   {
     id: 'follow-up',
-    label: 'Follow-up Care',
+    label: 'Follow-Up Care',
     subject: 'Following up on your visit',
     body: `Hi {patient_name},\n\nHow are you feeling after your last visit at {clinic_name}? If you have any concerns about the treatment or your recovery, please reach out — we're here to help.\n\nCall {clinic_phone} or just reply to this message.\n\n— {dentist_name}`,
   },
@@ -105,10 +105,10 @@ const TEMPLATES: TemplateDef[] = [
 ]
 
 const PERSONALIZATION_TAGS: Array<{ tag: string; label: string }> = [
-  { tag: '{patient_name}', label: 'Patient name' },
-  { tag: '{clinic_name}',  label: 'Clinic name' },
-  { tag: '{dentist_name}', label: 'Dentist name' },
-  { tag: '{clinic_phone}', label: 'Clinic phone' },
+  { tag: '{patient_name}', label: 'Patient Name' },
+  { tag: '{clinic_name}',  label: 'Clinic Name' },
+  { tag: '{dentist_name}', label: 'Dentist Name' },
+  { tag: '{clinic_phone}', label: 'Clinic Phone' },
 ]
 
 const WHATSAPP_TAB_BATCH = 10
@@ -388,12 +388,12 @@ export default function CommunicationsPage() {
           )}
 
           {/* Send mode */}
-          <SectionLabel>Send to</SectionLabel>
+          <SectionLabel>Send To</SectionLabel>
           <div style={{ display: 'flex', gap: 8, marginBottom: 18, flexWrap: 'wrap' }}>
             {([
-              { v: 'individual', label: 'One patient' },
-              { v: 'selected',   label: 'Selected patients' },
-              { v: 'all',        label: 'All my patients' },
+              { v: 'individual', label: 'One Patient' },
+              { v: 'selected',   label: 'Selected Patients' },
+              { v: 'all',        label: 'All My Patients' },
             ] as Array<{ v: Mode; label: string }>).map(opt => {
               const locked = isFree && opt.v !== 'individual'
               return (
@@ -467,7 +467,7 @@ export default function CommunicationsPage() {
             <textarea value={body} onChange={e => setBody(e.target.value)} rows={10} placeholder="Write your message…"
               style={{ width: '100%', padding: '12px', borderRadius: 8, border: '1.5px solid var(--border)', fontSize: 13, fontFamily: 'var(--font-body)', outline: 'none', boxSizing: 'border-box', resize: 'vertical', lineHeight: 1.6 }} />
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
-              <span style={{ fontSize: 11, color: 'var(--muted)', alignSelf: 'center' }}>Insert tag:</span>
+              <span style={{ fontSize: 11, color: 'var(--muted)', alignSelf: 'center' }}>Insert Tag:</span>
               {PERSONALIZATION_TAGS.map(t => (
                 <button key={t.tag} type="button" onClick={() => insertTag(t.tag)}
                   style={{ padding: '4px 8px', fontSize: 11, fontFamily: 'monospace', background: '#F3F4F6', border: '1px solid var(--border)', borderRadius: 6, cursor: 'pointer', color: 'var(--text)' }}>
@@ -516,7 +516,7 @@ export default function CommunicationsPage() {
           {mode === 'individual' ? (
             <select value={individualId} onChange={e => setIndividualId(e.target.value)}
               style={{ width: '100%', padding: '10px 12px', borderRadius: 8, border: '1.5px solid var(--border)', fontSize: 13, fontFamily: 'var(--font-body)', outline: 'none', marginBottom: 12 }}>
-              <option value="">Select a patient…</option>
+              <option value="">Select a Patient…</option>
               {patients
                 .filter(p => !p.opt_out_communications && (channel === 'email' ? p.email : p.phone))
                 .map(p => <option key={p.id} value={p.id}>{p.name} {p.phone ? `· ${p.phone}` : ''}</option>)}
@@ -534,21 +534,21 @@ export default function CommunicationsPage() {
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
                   <select value={lastVisitWindow} onChange={e => setLastVisitWindow(e.target.value as LastVisitWindow)}
                     style={{ padding: '7px 8px', borderRadius: 8, border: '1px solid var(--border)', fontSize: 12, fontFamily: 'var(--font-body)' }}>
-                    <option value="all">Any visit date</option>
-                    <option value="30">Visited in last 30 days</option>
-                    <option value="60">Visited in last 60 days</option>
-                    <option value="90">Visited in last 90 days</option>
+                    <option value="all">Any Visit Date</option>
+                    <option value="30">Visited in Last 30 Days</option>
+                    <option value="60">Visited in Last 60 Days</option>
+                    <option value="90">Visited in Last 90 Days</option>
                   </select>
                   <select value={treatmentFilter} onChange={e => setTreatmentFilter(e.target.value)}
                     style={{ padding: '7px 8px', borderRadius: 8, border: '1px solid var(--border)', fontSize: 12, fontFamily: 'var(--font-body)' }}>
-                    <option value="">Any treatment</option>
+                    <option value="">Any Treatment</option>
                     {treatmentsAvailable.map(t => <option key={t} value={t}>{t}</option>)}
                   </select>
                 </div>
                 <div style={{ display: 'flex', gap: 8, fontSize: 12 }}>
                   <button type="button" onClick={selectAllVisible}
                     style={{ flex: 1, padding: '6px 8px', background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: 6, cursor: 'pointer', fontFamily: 'var(--font-body)', fontWeight: 600 }}>
-                    Select all visible
+                    Select All Visible
                   </button>
                   <button type="button" onClick={clearSelection}
                     style={{ flex: 1, padding: '6px 8px', background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: 6, cursor: 'pointer', fontFamily: 'var(--font-body)', fontWeight: 600 }}>
@@ -637,7 +637,7 @@ export default function CommunicationsPage() {
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.45)', zIndex: 300, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
           <div style={{ background: '#fff', borderRadius: 14, padding: 24, maxWidth: 420, width: '100%' }}>
             <h3 style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: 17, marginBottom: 8 }}>
-              {channel === 'email' ? 'Send to' : 'Open WhatsApp tabs for'} {effectiveRecipientIds.length} patient{effectiveRecipientIds.length === 1 ? '' : 's'}?
+              {channel === 'email' ? 'Send To' : 'Open WhatsApp Tabs for'} {effectiveRecipientIds.length} patient{effectiveRecipientIds.length === 1 ? '' : 's'}?
             </h3>
             <p style={{ fontSize: 13, color: 'var(--muted)', lineHeight: 1.6, marginBottom: 18 }}>
               {channel === 'email'

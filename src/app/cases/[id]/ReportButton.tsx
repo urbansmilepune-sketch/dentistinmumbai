@@ -58,7 +58,7 @@ export default function ReportButton({ caseId, signedIn }: Props) {
           <div style={{ position: 'relative', width: '100%', maxWidth: 440, background: '#fff', borderRadius: 16, padding: 24, boxShadow: '0 25px 60px rgba(0,0,0,0.2)' }}>
             {!signedIn ? (
               <>
-                <h3 style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 18, color: '#0F1923', marginBottom: 10 }}>Sign in to file a report</h3>
+                <h3 style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 18, color: '#0F1923', marginBottom: 10 }}>Sign In to File a Report</h3>
                 <p style={{ fontSize: 14, color: '#475569', lineHeight: 1.6, marginBottom: 18 }}>
                   Reports are tied to a verified dentist account so we can follow up. Sign in to your dentist profile and try again.
                 </p>
@@ -66,14 +66,14 @@ export default function ReportButton({ caseId, signedIn }: Props) {
                   <button onClick={() => setOpen(false)} style={{ padding: '9px 16px', minHeight: 40, background: '#fff', border: '1px solid #E2E8F0', borderRadius: 8, fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>Close</button>
                   <a href={`/for-dentists/login?next=/cases/${caseId}`}
                     style={{ padding: '9px 16px', minHeight: 40, background: '#1D4ED8', color: '#fff', borderRadius: 8, fontSize: 13, fontWeight: 700, textDecoration: 'none' }}>
-                    Sign in
+                    Sign In
                   </a>
                 </div>
               </>
             ) : state === 'sent' ? (
               <>
                 <div style={{ fontSize: 32, textAlign: 'center', marginBottom: 8 }}>✓</div>
-                <h3 style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 18, color: '#166534', marginBottom: 8, textAlign: 'center' }}>Report filed</h3>
+                <h3 style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 18, color: '#166534', marginBottom: 8, textAlign: 'center' }}>Report Filed</h3>
                 <p style={{ fontSize: 13, color: '#475569', textAlign: 'center', lineHeight: 1.6, marginBottom: 18 }}>
                   Thanks. An admin will review this case shortly.
                 </p>
@@ -90,7 +90,7 @@ export default function ReportButton({ caseId, signedIn }: Props) {
                 <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', marginTop: 16 }}>
                   <button type="button" onClick={() => setOpen(false)} style={{ padding: '9px 16px', minHeight: 40, background: '#fff', border: '1px solid #E2E8F0', borderRadius: 8, fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>Cancel</button>
                   <button type="submit" disabled={state === 'sending'} style={{ padding: '9px 16px', minHeight: 40, background: state === 'sending' ? '#FECACA' : '#DC2626', color: '#fff', border: 'none', borderRadius: 8, fontSize: 13, fontWeight: 700, cursor: state === 'sending' ? 'wait' : 'pointer' }}>
-                    {state === 'sending' ? 'Filing…' : 'File report'}
+                    {state === 'sending' ? 'Filing…' : 'File Report'}
                   </button>
                 </div>
               </form>

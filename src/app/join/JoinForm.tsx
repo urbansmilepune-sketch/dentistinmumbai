@@ -110,7 +110,7 @@ export default function JoinForm() {
         </p>
         <a href={`/for-dentists/login?next=${encodeURIComponent(nextPath())}`}
           style={{ display: 'inline-block', padding: '11px 22px', minHeight: 44, background: '#166534', color: '#fff', borderRadius: 8, fontSize: 14, fontWeight: 700, textDecoration: 'none' }}>
-          Sign in to your profile →
+          Sign In to Your Profile →
         </a>
       </div>
     )
@@ -134,7 +134,7 @@ export default function JoinForm() {
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14, marginBottom: 14 }}>
         <div>
-          <label style={labelStyle} htmlFor="j-name">Full name</label>
+          <label style={labelStyle} htmlFor="j-name">Full Name</label>
           <input id="j-name" required value={form.name} onChange={e => set('name', e.target.value)} placeholder="(Dr. is added automatically)" style={inputStyle} />
         </div>
         <div>
@@ -174,15 +174,15 @@ export default function JoinForm() {
           </div>
         )}
         <div style={{ gridColumn: '1 / -1' }}>
-          <label style={labelStyle} htmlFor="j-clinic">Clinic name</label>
+          <label style={labelStyle} htmlFor="j-clinic">Clinic Name</label>
           <input id="j-clinic" required value={form.clinic_name} onChange={e => set('clinic_name', e.target.value)} placeholder="The clinic you practice at" style={inputStyle} />
         </div>
         <div>
-          <label style={labelStyle} htmlFor="j-exp">Years of experience</label>
+          <label style={labelStyle} htmlFor="j-exp">Years of Experience</label>
           <input id="j-exp" type="number" min="0" max="80" required value={form.experience_years} onChange={e => set('experience_years', e.target.value.replace(/\D/g, ''))} placeholder="e.g. 8" style={inputStyle} />
         </div>
         <div>
-          <label style={labelStyle} htmlFor="j-mci">State Dental Council registration number</label>
+          <label style={labelStyle} htmlFor="j-mci">State Dental Council Registration Number</label>
           <input id="j-mci" required value={form.mci_registration} onChange={e => set('mci_registration', e.target.value)} placeholder="As issued by your State Dental Council" style={inputStyle} />
         </div>
         <div style={{ gridColumn: '1 / -1' }}>
@@ -197,10 +197,10 @@ export default function JoinForm() {
 
       <button type="submit" disabled={state === 'sending'}
         style={{ width: '100%', padding: '13px 16px', minHeight: 48, background: state === 'sending' ? '#93C5FD' : '#1D4ED8', color: '#fff', border: 'none', borderRadius: 10, fontFamily: 'var(--font-body)', fontSize: 14, fontWeight: 700, cursor: state === 'sending' ? 'wait' : 'pointer' }}>
-        {state === 'sending' ? 'Creating profile…' : 'Create my profile →'}
+        {state === 'sending' ? 'Creating Profile…' : 'Create My Profile →'}
       </button>
       <p style={{ fontSize: 11, color: '#94A3B8', marginTop: 12, textAlign: 'center', lineHeight: 1.6 }}>
-        Already a member? <a href="/for-dentists/login" style={{ color: '#1D4ED8', fontWeight: 600, textDecoration: 'none' }}>Sign in →</a>
+        Already a member? <a href="/for-dentists/login" style={{ color: '#1D4ED8', fontWeight: 600, textDecoration: 'none' }}>Sign In →</a>
       </p>
     </form>
   )

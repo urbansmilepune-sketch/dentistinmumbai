@@ -65,7 +65,7 @@ export default function NearMeButton({ active }: Props) {
           fontFamily: 'var(--font-body)',
           display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8,
         }}>
-        {locating ? '⏳ Locating you…' : active ? '✕ Clear location' : '📍 Near Me'}
+        {locating ? '⏳ Locating You…' : active ? '✕ Clear Location' : '📍 Near Me'}
       </button>
       {error && (
         <p style={{ marginTop: 8, fontSize: 12, color: '#991B1B', background: '#FEE2E2', border: '1px solid #FECACA', borderRadius: 8, padding: '8px 10px' }}>

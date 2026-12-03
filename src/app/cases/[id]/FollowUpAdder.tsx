@@ -55,7 +55,7 @@ export default function FollowUpAdder({ caseId, doneMonths }: { caseId: string; 
       </div>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
         <button type="button" onClick={() => setKind('xray_after')} style={chip(kind === 'xray_after')}>X-ray</button>
-        <button type="button" onClick={() => setKind('after')} style={chip(kind === 'after')}>Clinical photo</button>
+        <button type="button" onClick={() => setKind('after')} style={chip(kind === 'after')}>Clinical Photo</button>
       </div>
       <button type="button" disabled={busy} onClick={() => fileRef.current?.click()}
         style={{ minHeight: 46, borderRadius: 10, border: 'none', background: busy ? '#93C5FD' : '#1D4ED8', color: '#fff', fontWeight: 700, fontSize: 14, cursor: busy ? 'wait' : 'pointer', fontFamily: 'var(--font-body)' }}>

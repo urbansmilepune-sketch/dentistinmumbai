@@ -90,10 +90,10 @@ export default function PendingPlansPage() {
 
   return (
     <div style={{ maxWidth: 680, margin: '0 auto', padding: '16px 12px 100px', display: 'grid', gap: 14, color: NAVY }}>
-      <h1 style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 22, margin: 0 }}>Pending plans</h1>
+      <h1 style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 22, margin: 0 }}>Pending Plans</h1>
       <div style={{ background: NAVY, color: '#fff', borderRadius: 14, padding: '16px 18px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
         <div>
-          <div style={{ fontSize: 13, color: '#94A3B8' }}>Treatment waiting for patients</div>
+          <div style={{ fontSize: 13, color: '#94A3B8' }}>Treatment Waiting for Patients</div>
           <div style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 26 }}>{rupees(total(rows))}</div>
         </div>
         <div style={{ textAlign: 'right', fontSize: 13, color: '#CBD5E1' }}>{rows.length} plan{rows.length === 1 ? '' : 's'}</div>

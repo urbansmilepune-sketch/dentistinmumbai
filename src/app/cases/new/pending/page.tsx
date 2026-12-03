@@ -3,7 +3,7 @@ import Link from 'next/link'
 import NationalShell from '@/components/national/NationalShell'
 
 export const metadata: Metadata = {
-  title: 'Case submitted | Dentist In India',
+  title: 'Case Submitted | Dentist In India',
   robots: { index: false, follow: false },
 }
 
@@ -25,10 +25,10 @@ export default function CasePendingPage() {
           </p>
           <div style={{ display: 'flex', justifyContent: 'center', gap: 10, flexWrap: 'wrap' }}>
             <Link href="/cases/new" style={{ padding: '11px 18px', minHeight: 44, background: '#1D4ED8', color: '#fff', borderRadius: 8, fontSize: 13, fontWeight: 700, textDecoration: 'none' }}>
-              Post another →
+              Post Another →
             </Link>
             <Link href="/professional/me" style={{ padding: '11px 18px', minHeight: 44, background: '#fff', color: '#0F1923', border: '1px solid #E2E8F0', borderRadius: 8, fontSize: 13, fontWeight: 700, textDecoration: 'none' }}>
-              View my profile
+              My Profile
             </Link>
           </div>
         </div>

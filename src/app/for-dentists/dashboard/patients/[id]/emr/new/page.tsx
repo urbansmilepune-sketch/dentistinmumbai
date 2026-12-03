@@ -320,12 +320,12 @@ export default function NewEmrPage() {
           <span>Quick Templates</span>
           <Link href="/for-dentists/dashboard/emr-templates"
             style={{ fontSize: 12, color: 'var(--blue)', fontWeight: 600, textDecoration: 'none' }}>
-            Manage templates →
+            Manage Templates →
           </Link>
         </div>
         {templates.length === 0 ? (
           <p style={{ fontSize: 13, color: 'var(--muted)' }}>
-            No templates yet. <Link href="/for-dentists/dashboard/emr-templates" style={{ color: 'var(--blue)', fontWeight: 600 }}>Create one</Link> to speed up future EMR entries.
+            No templates yet. <Link href="/for-dentists/dashboard/emr-templates" style={{ color: 'var(--blue)', fontWeight: 600 }}>Create One</Link> to speed up future EMR entries.
           </p>
         ) : (
           <>
@@ -478,7 +478,7 @@ export default function NewEmrPage() {
           </table>
         </div>
         <button type="button" onClick={() => setMedications(prev => [...prev, { name: '', dosage: '', frequency: '', duration: '', instructions: '' }])}
-          style={{ marginTop: 10, fontSize: 13, color: 'var(--blue)', background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'var(--font-body)', fontWeight: 600 }}>+ Add medication</button>
+          style={{ marginTop: 10, fontSize: 13, color: 'var(--blue)', background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'var(--font-body)', fontWeight: 600 }}>+ Add Medication</button>
 
         {/* Tap a phrase to append it (in the selected language) to the
             last-focused medicine's Instructions field. */}
@@ -537,7 +537,7 @@ export default function NewEmrPage() {
         </div>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 10, flexWrap: 'wrap', gap: 10 }}>
           <button type="button" onClick={() => setProcedures(prev => [...prev, { name: '', tooth_number: '', price: '' }])}
-            style={{ fontSize: 13, color: 'var(--blue)', background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'var(--font-body)', fontWeight: 600 }}>+ Add procedure</button>
+            style={{ fontSize: 13, color: 'var(--blue)', background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'var(--font-body)', fontWeight: 600 }}>+ Add Procedure</button>
           <div style={{ fontSize: 14, background: 'var(--bg)', padding: '8px 14px', borderRadius: 8 }}>
             Total: <strong>₹{totalProcedureCost.toLocaleString('en-IN')}</strong>
           </div>

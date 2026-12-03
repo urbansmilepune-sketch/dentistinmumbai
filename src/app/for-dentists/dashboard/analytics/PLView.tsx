@@ -191,7 +191,7 @@ export default function PLView() {
       {!loading && income.total === 0 && totalExpenses === 0 && (
         <p style={{ fontSize: 13, color: 'var(--muted)', marginTop: 14, maxWidth: 720 }}>
           No income or expenses recorded for {MONTHS[month - 1]} {year}. Add expenses on the{' '}
-          <a href="/for-dentists/dashboard/expenses" style={{ color: 'var(--blue)' }}>Expenses page</a> or
+          <a href="/for-dentists/dashboard/expenses" style={{ color: 'var(--blue)' }}>Expenses Page</a> or
           record paid invoices in <a href="/for-dentists/dashboard/billing" style={{ color: 'var(--blue)' }}>Billing</a>.
         </p>
       )}

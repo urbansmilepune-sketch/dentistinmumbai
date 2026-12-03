@@ -102,8 +102,8 @@ export default function RequestForm({ consultantId, consultantName, takesReferra
     <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
       {canVisit && takesReferrals && (
         <div style={{ display: 'flex', background: '#F1F5F9', borderRadius: 11, padding: 3, gap: 3 }}>
-          <button type="button" style={seg(mode === 'visit')} aria-pressed={mode === 'visit'} onClick={() => setMode('visit')}>Visit my clinic</button>
-          <button type="button" style={seg(mode === 'send')} aria-pressed={mode === 'send'} onClick={() => setMode('send')}>Send patient to them</button>
+          <button type="button" style={seg(mode === 'visit')} aria-pressed={mode === 'visit'} onClick={() => setMode('visit')}>Visit My Clinic</button>
+          <button type="button" style={seg(mode === 'send')} aria-pressed={mode === 'send'} onClick={() => setMode('send')}>Send Patient to Them</button>
         </div>
       )}
 
@@ -116,7 +116,7 @@ export default function RequestForm({ consultantId, consultantName, takesReferra
             </button>
           ))}
           <button type="button" style={slotBtn(pick === -1)} aria-pressed={pick === -1} onClick={() => setPick(-1)}>
-            <span><b>Another day</b></span><span style={{ fontSize: 12.5, color: '#64748B' }}>they reply on WhatsApp</span>
+            <span><b>Another Day</b></span><span style={{ fontSize: 12.5, color: '#64748B' }}>they reply on WhatsApp</span>
           </button>
           {pick === -1 && (
             <input aria-label="Day that suits you" value={otherDay} onChange={e => setOtherDay(e.target.value)} maxLength={80} placeholder="e.g. Any evening next week" style={input} />
@@ -170,7 +170,7 @@ export default function RequestForm({ consultantId, consultantName, takesReferra
             <div>
               <span style={label}>{consultantName}&apos;s fee</span>
               <div style={{ display: 'flex', background: '#F1F5F9', borderRadius: 11, padding: 3, gap: 3 }}>
-                <button type="button" style={seg(!asking)} aria-pressed={!asking} onClick={() => setNegotiate(false)}>Accept fee</button>
+                <button type="button" style={seg(!asking)} aria-pressed={!asking} onClick={() => setNegotiate(false)}>Accept Fee</button>
                 <button type="button" style={{ ...seg(asking), opacity: canNegotiate ? 1 : 0.5 }} aria-pressed={asking} disabled={!canNegotiate} onClick={() => setNegotiate(true)}>Negotiate</button>
               </div>
             </div>
@@ -192,8 +192,8 @@ export default function RequestForm({ consultantId, consultantName, takesReferra
                 <b style={{ whiteSpace: 'nowrap' }}>{asking ? <><s style={{ color: '#94A3B8', fontWeight: 500 }}>{feeLabel(l)}</s> {feeLabel(l, l.ask ?? l.amount)}</> : inr(lineCost(l, l.amount))}</b>
               </div>
             ))}
-            <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>Visit charge</span><b>{visitCharge == null ? 'None' : asking ? <><s style={{ color: '#94A3B8', fontWeight: 500 }}>{inr(visitCharge)}</s> {visitAskN ? inr(visitAskN) : 'Waive'}</> : inr(visitCharge)}</b></div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px solid #E2E8F0', paddingTop: 6, marginTop: 2, fontWeight: 700 }}><span>{asking ? 'Their fee' : 'Estimate'}</span><span>{inr(listed)}{plusAsk}</span></div>
+            <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>Visit Charge</span><b>{visitCharge == null ? 'None' : asking ? <><s style={{ color: '#94A3B8', fontWeight: 500 }}>{inr(visitCharge)}</s> {visitAskN ? inr(visitAskN) : 'Waive'}</> : inr(visitCharge)}</b></div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px solid #E2E8F0', paddingTop: 6, marginTop: 2, fontWeight: 700 }}><span>{asking ? 'Their Fee' : 'Estimate'}</span><span>{inr(listed)}{plusAsk}</span></div>
             {asking && <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700, color: '#0F766E', fontSize: 15 }}><span>You&apos;d like</span><span>{inr(asked)}{plusAsk}</span></div>}
             <span style={{ fontSize: 12.5, color: '#64748B' }}>
               {asking
@@ -209,7 +209,7 @@ export default function RequestForm({ consultantId, consultantName, takesReferra
         <input id="req-what" value={procedures} onChange={e => setProcedures(e.target.value)} maxLength={200} placeholder="2 RCTs (36, 46), 1 retreatment" style={input} />
       </div>
       <div>
-        <label htmlFor="req-note" style={label}>Note to the consultant (optional)</label>
+        <label htmlFor="req-note" style={label}>Note to the Consultant (Optional)</label>
         <textarea id="req-note" value={note} onChange={e => setNote(e.target.value)} maxLength={300} rows={2} placeholder="Calcified canals on 46. Rotary available." style={{ ...input, resize: 'vertical' }} />
       </div>
       <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
@@ -219,14 +219,14 @@ export default function RequestForm({ consultantId, consultantName, takesReferra
         ))}
         {xrays.length < 4 && (
           <label style={{ display: 'inline-flex', alignItems: 'center', minHeight: 44, padding: '0 14px', border: '1px dashed #94A3B8', borderRadius: 10, fontSize: 14, fontWeight: 600, cursor: 'pointer', color: '#334155' }}>
-            {uploading ? 'Uploading…' : 'Add X-ray or photo'}
+            {uploading ? 'Uploading…' : 'Add X-Ray or Photo'}
             <input type="file" accept="image/*" multiple onChange={upload} style={{ display: 'none' }} />
           </label>
         )}
       </div>
       <p style={{ fontSize: 12.5, color: '#64748B', margin: 0 }}>Never add the patient&apos;s name. Crop names off X-rays. Only {consultantName} sees them.</p>
       <button type="submit" disabled={busy || uploading} style={{ minHeight: 48, borderRadius: 11, border: 'none', background: '#1D4ED8', color: '#fff', fontWeight: 700, fontSize: 15.5, cursor: 'pointer', fontFamily: 'var(--font-body)', opacity: busy ? 0.7 : 1 }}>
-        {busy ? 'Sending…' : asking ? 'Send request, negotiate fee' : lines.length ? 'Send request, accept fee' : 'Send request on WhatsApp'}
+        {busy ? 'Sending…' : asking ? 'Send Request, Negotiate Fee' : lines.length ? 'Send Request, Accept Fee' : 'Send Request on WhatsApp'}
       </button>
       {err && <p role="alert" style={{ margin: 0, fontSize: 13.5, color: '#991B1B' }}>{err}</p>}
       <p style={{ fontSize: 12.5, color: '#64748B', margin: 0 }}>Fees are agreed between you two and stay private. DentistIn takes nothing.</p>

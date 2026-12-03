@@ -29,7 +29,7 @@ export default function RoiCalculator() {
       maxWidth: 720, margin: '0 auto',
     }}>
       <h3 style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 18, color: '#7C2D12', marginBottom: 4 }}>
-        ROI in 30 seconds
+        ROI in 30 Seconds
       </h3>
       <p style={{ fontSize: 13, color: '#92400E', marginBottom: 20 }}>
         How few new patients does Gold need to bring you to pay for itself?
@@ -37,7 +37,7 @@ export default function RoiCalculator() {
 
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 18, marginBottom: 18 }} className="roi-grid">
         <Field
-          label="Average consultation fee"
+          label="Average Consultation Fee"
           value={`₹${fee.toLocaleString('en-IN')}`}
           input={<input type="range" min={200} max={3000} step={50} value={fee} onChange={e => setFee(parseInt(e.target.value))} style={slider} />}
         />
@@ -50,7 +50,7 @@ export default function RoiCalculator() {
 
       <div style={{ background: '#fff', border: '1px solid #FDE68A', borderRadius: 12, padding: '16px 18px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 12 }}>
         <Stat label="Extra revenue / month" value={`₹${monthlyRevenue.toLocaleString('en-IN')}`} color="#166534" />
-        <Stat label="Pays back Gold in" value={monthsToPay > 0 && monthsToPay <= 30 ? `${monthsToPay.toFixed(1)} days` : '—'} color="#7C2D12" />
+        <Stat label="Pays Back Gold In" value={monthsToPay > 0 && monthsToPay <= 30 ? `${monthsToPay.toFixed(1)} days` : '—'} color="#7C2D12" />
         <Stat label="Annual ROI" value={roiAnnual >= 1 ? `${roiAnnual}×` : '—'} color="#003F7A" />
       </div>
 

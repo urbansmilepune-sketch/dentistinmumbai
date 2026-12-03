@@ -76,11 +76,11 @@ const TEMPLATES: TemplateDef[] = [
 ]
 
 const TIER_OPTIONS: { value: Tier; label: string }[] = [
-  { value: 'all',      label: 'All dentists' },
-  { value: 'free',     label: 'Free tier only' },
-  { value: 'silver',   label: 'Silver tier only' },
-  { value: 'gold',     label: 'Gold tier only' },
-  { value: 'featured', label: 'Featured tier only' },
+  { value: 'all',      label: 'All Dentists' },
+  { value: 'free',     label: 'Free Tier Only' },
+  { value: 'silver',   label: 'Silver Tier Only' },
+  { value: 'gold',     label: 'Gold Tier Only' },
+  { value: 'featured', label: 'Featured Tier Only' },
 ]
 
 export default function CommunicationsTab({ dentists }: Props) {
@@ -227,7 +227,7 @@ export default function CommunicationsTab({ dentists }: Props) {
             <h3 style={cardTitle}>Recipients</h3>
             {mode === 'individual' && (
               <select value={individualId} onChange={e => setIndividualId(e.target.value)} style={inputStyle}>
-                <option value="">— Select a dentist —</option>
+                <option value="">— Select a Dentist —</option>
                 {sortedDentists.map(d => (
                   <option key={d.id} value={d.id}>
                     {d.clinic_name || d.name} {d.name && d.clinic_name ? `· ${d.name}` : ''} {d.city ? `(${CITY_CONFIGS[d.city as CitySlug]?.cityName ?? d.city})` : ''}
@@ -309,7 +309,7 @@ export default function CommunicationsTab({ dentists }: Props) {
                         cursor: disabled ? 'not-allowed' : 'pointer',
                         fontWeight: 600, fontSize: 13, fontFamily: 'var(--font-body)',
                       }}>
-                      {c === 'email' ? '📧 Email' : '💬 WhatsApp (soon)'}
+                      {c === 'email' ? '📧 Email' : '💬 WhatsApp (Soon)'}
                     </button>
                   )
                 })}
@@ -362,7 +362,7 @@ export default function CommunicationsTab({ dentists }: Props) {
       {confirmOpen && (
         <div style={modalBackdrop} onClick={() => !sending && setConfirmOpen(false)}>
           <div style={modalCard} onClick={e => e.stopPropagation()}>
-            <h2 style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 18, marginBottom: 8 }}>Confirm send</h2>
+            <h2 style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 18, marginBottom: 8 }}>Confirm Send</h2>
             <p style={{ fontSize: 14, color: 'var(--text-secondary)', lineHeight: 1.6, marginBottom: 14 }}>
               You are about to send to <strong>{estimatedCount} dentist{estimatedCount === 1 ? '' : 's'}</strong>. Confirm?
             </p>
@@ -372,7 +372,7 @@ export default function CommunicationsTab({ dentists }: Props) {
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
               <button onClick={() => !sending && setConfirmOpen(false)} disabled={sending} style={subtleBtn}>Cancel</button>
               <button onClick={send} disabled={sending} style={{ padding: '10px 18px', background: 'var(--blue)', color: '#fff', border: 'none', borderRadius: 8, fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: 14, cursor: sending ? 'not-allowed' : 'pointer', opacity: sending ? 0.7 : 1 }}>
-                {sending ? 'Sending…' : 'Send now'}
+                {sending ? 'Sending…' : 'Send Now'}
               </button>
             </div>
           </div>
@@ -421,7 +421,7 @@ export default function CommunicationsTab({ dentists }: Props) {
                       <span style={modePill(row.mode)}>{modeLabel(row.mode)}</span>
                     </td>
                     <td style={{ ...historyCell, fontSize: 12, color: 'var(--text-secondary)' }}>
-                      {row.mode === 'bulk' && (row.tier_filter && row.tier_filter !== 'all' ? `Tier: ${row.tier_filter}` : 'All dentists')}
+                      {row.mode === 'bulk' && (row.tier_filter && row.tier_filter !== 'all' ? `Tier: ${row.tier_filter}` : 'All Dentists')}
                       {row.mode === 'city' && Array.isArray(row.city_filters) && row.city_filters.length > 0
                         ? row.city_filters.map(c => CITY_CONFIGS[c as CitySlug]?.cityName ?? c).join(', ')
                         : ''}

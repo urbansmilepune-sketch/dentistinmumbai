@@ -75,7 +75,7 @@ export default function Feed({ items, meId, followingIds, specialty, event, city
               ? 'Nothing here yet. Follow dentists from their cases or from the suggestions, and their new posts show up here.'
               : 'No posts yet. Be the first to share a case.'}
           </p>
-          {tab === 'following' && <button type="button" style={act} onClick={() => setTab('all')}>See all of India</button>}
+          {tab === 'following' && <button type="button" style={act} onClick={() => setTab('all')}>All of India</button>}
         </div>
       )}
 
@@ -87,7 +87,7 @@ export default function Feed({ items, meId, followingIds, specialty, event, city
       ))}
       {shown.length > 0 && shown.length < 2 && event && <EventCard event={event} cityName={cityName} />}
 
-      <Link href="/cases" style={{ ...act, justifyContent: 'center', minHeight: 44 }}>Browse the full case library</Link>
+      <Link href="/cases" style={{ ...act, justifyContent: 'center', minHeight: 44 }}>Browse the Full Case Library</Link>
     </div>
   )
 }
@@ -114,8 +114,8 @@ function CaseCard({ it, meId }: { it: Extract<FeedItem, { type: 'case' }>; meId:
     <article style={it.pinned ? { ...card, borderColor: '#FDE68A', boxShadow: '0 0 0 3px #FEF3C7' } : card}>
       <Who a={it.author} when={ago(it.createdAt)} pill={(it.specialtyLabel || it.firstCase || it.inReview) && (
         <span style={{ display: 'inline-flex', gap: 6, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
-          {it.firstCase && <span style={{ fontSize: 11.5, fontWeight: 800, padding: '3px 9px', borderRadius: 999, background: '#FEF3C7', color: '#78350F', whiteSpace: 'nowrap' }}>First case</span>}
-          {it.inReview && <span title="Shown to dentists only until our team checks it" style={{ fontSize: 11.5, fontWeight: 700, padding: '3px 9px', borderRadius: 999, background: '#F1F5F9', color: '#475569', whiteSpace: 'nowrap' }}>In review</span>}
+          {it.firstCase && <span style={{ fontSize: 11.5, fontWeight: 800, padding: '3px 9px', borderRadius: 999, background: '#FEF3C7', color: '#78350F', whiteSpace: 'nowrap' }}>First Case</span>}
+          {it.inReview && <span title="Shown to dentists only until our team checks it" style={{ fontSize: 11.5, fontWeight: 700, padding: '3px 9px', borderRadius: 999, background: '#F1F5F9', color: '#475569', whiteSpace: 'nowrap' }}>In Review</span>}
           {it.specialtyLabel && <span style={{ fontSize: 11.5, fontWeight: 700, padding: '3px 9px', borderRadius: 999, background: it.specialtyBg, color: it.specialtyColor, whiteSpace: 'nowrap' }}>{it.specialtyLabel}</span>}
         </span>
       )} />
@@ -134,7 +134,7 @@ function CaseCard({ it, meId }: { it: Extract<FeedItem, { type: 'case' }>; meId:
         )}
       </Link>
       <div style={{ display: 'flex', gap: 14, fontSize: 12.5, color: '#64748B', flexWrap: 'wrap' }}>
-        <span style={{ color: it.replies ? '#64748B' : '#B45309', fontWeight: it.replies ? 400 : 700 }}>{it.replies ? `${it.replies} repl${it.replies === 1 ? 'y' : 'ies'}` : 'Needs an answer'}</span>
+        <span style={{ color: it.replies ? '#64748B' : '#B45309', fontWeight: it.replies ? 400 : 700 }}>{it.replies ? `${it.replies} repl${it.replies === 1 ? 'y' : 'ies'}` : 'Needs an Answer'}</span>
         {it.likes > 0 && <span>{it.likes} like{it.likes === 1 ? '' : 's'}</span>}
         {it.hasFollowup && <span style={{ color: '#166534', fontWeight: 700 }}>Has follow-up</span>}
       </div>
@@ -142,7 +142,7 @@ function CaseCard({ it, meId }: { it: Extract<FeedItem, { type: 'case' }>; meId:
         ? <QuickReplies caseId={it.id} href={it.href} firstName={firstName} />
         : (
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', borderTop: '1px solid #E2E8F0', paddingTop: 10 }}>
-            <Link href={it.href} style={act}>{it.replies ? 'Read and reply' : 'Answer this case'}</Link>
+            <Link href={it.href} style={act}>{it.replies ? 'Read and Reply' : 'Answer this case'}</Link>
           </div>
         )}
     </article>
@@ -178,7 +178,7 @@ function QuickReplies({ caseId, href, firstName }: { caseId: string; href: strin
       {sent ? (
         <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', fontSize: 13.5, color: '#166534', fontWeight: 600 }}>
           Sent. Thanks for welcoming Dr. {firstName}.
-          <Link href={href} style={{ ...act, color: '#1D4ED8' }}>See the case</Link>
+          <Link href={href} style={{ ...act, color: '#1D4ED8' }}>Case</Link>
         </div>
       ) : (
         <>
@@ -190,7 +190,7 @@ function QuickReplies({ caseId, href, firstName }: { caseId: string; href: strin
                 {busy === q ? 'Sending…' : q}
               </button>
             ))}
-            <Link href={href} style={{ ...act, borderRadius: 999, color: '#1D4ED8' }}>Write a reply</Link>
+            <Link href={href} style={{ ...act, borderRadius: 999, color: '#1D4ED8' }}>Write a Reply</Link>
           </div>
         </>
       )}
@@ -277,8 +277,8 @@ function PostCard({ it, meId }: { it: Extract<FeedItem, { type: 'post' }>; meId:
       {open && it.productCategory && <ProductPicker category={it.productCategory} value={product} onChange={setProduct} />}
       {open && (
         <div style={{ display: 'flex', gap: 8, alignItems: 'flex-end' }}>
-          <label htmlFor={`r-${it.id}`} style={{ position: 'absolute', left: -9999 }}>Your reply</label>
-          <textarea id={`r-${it.id}`} value={reply} onChange={e => setReply(e.target.value)} maxLength={1000} placeholder={isQ ? 'Share your answer' : 'Write a reply'}
+          <label htmlFor={`r-${it.id}`} style={{ position: 'absolute', left: -9999 }}>Your Reply</label>
+          <textarea id={`r-${it.id}`} value={reply} onChange={e => setReply(e.target.value)} maxLength={1000} placeholder={isQ ? 'Share Your Answer' : 'Write a Reply'}
             style={{ flex: 1, minWidth: 0, minHeight: 60, border: '1px solid #E2E8F0', borderRadius: 10, padding: '10px 12px', resize: 'vertical', fontSize: 14, fontFamily: 'var(--font-body)', background: '#F8FAFC', color: '#0F1923' }} />
           <button type="button" onClick={send} disabled={busy || reply.trim().length < 2}
             style={{ minHeight: 40, padding: '0 14px', borderRadius: 10, border: 'none', background: '#1D4ED8', color: '#fff', fontWeight: 700, fontSize: 14, cursor: 'pointer', opacity: busy || reply.trim().length < 2 ? 0.55 : 1, fontFamily: 'var(--font-body)' }}>
@@ -319,8 +319,8 @@ function RecCard({ it }: { it: Extract<FeedItem, { type: 'rec' }> }) {
       <p style={{ margin: 0, fontSize: 14.5, color: '#0F1923', lineHeight: 1.55, overflowWrap: 'anywhere' }}>&ldquo;{it.reason}&rdquo;</p>
       <div style={{ fontSize: 12.5, color: '#64748B' }}>{it.detail}</div>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', borderTop: '1px solid #E2E8F0', paddingTop: 10 }}>
-        <Link href={it.itemHref} style={act}>{it.itemKind === 'consultant' ? 'See their profile' : 'See details'}</Link>
-        <Link href={`/professional/${it.author.slug}`} style={act}>Their profile</Link>
+        <Link href={it.itemHref} style={act}>{it.itemKind === 'consultant' ? 'Their Profile' : 'Details'}</Link>
+        <Link href={`/professional/${it.author.slug}`} style={act}>Their Profile</Link>
       </div>
     </article>
   )
@@ -331,7 +331,7 @@ function EventCard({ event, cityName }: { event: HomeEvent; cityName: string | n
   return (
     <article style={card}>
       <div style={{ fontSize: 11.5, fontWeight: 800, letterSpacing: '0.07em', textTransform: 'uppercase', color: '#64748B' }}>
-        {cityName && event.place === cityName ? `Coming up in ${cityName}` : 'Coming up'}
+        {cityName && event.place === cityName ? `Coming up in ${cityName}` : 'Coming Up'}
       </div>
       <Link href="/events" style={{ display: 'flex', gap: 14, alignItems: 'center', textDecoration: 'none', color: '#0F1923' }}>
         <div style={{ width: 56, flex: 'none', borderRadius: 10, border: '1px solid #E2E8F0', textAlign: 'center', padding: '6px 0' }}>
@@ -344,8 +344,8 @@ function EventCard({ event, cityName }: { event: HomeEvent; cityName: string | n
         </div>
       </Link>
       <div style={{ display: 'flex', gap: 6, borderTop: '1px solid #E2E8F0', paddingTop: 10 }}>
-        <Link href="/events" style={act}>See details</Link>
-        <Link href="/events" style={act}>All events</Link>
+        <Link href="/events" style={act}>Details</Link>
+        <Link href="/events" style={act}>All Events</Link>
       </div>
     </article>
   )

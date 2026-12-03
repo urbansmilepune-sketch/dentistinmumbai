@@ -4,7 +4,7 @@ import type { Metadata, Viewport } from 'next'
 // Same icon and navy/teal look as the dentist app, its own manifest so it
 // opens straight into the patient's records. See public/patient-app.webmanifest.
 export const patientAppMetadata: Metadata = {
-  title: 'My dental records · DentistIn',
+  title: 'My Dental Records · DentistIn',
   manifest: '/patient-app.webmanifest',
   appleWebApp: { capable: true, title: 'DentistIn', statusBarStyle: 'default' },
   icons: {

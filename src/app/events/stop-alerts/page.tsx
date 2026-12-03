@@ -7,7 +7,7 @@ import StopAlertsButton from './StopAlertsButton'
 export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
-  title: 'Stop event alerts | DentistIn India',
+  title: 'Stop Event Alerts | DentistIn India',
   robots: { index: false, follow: false },
 }
 
@@ -20,7 +20,7 @@ export default async function StopAlertsPage({ searchParams }: { searchParams: P
   return (
     <NationalShell>
       <main style={{ maxWidth: 480, margin: '0 auto', padding: '40px 16px 64px' }}>
-        <h1 style={ui.h1}>Stop event alerts</h1>
+        <h1 style={ui.h1}>Stop Event Alerts</h1>
         <p style={{ ...ui.sub, marginBottom: 18 }}>You won&apos;t get emails or WhatsApp messages about Featured events and courses any more. Everything else from DentistIn stays the same.</p>
         <StopAlertsButton token={t || ''} />
       </main>

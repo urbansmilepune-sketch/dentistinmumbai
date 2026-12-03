@@ -38,16 +38,16 @@ export default function VerifyForm({ councils, initialCouncil, initialReg, next 
       <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
         <span style={label}>State Dental Council</span>
         <select value={council} onChange={e => setCouncil(e.target.value)} required style={input}>
-          <option value="">Choose your state</option>
+          <option value="">Choose Your State</option>
           {councils.map(c => <option key={c} value={c}>{c} State Dental Council</option>)}
         </select>
       </label>
       <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-        <span style={label}>Registration number</span>
+        <span style={label}>Registration Number</span>
         <input value={reg} onChange={e => setReg(e.target.value)} required maxLength={40} placeholder="As on your council certificate, e.g. A-12345" style={input} />
       </label>
       <button type="submit" disabled={busy} style={{ minHeight: 48, borderRadius: 10, border: 'none', background: busy ? '#93A8E8' : '#1D4ED8', color: '#fff', fontWeight: 700, fontSize: 15, cursor: busy ? 'default' : 'pointer', fontFamily: 'var(--font-body)' }}>
-        {busy ? 'Saving…' : 'Submit for verification'}
+        {busy ? 'Saving…' : 'Submit for Verification'}
       </button>
       {err && <p role="alert" style={{ margin: 0, fontSize: 13.5, color: '#991B1B', fontWeight: 600 }}>{err}</p>}
       <p style={{ margin: 0, fontSize: 12.5, color: '#64748B' }}>Our team checks the number with your State Dental Council register, usually within a day. You can use Ask DentistIn while we check.</p>

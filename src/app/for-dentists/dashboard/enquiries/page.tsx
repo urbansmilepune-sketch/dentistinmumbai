@@ -60,7 +60,7 @@ export default function EnquiriesPage() {
     <div>
       <div style={{ marginBottom: 24 }}>
         <h1 style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 24, marginBottom: 4 }}>Enquiries</h1>
-        <p style={{ fontSize: 14, color: 'var(--muted)' }}>Patient enquiries from your profile</p>
+        <p style={{ fontSize: 14, color: 'var(--muted)' }}>Patient Enquiries From Your Profile</p>
       </div>
 
       <div style={{ display: 'flex', gap: 8, marginBottom: 20 }}>

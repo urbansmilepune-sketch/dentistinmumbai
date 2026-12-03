@@ -31,18 +31,18 @@ export default function AskProductForm({ categories, initialCategory }: { catego
       <div>
         <label htmlFor="ac" style={{ display: 'block', fontSize: 14, fontWeight: 700, marginBottom: 6 }}>Category</label>
         <select id="ac" value={category} onChange={e => setCategory(e.target.value)} style={{ ...input, minHeight: 46 }}>
-          <option value="">Pick one</option>
+          <option value="">Pick One</option>
           {categories.map(c => <option key={c.key} value={c.key}>{c.label}</option>)}
         </select>
       </div>
       <div>
-        <label htmlFor="at" style={{ display: 'block', fontSize: 14, fontWeight: 700, marginBottom: 6 }}>Your question</label>
+        <label htmlFor="at" style={{ display: 'block', fontSize: 14, fontWeight: 700, marginBottom: 6 }}>Your Question</label>
         <textarea id="at" value={text} onChange={e => setText(e.target.value)} maxLength={500} rows={4}
           placeholder="For example: Which apex locator do you trust? Budget under ₹25,000." style={{ ...input, resize: 'vertical' }} />
       </div>
       {err && <div role="alert" style={{ fontSize: 13.5, color: '#991B1B' }}>{err}</div>}
       <button type="submit" disabled={busy} style={{ minHeight: 48, borderRadius: 10, border: 'none', background: '#1D4ED8', color: '#fff', fontWeight: 700, fontSize: 15.5, cursor: busy ? 'wait' : 'pointer', fontFamily: 'var(--font-body)', opacity: busy ? 0.7 : 1 }}>
-        {busy ? 'Posting…' : 'Ask dentists across India'}
+        {busy ? 'Posting…' : 'Ask Dentists Across India'}
       </button>
     </form>
   )

@@ -73,14 +73,14 @@ export default function Inventory() {
       message: [i.supplier_name, i.expiry_date ? `Expires ${shortDate(i.expiry_date)}` : null].filter(Boolean).join(' · ') || undefined,
       options: [
         ...(i.supplier_phone ? [{ text: 'Order on WhatsApp', onPress: () => Linking.openURL(`${whatsappUrl(i.supplier_phone!)}?text=${encodeURIComponent(`Hello${i.supplier_name ? ` ${i.supplier_name}` : ''}, please send ${Math.max(Number(i.min_stock_level || 0) * 2, 1)} ${i.unit} of ${i.name}. Thank you.`)}`) }] : []),
-        { text: 'Delete item', destructive: true, onPress: () => Alert.alert(`Delete ${i.name}?`, '', [{ text: 'Keep', style: 'cancel' }, { text: 'Delete', style: 'destructive', onPress: async () => { try { await send(`/api/dentist/inventory/${i.id}`, undefined, 'DELETE'); load() } catch (x) { Alert.alert('Could not delete', (x as Error).message) } } }]) },
+        { text: 'Delete Item', destructive: true, onPress: () => Alert.alert(`Delete ${i.name}?`, '', [{ text: 'Keep', style: 'cancel' }, { text: 'Delete', style: 'destructive', onPress: async () => { try { await send(`/api/dentist/inventory/${i.id}`, undefined, 'DELETE'); load() } catch (x) { Alert.alert('Could not delete', (x as Error).message) } } }]) },
       ],
     })
   }
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }} edges={['top']}>
-      <TopBar title="Stock" right={<BarIcon name="add" label="Add item" onPress={() => setAdding(a => !a)} />} />
+      <TopBar title="Stock" right={<BarIcon name="add" label="Add Item" onPress={() => setAdding(a => !a)} />} />
       <FlatList
         data={items ? list : []}
         keyExtractor={i => i.id}
@@ -91,7 +91,7 @@ export default function Inventory() {
           <View style={{ gap: 10, marginBottom: 2 }}>
             {adding ? (
               <Card style={{ gap: 10 }}>
-                <Text style={st.h}>Add item</Text>
+                <Text style={st.h}>Add Item</Text>
                 <TextInput value={form.name} onChangeText={v => setForm(f => ({ ...f, name: v }))} placeholder="Item name, e.g. Gloves (M)" placeholderTextColor={C.faint} style={st.input} maxLength={120} />
                 <View style={st.wrap}>{CATS.map(([k, l]) => <Chip key={k} label={l} on={form.category === k} onPress={() => setForm(f => ({ ...f, category: k }))} />)}</View>
                 <View style={st.wrap}>{UNITS.map(u => <Chip key={u} label={u} on={form.unit === u} onPress={() => setForm(f => ({ ...f, unit: u }))} />)}</View>
@@ -101,7 +101,7 @@ export default function Inventory() {
                 </View>
                 <TextInput value={form.supplier} onChangeText={v => setForm(f => ({ ...f, supplier: v }))} placeholder="Supplier (optional)" placeholderTextColor={C.faint} style={st.input} maxLength={120} />
                 <TextInput value={form.supplierPhone} onChangeText={v => setForm(f => ({ ...f, supplierPhone: v }))} placeholder="Supplier phone (optional)" placeholderTextColor={C.faint} keyboardType="phone-pad" style={st.input} maxLength={20} />
-                <Button label="Add item" busy={busy} onPress={add} />
+                <Button label="Add Item" busy={busy} onPress={add} />
               </Card>
             ) : null}
             {items ? (
@@ -113,7 +113,7 @@ export default function Inventory() {
           </View>
         }
         ListEmptyComponent={
-          error ? <Card style={{ gap: 10 }}><Text style={{ color: C.body }}>{error}</Text><Button label="Try again" kind="ghost" onPress={load} /></Card>
+          error ? <Card style={{ gap: 10 }}><Text style={{ color: C.body }}>{error}</Text><Button label="Try Again" kind="ghost" onPress={load} /></Card>
             : !items ? <View style={{ gap: 8 }}>{[0, 1, 2].map(i => <Skeleton key={i} style={{ height: 70, borderRadius: R.card }} />)}</View>
             : <Card style={{ alignItems: 'center', paddingVertical: 22 }}><Text style={{ color: C.body, fontSize: 15, textAlign: 'center' }}>{tab === 'low' ? 'Nothing is running low.' : 'No items yet. Tap + to add your stock.'}</Text></Card>
         }

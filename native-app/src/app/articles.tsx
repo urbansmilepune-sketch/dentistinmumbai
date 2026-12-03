@@ -22,7 +22,7 @@ const TOPICS: Array<[string, string, string]> = [
 const STATUS: Record<string, { label: string; bg: string; fg: string }> = {
   pending: { label: 'Being checked', bg: C.amberSoft, fg: C.amberInk },
   published: { label: 'Live', bg: '#DCFCE7', fg: '#166534' },
-  rejected: { label: 'Needs changes', bg: C.redSoft, fg: '#991B1B' },
+  rejected: { label: 'Needs Changes', bg: C.redSoft, fg: '#991B1B' },
 }
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
@@ -60,7 +60,7 @@ export default function Articles() {
     const t = TOPICS.find(x => x[0] === form.topic)!
     return (
       <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }} edges={['top', 'bottom']}>
-        <TopBar title="Write an article" onBack={() => setWriting(false)} />
+        <TopBar title="Write an Article" onBack={() => setWriting(false)} />
         <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
           <FlatList data={[]} renderItem={null} keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 12, gap: 12 }} ListHeaderComponent={
             <View style={{ gap: 12 }}>
@@ -76,7 +76,7 @@ export default function Articles() {
               ) : null}
             </View>
           } />
-          <View style={st.foot}><Button label="Send for checking" busy={busy} onPress={submit} /></View>
+          <View style={st.foot}><Button label="Send for Checking" busy={busy} onPress={submit} /></View>
         </KeyboardAvoidingView>
       </SafeAreaView>
     )
@@ -84,16 +84,16 @@ export default function Articles() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }} edges={['top']}>
-      <TopBar title="Articles" right={<BarIcon name="create-outline" label="Write an article" onPress={() => setWriting(true)} />} />
+      <TopBar title="Articles" right={<BarIcon name="create-outline" label="Write an Article" onPress={() => setWriting(true)} />} />
       <FlatList
         data={data?.articles ?? []}
         keyExtractor={a => a.id}
         contentContainerStyle={{ padding: 12, gap: 8, paddingBottom: 28 }}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load() }} colors={[C.tealDark]} />}
         ListEmptyComponent={
-          error ? <Card style={{ gap: 10 }}><Text style={{ color: C.body }}>{error}</Text><Button label="Try again" kind="ghost" onPress={load} /></Card>
+          error ? <Card style={{ gap: 10 }}><Text style={{ color: C.body }}>{error}</Text><Button label="Try Again" kind="ghost" onPress={load} /></Card>
             : !data ? <View style={{ gap: 8 }}>{[0, 1].map(i => <Skeleton key={i} style={{ height: 70, borderRadius: R.card }} />)}</View>
-            : <Card style={{ alignItems: 'center', gap: 10, paddingVertical: 22 }}><Text style={{ color: C.body, fontSize: 15, textAlign: 'center' }}>Articles help patients trust you and find you on Google.</Text><Button label="Write your first article" kind="ghost" onPress={() => setWriting(true)} /></Card>
+            : <Card style={{ alignItems: 'center', gap: 10, paddingVertical: 22 }}><Text style={{ color: C.body, fontSize: 15, textAlign: 'center' }}>Articles help patients trust you and find you on Google.</Text><Button label="Write Your First Article" kind="ghost" onPress={() => setWriting(true)} /></Card>
         }
         renderItem={({ item: a }) => {
           const s = STATUS[a.status] ?? STATUS.pending

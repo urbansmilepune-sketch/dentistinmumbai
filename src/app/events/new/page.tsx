@@ -35,7 +35,7 @@ export default async function NewEventPage({ searchParams }: { searchParams: Pro
   return (
     <NationalShell>
       <main style={{ maxWidth: 640, margin: '0 auto', padding: '28px 16px 64px' }}>
-        <h1 style={ui.h1}>Add your event or course</h1>
+        <h1 style={ui.h1}>Add Your Event or Course</h1>
         <p style={{ ...ui.sub, marginBottom: 18 }}>Free to list. Our team checks every listing before it goes live, usually within a day.</p>
         <EventForm
           cities={cities} coverageCities={coverageCities} counts={counts} topics={topics}

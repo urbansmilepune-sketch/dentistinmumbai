@@ -78,12 +78,12 @@ export default async function DentistReviewsPage() {
     <div style={{ maxWidth: 760, margin: '0 auto', display: 'grid', gap: 16 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 12, flexWrap: 'wrap' }}>
         <div>
-          <h1 style={{ margin: 0, fontFamily: 'var(--font-heading)', fontSize: 22, fontWeight: 800, color: NAVY }}>Patient reviews</h1>
+          <h1 style={{ margin: 0, fontFamily: 'var(--font-heading)', fontSize: 22, fontWeight: 800, color: NAVY }}>Patient Reviews</h1>
           <p style={{ margin: '4px 0 0', fontSize: 13, color: 'var(--muted)' }}>
             Shown on your public profile after a quick check by the DentistIn team.
           </p>
         </div>
-        {profileUrl && <Link href={`${profileUrl}#reviews`} target="_blank" style={{ fontSize: 13, fontWeight: 700, color: TEAL_DARK, textDecoration: 'none' }}>See on your profile</Link>}
+        {profileUrl && <Link href={`${profileUrl}#reviews`} target="_blank" style={{ fontSize: 13, fontWeight: 700, color: TEAL_DARK, textDecoration: 'none' }}>See on Your Profile</Link>}
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', background: '#fff', border: '1px solid var(--border)', borderRadius: 16, padding: '12px 8px' }}>
@@ -111,7 +111,7 @@ export default async function DentistReviewsPage() {
         <article key={r.id} style={card}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 }}>
             <div style={{ display: 'grid', gap: 2 }}>
-              <b style={{ fontSize: 15 }}>{r.patient_name || 'Verified patient'}</b>
+              <b style={{ fontSize: 15 }}>{r.patient_name || 'Verified Patient'}</b>
               <span style={{ fontSize: 12, color: 'var(--muted)' }}>
                 {[r.treatment, new Date(r.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })].filter(Boolean).join(' · ')}
               </span>
@@ -121,13 +121,13 @@ export default async function DentistReviewsPage() {
               {r.status === 'pending' && <span style={{ fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 999, background: '#FEF3C7', color: '#92400E' }}>Being checked</span>}
             </div>
           </div>
-          {r.verified_visit && <span style={{ fontSize: 12, fontWeight: 600, color: TEAL_DARK }}>Verified visit</span>}
+          {r.verified_visit && <span style={{ fontSize: 12, fontWeight: 600, color: TEAL_DARK }}>Verified Visit</span>}
           {r.review_text && <p style={{ margin: 0, fontSize: 14, lineHeight: 1.55, color: '#334155' }}>{r.review_text}</p>}
           {r.tags && r.tags.length > 0 && <span style={{ fontSize: 12, color: 'var(--muted)' }}>{r.tags.join(' · ')}</span>}
           {r.status === 'approved' && 'dentist_reply' in r && (
             canReply
               ? <ReplyBox reviewId={r.id} initialReply={r.dentist_reply ?? ''} />
-              : r.dentist_reply ? <p style={{ margin: 0, fontSize: 13, background: '#F1F5F9', borderRadius: 10, padding: '10px 12px' }}><b>Your reply:</b> {r.dentist_reply}</p> : null
+              : r.dentist_reply ? <p style={{ margin: 0, fontSize: 13, background: '#F1F5F9', borderRadius: 10, padding: '10px 12px' }}><b>Your Reply:</b> {r.dentist_reply}</p> : null
           )}
         </article>
       ))}

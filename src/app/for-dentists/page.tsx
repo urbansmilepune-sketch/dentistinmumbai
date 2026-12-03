@@ -122,13 +122,13 @@ export default async function ForDentistsPage() {
   ]
 
   const OBJECTION_BUSTERS = [
-    { title: 'Zero commission',     desc: 'Keep 100% of every appointment fee. We never take a cut.' },
+    { title: 'Zero Commission',     desc: 'Keep 100% of every appointment fee. We never take a cut.' },
     { title: 'No app needed',       desc: 'Patients book via WhatsApp or web — no downloads, no friction.' },
     { title: '5 minute setup',      desc: 'Your profile is ready to go live instantly.' },
-    { title: 'Free forever',        desc: 'Basic listing costs nothing. No credit card needed.' },
-    { title: 'Your data stays yours', desc: 'We never sell or share your patient data.' },
-    { title: 'Full PMS included',   desc: 'Appointments, prescriptions, billing — all in one place.' },
-    { title: 'Multi-city presence', desc: 'List on all 13 city websites automatically.' },
+    { title: 'Free Forever',        desc: 'Basic listing costs nothing. No credit card needed.' },
+    { title: 'Your Data Stays Yours', desc: 'We never sell or share your patient data.' },
+    { title: 'Full PMS Included',   desc: 'Appointments, prescriptions, billing — all in one place.' },
+    { title: 'Multi-City Presence', desc: 'List on all 13 city websites automatically.' },
   ]
 
   const CITY_PILLS = LIVE_CITY_CONFIGS.map(c => c.cityName)

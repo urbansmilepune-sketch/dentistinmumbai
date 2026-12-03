@@ -54,9 +54,9 @@ export default function ReplaceCasePhotos() {
     showActions({
       title: KIND[p.kind] || 'Photo',
       options: [
-        { text: 'Take a new photo', onPress: pick('camera') },
-        { text: 'Pick from gallery', onPress: pick('library') },
-        ...(changes[p.id] ? [{ text: 'Keep the old photo', onPress: () => setChanges(c => { const n = { ...c }; delete n[p.id]; return n }) }] : []),
+        { text: 'Take a New Photo', onPress: pick('camera') },
+        { text: 'Pick From Gallery', onPress: pick('library') },
+        ...(changes[p.id] ? [{ text: 'Keep the Old Photo', onPress: () => setChanges(c => { const n = { ...c }; delete n[p.id]; return n }) }] : []),
         { text: 'Remove this photo', destructive: true, onPress: () => setChanges(c => ({ ...c, [p.id]: 'remove' })) },
       ],
     })
@@ -87,9 +87,9 @@ export default function ReplaceCasePhotos() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }} edges={['top', 'bottom']}>
-      <TopBar title="New photos" />
+      <TopBar title="New Photos" />
       <ScrollView contentContainerStyle={{ padding: 12, gap: 12, paddingBottom: 28 }}>
-        {error ? <Card style={{ gap: 10 }}><Text style={{ color: C.body }}>{error}</Text><Button label="Try again" kind="ghost" onPress={load} /></Card>
+        {error ? <Card style={{ gap: 10 }}><Text style={{ color: C.body }}>{error}</Text><Button label="Try Again" kind="ghost" onPress={load} /></Card>
           : !photos ? <Skeleton style={{ height: 300, borderRadius: R.card }} />
           : (
             <>
@@ -104,7 +104,7 @@ export default function ReplaceCasePhotos() {
                   return (
                     <Pressable key={p.id} onPress={() => choose(p)} style={st.cell}>
                       <Image source={{ uri: ch && ch !== 'remove' ? ch.uri : p.url }} style={[st.img, ch === 'remove' && { opacity: 0.25 }]} contentFit="cover" />
-                      <Text style={st.tag}>{ch === 'remove' ? 'Removed' : ch ? 'New photo' : KIND[p.kind] || 'Photo'}</Text>
+                      <Text style={st.tag}>{ch === 'remove' ? 'Removed' : ch ? 'New Photo' : KIND[p.kind] || 'Photo'}</Text>
                     </Pressable>
                   )
                 })}
@@ -113,7 +113,7 @@ export default function ReplaceCasePhotos() {
                 <Switch value={consent} onValueChange={setConsent} trackColor={{ true: C.teal, false: '#CBD5E1' }} thumbColor="#fff" />
                 <Text style={{ flex: 1, color: C.body, lineHeight: 19 }}>The patient agreed to share these photos, and they can’t be identified from them.</Text>
               </View>
-              <Button label="Send for review" busy={busy} onPress={submit} />
+              <Button label="Send for Review" busy={busy} onPress={submit} />
             </>
           )}
       </ScrollView>

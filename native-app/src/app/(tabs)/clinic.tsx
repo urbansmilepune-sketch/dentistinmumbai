@@ -72,7 +72,7 @@ export default function Clinic() {
   function confirmCancel(a: Appt, decline = false) {
     Alert.alert(decline ? 'Decline this booking?' : 'Cancel this appointment?', `${a.patientName} will get a message that it is cancelled.`, [
       { text: 'Keep', style: 'cancel' },
-      { text: decline ? 'Decline' : 'Cancel it', style: 'destructive', onPress: () => setStatus(a, 'cancelled', decline ? 'decline' : 'cancel') },
+      { text: decline ? 'Decline' : 'Cancel It', style: 'destructive', onPress: () => setStatus(a, 'cancelled', decline ? 'decline' : 'cancel') },
     ])
   }
 
@@ -83,19 +83,19 @@ export default function Clinic() {
   function actions(a: Appt) {
     tap()
     const opts: Array<{ text: string; run: () => void; destructive?: boolean }> = []
-    if (a.status === 'pending') opts.push({ text: 'Accept booking', run: () => setStatus(a, 'confirmed', 'accept') })
-    if (a.status !== 'completed' && a.status !== 'cancelled') opts.push({ text: 'Mark done', run: () => setStatus(a, 'completed', 'mark done') })
+    if (a.status === 'pending') opts.push({ text: 'Accept Booking', run: () => setStatus(a, 'confirmed', 'accept') })
+    if (a.status !== 'completed' && a.status !== 'cancelled') opts.push({ text: 'Mark Done', run: () => setStatus(a, 'completed', 'mark done') })
     if (a.status === 'pending' || a.status === 'confirmed') opts.push({ text: 'No-show', run: () => setStatus(a, 'no_show', 'mark no-show') })
-    if (a.status === 'pending' || a.status === 'confirmed') opts.push({ text: 'Move to another time', run: () => moveIt(a) })
-    if (a.patientId && a.status !== 'cancelled') opts.push({ text: 'Start visit', run: () => router.push(`/visit/${a.patientId}`) })
-    if (a.patientId) opts.push({ text: 'Patient file', run: () => router.push(`/patient/${a.patientId}`) })
+    if (a.status === 'pending' || a.status === 'confirmed') opts.push({ text: 'Move to Another Time', run: () => moveIt(a) })
+    if (a.patientId && a.status !== 'cancelled') opts.push({ text: 'Start Visit', run: () => router.push(`/visit/${a.patientId}`) })
+    if (a.patientId) opts.push({ text: 'Patient File', run: () => router.push(`/patient/${a.patientId}`) })
     // Online bookings may not be linked to a patient yet: look them up by number.
-    else if (a.phone) opts.push({ text: 'Find patient file', run: () => router.push({ pathname: '/patients', params: { q: a.phone!.replace(/\D/g, '').slice(-10) } }) })
+    else if (a.phone) opts.push({ text: 'Find Patient File', run: () => router.push({ pathname: '/patients', params: { q: a.phone!.replace(/\D/g, '').slice(-10) } }) })
     if (a.phone) {
       opts.push({ text: 'Call', run: () => Linking.openURL(`tel:${a.phone}`) })
       opts.push({ text: 'WhatsApp', run: () => Linking.openURL(whatsappUrl(a.phone!)) })
     }
-    if (a.status === 'pending' || a.status === 'confirmed') opts.push({ text: 'Cancel appointment', run: () => confirmCancel(a), destructive: true })
+    if (a.status === 'pending' || a.status === 'confirmed') opts.push({ text: 'Cancel Appointment', run: () => confirmCancel(a), destructive: true })
     showActions({
       title: `${a.patientName}${a.time ? ` · ${slot(a.time)}` : ''}`,
       message: [a.treatment, a.notes].filter(Boolean).join(' · ') || undefined,
@@ -128,7 +128,7 @@ export default function Clinic() {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(date); home.reload() }} colors={[C.tealDark]} />}
       >
         {error && !data ? (
-          <Card style={{ gap: 10 }}><Text style={{ color: C.body, fontSize: 14.5 }}>{error}</Text><Button label="Try again" kind="ghost" onPress={() => load(date)} /></Card>
+          <Card style={{ gap: 10 }}><Text style={{ color: C.body, fontSize: 14.5 }}>{error}</Text><Button label="Try Again" kind="ghost" onPress={() => load(date)} /></Card>
         ) : !data ? (
           <View style={{ gap: 10 }}>{[0, 1, 2, 3].map(i => <Skeleton key={i} style={{ height: 70, borderRadius: R.card }} />)}</View>
         ) : view === 'day' ? (
@@ -150,15 +150,15 @@ export default function Clinic() {
             {home.data && !staff && (
               <View style={st.grid}>
                 <Stat n={rupees(home.data.today.unpaidAmount)} label={`${home.data.clinic.unpaid} unpaid bills`} onPress={() => router.push('/bills')} />
-                <Stat n={String(home.data.clinic.profileViews ?? 0)} label="Profile views" />
+                <Stat n={String(home.data.clinic.profileViews ?? 0)} label="Profile Views" />
               </View>
             )}
             <Text style={st.toolsHead}>Clinic</Text>
             <View style={st.tools}>
               {can(staff, [A, RC]) ? <Tool icon="calendar-outline" label="Week" onPress={() => router.push('/calendar')} /> : null}
-              {can(staff, [A]) ? <Tool icon="clipboard-outline" label="Pending plans" onPress={() => router.push('/plans')} /> : null}
+              {can(staff, [A]) ? <Tool icon="clipboard-outline" label="Pending Plans" onPress={() => router.push('/plans')} /> : null}
               {can(staff, [RC]) ? <Tool icon="notifications-outline" label="Recalls" onPress={() => router.push('/recalls')} /> : null}
-              {can(staff, [A]) ? <Tool icon="flask-outline" label="Lab work" onPress={() => router.push('/lab')} /> : null}
+              {can(staff, [A]) ? <Tool icon="flask-outline" label="Lab Work" onPress={() => router.push('/lab')} /> : null}
               {can(staff, []) ? <Tool icon="cube-outline" label="Stock" onPress={() => router.push('/inventory')} /> : null}
               {can(staff, []) ? <Tool icon="trending-down-outline" label="Expenses" onPress={() => router.push('/expenses')} /> : null}
               {can(staff, []) ? <Tool icon="star-outline" label="Reviews" onPress={() => router.push('/reviews')} /> : null}
@@ -167,8 +167,8 @@ export default function Clinic() {
               {can(staff, []) ? <Tool icon="id-card-outline" label="Profile" onPress={() => router.push('/profile')} /> : null}
               {can(staff, [A]) ? <Tool icon="images-outline" label="Photos" onPress={() => router.push('/photos')} /> : null}
               {can(staff, []) ? <Tool icon="stats-chart-outline" label="Analytics" onPress={() => router.push('/analytics')} /> : null}
-              {can(staff, [A]) ? <Tool icon="document-text-outline" label="Rx templates" onPress={() => router.push('/templates')} /> : null}
-              {can(staff, [A, RC]) ? <Tool icon="create-outline" label="Consent forms" onPress={() => router.push('/consent')} /> : null}
+              {can(staff, [A]) ? <Tool icon="document-text-outline" label="Rx Templates" onPress={() => router.push('/templates')} /> : null}
+              {can(staff, [A, RC]) ? <Tool icon="create-outline" label="Consent Forms" onPress={() => router.push('/consent')} /> : null}
               {can(staff, []) ? <Tool icon="chatbubbles-outline" label="Messages" onPress={() => router.push('/messages')} /> : null}
               {can(staff, []) ? <Tool icon="people-circle-outline" label="Team" onPress={() => router.push('/staff')} /> : null}
               {can(staff, []) ? <Tool icon="business-outline" label="Branches" onPress={() => router.push('/locations')} /> : null}

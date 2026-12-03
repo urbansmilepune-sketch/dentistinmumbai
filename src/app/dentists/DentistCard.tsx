@@ -76,7 +76,7 @@ function TierBadge({ verified }: { tier: string; verified: boolean }) {
   // Launch-phase override: hide tier-specific badges (Featured / Gold)
   // from the public listing. Verified checkmark stays as it conveys
   // identity, not pricing — see /lib/tier.ts.
-  if (verified) return <span className="badge badge-verified">✓ Registration checked</span>
+  if (verified) return <span className="badge badge-verified">✓ Registration Checked</span>
   return null
 }
 
@@ -217,7 +217,7 @@ export default function DentistCard({ dentist: d, view }: DentistCardProps) {
           <div style={{ textAlign: 'right', flexShrink: 0 }}>
             <div style={{ fontSize: 12, color: 'var(--muted)' }}>Consultation</div>
             <div style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 20, color: 'var(--text)' }}>
-              {d.consultation_fee ? `₹${d.consultation_fee}` : 'Call for price'}
+              {d.consultation_fee ? `₹${d.consultation_fee}` : 'Call for Price'}
             </div>
             {REVIEWS_ENABLED && rating > 0 && (
               <div style={{ display: 'flex', alignItems: 'center', gap: 4, justifyContent: 'flex-end', marginTop: 4 }}>
@@ -275,7 +275,7 @@ export default function DentistCard({ dentist: d, view }: DentistCardProps) {
             <span aria-hidden="true">📅</span> Book
           </Link>
         </div>
-        <Link href={`/dentist/${d.slug}`} className="dentist-cta-profile-link">View full profile →</Link>
+        <Link href={`/dentist/${d.slug}`} className="dentist-cta-profile-link">Full Profile →</Link>
       </div>
       <style>{`
         .dentist-cta-row {

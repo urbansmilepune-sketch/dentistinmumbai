@@ -67,13 +67,13 @@ function PriceForm({ fee, by, busy, onSend, onBack }: { fee: FeeState; by: 'cons
           <input inputMode="numeric" value={visit} onChange={e => setVisit(e.target.value.replace(/[^\d]/g, '').slice(0, 5))} style={field} />
         </label>
       )}
-      <label style={{ fontSize: 13, fontWeight: 600, color: '#475569' }}>Note (optional)
+      <label style={{ fontSize: 13, fontWeight: 600, color: '#475569' }}>Note (Optional)
         <input value={note} onChange={e => setNote(e.target.value)} maxLength={200} style={field} />
       </label>
-      <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700, fontSize: 15 }}><span>{by === 'consultant' ? 'Your new price' : "You'd like"}</span><span>{inr(total)}{hasAsk(next) ? ' + ask' : ''}</span></div>
+      <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700, fontSize: 15 }}><span>{by === 'consultant' ? 'Your New Price' : "You'd Like"}</span><span>{inr(total)}{hasAsk(next) ? ' + ask' : ''}</span></div>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-        {by === 'consultant' && <button type="button" onClick={meet} style={btn(false)}>Meet in the middle</button>}
-        <button type="submit" disabled={busy} style={btn(true)}>{by === 'consultant' ? 'Send new price' : 'Send'}</button>
+        {by === 'consultant' && <button type="button" onClick={meet} style={btn(false)}>Meet in the Middle</button>}
+        <button type="submit" disabled={busy} style={btn(true)}>{by === 'consultant' ? 'Send New Price' : 'Send'}</button>
         <button type="button" onClick={onBack} style={btn(false)}>Back</button>
       </div>
     </form>
@@ -126,8 +126,8 @@ export default function RequestActions({ id, side, status, suggestedDay, rating,
     body = (
       <div style={row}>
         <button type="button" disabled={busy} onClick={() => act('accept')} style={btn(true)}>Accept {inr(askTotal)}{plus}</button>
-        <button type="button" disabled={busy} onClick={() => setPricing(true)} style={btn(false)}>Offer new price</button>
-        <button type="button" disabled={busy} onClick={() => setAskDay(true)} style={btn(false)}>Suggest another day</button>
+        <button type="button" disabled={busy} onClick={() => setPricing(true)} style={btn(false)}>Offer New Price</button>
+        <button type="button" disabled={busy} onClick={() => setAskDay(true)} style={btn(false)}>Suggest Another Day</button>
         <button type="button" disabled={busy} onClick={() => act('decline')} style={btn(false)}>Can&apos;t this time</button>
       </div>
     )
@@ -138,8 +138,8 @@ export default function RequestActions({ id, side, status, suggestedDay, rating,
         {!more && <span style={{ fontSize: 13, color: '#78350F' }}>That&apos;s {MAX_ROUNDS} rounds. Accept the price, or call to settle it.</span>}
         <div style={row}>
           <button type="button" disabled={busy} onClick={() => act('accept_price')} style={btn(true)}>Accept {inr(priceTotal)}{plus}</button>
-          {more && <button type="button" disabled={busy} onClick={() => setPricing(true)} style={btn(false)}>Negotiate again</button>}
-          <button type="button" disabled={busy} onClick={() => act('cancel')} style={btn(false)}>Cancel request</button>
+          {more && <button type="button" disabled={busy} onClick={() => setPricing(true)} style={btn(false)}>Negotiate Again</button>}
+          <button type="button" disabled={busy} onClick={() => act('cancel')} style={btn(false)}>Cancel Request</button>
         </div>
       </div>
     )
@@ -154,7 +154,7 @@ export default function RequestActions({ id, side, status, suggestedDay, rating,
     ) : (
       <div style={row}>
         <button type="button" disabled={busy} onClick={() => act('accept')} style={btn(true)}>Accept</button>
-        <button type="button" disabled={busy} onClick={() => setAskDay(true)} style={btn(false)}>Suggest another day</button>
+        <button type="button" disabled={busy} onClick={() => setAskDay(true)} style={btn(false)}>Suggest Another Day</button>
         <button type="button" disabled={busy} onClick={() => act('decline')} style={btn(false)}>Can&apos;t this time</button>
       </div>
     )
@@ -162,7 +162,7 @@ export default function RequestActions({ id, side, status, suggestedDay, rating,
     body = (
       <div style={row}>
         <button type="button" disabled={busy} onClick={() => act('accept_suggested')} style={btn(true)}>Confirm {suggestedDay}</button>
-        <button type="button" disabled={busy} onClick={() => act('cancel')} style={btn(false)}>Cancel request</button>
+        <button type="button" disabled={busy} onClick={() => act('cancel')} style={btn(false)}>Cancel Request</button>
       </div>
     )
   } else if (side === 'gp' && status === 'accepted') {
@@ -174,12 +174,12 @@ export default function RequestActions({ id, side, status, suggestedDay, rating,
             <button key={v} type="button" disabled={busy} aria-pressed={rated === v} onClick={() => act('rate', { rating: v })}
               style={{ ...btn(false), ...(rated === v ? { background: '#E6F6F4', borderColor: '#0F766E', color: '#0F766E' } : {}) }}>{l}</button>
           ))}
-          <button type="button" disabled={busy} onClick={() => act('cancel')} style={{ ...btn(false), color: '#991B1B' }}>Cancel visit</button>
+          <button type="button" disabled={busy} onClick={() => act('cancel')} style={{ ...btn(false), color: '#991B1B' }}>Cancel Visit</button>
         </div>
       </div>
     )
   } else if (side === 'gp' && (status === 'sent' || status === 'other_day')) {
-    body = <div style={row}><button type="button" disabled={busy} onClick={() => act('cancel')} style={btn(false)}>Cancel request</button></div>
+    body = <div style={row}><button type="button" disabled={busy} onClick={() => act('cancel')} style={btn(false)}>Cancel Request</button></div>
   }
   if (!body && !msg && !err) return null
   return (

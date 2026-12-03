@@ -51,12 +51,12 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
             <RecommendButton itemType="product" itemId={product.id} itemTitle={title} noun="product" gate={gate}
               mine={s.mine ? { usedHow: s.mine.usedHow, reason: s.mine.reason, connection: s.mine.connection } : null}
               usedOptions={USED_HOW.product} connections={CONNECTIONS} next={`/products/${product.id}`} autoOpen={r === '1'} />
-            <Link href={`/products/ask?c=${product.category}`} style={{ ...ui.btnGhost, minHeight: 44 }}>Ask colleagues</Link>
+            <Link href={`/products/ask?c=${product.category}`} style={{ ...ui.btnGhost, minHeight: 44 }}>Ask Colleagues</Link>
           </div>
         </section>
 
         <section style={{ ...ui.card, display: 'flex', flexDirection: 'column', gap: 4 }}>
-          <h2 style={{ ...ui.h2, margin: 0, fontSize: 16 }}>What dentists say</h2>
+          <h2 style={{ ...ui.h2, margin: 0, fontSize: 16 }}>What Dentists Say</h2>
           {recs.length
             ? <RecList recs={recs} />
             : <p style={{ ...ui.sub, fontSize: 14 }}>No recommendations yet. Used it for 3 months or more? Be the first.</p>}

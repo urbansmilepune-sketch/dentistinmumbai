@@ -72,7 +72,7 @@ export default function Colleagues() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: '#fff' }} edges={['top', 'bottom']}>
-      <TopBar title="Ask colleagues" />
+      <TopBar title="Ask Colleagues" />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={{ padding: 16, gap: 14 }} keyboardShouldPersistTaps="handled">
           {title ? <Text style={st.about} numberOfLines={2}>About: {title}</Text> : null}
@@ -126,7 +126,7 @@ export default function Colleagues() {
           )}
 
           <View style={{ gap: 8 }}>
-            <Text style={st.label}>Note (optional)</Text>
+            <Text style={st.label}>Note (Optional)</Text>
             <TextInput value={note} onChangeText={setNote} maxLength={300} multiline placeholder="e.g. Would value your view on the bone graft" placeholderTextColor={C.faint} style={[st.input, { minHeight: 70 }]} />
           </View>
 

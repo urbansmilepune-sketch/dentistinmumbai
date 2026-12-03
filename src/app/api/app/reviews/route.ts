@@ -30,7 +30,7 @@ export async function GET(request: NextRequest) {
   return NextResponse.json({
     avg, live: live.length, waiting: rows.length - live.length, profileUrl,
     reviews: rows.map(r => ({
-      id: r.id, name: r.patient_name || 'Verified patient', rating: r.rating, text: r.review_text, treatment: r.treatment,
+      id: r.id, name: r.patient_name || 'Verified Patient', rating: r.rating, text: r.review_text, treatment: r.treatment,
       live: r.status === 'approved', date: r.created_at.slice(0, 10), tags: r.tags || [], verified: !!r.verified_visit,
       reply: r.dentist_reply ?? null,
     })),

@@ -17,7 +17,7 @@ interface Lab { id: string; workType: string; status: string; labName: string | 
 interface Pt { id: string; name: string; phone: string | null }
 const STATUS: Record<string, { label: string; bg: string; fg: string }> = {
   sent: { label: 'Sent', bg: C.amberSoft, fg: C.amberInk },
-  in_progress: { label: 'In progress', bg: '#DBEAFE', fg: '#1D4ED8' },
+  in_progress: { label: 'In Progress', bg: '#DBEAFE', fg: '#1D4ED8' },
   ready: { label: 'Ready', bg: '#DCFCE7', fg: '#166534' },
   delivered: { label: 'Delivered', bg: '#E5E7EB', fg: '#374151' },
   remake: { label: 'Remake', bg: C.redSoft, fg: '#991B1B' },
@@ -81,16 +81,16 @@ export default function LabWork() {
       message: [c.labName, c.teeth ? `Tooth ${c.teeth}` : null, c.shade ? `Shade ${c.shade}` : null].filter(Boolean).join(' · ') || undefined,
       options: [
         ...next.map(s => ({ text: `Mark ${STATUS[s].label.toLowerCase()}`, onPress: () => move(c, s) })),
-        ...(c.labPhone ? [{ text: 'Call the lab', onPress: () => Linking.openURL(`tel:${c.labPhone}`) }, { text: 'WhatsApp the lab', onPress: () => Linking.openURL(`${whatsappUrl(c.labPhone!)}?text=${encodeURIComponent(`Hello, checking on the ${c.workType}${c.patientName ? ` for ${c.patientName}` : ''}${c.teeth ? ` (tooth ${c.teeth})` : ''}. When will it be ready?`)}`) }] : []),
-        ...(c.patientId ? [{ text: 'Patient file', onPress: () => router.push(`/patient/${c.patientId}`) }] : []),
-        { text: 'Delete case', destructive: true, onPress: () => Alert.alert('Delete this lab case?', '', [{ text: 'Keep', style: 'cancel' }, { text: 'Delete', style: 'destructive', onPress: async () => { try { await send(`/api/app/lab/${c.id}`, undefined, 'DELETE'); load() } catch (x) { Alert.alert('Could not delete', (x as Error).message) } } }]) },
+        ...(c.labPhone ? [{ text: 'Call the Lab', onPress: () => Linking.openURL(`tel:${c.labPhone}`) }, { text: 'WhatsApp the Lab', onPress: () => Linking.openURL(`${whatsappUrl(c.labPhone!)}?text=${encodeURIComponent(`Hello, checking on the ${c.workType}${c.patientName ? ` for ${c.patientName}` : ''}${c.teeth ? ` (tooth ${c.teeth})` : ''}. When will it be ready?`)}`) }] : []),
+        ...(c.patientId ? [{ text: 'Patient File', onPress: () => router.push(`/patient/${c.patientId}`) }] : []),
+        { text: 'Delete Case', destructive: true, onPress: () => Alert.alert('Delete this lab case?', '', [{ text: 'Keep', style: 'cancel' }, { text: 'Delete', style: 'destructive', onPress: async () => { try { await send(`/api/app/lab/${c.id}`, undefined, 'DELETE'); load() } catch (x) { Alert.alert('Could not delete', (x as Error).message) } } }]) },
       ],
     })
   }
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }} edges={['top']}>
-      <TopBar title="Lab work" right={<BarIcon name="add" label="New lab case" onPress={() => setAdding(a => !a)} />} />
+      <TopBar title="Lab Work" right={<BarIcon name="add" label="New Lab Case" onPress={() => setAdding(a => !a)} />} />
       <FlatList
         data={data ? list : []}
         keyExtractor={c => c.id}
@@ -101,7 +101,7 @@ export default function LabWork() {
           <View style={{ gap: 10, marginBottom: 2 }}>
             {adding ? (
               <Card style={{ gap: 10 }}>
-                <Text style={st.h}>New lab case</Text>
+                <Text style={st.h}>New Lab Case</Text>
                 {patient ? (
                   <Pressable onPress={() => setPatient(null)} style={st.picked}><Text style={st.name}>{patient.name}</Text><Ionicons name="close" size={18} color={C.mute} /></Pressable>
                 ) : (
@@ -117,10 +117,10 @@ export default function LabWork() {
                 </View>
                 <TextInput value={form.labName} onChangeText={v => setForm(f => ({ ...f, labName: v }))} placeholder={lastLab?.labName ? `Lab: ${lastLab.labName}` : 'Lab name'} placeholderTextColor={C.faint} style={st.input} maxLength={120} />
                 <TextInput value={form.labPhone} onChangeText={v => setForm(f => ({ ...f, labPhone: v }))} placeholder={lastLab?.labPhone ? `Lab phone: ${lastLab.labPhone}` : 'Lab phone'} placeholderTextColor={C.faint} keyboardType="phone-pad" style={st.input} maxLength={20} />
-                <Text style={st.label}>Back in</Text>
+                <Text style={st.label}>Back In</Text>
                 <View style={st.wrap}>{RETURN.map(([l, n]) => <Chip key={l} label={l} on={form.days === n} onPress={() => setForm(f => ({ ...f, days: n }))} />)}</View>
                 <TextInput value={form.cost} onChangeText={v => setForm(f => ({ ...f, cost: v.replace(/[^\d]/g, '') }))} placeholder="Lab cost ₹ (optional)" placeholderTextColor={C.faint} keyboardType="number-pad" style={st.input} maxLength={8} />
-                <Button label="Save, sent today" busy={busy} onPress={save} />
+                <Button label="Save, Sent Today" busy={busy} onPress={save} />
               </Card>
             ) : null}
             {data ? (
@@ -132,7 +132,7 @@ export default function LabWork() {
           </View>
         }
         ListEmptyComponent={
-          error ? <Card style={{ gap: 10 }}><Text style={{ color: C.body }}>{error}</Text><Button label="Try again" kind="ghost" onPress={load} /></Card>
+          error ? <Card style={{ gap: 10 }}><Text style={{ color: C.body }}>{error}</Text><Button label="Try Again" kind="ghost" onPress={load} /></Card>
             : !data ? <View style={{ gap: 8 }}>{[0, 1, 2].map(i => <Skeleton key={i} style={{ height: 70, borderRadius: R.card }} />)}</View>
             : <Card style={{ alignItems: 'center', paddingVertical: 22 }}><Text style={{ color: C.body, fontSize: 15 }}>{tab === 'open' ? 'Nothing at the lab right now.' : 'No lab cases yet.'}</Text></Card>
         }

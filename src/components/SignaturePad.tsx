@@ -126,7 +126,7 @@ const SignaturePad = forwardRef<SignaturePadHandle, Props>(function SignaturePad
         }}
       />
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 8 }}>
-        <span style={{ fontSize: 12, color: 'var(--muted)' }}>Patient signs above</span>
+        <span style={{ fontSize: 12, color: 'var(--muted)' }}>Patient Signs Above</span>
         <button type="button" onClick={clear}
           style={{ background: 'none', border: 'none', color: 'var(--blue)', cursor: 'pointer', fontSize: 13, fontFamily: 'var(--font-body)', fontWeight: 600 }}>
           Clear

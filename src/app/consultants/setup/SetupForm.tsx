@@ -97,7 +97,7 @@ export default function SetupForm({ areas, initial, saved }: Props) {
       </section>
 
       <section style={card}>
-        <h2 style={h2}>Days and areas you visit</h2>
+        <h2 style={h2}>Days and Areas You Visit</h2>
         <datalist id="area-list">{areas.map(a => <option key={a.id} value={a.name} />)}</datalist>
         {days.map((d, i) => (
           <div key={i} style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 0.8fr) minmax(0, 1.6fr)', gap: 8, paddingBottom: 12, borderBottom: '1px solid #E2E8F0' }}>
@@ -120,14 +120,14 @@ export default function SetupForm({ areas, initial, saved }: Props) {
         {days.length < 21 && (
           <button type="button" onClick={() => setDays(ds => [...ds, { ...(ds[ds.length - 1] || { weekday: 2, area_id: null, area_name: '', start_time: '16:00', end_time: '20:00' }), weekday: ((ds[ds.length - 1]?.weekday ?? 1) + 1) % 7 }])}
             style={{ alignSelf: 'flex-start', minHeight: 42, padding: '0 14px', borderRadius: 10, border: '1px dashed #94A3B8', background: '#fff', fontWeight: 600, fontSize: 14, cursor: 'pointer', fontFamily: 'var(--font-body)' }}>
-            + Add a day or area
+            + Add a Day or Area
           </button>
         )}
       </section>
 
       <section style={card}>
         <div>
-          <h2 style={h2}>Fees per treatment</h2>
+          <h2 style={h2}>Fees per Treatment</h2>
           <p style={{ margin: '4px 0 0', fontSize: 13, color: '#64748B' }}>What you charge the GP clinic: a fixed fee, or a % of what the clinic charges the patient. Only signed-in dentists see these, never patients. Leave the amount empty for &quot;Ask&quot;.</p>
         </div>
         {fees.map((f, i) => (
@@ -146,7 +146,7 @@ export default function SetupForm({ areas, initial, saved }: Props) {
                   </button>
                 ))}
               </div>
-              <input aria-label={f.type === 'percent' ? 'Percentage' : 'Fee from (₹)'} inputMode="numeric" value={f.amount}
+              <input aria-label={f.type === 'percent' ? 'Percentage' : 'Fee From (₹)'} inputMode="numeric" value={f.amount}
                 onChange={e => { const v = e.target.value.replace(/[^\d]/g, '').slice(0, 6); setFee(i, { amount: f.type === 'percent' && Number(v) > 100 ? '100' : v }) }}
                 placeholder={f.type === 'percent' ? '% e.g. 40' : '₹ Ask'} style={field} />
               {f.type === 'fixed' ? (
@@ -164,13 +164,13 @@ export default function SetupForm({ areas, initial, saved }: Props) {
           {fees.length < MAX_FEES && (
             <button type="button" onClick={() => setFees(fs => [...fs, { name: '', type: 'fixed', amount: '', unit: 'per tooth' }])}
               style={{ minHeight: 42, padding: '0 14px', borderRadius: 10, border: '1px dashed #94A3B8', background: '#fff', fontWeight: 600, fontSize: 14, cursor: 'pointer', fontFamily: 'var(--font-body)' }}>
-              + Add a treatment
+              + Add a Treatment
             </button>
           )}
           {!fees.length && specs.length > 0 && (
             <button type="button" onClick={() => setFees(presetsFor(specs).map(toRow))}
               style={{ minHeight: 42, padding: '0 14px', borderRadius: 10, border: '1px solid #CBD5E1', background: '#fff', fontWeight: 600, fontSize: 14, cursor: 'pointer', fontFamily: 'var(--font-body)' }}>
-              Start from common treatments
+              Start From Common Treatments
             </button>
           )}
         </div>
@@ -189,13 +189,13 @@ export default function SetupForm({ areas, initial, saved }: Props) {
         {toggle('Take patients referred to my clinic', refer, setRefer, 'GPs can also send patients to you.')}
         {toggle('Pause new requests', paused, setPaused, 'On leave or full: you are hidden from search.')}
         <div>
-          <label htmlFor="cons-note" style={{ fontSize: 13, fontWeight: 600, color: '#475569', display: 'block', marginBottom: 4 }}>One line for GPs (optional)</label>
+          <label htmlFor="cons-note" style={{ fontSize: 13, fontWeight: 600, color: '#475569', display: 'block', marginBottom: 4 }}>One Line for GPs (Optional)</label>
           <input id="cons-note" value={note} onChange={e => setNote(e.target.value)} maxLength={140} placeholder="Rotary + apex locator carried. Retreatments welcome." style={{ ...field, width: '100%' }} />
         </div>
       </section>
 
       <button type="submit" disabled={busy} style={{ minHeight: 48, borderRadius: 11, border: 'none', background: '#1D4ED8', color: '#fff', fontWeight: 700, fontSize: 15.5, cursor: 'pointer', fontFamily: 'var(--font-body)', opacity: busy ? 0.7 : 1 }}>
-        {busy ? 'Saving…' : saved ? 'Save changes' : 'List my visit days'}
+        {busy ? 'Saving…' : saved ? 'Save Changes' : 'List My Visit Days'}
       </button>
       {err && <p role="alert" style={{ margin: 0, fontSize: 14, color: '#991B1B' }}>{err}</p>}
       {ok && <p style={{ margin: 0, fontSize: 14, background: '#E8F7EE', color: '#166534', borderRadius: 10, padding: 10 }}>{ok}</p>}

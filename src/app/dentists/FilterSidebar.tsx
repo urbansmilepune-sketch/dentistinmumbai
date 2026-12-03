@@ -118,7 +118,7 @@ export default function FilterSidebar({ areas, treatments, hasCoords, groupAreas
         </span>
         {activeCount > 0 && (
           <button onClick={clearAll} style={{ fontSize: 13, color: 'var(--blue)', fontWeight: 600, background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'var(--font-body)' }}>
-            Clear all
+            Clear All
           </button>
         )}
       </div>

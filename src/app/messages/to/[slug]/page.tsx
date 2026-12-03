@@ -7,7 +7,7 @@ import { adminDb, getViewerDentist, isNationalRequest } from '@/lib/national'
 import { convBetween, messagesEnabled } from '@/lib/dentistMessages'
 
 export const dynamic = 'force-dynamic'
-export const metadata: Metadata = { title: 'Message a dentist | DentistIn India', robots: { index: false, follow: false } }
+export const metadata: Metadata = { title: 'Message a Dentist | DentistIn India', robots: { index: false, follow: false } }
 
 // /messages/to/<slug> — the "Message" button on profiles, case pages and
 // expert cards. Opens the existing chat, or a new one ready to write.

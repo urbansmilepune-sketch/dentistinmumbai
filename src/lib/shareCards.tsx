@@ -169,12 +169,12 @@ export async function loadCaseForShare(idOrSlug: string): Promise<ShareCase | nu
 export function caseCard(c: ShareCase, format: CardFormat): Promise<ImageResponse> {
   const story = format === 'story'
   const k = story ? 1.5 : 1
-  const sub = [c.founding ? 'Founding Dentist' : null, c.verified ? 'Registration verified' : null].filter(Boolean).join(' · ')
+  const sub = [c.founding ? 'Founding Dentist' : null, c.verified ? 'Registration Verified' : null].filter(Boolean).join(' · ')
   return respond(
     <div style={{ display: 'flex', flexDirection: 'column', width: '100%', height: '100%', background: INK, color: '#fff', padding: story ? 96 : 64 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <Brand size={34 * k} />
-        <div style={{ display: 'flex', fontSize: 22 * k, color: SOFT }}>Clinical case</div>
+        <div style={{ display: 'flex', fontSize: 22 * k, color: SOFT }}>Clinical Case</div>
       </div>
       <div style={{ display: 'flex', gap: 12, marginTop: story ? 220 : 48 }}>
         {c.specialtyLabel && <Pill text={c.specialtyLabel} bg={BLUE} color="#fff" size={22 * k} />}
@@ -225,7 +225,7 @@ export function profileCard(p: ShareProfile, format: CardFormat): Promise<ImageR
     <div style={{ display: 'flex', flexDirection: 'column', width: '100%', height: '100%', background: INK, color: '#fff', padding: story ? 96 : 64 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <Brand size={34 * k} />
-        <div style={{ display: 'flex', fontSize: 22 * k, color: SOFT }}>Expert profile</div>
+        <div style={{ display: 'flex', fontSize: 22 * k, color: SOFT }}>Expert Profile</div>
       </div>
       <div style={{ display: 'flex', flexDirection: story ? 'column' : 'row', alignItems: story ? 'flex-start' : 'center', gap: 32, marginTop: story ? 200 : 44 }}>
         <Avatar photo={p.photo} initials={initialsOf(p.name)} size={150 * k} />
@@ -385,7 +385,7 @@ export function askCard(c: ShareAsk, format: CardFormat): Promise<ImageResponse>
               {c.sharer.verified ? (
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 * k, fontSize: 20 * k, color: '#93C5FD', marginTop: 4 }}>
                   <svg width={22 * k} height={22 * k} viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#3B82F6" /><path d="M6.5 12.5l3.5 3.5 7.5-8" stroke="#fff" strokeWidth="2.6" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
-                  <span>Verified dentist</span>
+                  <span>Verified Dentist</span>
                 </div>
               ) : (
                 <div style={{ display: 'flex', fontSize: 20 * k, color: SOFT, marginTop: 2 }}>dentistinindia.in</div>
@@ -393,7 +393,7 @@ export function askCard(c: ShareAsk, format: CardFormat): Promise<ImageResponse>
             </div>
           </div>
         ) : (
-          <div style={{ display: 'flex', fontSize: 22 * k, color: SOFT }}>Cited answers for verified dentists</div>
+          <div style={{ display: 'flex', fontSize: 22 * k, color: SOFT }}>Cited Answers for Verified Dentists</div>
         )}
         {!story && <div style={{ display: 'flex', fontSize: 20, color: SOFT }}>Free · dentistinindia.in/ask</div>}
       </div>

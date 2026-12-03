@@ -74,7 +74,7 @@ export default function PhotoCropModal({ imageSrc, saving, onCancel, onSave }: P
         boxShadow: '0 20px 60px rgba(0,0,0,0.3)',
       }}>
         <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--border)' }}>
-          <h3 style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: 17 }}>Crop your photo</h3>
+          <h3 style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: 17 }}>Crop Your Photo</h3>
           <p style={{ fontSize: 13, color: 'var(--muted)', marginTop: 2 }}>
             Drag to reposition · pinch or use the slider to zoom. Keep your face inside the square.
           </p>

@@ -86,7 +86,7 @@ export default function ConsultantProfile() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }} edges={['top', 'bottom']}>
-      <TopBar title="Consultant profile" />
+      <TopBar title="Consultant Profile" />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={{ padding: 12, gap: 12, paddingBottom: 24 }} keyboardShouldPersistTaps="handled">
           {error ? <Card><Text style={{ color: C.body }}>{error}</Text></Card>
@@ -105,7 +105,7 @@ export default function ConsultantProfile() {
                       {(data.specialtyOptions || []).map(s => <Chip key={s.slug} label={s.label} on={p.specialties.includes(s.slug)} onPress={() => toggleSpec(s.slug)} />)}
                     </View>
 
-                    <Text style={st.section}>Fees per treatment</Text>
+                    <Text style={st.section}>Fees per Treatment</Text>
                     <Text style={st.hint}>What you charge the GP clinic: a fixed fee, or a % of what the clinic charges the patient. Only dentists see these, never patients. Tap one to change it.</Text>
                     {data.feesReady === false && <Text style={[st.hint, { color: C.amberInk }]}>Fees can be saved once DentistIn finishes setting them up.</Text>}
                     <Card style={{ paddingVertical: 4 }}>
@@ -121,7 +121,7 @@ export default function ConsultantProfile() {
                         </Pressable>
                       ))}
                     </Card>
-                    {fees.length < MAX_FEES && <Button label="Add a treatment" kind="ghost" onPress={() => setEdit({ i: -1, name: '', type: 'fixed', amount: '', unit: 'per tooth' })} />}
+                    {fees.length < MAX_FEES && <Button label="Add a Treatment" kind="ghost" onPress={() => setEdit({ i: -1, name: '', type: 'fixed', amount: '', unit: 'per tooth' })} />}
 
                     <Card style={{ gap: 8 }}>
                       {sw('Add a visit charge', 'Your choice. Added once per trip, whatever is done.', p.visitCharge != null, v => { set({ visitCharge: v ? (Number(visit) || 500) : null }); if (v && !visit) setVisit('500') })}
@@ -133,7 +133,7 @@ export default function ConsultantProfile() {
                       {sw('Open to negotiation', 'GPs can accept your fee or negotiate. You then accept or offer a new price.', p.openToNegotiation, v => set({ openToNegotiation: v }))}
                     </Card>
 
-                    <Text style={st.section}>Areas and days</Text>
+                    <Text style={st.section}>Areas and Days</Text>
                     <Card style={{ gap: 6 }}>
                       {(data.days || []).length ? (data.days || []).map((d, i) => (
                         <Text key={i} style={{ color: C.body, fontSize: 14 }}><Text style={{ fontWeight: '700', color: C.ink }}>{d.day}</Text>  {d.area} · {d.window}</Text>
@@ -145,7 +145,7 @@ export default function ConsultantProfile() {
                       {sw('Also see referred patients at my clinic', 'GPs can send patients to you.', p.takesReferrals, v => set({ takesReferrals: v }))}
                       {sw('Pause new requests', 'On leave or full this week', p.paused, v => set({ paused: v }))}
                     </Card>
-                    <Pressable onPress={() => { tap(); router.push('/consultant-requests') }} style={st.rowLink}><Text style={st.link}>My consultant requests ›</Text></Pressable>
+                    <Pressable onPress={() => { tap(); router.push('/consultant-requests') }} style={st.rowLink}><Text style={st.link}>My Consultant Requests ›</Text></Pressable>
                   </>
                 )}
                 <Button label={dirty ? 'Save' : 'Saved'} busy={busy} disabled={!dirty} onPress={save} />
@@ -163,7 +163,7 @@ export default function ConsultantProfile() {
               {(['fixed', 'percent'] as const).map(t => (
                 <Pressable key={t} onPress={() => { tap(); setEdit(e => e && e.type !== t ? { ...e, type: t, amount: t === 'percent' ? '40' : '' } : e) }}
                   style={[st.seg, edit.type === t && st.segOn]}>
-                  <Text style={[st.segText, edit.type === t && { color: '#fff' }]}>{t === 'fixed' ? 'Fixed fee ₹' : '% of patient fee'}</Text>
+                  <Text style={[st.segText, edit.type === t && { color: '#fff' }]}>{t === 'fixed' ? 'Fixed Fee ₹' : '% of patient fee'}</Text>
                 </Pressable>
               ))}
             </View>

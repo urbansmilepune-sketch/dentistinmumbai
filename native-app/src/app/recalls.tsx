@@ -53,11 +53,11 @@ export default function Recalls() {
       title: r.patientName,
       message: `${TYPE[r.type] || 'Reminder'} due ${longDate(r.due)}`,
       options: [
-        { text: 'Move to next week', onPress: () => act(r, { action: 'date', date: addDays(today, 7) }, 'move it') },
-        { text: 'Move to next month', onPress: () => act(r, { action: 'date', date: addDays(today, 30) }, 'move it') },
-        ...(r.patientId ? [{ text: 'Patient file', onPress: () => router.push(`/patient/${r.patientId}`) }] : []),
-        ...(r.phone ? [{ text: 'Call', onPress: () => Linking.openURL(`tel:${r.phone}`) }, { text: 'Open WhatsApp chat', onPress: () => Linking.openURL(whatsappUrl(r.phone!)) }] : []),
-        { text: 'Cancel reminder', destructive: true, onPress: () => act(r, { action: 'cancel' }, 'cancel it') },
+        { text: 'Move to Next Week', onPress: () => act(r, { action: 'date', date: addDays(today, 7) }, 'move it') },
+        { text: 'Move to Next Month', onPress: () => act(r, { action: 'date', date: addDays(today, 30) }, 'move it') },
+        ...(r.patientId ? [{ text: 'Patient File', onPress: () => router.push(`/patient/${r.patientId}`) }] : []),
+        ...(r.phone ? [{ text: 'Call', onPress: () => Linking.openURL(`tel:${r.phone}`) }, { text: 'Open WhatsApp Chat', onPress: () => Linking.openURL(whatsappUrl(r.phone!)) }] : []),
+        { text: 'Cancel Reminder', destructive: true, onPress: () => act(r, { action: 'cancel' }, 'cancel it') },
       ],
     })
   }
@@ -78,7 +78,7 @@ export default function Recalls() {
         ) : null}
         ListEmptyComponent={
           error ? (
-            <Card style={{ gap: 10 }}><Text style={{ color: C.body }}>{error}</Text><Button label="Try again" kind="ghost" onPress={load} /></Card>
+            <Card style={{ gap: 10 }}><Text style={{ color: C.body }}>{error}</Text><Button label="Try Again" kind="ghost" onPress={load} /></Card>
           ) : !data ? (
             <View style={{ gap: 8 }}>{[0, 1, 2, 3].map(i => <Skeleton key={i} style={{ height: 80, borderRadius: R.card }} />)}</View>
           ) : (
@@ -105,9 +105,9 @@ export default function Recalls() {
                 </View>
               </Pressable>
               <View style={{ flexDirection: 'row', gap: 8 }}>
-                {r.phone ? <Button label={r.status === 'sent' ? 'Send again' : 'Send now'} kind="light" style={{ flex: 1 }} busy={busy === r.id}
+                {r.phone ? <Button label={r.status === 'sent' ? 'Send Again' : 'Send Now'} kind="light" style={{ flex: 1 }} busy={busy === r.id}
                   icon={<Ionicons name="logo-whatsapp" size={17} color={C.whatsapp} />} onPress={() => sendNow(r)} /> : null}
-                <Button label="Mark done" style={{ flex: 1 }} disabled={busy === r.id} onPress={() => act(r, { action: 'done' }, 'mark it done')} />
+                <Button label="Mark Done" style={{ flex: 1 }} disabled={busy === r.id} onPress={() => act(r, { action: 'done' }, 'mark it done')} />
               </View>
             </View>
           )

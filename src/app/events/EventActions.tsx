@@ -47,10 +47,10 @@ export default function EventActions({ eventId, signedIn, initial, link }: Props
         {signedIn ? (
           <>
             <button type="button" onClick={() => save({ going: !going, remind })} style={btn(going, true)}>{going ? 'Going ✓' : "I'm going"}</button>
-            <button type="button" onClick={() => save({ going, remind: !remind })} style={btn(remind, false)}>{remind ? 'Reminder set ✓' : 'Remind me'}</button>
+            <button type="button" onClick={() => save({ going, remind: !remind })} style={btn(remind, false)}>{remind ? 'Reminder Set ✓' : 'Remind Me'}</button>
           </>
         ) : (
-          <a href={`/for-dentists/login?next=/events`} style={btn(false, false)}>Sign in to save</a>
+          <a href={`/for-dentists/login?next=/events`} style={btn(false, false)}>Sign In to Save</a>
         )}
         {link && <a href={link} target="_blank" rel="noopener nofollow" style={btn(false, false)}>Details</a>}
       </div>

@@ -247,26 +247,26 @@ export async function loadCommandCentre(
     needs.push({ ...n, sub: n.sub ?? (n.oldest ? `oldest ${ageLabel(n.oldest, now)}` : '') })
   }
   const pr = (pendingRegsRes as any).data || []
-  pushNeed({ key: 'regs', count: pr.length, label: 'Registrations waiting', section: 'registrations', tone: 'amber', oldest: oldest(pr) })
+  pushNeed({ key: 'regs', count: pr.length, label: 'Registrations Waiting', section: 'registrations', tone: 'amber', oldest: oldest(pr) })
   const rv = (pendingReviewsRes as any).data || []
-  pushNeed({ key: 'reviews', count: rv.length, label: 'Reviews to approve', section: 'reviews', tone: 'amber', oldest: oldest(rv) })
+  pushNeed({ key: 'reviews', count: rv.length, label: 'Reviews to Approve', section: 'reviews', tone: 'amber', oldest: oldest(rv) })
   const rep = (openReportsRes as any).data || []
-  pushNeed({ key: 'reports', count: rep.length, label: 'Reported cases', section: 'cases', tone: 'red', oldest: oldest(rep) })
+  pushNeed({ key: 'reports', count: rep.length, label: 'Reported Cases', section: 'cases', tone: 'red', oldest: oldest(rep) })
   const pc = (pendingCasesRes as any).data || []
-  pushNeed({ key: 'cases', count: pc.length, label: 'Cases to review', section: 'cases', tone: 'amber', oldest: oldest(pc) })
+  pushNeed({ key: 'cases', count: pc.length, label: 'Cases to Review', section: 'cases', tone: 'amber', oldest: oldest(pc) })
   const noReply = opts.firstCases.waiting.filter(r => r.replies === 0 && now - ts(r.createdAt) > DAY)
-  pushNeed({ key: 'first', count: noReply.length, label: 'First cases with no reply', section: 'cases', tone: 'amber', sub: 'posted over 24 hours ago' })
+  pushNeed({ key: 'first', count: noReply.length, label: 'First Cases with No Reply', section: 'cases', tone: 'amber', sub: 'posted over 24 hours ago' })
   if (!sendLogRes.error) {
     const failed24 = sendLogRes.rows.filter(r => r.status === 'failed' && ts(r.created_at) >= ts(dayAgoIso) && inCity(r.dentist_id))
-    pushNeed({ key: 'wa', count: failed24.length, label: 'Booking WhatsApps failed', section: 'dashboard', tone: 'red', sub: 'last 24 hours · see Booking WhatsApps below' })
+    pushNeed({ key: 'wa', count: failed24.length, label: 'Booking WhatsApps Failed', section: 'dashboard', tone: 'red', sub: 'last 24 hours · see Booking WhatsApps below' })
   }
   const evPending = ((pendingEventsRes as any).data || []) as any[]
-  pushNeed({ key: 'events', count: evPending.length, label: 'Events to approve', section: 'events', tone: 'amber', oldest: oldest(evPending) })
+  pushNeed({ key: 'events', count: evPending.length, label: 'Events to Approve', section: 'events', tone: 'amber', oldest: oldest(evPending) })
   const expiring = dentists
     .filter(d => d.is_active && d.tier && d.tier !== 'free' && d.tier_expires_at && inCity(d.id))
     .filter(d => { const t = ts(d.tier_expires_at); return t >= now && t <= now + 7 * DAY })
     .sort((a, b) => ts(a.tier_expires_at) - ts(b.tier_expires_at))
-  pushNeed({ key: 'expiring', count: expiring.length, label: 'Paid plans expiring', section: 'dentist-health', tone: 'amber', sub: 'in the next 7 days' })
+  pushNeed({ key: 'expiring', count: expiring.length, label: 'Paid Plans Expiring', section: 'dentist-health', tone: 'amber', sub: 'in the next 7 days' })
 
   // ── Activity (weekly active dentists) ──
   const activity: { id: string; t: number }[] = []
@@ -322,9 +322,9 @@ export async function loadCommandCentre(
 
   const periodWord = P === 1 ? 'yesterday' : `previous ${P} days`
   const kpis: Kpi[] = [
-    { key: 'bookings', label: 'Patient bookings', value: String(bookCur), ...pctDelta(bookCur, bookPrev), spark: weekly(apptTimes, now), foot: `vs ${periodWord} (${bookPrev})` },
-    { key: 'active', label: 'Active dentists', value: String(activeCur.size), ...absDelta(activeCur.size, activePrev.size), spark: weeklyDistinct(actCity, now), foot: 'posted, replied, liked, followed, or opened a dashboard' },
-    { key: 'joined', label: 'New dentists', value: String(joinCur), ...absDelta(joinCur, joinPrev), spark: weekly(joinTimes, now), foot: 'city sign-ups + dentistinindia.in claims' },
+    { key: 'bookings', label: 'Patient Bookings', value: String(bookCur), ...pctDelta(bookCur, bookPrev), spark: weekly(apptTimes, now), foot: `vs ${periodWord} (${bookPrev})` },
+    { key: 'active', label: 'Active Dentists', value: String(activeCur.size), ...absDelta(activeCur.size, activePrev.size), spark: weeklyDistinct(actCity, now), foot: 'posted, replied, liked, followed, or opened a dashboard' },
+    { key: 'joined', label: 'New Dentists', value: String(joinCur), ...absDelta(joinCur, joinPrev), spark: weekly(joinTimes, now), foot: 'city sign-ups + dentistinindia.in claims' },
     { key: 'revenue', label: 'Revenue this month', value: inr(revCur), ...pctDelta(Math.round(revCur), Math.round(revPrevToDate)), spark: revSpark, foot: `vs same days last month (${inr(revPrevToDate)})` },
   ]
   if (city) kpis[3].foot += ' · all cities'
@@ -342,11 +342,11 @@ export async function loadCommandCentre(
   }
   const claimedInviters = [...claimedSet].filter(id => referrers.has(id))
   const steps = [
-    { label: 'Dentists with a live profile', n: activeProfiles.length },
-    { label: 'Claimed their dentistinindia.in profile', n: claimedSet.size },
-    { label: 'Posted at least one case', n: claimedPosted.length },
+    { label: 'Dentists with a Live Profile', n: activeProfiles.length },
+    { label: 'Claimed Their dentistinindia.in Profile', n: claimedSet.size },
+    { label: 'Posted at Least One Case', n: claimedPosted.length },
     { label: `Active in the last ${P === 1 ? 'day' : P + ' days'}`, n: claimedActive.length },
-    { label: 'Brought in a colleague', n: claimedInviters.length },
+    { label: 'Brought in a Colleague', n: claimedInviters.length },
   ]
   // Step 2 is a share of live profiles; steps 3-5 are shares of claimed
   // dentists (they are not subsets of each other: an active dentist may

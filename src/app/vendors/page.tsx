@@ -55,10 +55,10 @@ export default async function VendorsPage() {
         </div>
         <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
           <Link href="/join" style={{ padding: '13px 24px', minHeight: 46, background: '#1D4ED8', color: '#fff', borderRadius: 10, fontSize: 14.5, fontWeight: 700, textDecoration: 'none' }}>
-            Claim your profile →
+            Claim Your Profile →
           </Link>
           <Link href="/for-dentists/login" style={{ padding: '13px 24px', minHeight: 46, background: '#fff', color: '#0F1923', border: '1.5px solid #0F1923', borderRadius: 10, fontSize: 14.5, fontWeight: 700, textDecoration: 'none' }}>
-            Sign in
+            Sign In
           </Link>
         </div>
       </main>

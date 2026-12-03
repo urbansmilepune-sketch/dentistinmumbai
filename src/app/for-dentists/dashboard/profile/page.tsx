@@ -695,7 +695,7 @@ export default function EditProfilePage() {
           <span style={{ display: 'block', fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: 16 }}>Do you work as a visiting consultant?</span>
           <span style={{ display: 'block', fontSize: 13.5, color: 'var(--muted)', marginTop: 2 }}>Set your specialty, the areas you visit and your fees per treatment. GP clinics can then find you and request visits.</span>
         </span>
-        <span style={{ flex: 'none', padding: '9px 14px', borderRadius: 10, background: 'var(--blue)', color: '#fff', fontWeight: 700, fontSize: 13.5 }}>Consultant profile ›</span>
+        <span style={{ flex: 'none', padding: '9px 14px', borderRadius: 10, background: 'var(--blue)', color: '#fff', fontWeight: 700, fontSize: 13.5 }}>Consultant Profile ›</span>
       </a>
 
       {/* Basic Info */}
@@ -713,7 +713,7 @@ export default function EditProfilePage() {
           <div>
             <label style={labelStyle}>Qualification</label>
             <select value={form.qualifications} onChange={e => setForm(f => ({ ...f, qualifications: e.target.value }))} style={{ ...inputStyle, cursor: 'pointer' }}>
-              <option value="">Select qualification</option>
+              <option value="">Select Qualification</option>
               {QUALIFICATIONS.map(q => <option key={q} value={q}>{q}</option>)}
             </select>
           </div>
@@ -723,7 +723,7 @@ export default function EditProfilePage() {
                 first-letter render shows "Male"/"Female"/etc. cleanly. */}
             <label style={labelStyle}>Gender</label>
             <select value={form.gender} onChange={e => setForm(f => ({ ...f, gender: e.target.value }))} style={{ ...inputStyle, cursor: 'pointer' }}>
-              <option value="">Select gender</option>
+              <option value="">Select Gender</option>
               <option value="male">Male</option>
               <option value="female">Female</option>
               <option value="other">Other</option>
@@ -743,7 +743,7 @@ export default function EditProfilePage() {
             <input type="number" value={form.consultation_fee} onChange={e => setForm(f => ({ ...f, consultation_fee: e.target.value }))} placeholder="e.g. 300" style={inputStyle} />
           </div>
           <div style={{ gridColumn: '1 / -1' }}>
-            <label style={labelStyle}>Degree (printed on prescriptions)</label>
+            <label style={labelStyle}>Degree (Printed on Prescriptions)</label>
             <input value={form.degree} onChange={e => setForm(f => ({ ...f, degree: e.target.value }))} placeholder="e.g. BDS, MDS (Orthodontics), FICOI" style={inputStyle} />
             <div style={{ fontSize: 11, color: 'var(--muted)', marginTop: 4 }}>Appears under your name on prescription PDFs and invoices. Use the format you sign with.</div>
           </div>
@@ -807,7 +807,7 @@ export default function EditProfilePage() {
             />
           </div>
           <div>
-            <label style={labelStyle}>Website (optional)</label>
+            <label style={labelStyle}>Website (Optional)</label>
             <input value={form.website} onChange={e => setForm(f => ({ ...f, website: e.target.value }))} placeholder="https://yourclinic.com" type="url" style={inputStyle} />
           </div>
           <div>
@@ -820,7 +820,7 @@ export default function EditProfilePage() {
               only confuse. */}
           {mapsKind !== 'iframe' && (
             <div>
-              <label style={labelStyle}>Clinic name on Google Maps</label>
+              <label style={labelStyle}>Clinic Name on Google Maps</label>
               <input
                 value={form.google_maps_name}
                 onChange={e => setForm(f => ({ ...f, google_maps_name: e.target.value }))}
@@ -852,7 +852,7 @@ export default function EditProfilePage() {
               </div>
               <div style={{ fontSize: 12, color: 'var(--text-secondary)', lineHeight: 1.7 }}>
                 Open Google Maps on your phone → search your clinic → tap <strong>Share</strong> →
-                <strong> Copy link</strong> → paste here. You can also paste a full <code>&lt;iframe&gt;</code>{' '}
+                <strong> Copy Link</strong> → paste here. You can also paste a full <code>&lt;iframe&gt;</code>{' '}
                 embed code if you prefer.
               </div>
             </div>
@@ -903,7 +903,7 @@ export default function EditProfilePage() {
                   style={{ border: 0, display: 'block' }}
                   loading="lazy" allowFullScreen
                   referrerPolicy="no-referrer-when-downgrade"
-                  title="Map preview"
+                  title="Map Preview"
                 />
               </div>
             )}
@@ -941,7 +941,7 @@ export default function EditProfilePage() {
         }}>
           <div>
             <div style={{ fontSize: 11, color: 'var(--muted)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 4 }}>
-              Current phone
+              Current Phone
             </div>
             <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--text)' }}>
               {form.phone || '— not set —'}
@@ -1012,7 +1012,7 @@ export default function EditProfilePage() {
                     color: 'var(--blue)', fontSize: 12, fontWeight: 600,
                     cursor: otpBusy ? 'not-allowed' : 'pointer',
                   }}
-                >Resend code</button>
+                >Resend Code</button>
               </div>
             )}
           </>
@@ -1036,10 +1036,10 @@ export default function EditProfilePage() {
           clinic is open and what the patient-facing booking grid will use. */}
       <div style={sectionStyle}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6, gap: 12, flexWrap: 'wrap' }}>
-          <h2 style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: 17 }}>Clinic hours on each day</h2>
+          <h2 style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: 17 }}>Clinic Hours on Each Day</h2>
           <Link href="/for-dentists/dashboard/hours"
             style={{ fontSize: 13, color: 'var(--blue)', fontWeight: 600, textDecoration: 'none', padding: '6px 12px', background: 'var(--blue-light)', borderRadius: 8 }}>
-            ✎ Edit hours
+            ✎ Edit Hours
           </Link>
         </div>
         <p style={{ fontSize: 13, color: 'var(--muted)', marginBottom: 14 }}>
@@ -1070,7 +1070,7 @@ export default function EditProfilePage() {
         ) : (
           <div style={{ padding: '14px 16px', background: '#FEF3C7', border: '1px solid #FDE68A', borderRadius: 10, color: '#92400E', fontSize: 13, lineHeight: 1.5 }}>
             You haven't set your clinic hours yet. The booking page will default to <strong>9 AM – 8 PM, every day</strong> until you do.{' '}
-            <Link href="/for-dentists/dashboard/hours" style={{ color: '#92400E', fontWeight: 700, textDecoration: 'underline' }}>Set hours →</Link>
+            <Link href="/for-dentists/dashboard/hours" style={{ color: '#92400E', fontWeight: 700, textDecoration: 'underline' }}>Set Hours →</Link>
           </div>
         )}
       </div>
@@ -1100,7 +1100,7 @@ export default function EditProfilePage() {
       {/* Specialties */}
       <div style={sectionStyle}>
         <h2 style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: 17, marginBottom: 8 }}>Specialties</h2>
-        <p style={{ fontSize: 13, color: 'var(--muted)', marginBottom: 16 }}>Select your areas of specialization</p>
+        <p style={{ fontSize: 13, color: 'var(--muted)', marginBottom: 16 }}>Select Your Areas of Specialization</p>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
           {SPECIALTIES.map(sp => (
             <button
@@ -1142,7 +1142,7 @@ export default function EditProfilePage() {
                   next[idx] = e.target.value
                   return { ...f, why_choose_us: next }
                 })}
-                placeholder={['Pain-free treatments', '15+ years experience', 'Sunday appointments', 'EMI available', 'Latest equipment'][idx] || 'Add a reason patients should pick you'}
+                placeholder={['Pain-free treatments', '15+ years experience', 'Sunday appointments', 'EMI Available', 'Latest equipment'][idx] || 'Add a reason patients should pick you'}
                 maxLength={120}
                 style={{ ...inputStyle, flex: 1 }}
               />
@@ -1201,7 +1201,7 @@ export default function EditProfilePage() {
             </div>
             <div style={{ flex: 1, minWidth: 240 }}>
               <div style={{ fontSize: 12, color: 'var(--muted)', marginBottom: 4, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                Booking link
+                Booking Link
               </div>
               <a href={`${siteBase}/book/${slug}`} target="_blank" rel="noopener noreferrer"
                 style={{ display: 'inline-block', fontSize: 13, color: 'var(--blue)', fontWeight: 600, marginBottom: 14, wordBreak: 'break-all' }}>

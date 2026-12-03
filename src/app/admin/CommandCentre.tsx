@@ -102,7 +102,7 @@ export default function CommandCentre({ data, citySelect, onNavigate }: {
 
       <header style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'flex-end', justifyContent: 'space-between' }}>
         <div>
-          <h1 style={{ margin: 0, fontSize: 26, fontWeight: 800, fontFamily: 'var(--font-heading)' }}>Command centre</h1>
+          <h1 style={{ margin: 0, fontSize: 26, fontWeight: 800, fontFamily: 'var(--font-heading)' }}>Command Centre</h1>
           <p style={{ ...small, fontSize: 13, marginTop: 4 }}>
             {new Date(data.generatedAt).toLocaleString('en-IN', { weekday: 'long', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' })} · {periodLabel}, compared with the period before
           </p>
@@ -163,7 +163,7 @@ export default function CommandCentre({ data, citySelect, onNavigate }: {
 
         {/* Dentist journey */}
         <section aria-labelledby="cc-funnel" style={card}>
-          <CardHead title="Dentist journey on dentistinindia.in" id="cc-funnel" />
+          <CardHead title="Dentist Journey on dentistinindia.in" id="cc-funnel" />
           {data.funnel.map((f, i) => (
             <div key={i} style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, fontSize: 13 }}>
@@ -209,10 +209,10 @@ export default function CommandCentre({ data, citySelect, onNavigate }: {
             </div>
           </div>
           <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', fontSize: 13 }}>
-            <span><b>Cases posted:</b> {data.network.cases} <span style={{ color: data.network.cases >= data.network.prevCases ? C.green : C.red }}>({data.network.cases >= data.network.prevCases ? '▲' : '▼'} from {data.network.prevCases})</span></span>
+            <span><b>Cases Posted:</b> {data.network.cases} <span style={{ color: data.network.cases >= data.network.prevCases ? C.green : C.red }}>({data.network.cases >= data.network.prevCases ? '▲' : '▼'} from {data.network.prevCases})</span></span>
             <span><b>Comments:</b> {data.network.comments}</span>
             <span><b>Likes:</b> {data.network.likes}</span>
-            <span><b>New follows:</b> {data.network.follows}</span>
+            <span><b>New Follows:</b> {data.network.follows}</span>
           </div>
           <p style={small}>Visits to the India site are counted from 1 Dec 2026, so earlier weeks only show posting, replying, liking, following and dashboard logins.</p>
         </section>
@@ -226,7 +226,7 @@ export default function CommandCentre({ data, citySelect, onNavigate }: {
                 <thead>
                   <tr style={{ textAlign: 'left', color: C.muted }}>
                     <th style={{ padding: '6px 4px', fontWeight: 600 }}>City</th>
-                    <th style={{ padding: '6px 4px', fontWeight: 600, textAlign: 'right' }}>Profile views</th>
+                    <th style={{ padding: '6px 4px', fontWeight: 600, textAlign: 'right' }}>Profile Views</th>
                     <th style={{ padding: '6px 4px', fontWeight: 600, textAlign: 'right' }}>Call / WhatsApp taps</th>
                     <th style={{ padding: '6px 4px', fontWeight: 600, textAlign: 'right' }}>Bookings</th>
                     <th style={{ padding: '6px 4px', fontWeight: 600, textAlign: 'right' }}>Before</th>
@@ -250,7 +250,7 @@ export default function CommandCentre({ data, citySelect, onNavigate }: {
           <div style={{ borderTop: `1px dashed #CBD5E1`, paddingTop: 10, display: 'flex', flexDirection: 'column', gap: 6 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
               <span style={{ fontSize: 13, fontWeight: 700 }}>Patients searched, found nothing</span>
-              {data.searchMisses === null && <Tag tone="warn">Run the SQL file to start</Tag>}
+              {data.searchMisses === null && <Tag tone="warn">Run the SQL File to Start</Tag>}
             </div>
             {data.searchMisses && data.searchMisses.length === 0 && <span style={small}>None in this period.</span>}
             {data.searchMisses && data.searchMisses.map(m => (
@@ -273,7 +273,7 @@ export default function CommandCentre({ data, citySelect, onNavigate }: {
             </div>
           ))}
           {data.topReferrers.length > 0 && (
-            <p style={small}><b>Top referrers:</b> {data.topReferrers.map(r => `${r.name} (${r.n})`).join(', ')}</p>
+            <p style={small}><b>Top Referrers:</b> {data.topReferrers.map(r => `${r.name} (${r.n})`).join(', ')}</p>
           )}
           <p style={small}>City sign-ups are grouped by their ref code; claims and cold-email sign-ups are counted separately.</p>
         </section>
@@ -295,7 +295,7 @@ export default function CommandCentre({ data, citySelect, onNavigate }: {
                 <Stat n={data.whatsapp.alertsOff === null ? '—' : String(data.whatsapp.alertsOff)} label="dentists turned off a network WhatsApp" />
               </div>
               {data.whatsapp.topErrors.length > 0 && (
-                <p style={small}><b>Top failure:</b> {data.whatsapp.topErrors[0].error} ({data.whatsapp.topErrors[0].n})</p>
+                <p style={small}><b>Top Failure:</b> {data.whatsapp.topErrors[0].error} ({data.whatsapp.topErrors[0].n})</p>
               )}
             </>
           )}
@@ -305,12 +305,12 @@ export default function CommandCentre({ data, citySelect, onNavigate }: {
         <section aria-labelledby="cc-money" style={card}>
           <CardHead title={`Money · ${new Date(data.generatedAt).toLocaleString('en-IN', { month: 'long', timeZone: 'Asia/Kolkata' })}`} id="cc-money" />
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, fontSize: 13 }}>
-            <Row label="Paid dentist plans" value={inr(data.money.planPaise / 100)} />
-            <Row label="Featured event listings" value={inr(data.money.eventRupees)} />
+            <Row label="Paid Dentist Plans" value={inr(data.money.planPaise / 100)} />
+            <Row label="Featured Event Listings" value={inr(data.money.eventRupees)} />
             <Row label="Total" value={inr(data.money.planPaise / 100 + data.money.eventRupees)} bold />
-            <Row label="Last month, total" value={inr(data.money.lastMonthPlanPaise / 100 + data.money.lastMonthEventRupees)} muted />
-            {data.money.refundsDue > 0 && <Row label="Event refunds due" value={String(data.money.refundsDue)} color={C.amber} />}
-            <Row label="Paid plans expiring in 7 days" value={String(data.money.expiringCount)} color={data.money.expiringCount ? C.amber : undefined} />
+            <Row label="Last Month, Total" value={inr(data.money.lastMonthPlanPaise / 100 + data.money.lastMonthEventRupees)} muted />
+            {data.money.refundsDue > 0 && <Row label="Event Refunds Due" value={String(data.money.refundsDue)} color={C.amber} />}
+            <Row label="Paid Plans Expiring in 7 Days" value={String(data.money.expiringCount)} color={data.money.expiringCount ? C.amber : undefined} />
           </div>
           {data.money.expiring.length > 0 && (
             <p style={small}>{data.money.expiring.map(e => `${e.name} (${e.tier}, ${new Date(e.expires).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })})`).join(', ')}</p>
@@ -319,14 +319,14 @@ export default function CommandCentre({ data, citySelect, onNavigate }: {
 
         {/* Site health */}
         <section aria-labelledby="cc-health" style={card}>
-          <CardHead title="Site health" id="cc-health" />
+          <CardHead title="Site Health" id="cc-health" />
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, fontSize: 13 }}>
-            {h.sentry.state === 'ok' && <Row label="Errors in last 24 h (Sentry)" value={`${h.sentry.count}${h.sentry.more ? '+' : ''}`} color={h.sentry.count ? C.red : C.green} />}
+            {h.sentry.state === 'ok' && <Row label="Errors in Last 24 h (Sentry)" value={`${h.sentry.count}${h.sentry.more ? '+' : ''}`} color={h.sentry.count ? C.red : C.green} />}
             {h.sentry.state === 'off' && <Row label="Errors (Sentry)" value="Not connected" muted />}
             {h.sentry.state === 'error' && <Row label="Errors (Sentry)" value="Could not load" color={C.amber} />}
             {h.crons === null
-              ? <Row label="Nightly jobs" value="Run the SQL file to start" muted />
-              : <Row label="Nightly jobs OK" value={`${h.crons.filter(c => c.ok && !c.late).length} of ${h.crons.filter(c => c.lastRun).length} logged`} color={cronsBad.length ? C.amber : C.green} />}
+              ? <Row label="Nightly Jobs" value="Run the SQL file to start" muted />
+              : <Row label="Nightly Jobs OK" value={`${h.crons.filter(c => c.ok && !c.late).length} of ${h.crons.filter(c => c.lastRun).length} logged`} color={cronsBad.length ? C.amber : C.green} />}
             {h.google.state === 'ok' && h.google.sites.map(s => (
               <Row key={s.site} label={`Google clicks · ${s.site}`} value={`${s.clicks.toLocaleString('en-IN')} ${s.clicks >= s.prevClicks ? '▲' : '▼'} ${s.prevClicks.toLocaleString('en-IN')}`} />
             ))}

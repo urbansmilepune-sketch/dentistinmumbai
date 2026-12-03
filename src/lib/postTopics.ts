@@ -3,7 +3,7 @@
 // and the app's native-app/src/lib/topics.ts.
 export const POST_TOPICS = [
   { slug: 'case', label: 'Case' },
-  { slug: 'lab', label: 'Lab work' },
+  { slug: 'lab', label: 'Lab Work' },
   { slug: 'product', label: 'Product' },
   { slug: 'practice', label: 'Practice' },
   { slug: 'job', label: 'Job' },

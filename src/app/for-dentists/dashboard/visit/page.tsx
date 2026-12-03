@@ -85,7 +85,7 @@ export default function WaitingPage() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
         <h1 style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 22, margin: 0 }}>Today&apos;s visits</h1>
         <div style={{ display: 'flex', gap: 8 }}>
-          <Link href="/for-dentists/dashboard/patients" style={{ border: `1px solid ${LINE}`, background: '#fff', color: NAVY, borderRadius: 12, padding: '10px 14px', fontWeight: 700, fontSize: 14, textDecoration: 'none' }}>Find patient</Link>
+          <Link href="/for-dentists/dashboard/patients" style={{ border: `1px solid ${LINE}`, background: '#fff', color: NAVY, borderRadius: 12, padding: '10px 14px', fontWeight: 700, fontSize: 14, textDecoration: 'none' }}>Find Patient</Link>
         </div>
       </div>
       <p style={{ margin: 0, color: MUTED, fontSize: 14 }}>Patients waiting and booked for today. Tap a name to start the visit.</p>
@@ -104,7 +104,7 @@ export default function WaitingPage() {
               [complaintSummary(i.complaint), i.patients?.allergies ? `Allergic: ${i.patients.allergies}` : ''].filter(Boolean).join(' · ') || 'Checked in', WHATSAPP, timeOf(i.created_at))))}
           {booked.length > 0 && section(`Booked today · ${booked.length}`, booked.map(a => row(a.patient_id ? `/for-dentists/dashboard/visit/${a.patient_id}` : null,
             a.patient_name || 'Patient', a.treatments?.name || a.notes || a.status, null, a.time_slot)))}
-          {seen.length > 0 && section(`Seen today · ${seen.length}`, seen.map(i => row(`/for-dentists/dashboard/patients/${i.patient_id}`, i.patients?.name || 'Patient', complaintSummary(i.complaint) || 'Visit saved', '#CBD5E1', timeOf(i.created_at))))}
+          {seen.length > 0 && section(`Seen today · ${seen.length}`, seen.map(i => row(`/for-dentists/dashboard/patients/${i.patient_id}`, i.patients?.name || 'Patient', complaintSummary(i.complaint) || 'Visit Saved', '#CBD5E1', timeOf(i.created_at))))}
         </>
       )}
     </div>

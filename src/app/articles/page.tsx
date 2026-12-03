@@ -195,7 +195,7 @@ function ArticleCardView({
         </div>
       </div>
 
-      <span style={{ fontSize: 13, fontWeight: 700, color: TEAL_DARK }}>Read article →</span>
+      <span style={{ fontSize: 13, fontWeight: 700, color: TEAL_DARK }}>Read Article →</span>
     </Link>
   )
 }
@@ -298,7 +298,7 @@ async function NationalArticlesHub({ topic, citySlug }: { topic?: string; citySl
           {/* City filter — only cities that actually have published articles. */}
           {citiesWithArticles.length > 0 && (
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
-              <NationalCityChip label="All cities" topic={topic} target={undefined} active={!activeCity} />
+              <NationalCityChip label="All Cities" topic={topic} target={undefined} active={!activeCity} />
               {citiesWithArticles.map(c => (
                 <NationalCityChip
                   key={c.citySlug}

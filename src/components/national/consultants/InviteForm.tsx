@@ -55,7 +55,7 @@ export default function InviteForm({ role, defaultSpecialty }: { role: 'consulta
         <input id={`inv-name-${role}`} value={name} onChange={e => setName(e.target.value)} required maxLength={60} placeholder={role === 'consultant' ? 'Dr. Sameer Joshi' : 'Dr. Neha Patil'} style={input} />
       </div>
       <div>
-        <label htmlFor={`inv-phone-${role}`} style={label}>WhatsApp number</label>
+        <label htmlFor={`inv-phone-${role}`} style={label}>WhatsApp Number</label>
         <input id={`inv-phone-${role}`} value={phone} onChange={e => setPhone(e.target.value)} required inputMode="numeric" maxLength={14} placeholder="98220 55501" style={input} />
       </div>
       {role === 'consultant' && (
@@ -69,12 +69,12 @@ export default function InviteForm({ role, defaultSpecialty }: { role: 'consulta
         </div>
       )}
       <button type="submit" disabled={busy} style={{ minHeight: 46, borderRadius: 10, border: 'none', background: '#1D4ED8', color: '#fff', fontWeight: 700, fontSize: 15, cursor: 'pointer', fontFamily: 'var(--font-body)', opacity: busy ? 0.7 : 1 }}>
-        {busy ? 'Sending…' : 'Send invite'}
+        {busy ? 'Sending…' : 'Send Invite'}
       </button>
       {err && <p role="alert" style={{ margin: 0, fontSize: 13.5, color: '#991B1B' }}>{err}</p>}
       {done && (
         <p style={{ margin: 0, fontSize: 13.5, background: '#E8F7EE', color: '#166534', borderRadius: 10, padding: 10 }}>
-          {done.text} {done.href && <Link href={done.href} style={{ color: '#166534', fontWeight: 700 }}>See profile</Link>}
+          {done.text} {done.href && <Link href={done.href} style={{ color: '#166534', fontWeight: 700 }}>Profile</Link>}
         </p>
       )}
     </form>

@@ -80,14 +80,14 @@ export default function ConsultantRequests() {
       <View style={st.fee}>
         <Text style={st.feeHead}>Fee</Text>
         <Text style={st.small}>{f.lines.map(l => `${l.qty} × ${l.name} (${feeLabel(l)}${l.type === 'percent' && l.patient_fee ? ` of ${inr(l.patient_fee)}` : ''})`).join(', ')}{f.visitCharge ? ` · visit ${inr(f.visitCharge)}` : ''}</Text>
-        {f.listedTotal != null && <View style={st.feeRow}><Text style={st.small}>{side === 'consultant' ? 'Your fee' : 'Their fee'}</Text><Text style={st.feeAmt}>{money(f.listedTotal, f.lines)}</Text></View>}
+        {f.listedTotal != null && <View style={st.feeRow}><Text style={st.small}>{side === 'consultant' ? 'Your Fee' : 'Their Fee'}</Text><Text style={st.feeAmt}>{money(f.listedTotal, f.lines)}</Text></View>}
         {f.history.map((h, i) => (
           <View key={i} style={st.feeRow}>
             <Text style={[st.small, { flex: 1 }]}>{h.by === 'gp' ? `${who('gp')} asked` : `${who('consultant')} offered a new price`}{h.note ? ` · “${h.note}”` : ''}</Text>
             <Text style={st.feeAmt}>{money(h.total, f.lines)}</Text>
           </View>
         ))}
-        {f.status === 'agreed' && f.agreedTotal != null && <View style={st.feeRow}><Text style={[st.feeAmt, { color: '#166534' }]}>✓ Fee agreed</Text><Text style={[st.feeAmt, { color: '#166534' }]}>{money(f.agreedTotal, f.lines)}</Text></View>}
+        {f.status === 'agreed' && f.agreedTotal != null && <View style={st.feeRow}><Text style={[st.feeAmt, { color: '#166534' }]}>✓ Fee Agreed</Text><Text style={[st.feeAmt, { color: '#166534' }]}>{money(f.agreedTotal, f.lines)}</Text></View>}
       </View>
     )
   }
@@ -117,9 +117,9 @@ export default function ConsultantRequests() {
           </View>
         )}
         <TextInput value={pricing.note} onChangeText={v => setPricing(p => p && { ...p, note: v })} maxLength={200} placeholder="Note (optional)" placeholderTextColor={C.faint} style={st.input} />
-        <View style={st.feeRow}><Text style={st.feeAmt}>{side === 'consultant' ? 'Your new price' : 'You’d like'}</Text><Text style={st.feeAmt}>{money(total, next)}</Text></View>
+        <View style={st.feeRow}><Text style={st.feeAmt}>{side === 'consultant' ? 'Your New Price' : 'You’d Like'}</Text><Text style={st.feeAmt}>{money(total, next)}</Text></View>
         {side === 'consultant' && (
-          <Button label="Meet in the middle" kind="ghost" onPress={() => setPricing(p => p && {
+          <Button label="Meet in the Middle" kind="ghost" onPress={() => setPricing(p => p && {
             ...p,
             vals: Object.fromEntries(priced.map(l => [l.name, String(mid(l, l.ask ?? (l.amount as number), l.amount as number))])),
             visit: f.visitCharge == null ? '' : String(Math.round(((f.visitAsk ?? f.visitCharge) + f.visitCharge) / 2 / 100) * 100),
@@ -127,7 +127,7 @@ export default function ConsultantRequests() {
         )}
         <View style={{ flexDirection: 'row', gap: 8 }}>
           <Button label="Back" kind="ghost" style={{ flex: 1 }} onPress={() => setPricing(null)} />
-          <Button label={side === 'consultant' ? 'Send new price' : 'Send'} style={{ flex: 1 }} busy={busy === r.id}
+          <Button label={side === 'consultant' ? 'Send New Price' : 'Send'} style={{ flex: 1 }} busy={busy === r.id}
             onPress={() => act(r.id, side === 'consultant' ? 'counter' : 'negotiate', { lines: priced.map(l => ({ name: l.name, amount: num(pricing.vals[l.name] ?? '') })), visit: visitN, note: pricing.note })} />
         </View>
       </View>
@@ -156,9 +156,9 @@ export default function ConsultantRequests() {
       return (
         <View style={{ gap: 8 }}>
           <Button label={f?.status === 'gp_asked' ? `Accept ${money(ask, f.lines)}` : 'Accept'} busy={b} onPress={() => act(r.id, 'accept')} />
-          {f?.status === 'gp_asked' && <Button label="Offer new price" kind="ghost" onPress={() => openPricing(r, 'consultant')} />}
+          {f?.status === 'gp_asked' && <Button label="Offer New Price" kind="ghost" onPress={() => openPricing(r, 'consultant')} />}
           <View style={{ flexDirection: 'row', gap: 8 }}>
-            <Button label="Another day" kind="ghost" style={{ flex: 1 }} onPress={() => setAskDay({ id: r.id, day: '' })} />
+            <Button label="Another Day" kind="ghost" style={{ flex: 1 }} onPress={() => setAskDay({ id: r.id, day: '' })} />
             <Button label="Can’t this time" kind="ghost" style={{ flex: 1 }} onPress={() => act(r.id, 'decline')} />
           </View>
         </View>
@@ -171,8 +171,8 @@ export default function ConsultantRequests() {
           {!more && <Text style={[st.small, { color: C.amberInk }]}>That’s {maxRounds} rounds. Accept the price, or call to settle it.</Text>}
           <Button label={`Accept ${money(price, f.lines)}`} busy={b} onPress={() => act(r.id, 'accept_price')} />
           <View style={{ flexDirection: 'row', gap: 8 }}>
-            {more && <Button label="Negotiate again" kind="ghost" style={{ flex: 1 }} onPress={() => openPricing(r, 'gp')} />}
-            <Button label="Cancel request" kind="ghost" style={{ flex: 1 }} onPress={() => act(r.id, 'cancel')} />
+            {more && <Button label="Negotiate Again" kind="ghost" style={{ flex: 1 }} onPress={() => openPricing(r, 'gp')} />}
+            <Button label="Cancel Request" kind="ghost" style={{ flex: 1 }} onPress={() => act(r.id, 'cancel')} />
           </View>
         </View>
       )
@@ -195,7 +195,7 @@ export default function ConsultantRequests() {
         </View>
       )
     }
-    if (side === 'gp' && (r.status === 'sent' || r.status === 'other_day')) return <Button label="Cancel request" kind="ghost" busy={b} onPress={() => act(r.id, 'cancel')} />
+    if (side === 'gp' && (r.status === 'sent' || r.status === 'other_day')) return <Button label="Cancel Request" kind="ghost" busy={b} onPress={() => act(r.id, 'cancel')} />
     return null
   }
 
@@ -211,11 +211,11 @@ export default function ConsultantRequests() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }} edges={['top', 'bottom']}>
-      <TopBar title="Consultant requests" right={<BarIcon name="search" label="Find a consultant" onPress={() => router.push('/consultants')} />} />
+      <TopBar title="Consultant Requests" right={<BarIcon name="search" label="Find a Consultant" onPress={() => router.push('/consultants')} />} />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={{ padding: 12, gap: 10, paddingBottom: 28 }} keyboardShouldPersistTaps="handled"
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load() }} colors={[C.tealDark]} />}>
-          {error ? <Card style={{ gap: 10 }}><Text style={{ color: C.body }}>{error}</Text><Button label="Try again" kind="ghost" onPress={load} /></Card>
+          {error ? <Card style={{ gap: 10 }}><Text style={{ color: C.body }}>{error}</Text><Button label="Try Again" kind="ghost" onPress={load} /></Card>
             : !data ? [0, 1].map(i => <Skeleton key={i} style={{ height: 140, borderRadius: R.card }} />)
             : !data.enabled ? <Card><Text style={{ color: C.body, fontSize: 15 }}>Consultant requests open soon.</Text></Card>
             : (
@@ -229,7 +229,7 @@ export default function ConsultantRequests() {
                 {list.length === 0 && (
                   <Card style={{ gap: 10 }}>
                     <Text style={{ color: C.body, fontSize: 15 }}>{tab === 'sent' ? 'You haven’t requested a consultant yet.' : 'No requests to you yet.'}</Text>
-                    {tab === 'sent' && <Button label="Find a consultant" kind="ghost" onPress={() => router.push('/consultants')} />}
+                    {tab === 'sent' && <Button label="Find a Consultant" kind="ghost" onPress={() => router.push('/consultants')} />}
                   </Card>
                 )}
                 {list.map(r => (

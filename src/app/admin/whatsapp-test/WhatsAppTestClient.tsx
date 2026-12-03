@@ -60,7 +60,7 @@ export default function WhatsAppTestClient({ enabled }: { enabled: boolean }) {
 
   return (
     <div style={{ maxWidth: 560, margin: '0 auto', padding: 16, fontFamily: 'system-ui, sans-serif', color: '#0F1923' }}>
-      <h1 style={{ fontSize: 22, margin: '8px 0 4px' }}>WhatsApp test</h1>
+      <h1 style={{ fontSize: 22, margin: '8px 0 4px' }}>WhatsApp Test</h1>
       <p style={{ fontSize: 14, color: '#64748b', margin: '0 0 12px' }}>
         Sends each template with sample values to the number below.
       </p>
@@ -72,7 +72,7 @@ export default function WhatsAppTestClient({ enabled }: { enabled: boolean }) {
           ? 'WhatsApp is ON for real bookings on this site.'
           : 'WhatsApp is OFF for real bookings (WHATSAPP_ENABLED not set). Test sends below still work.'}
       </div>
-      <label style={{ display: 'block', fontSize: 14, fontWeight: 600, marginBottom: 6 }}>Your mobile number</label>
+      <label style={{ display: 'block', fontSize: 14, fontWeight: 600, marginBottom: 6 }}>Your Mobile Number</label>
       <input
         value={phone}
         onChange={e => setPhone(e.target.value)}
@@ -94,7 +94,7 @@ export default function WhatsAppTestClient({ enabled }: { enabled: boolean }) {
               background: !phone || busy !== null ? '#94a3b8' : '#25D366', color: '#fff', cursor: 'pointer',
             }}
           >
-            {busy === t.name ? 'Sending…' : 'Send test'}
+            {busy === t.name ? 'Sending…' : 'Send Test'}
           </button>
           {results[t.name] && (
             <div style={{ fontSize: 12, marginTop: 8, wordBreak: 'break-word', color: results[t.name].startsWith('Sent') ? '#065f46' : '#b91c1c' }}>

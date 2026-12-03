@@ -89,7 +89,7 @@ export default function CitiesPage() {
             Dentist<span style={{ color: '#1D4ED8' }}>InIndia</span>.in
           </Link>
           <Link href="/for-dentists" style={{ padding: '8px 16px', background: '#1D4ED8', color: '#fff', borderRadius: 8, textDecoration: 'none', fontSize: 14, fontWeight: 600 }}>
-            List your clinic
+            List Your Clinic
           </Link>
         </div>
       </nav>

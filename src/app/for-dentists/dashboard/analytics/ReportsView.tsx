@@ -236,7 +236,7 @@ export default function ReportsView() {
     const counts = new Map<string, number>()
     for (const a of appointments) {
       if (a.status === 'cancelled' || a.status === 'no_show') continue
-      const name = a.treatments?.name || 'General consultation'
+      const name = a.treatments?.name || 'General Consultation'
       counts.set(name, (counts.get(name) ?? 0) + 1)
     }
     return Array.from(counts.entries())
@@ -515,7 +515,7 @@ export default function ReportsView() {
           </p>
         </div>
         <div style={{ display: 'flex', gap: 8 }}>
-          <button onClick={downloadPdfSummary} style={primaryBtn}>🖨 PDF summary</button>
+          <button onClick={downloadPdfSummary} style={primaryBtn}>🖨 PDF Summary</button>
         </div>
       </div>
 
@@ -553,16 +553,16 @@ export default function ReportsView() {
       {/* 1. DAILY SUMMARY */}
       <SectionHeader title="Daily Summary" subtitle={`Always today (${todayIso}) — independent of the range filter`} onExport={exportDailyCsv} />
       <div style={tileGrid}>
-        <Tile label="Today's appointments" value={String(daily.apptCount)} icon="📅" />
-        <Tile label="Today's revenue"       value={fmtINR(daily.revenue)} icon="💰" accent="#00A878" />
-        <Tile label="New patients today"    value={String(daily.newPatients)} icon="👤" />
-        <Tile label="Pending payments"      value={fmtINR(daily.pendingPayments)} icon="⏳" accent="#F59E0B" />
+        <Tile label="Today's Appointments" value={String(daily.apptCount)} icon="📅" />
+        <Tile label="Today's Revenue"       value={fmtINR(daily.revenue)} icon="💰" accent="#00A878" />
+        <Tile label="New Patients Today"    value={String(daily.newPatients)} icon="👤" />
+        <Tile label="Pending Payments"      value={fmtINR(daily.pendingPayments)} icon="⏳" accent="#F59E0B" />
       </div>
 
       {/* 2. MONTHLY / RANGE REPORT */}
       <SectionHeader title={`Revenue Report · ${bounds.label}`} onExport={exportRevenueCsv} />
       <div style={twoCol}>
-        <Card title="Revenue by week">
+        <Card title="Revenue by Week">
           {revenueByWeek.length === 0 ? <EmptyHint>No paid invoices in this range.</EmptyHint> : (
             <ResponsiveContainer width="100%" height={260}>
               <BarChart data={revenueByWeek}>
@@ -575,7 +575,7 @@ export default function ReportsView() {
             </ResponsiveContainer>
           )}
         </Card>
-        <Card title="Treatment mix">
+        <Card title="Treatment Mix">
           {treatmentMix.length === 0 ? <EmptyHint>No appointments in this range.</EmptyHint> : (
             <ResponsiveContainer width="100%" height={260}>
               <PieChart>
@@ -588,7 +588,7 @@ export default function ReportsView() {
             </ResponsiveContainer>
           )}
         </Card>
-        <Card title="New vs returning appointments">
+        <Card title="New vs Returning Appointments">
           <ResponsiveContainer width="100%" height={220}>
             <PieChart>
               <Pie data={newVsReturning} dataKey="value" nameKey="name" outerRadius={80} label>
@@ -600,12 +600,12 @@ export default function ReportsView() {
             </PieChart>
           </ResponsiveContainer>
         </Card>
-        <Card title="Avg revenue per paying patient">
+        <Card title="Avg Revenue per Paying Patient">
           <BigStat value={fmtINR(avgRevenuePerPatient)} sub={`across ${invoices.filter(i => i.payment_status === 'paid').length} paid invoices`} />
         </Card>
       </div>
 
-      <SectionHeader title="Top treatments by revenue" onExport={exportTreatmentsCsv} />
+      <SectionHeader title="Top Treatments by Revenue" onExport={exportTreatmentsCsv} />
       <Card>
         {topTreatmentsByRevenue.length === 0 ? <EmptyHint>No invoiced items in this range.</EmptyHint> : (
           <ResponsiveContainer width="100%" height={Math.max(220, topTreatmentsByRevenue.length * 36)}>
@@ -623,24 +623,24 @@ export default function ReportsView() {
       {/* 3. PATIENT ANALYTICS */}
       <SectionHeader title="Patient Analytics" subtitle="Roster size, retention, recall" />
       <div style={tileGrid}>
-        <Tile label="Total active patients" value={String(allPatientsByPhone.size)} icon="👥" />
-        <Tile label="New patients in range" value={String(patients.length)} icon="🆕" />
-        <Tile label="Retention rate"        value={`${retention.pct}%`} icon="🔁"
+        <Tile label="Total Active Patients" value={String(allPatientsByPhone.size)} icon="👥" />
+        <Tile label="New Patients in Range" value={String(patients.length)} icon="🆕" />
+        <Tile label="Retention Rate"        value={`${retention.pct}%`} icon="🔁"
               sub={`${retention.returning}/${retention.totalDistinct} returning`} />
-        <Tile label="Overdue for recall"    value={String(overdueForRecall)} icon="📞"
+        <Tile label="Overdue for Recall"    value={String(overdueForRecall)} icon="📞"
               sub="no visit in this range" accent="#F59E0B" />
       </div>
 
       {/* 4. APPOINTMENT ANALYTICS */}
       <SectionHeader title="Appointment Analytics" onExport={exportApptCsv} />
       <div style={tileGrid}>
-        <Tile label="Total appointments" value={String(apptStats.total)} icon="📅" />
-        <Tile label="Completion rate"    value={`${apptStats.completion}%`} icon="✓" accent="#00A878" />
-        <Tile label="Cancellation rate"  value={`${apptStats.cancellation}%`} icon="✕" accent="#DC2626" />
-        <Tile label="No-show rate"       value={`${apptStats.noShow}%`} icon="⊘" accent="#6B7280" />
+        <Tile label="Total Appointments" value={String(apptStats.total)} icon="📅" />
+        <Tile label="Completion Rate"    value={`${apptStats.completion}%`} icon="✓" accent="#00A878" />
+        <Tile label="Cancellation Rate"  value={`${apptStats.cancellation}%`} icon="✕" accent="#DC2626" />
+        <Tile label="No-Show Rate"       value={`${apptStats.noShow}%`} icon="⊘" accent="#6B7280" />
       </div>
       <div style={twoCol}>
-        <Card title="Peak hours">
+        <Card title="Peak Hours">
           <ResponsiveContainer width="100%" height={240}>
             <BarChart data={peakHours}>
               <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
@@ -651,7 +651,7 @@ export default function ReportsView() {
             </BarChart>
           </ResponsiveContainer>
         </Card>
-        <Card title="Busiest days of week">
+        <Card title="Busiest Days of Week">
           <ResponsiveContainer width="100%" height={240}>
             <BarChart data={dayOfWeek}>
               <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
@@ -667,12 +667,12 @@ export default function ReportsView() {
       {/* 5. FINANCIAL SUMMARY */}
       <SectionHeader title="Financial Summary" onExport={exportFinanceCsv} />
       <div style={tileGrid}>
-        <Tile label="Gross billed"        value={fmtINR(finance.gross)} icon="📄" />
+        <Tile label="Gross Billed"        value={fmtINR(finance.gross)} icon="📄" />
         <Tile label="Collected"           value={fmtINR(finance.paid)} icon="✅" accent="#00A878" />
         <Tile label="Outstanding"         value={fmtINR(finance.outstanding)} icon="⏳" accent="#F59E0B" />
-        <Tile label="Collected vs billed" value={`${finance.collectedPct}%`} icon="📊" />
+        <Tile label="Collected vs Billed" value={`${finance.collectedPct}%`} icon="📊" />
       </div>
-      <Card title="Payment method breakdown">
+      <Card title="Payment Method Breakdown">
         {paymentMethodPie.length === 0 ? <EmptyHint>No collected payments in this range yet.</EmptyHint> : (
           <ResponsiveContainer width="100%" height={260}>
             <PieChart>

@@ -549,7 +549,7 @@ export default function ExpensesPage() {
           {/* Category breakdown */}
           {categoryBreakdown.total > 0 && (
             <div style={{ background: '#fff', border: '1px solid var(--border)', borderRadius: 14, padding: 20, marginBottom: 24 }}>
-              <h3 style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: 16, marginBottom: 16 }}>Category breakdown</h3>
+              <h3 style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: 16, marginBottom: 16 }}>Category Breakdown</h3>
               <div style={{ display: 'flex', gap: 24, alignItems: 'center', flexWrap: 'wrap' }}>
                 {/* Donut */}
                 <div style={{
@@ -592,7 +592,7 @@ export default function ExpensesPage() {
             <p style={{ padding: 24, color: 'var(--muted)' }}>Loading salaries…</p>
           ) : staffList.length === 0 ? (
             <p style={{ padding: 24, color: 'var(--muted)' }}>
-              No staff yet. <a href="/for-dentists/dashboard/staff" style={{ color: 'var(--blue)' }}>Invite a staff member</a> to record their salary.
+              No staff yet. <a href="/for-dentists/dashboard/staff" style={{ color: 'var(--blue)' }}>Invite a Staff Member</a> to record their salary.
             </p>
           ) : (
             <div style={{ overflowX: 'auto' }}>
@@ -671,7 +671,7 @@ export default function ExpensesPage() {
       {/* ─── EXPENSE MODAL ─────────────────────────────────────────── */}
       {showExpenseModal && (
         <Modal onClose={() => !savingExpense && setShowExpenseModal(false)}>
-          <h2 style={modalTitleStyle}>{editingExpenseId ? 'Edit expense' : 'Add expense'}</h2>
+          <h2 style={modalTitleStyle}>{editingExpenseId ? 'Edit Expense' : 'Add Expense'}</h2>
           {expenseError && <div style={{ ...noticeStyle('error'), marginBottom: 12 }}>{expenseError}</div>}
           <Field label="Category *">
             <select value={expenseForm.category} onChange={e => setExpenseForm(f => ({ ...f, category: e.target.value as CategoryKey }))} style={inputStyle}>
@@ -690,7 +690,7 @@ export default function ExpensesPage() {
             </Field>
           </div>
           <div style={twoColStyle}>
-            <Field label="Payment mode">
+            <Field label="Payment Mode">
               <select value={expenseForm.payment_mode} onChange={e => setExpenseForm(f => ({ ...f, payment_mode: e.target.value }))} style={inputStyle}>
                 {PAYMENT_MODES.map(m => <option key={m} value={m}>{m}</option>)}
               </select>
@@ -698,7 +698,7 @@ export default function ExpensesPage() {
             <Field label="Recurring?">
               <label style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '12px 14px', border: '1.5px solid var(--border)', borderRadius: 10 }}>
                 <input type="checkbox" checked={expenseForm.is_recurring} onChange={e => setExpenseForm(f => ({ ...f, is_recurring: e.target.checked }))} />
-                <span style={{ fontSize: 13 }}>🔄 Repeats monthly</span>
+                <span style={{ fontSize: 13 }}>🔄 Repeats Monthly</span>
               </label>
             </Field>
           </div>
@@ -740,7 +740,7 @@ export default function ExpensesPage() {
           </div>
           {/* Live net-payable preview so the dentist sees the math before saving */}
           <div style={{ background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: 10, padding: '12px 14px', marginBottom: 12, display: 'flex', justifyContent: 'space-between' }}>
-            <span style={{ fontSize: 13, color: 'var(--muted)' }}>Net payable</span>
+            <span style={{ fontSize: 13, color: 'var(--muted)' }}>Net Payable</span>
             <strong style={{ fontFamily: 'var(--font-heading)', fontSize: 18, color: 'var(--blue)' }}>
               {fmtINR(Number(salaryForm.basic_pay || 0) + Number(salaryForm.allowances || 0) + Number(salaryForm.bonus || 0) - Number(salaryForm.deductions || 0))}
             </strong>
@@ -758,17 +758,17 @@ export default function ExpensesPage() {
       {/* ─── MARK-PAID MODAL ───────────────────────────────────────── */}
       {payingSalary && (
         <Modal onClose={() => !payingBusy && setPayingSalary(null)}>
-          <h2 style={modalTitleStyle}>Mark as paid</h2>
+          <h2 style={modalTitleStyle}>Mark as Paid</h2>
           <p style={{ fontSize: 13, color: 'var(--muted)', marginBottom: 14 }}>
             Net payable: <strong>{fmtINR(Number(payingSalary.net_payable))}</strong>
           </p>
           <div style={twoColStyle}>
-            <Field label="Payment mode">
+            <Field label="Payment Mode">
               <select value={payForm.payment_mode} onChange={e => setPayForm(f => ({ ...f, payment_mode: e.target.value }))} style={inputStyle}>
                 {PAYMENT_MODES.map(m => <option key={m} value={m}>{m}</option>)}
               </select>
             </Field>
-            <Field label="Paid date">
+            <Field label="Paid Date">
               <input type="date" value={payForm.paid_date} onChange={e => setPayForm(f => ({ ...f, paid_date: e.target.value }))} style={inputStyle} />
             </Field>
           </div>

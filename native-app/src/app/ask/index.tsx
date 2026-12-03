@@ -52,8 +52,8 @@ export default function Ask() {
           />
           <Text style={st.hint}>Ask about the clinical problem only. No patient names or phone numbers.</Text>
           {error && <Text style={st.err}>{error}</Text>}
-          {needsVerify && <Button label="Add registration number" kind="ghost" onPress={() => Linking.openURL(webUrl('/account'))} />}
-          <Button label={busy ? 'Reading the research…' : 'Ask'} busy={busy} onPress={ask} />
+          {needsVerify && <Button label="Add Registration Number" kind="ghost" onPress={() => Linking.openURL(webUrl('/account'))} />}
+          <Button label={busy ? 'Reading the Research…' : 'Ask'} busy={busy} onPress={ask} />
           {busy && <Text style={[st.hint, { textAlign: 'center' }]}>This takes about 20 seconds.</Text>}
           {!busy && (
             <View style={{ gap: 8, marginTop: 6 }}>

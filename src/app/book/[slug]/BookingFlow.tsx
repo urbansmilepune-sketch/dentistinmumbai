@@ -283,7 +283,7 @@ export default function BookingFlow({ dentistId, dentistSlug, dentistName, clini
           </a>
         )}
         <a href={`/dentist/${dentistSlug}`} style={{ display: 'block', fontSize: 13, color: 'var(--muted)', textDecoration: 'none' }}>
-          Back to clinic profile
+          Back to Clinic Profile
         </a>
       </section>
     )
@@ -298,7 +298,7 @@ export default function BookingFlow({ dentistId, dentistSlug, dentistName, clini
       {hasMultipleBranches && (
         <section style={{ background: '#fff', border: '1px solid var(--border)', borderRadius: 16, padding: '14px 16px', marginBottom: 14 }}>
           <h2 style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: 14, color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 10 }}>
-            Choose a branch
+            Choose a Branch
           </h2>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             {locations.map(loc => {
@@ -421,7 +421,7 @@ export default function BookingFlow({ dentistId, dentistSlug, dentistName, clini
               placeholder="10-digit number" inputMode="tel" autoComplete="tel"
               style={inputStyle} />
           </Field>
-          <Field label="Email (for confirmation)">
+          <Field label="Email (for Confirmation)">
             <input value={email} onChange={e => setEmail(e.target.value)}
               placeholder="you@example.com" inputMode="email" autoComplete="email"
               type="email" style={inputStyle} />
@@ -429,13 +429,13 @@ export default function BookingFlow({ dentistId, dentistSlug, dentistName, clini
           <Field label="Treatment">
             <select value={treatmentId} onChange={e => setTreatmentId(e.target.value)}
               style={{ ...inputStyle, background: '#fff', appearance: 'none' as const }}>
-              <option value="">General consultation</option>
+              <option value="">General Consultation</option>
               {treatments.map(t => (
                 <option key={t.id} value={t.id}>{t.icon ? `${t.icon} ` : ''}{t.name}</option>
               ))}
             </select>
           </Field>
-          <Field label="Notes (optional)">
+          <Field label="Notes (Optional)">
             <textarea value={notes} onChange={e => setNotes(e.target.value)}
               placeholder="Anything the dentist should know in advance" rows={2}
               style={{ ...inputStyle, resize: 'vertical' as const }} />

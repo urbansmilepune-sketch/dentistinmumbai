@@ -125,7 +125,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
           {n > 0 && <div style={{ fontSize: 12, fontWeight: 700, color: '#047857' }}>{n} DentistIn dentist{n === 1 ? '' : 's'} going</div>}
           {fromSearch && sourceHost && (
             <div style={{ fontSize: 12, color: '#475569', background: '#F8FAFC', border: '1px dashed #CBD5E1', borderRadius: 8, padding: 8, lineHeight: 1.5 }}>
-              Details from <a href={e.source_url || safeLink} target="_blank" rel="noopener nofollow" style={{ color: '#1D4ED8' }}>{sourceHost}</a>. Check dates and fees there before you register. Is this your event? <Link href="/events/new" style={{ color: '#1D4ED8' }}>List it yourself</Link>
+              Details from <a href={e.source_url || safeLink} target="_blank" rel="noopener nofollow" style={{ color: '#1D4ED8' }}>{sourceHost}</a>. Check dates and fees there before you register. Is this your event? <Link href="/events/new" style={{ color: '#1D4ED8' }}>List It Yourself</Link>
             </div>
           )}
           {rs && <RecSummaryLine s={rs} />}
@@ -147,10 +147,10 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
       <main style={ui.page}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, flexWrap: 'wrap', marginBottom: 16 }}>
           <div>
-            <h1 style={ui.h1}>Events and courses</h1>
+            <h1 style={ui.h1}>Events and Courses</h1>
             <p style={ui.sub}>Conferences, CDE programs, workshops and hands-on courses across India, plus the big international dental meetings.</p>
           </div>
-          <Link href={tab === 'course' ? '/events/new?k=course' : '/events/new'} style={ui.btn}>+ Add your event or course</Link>
+          <Link href={tab === 'course' ? '/events/new?k=course' : '/events/new'} style={ui.btn}>+ Add Your Event or Course</Link>
         </div>
 
         <div style={{ display: 'flex', background: '#E2E8F0', borderRadius: 10, padding: 3, marginBottom: 14, maxWidth: 420 }}>
@@ -169,7 +169,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
           <Link href={link({ w: 'online' })} style={ui.chip(where === 'online')}>Online</Link>
         </div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 20 }}>
-          <Link href={link({ t: undefined })} style={ui.chip(!topic)}>All topics</Link>
+          <Link href={link({ t: undefined })} style={ui.chip(!topic)}>All Topics</Link>
           {SPECIALTIES.map(s => <Link key={s.slug} href={link({ t: s.slug })} style={ui.chip(topic === s.slug)}>{s.label}</Link>)}
         </div>
 
@@ -185,7 +185,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
         {events.length === 0 && pinned.length === 0 ? (
           <div style={{ ...ui.card, borderStyle: 'dashed', textAlign: 'center', padding: 32 }}>
             <p style={{ ...ui.sub, marginBottom: 14 }}>{tab === 'course' ? 'No upcoming courses here yet. Teaching one? List it free.' : 'No upcoming events here yet. Running one? List it free.'}</p>
-            <Link href={tab === 'course' ? '/events/new?k=course' : '/events/new'} style={ui.btn}>{tab === 'course' ? 'List a course' : 'List an event'}</Link>
+            <Link href={tab === 'course' ? '/events/new?k=course' : '/events/new'} style={ui.btn}>{tab === 'course' ? 'List a Course' : 'List an Event'}</Link>
           </div>
         ) : (
           Array.from(groups.entries()).map(([month, list]) => (

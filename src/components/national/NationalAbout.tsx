@@ -16,7 +16,7 @@ import { COMPANY } from '@/config/company'
 // people behind it.
 
 const TIMELINE = [
-  { year: '2025', title: 'First city sites go live',           body: 'Verified dentists across the early pilot cities — the founding cohort that shaped how every profile is reviewed and listed today.' },
+  { year: '2025', title: 'First City Sites Go Live',           body: 'Verified dentists across the early pilot cities — the founding cohort that shaped how every profile is reviewed and listed today.' },
   { year: '2026', title: '13 cities, one unified network',     body: 'Mumbai, Pune, Goa, Surat, Ahmedabad, Nashik, Nagpur, Thane and more — unified under one national directory at DentistInIndia.in.' },
   { year: 'Next', title: '50 cities, every Indian state',      body: 'Coverage is rolling out city-by-city across every Indian state, with a launch waitlist already capturing demand for the next 50 metros.' },
 ]
@@ -46,9 +46,9 @@ export default async function NationalAbout() {
   const totalCities       = liveCities + COMING_SOON_CITIES.length
 
   const STATS = [
-    { value: totalDentists.toLocaleString('en-IN'),     label: 'Verified dentists' },
-    { value: totalPatients.toLocaleString('en-IN'),     label: 'Patients on platform' },
-    { value: totalAppointments.toLocaleString('en-IN'), label: 'Appointments booked' },
+    { value: totalDentists.toLocaleString('en-IN'),     label: 'Verified Dentists' },
+    { value: totalPatients.toLocaleString('en-IN'),     label: 'Patients on Platform' },
+    { value: totalAppointments.toLocaleString('en-IN'), label: 'Appointments Booked' },
     { value: `${liveCities} / ${totalCities}`,          label: 'Cities live / planned' },
   ]
 
@@ -70,7 +70,7 @@ export default async function NationalAbout() {
       <section style={{ padding: '32px 20px 48px' }}>
         <div style={{ maxWidth: 780, margin: '0 auto' }}>
           <div style={{ background: '#fff', border: '1px solid #E2E8F0', borderRadius: 16, padding: '32px', boxShadow: '0 2px 6px rgba(15, 25, 35, 0.04)' }}>
-            <SectionTitle>Our mission</SectionTitle>
+            <SectionTitle>Our Mission</SectionTitle>
             <p style={{ fontSize: 16, color: '#475569', lineHeight: 1.75, marginBottom: 24 }}>
               India has world-class dentists. Patients can't find them, and dentists can't reach the patients searching online. We're the bridge — verified profiles, transparent fees, real reviews, and direct booking. Zero commission, ever, because the dentist deserves to keep what they earn.
             </p>
@@ -87,9 +87,9 @@ export default async function NationalAbout() {
       <section style={{ padding: '24px 20px 56px', background: '#F8FAFC' }}>
         <div style={{ maxWidth: 1000, margin: '0 auto' }}>
           <div style={{ textAlign: 'center', marginBottom: 24 }}>
-            <div style={{ fontSize: 12, fontWeight: 700, color: '#1D4ED8', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 8 }}>By the numbers</div>
+            <div style={{ fontSize: 12, fontWeight: 700, color: '#1D4ED8', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 8 }}>By the Numbers</div>
             <h2 style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 28, color: '#0F1923' }}>
-              Where the platform stands today
+              Where the Platform Stands Today
             </h2>
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 16 }}>
@@ -107,9 +107,9 @@ export default async function NationalAbout() {
       <section style={{ padding: '56px 20px' }}>
         <div style={{ maxWidth: 760, margin: '0 auto' }}>
           <div style={{ textAlign: 'center', marginBottom: 18 }}>
-            <div style={{ fontSize: 12, fontWeight: 700, color: '#1D4ED8', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 8 }}>Who builds it</div>
+            <div style={{ fontSize: 12, fontWeight: 700, color: '#1D4ED8', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 8 }}>Who Builds It</div>
             <h2 style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 28, color: '#0F1923' }}>
-              Built by dental professionals
+              Built by Dental Professionals
             </h2>
           </div>
           <p style={{ fontSize: 16, color: '#475569', lineHeight: 1.75, textAlign: 'center' }}>
@@ -122,7 +122,7 @@ export default async function NationalAbout() {
       <section style={{ padding: '32px 20px 56px', background: '#F8FAFC' }}>
         <div style={{ maxWidth: 760, margin: '0 auto' }}>
           <div style={{ textAlign: 'center', marginBottom: 24 }}>
-            <div style={{ fontSize: 12, fontWeight: 700, color: '#1D4ED8', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 8 }}>Our story</div>
+            <div style={{ fontSize: 12, fontWeight: 700, color: '#1D4ED8', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 8 }}>Our Story</div>
             <h2 style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 28, color: '#0F1923' }}>
               From a few cities to a national network
             </h2>
@@ -145,7 +145,7 @@ export default async function NationalAbout() {
       <section style={{ padding: '32px 20px 64px' }}>
         <div style={{ maxWidth: 600, margin: '0 auto' }}>
           <div style={{ background: '#fff', border: '1px solid #E2E8F0', borderRadius: 16, padding: '28px 32px', textAlign: 'center' }}>
-            <SectionTitle>Get in touch</SectionTitle>
+            <SectionTitle>Get in Touch</SectionTitle>
             <p style={{ fontSize: 14, color: '#475569', lineHeight: 1.6, marginBottom: 14 }}>
               DentistIn is owned and operated by <strong>{COMPANY.legalName}</strong>,{' '}
               {COMPANY.addressLines.join(', ')}.

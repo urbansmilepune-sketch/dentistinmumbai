@@ -181,7 +181,7 @@ export default function ArticlesTab() {
       {/* Reject reason modal */}
       {rejectTarget && (
         <Modal onClose={() => setRejectTarget(null)}>
-          <h2 style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 18, marginBottom: 8 }}>Reject article</h2>
+          <h2 style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 18, marginBottom: 8 }}>Reject Article</h2>
           <p style={{ fontSize: 13, color: 'var(--muted)', marginBottom: 12 }}>The dentist will see this reason so they can revise and resubmit.</p>
           <textarea
             value={rejectReason}
@@ -197,7 +197,7 @@ export default function ArticlesTab() {
               onClick={confirmReject}
               style={{ ...btnStyle('#FEE2E2', '#991B1B', '#FECACA'), padding: '9px 16px', opacity: rejectReason.trim() ? 1 : 0.5 }}
             >
-              {busy === rejectTarget.id ? 'Rejecting…' : 'Reject article'}
+              {busy === rejectTarget.id ? 'Rejecting…' : 'Reject Article'}
             </button>
           </div>
         </Modal>

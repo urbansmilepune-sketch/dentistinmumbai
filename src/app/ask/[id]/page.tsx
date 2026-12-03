@@ -89,7 +89,7 @@ export default async function AskAnswerPage({ params, searchParams }: Props) {
   return (
     <NationalShell badge="Ask">
       <main style={{ ...ui.page, maxWidth: 720, display: 'flex', flexDirection: 'column', gap: 18 }}>
-        <Link href="/ask" style={{ fontSize: 14, color: '#1D4ED8', fontWeight: 600, textDecoration: 'none' }}>← Ask another question</Link>
+        <Link href="/ask" style={{ fontSize: 14, color: '#1D4ED8', fontWeight: 600, textDecoration: 'none' }}>← Ask Another Question</Link>
         <h1 style={{ ...ui.h1, fontSize: 24 }}>{row.question}</h1>
 
         {answered ? (
@@ -153,7 +153,7 @@ export default async function AskAnswerPage({ params, searchParams }: Props) {
 
         {a.cases.length > 0 && (
           <section style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-            <h2 style={{ ...ui.h2, marginBottom: 0 }}>Similar cases on DentistIn</h2>
+            <h2 style={{ ...ui.h2, marginBottom: 0 }}>Similar Cases on DentistIn</h2>
             {a.cases.map(c => (
               <Link key={c.id} href={`/cases/${c.slug}`} style={{ ...ui.card, padding: 12, textDecoration: 'none', color: '#0F1923', fontSize: 14.5, display: 'flex', justifyContent: 'space-between', gap: 12 }}>
                 <span style={{ minWidth: 0, fontWeight: 600 }}>{c.title}</span>
@@ -213,7 +213,7 @@ async function SharedTeaser({ id, row, by }: { id: string; row: Record<string, a
           <p style={{ margin: 0, fontSize: 14.5, color: '#475569', lineHeight: 1.55 }}>
             Ask DentistIn gives short answers built only from published research, with every point linked to its source. Free for dentists registered with a State Dental Council.
           </p>
-          <Link href={joinHref} style={{ ...ui.btn, minHeight: 50, fontSize: 16 }}>Verify and ask my question</Link>
+          <Link href={joinHref} style={{ ...ui.btn, minHeight: 50, fontSize: 16 }}>Verify and Ask My Question</Link>
           <Link href={`/for-dentists/login?next=${encodeURIComponent(`/ask/${id}`)}`} style={ui.btnGhost}>Already on DentistIn? Sign in</Link>
         </section>
         <p style={{ fontSize: 12.5, color: '#64748B', margin: 0 }}>For dentists. Information to support clinical judgment, not a substitute for it. Patients: please talk to your dentist.</p>

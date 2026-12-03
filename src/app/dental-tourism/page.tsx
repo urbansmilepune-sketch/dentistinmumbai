@@ -55,8 +55,8 @@ const CITY_RECS: { treatment: string; cities: string[]; reason: string }[] = [
 ]
 
 const CREDENTIALS_STEPS = [
-  { n: 1, title: 'Check State Dental Council registration',  body: 'Every dentist on our network displays their State Dental Council number on their profile. You can verify it directly with their State Dental Council, or with the National Dental Commission (NDC), the national dental regulator.' },
-  { n: 2, title: 'Look at real patient reviews',                   body: 'We publish reviews verified against confirmed appointments — not anonymous Google blurbs. Look for 30+ reviews with consistent themes.' },
+  { n: 1, title: 'Check State Dental Council Registration',  body: 'Every dentist on our network displays their State Dental Council number on their profile. You can verify it directly with their State Dental Council, or with the National Dental Commission (NDC), the national dental regulator.' },
+  { n: 2, title: 'Look at Real Patient Reviews',                   body: 'We publish reviews verified against confirmed appointments — not anonymous Google blurbs. Look for 30+ reviews with consistent themes.' },
   { n: 3, title: 'Insist on full treatment plans + warranty',      body: 'A reputable clinic gives you a written treatment plan, itemised costs, and a written warranty on implants and prosthetics (typically 5-10 years).' },
   { n: 4, title: 'Ask for X-rays + photos before you fly',         body: 'Send your existing X-rays and intra-oral photos by WhatsApp. The clinic should give you a preliminary plan and quote before you book travel.' },
 ]
@@ -123,9 +123,9 @@ export default function DentalTourismPage() {
       <section style={{ padding: '56px 20px', background: '#F8FAFC' }}>
         <div style={{ maxWidth: 1000, margin: '0 auto' }}>
           <div style={{ textAlign: 'center', marginBottom: 32 }}>
-            <div style={{ fontSize: 12, fontWeight: 700, color: '#1D4ED8', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 8 }}>Where to go</div>
+            <div style={{ fontSize: 12, fontWeight: 700, color: '#1D4ED8', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 8 }}>Where to Go</div>
             <h2 style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 28, color: '#0F1923' }}>
-              Best cities by treatment type
+              Best Cities by Treatment Type
             </h2>
           </div>
 
@@ -149,9 +149,9 @@ export default function DentalTourismPage() {
       <section style={{ padding: '56px 20px' }}>
         <div style={{ maxWidth: 760, margin: '0 auto' }}>
           <div style={{ textAlign: 'center', marginBottom: 28 }}>
-            <div style={{ fontSize: 12, fontWeight: 700, color: '#1D4ED8', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 8 }}>Due diligence</div>
+            <div style={{ fontSize: 12, fontWeight: 700, color: '#1D4ED8', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 8 }}>Due Diligence</div>
             <h2 style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 28, color: '#0F1923' }}>
-              How to verify any dentist's credentials
+              How to Verify Any Dentist's Credentials
             </h2>
           </div>
 
@@ -175,7 +175,7 @@ export default function DentalTourismPage() {
       <section style={{ padding: '32px 20px 72px', background: '#F8FAFC' }}>
         <div style={{ maxWidth: 720, margin: '0 auto' }}>
           <div style={{ textAlign: 'center', marginBottom: 24 }}>
-            <div style={{ fontSize: 12, fontWeight: 700, color: '#1D4ED8', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 8 }}>Get a personalised plan</div>
+            <div style={{ fontSize: 12, fontWeight: 700, color: '#1D4ED8', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 8 }}>Get a Personalised Plan</div>
             <h2 style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 28, color: '#0F1923', marginBottom: 8 }}>
               Tell us about your case
             </h2>

@@ -49,7 +49,7 @@ export default function PostComposer({ me, enabled }: { me: { name: string; phot
 
   return (
     <section style={{ background: '#fff', border: '1px solid #E2E8F0', borderRadius: 14, padding: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
-      <div style={{ fontSize: 11.5, fontWeight: 800, letterSpacing: '0.07em', textTransform: 'uppercase', color: '#64748B' }}>Post wall</div>
+      <div style={{ fontSize: 11.5, fontWeight: 800, letterSpacing: '0.07em', textTransform: 'uppercase', color: '#64748B' }}>Post Wall</div>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }} role="radiogroup" aria-label="What are you posting?">
         {(['case', 'question', 'update'] as Kind[]).map(k => (
           <button key={k} type="button" role="radio" aria-checked={kind === k} style={chip(kind === k)} onClick={() => { setKind(k); setMsg(null) }}>
@@ -72,7 +72,7 @@ export default function PostComposer({ me, enabled }: { me: { name: string; phot
               On the go? Send the photos to DentistIn on WhatsApp and we file the case for you.
             </span>
             <Link href="/cases/new" style={{ display: 'inline-flex', alignItems: 'center', minHeight: 40, padding: '0 16px', borderRadius: 10, background: '#1D4ED8', color: '#fff', fontWeight: 700, fontSize: 14, textDecoration: 'none' }}>
-              Post a case
+              Post a Case
             </Link>
           </div>
         </div>
@@ -82,7 +82,7 @@ export default function PostComposer({ me, enabled }: { me: { name: string; phot
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
             <Avatar name={me.name} photo={me.photo} size={42} />
-            <label htmlFor="dh-post" style={{ position: 'absolute', left: -9999 }}>{kind === 'question' ? 'Your question' : 'Your update'}</label>
+            <label htmlFor="dh-post" style={{ position: 'absolute', left: -9999 }}>{kind === 'question' ? 'Your Question' : 'Your Update'}</label>
             <textarea
               id="dh-post"
               value={text}

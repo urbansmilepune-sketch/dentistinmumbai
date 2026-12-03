@@ -69,7 +69,7 @@ export default function StickyBookBar({ dentistId, slug, waUrl, phone, closedNud
           className="profile-dock-btn profile-dock-book"
           style={{ background: TEAL, color: '#fff' }}>
           <CalendarIcon size={19} color="#fff" />
-          Book appointment
+          Book Appointment
         </TrackedBookingLink>
       </div>
 

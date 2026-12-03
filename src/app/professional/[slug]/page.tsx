@@ -84,14 +84,14 @@ export default async function ExpertProfilePage({ params }: { params: Promise<{ 
 
   const badges: Array<{ label: string; sub: string; bg: string; color: string }> = []
   if (founding) badges.push({ label: 'Founding Dentist', sub: 'Among the first dentists on DentistIn', bg: '#FEF3C7', color: '#78350F' })
-  if (d.is_verified) badges.push({ label: 'Registration verified', sub: 'Dental Council number checked', bg: '#ECFDF5', color: '#065F46' })
+  if (d.is_verified) badges.push({ label: 'Registration Verified', sub: 'Dental Council number checked', bg: '#ECFDF5', color: '#065F46' })
   for (const s of topSpecialties) {
     if (s.count >= 5) {
       const label = getSpecialty(s.slug)?.label
       if (label) badges.push({ label: `Active ${label.toLowerCase()} contributor`, sub: `${s.count} cases shared`, bg: '#EFF6FF', color: '#1E3A8A' })
     }
   }
-  if (helpfulCount >= 10) badges.push({ label: 'Trusted by peers', sub: `${helpfulCount} answers marked helpful`, bg: '#F5F3FF', color: '#5B21B6' })
+  if (helpfulCount >= 10) badges.push({ label: 'Trusted by Peers', sub: `${helpfulCount} answers marked helpful`, bg: '#F5F3FF', color: '#5B21B6' })
 
   const stats = [
     { n: caseCount, label: 'cases shared with other dentists' },
@@ -125,7 +125,7 @@ export default async function ExpertProfilePage({ params }: { params: Promise<{ 
             {domain && (
               <a href={`https://${domain}/dentist/${d.slug}`} style={ui.btn}>Book at the clinic{cityName ? ` in ${cityName}` : ''}</a>
             )}
-            {isOwner && <Link href="/claim" style={ui.btnGhost}>Edit my profile</Link>}
+            {isOwner && <Link href="/claim" style={ui.btnGhost}>Edit My Profile</Link>}
             <ProfileShareButton slug={d.slug} name={d.name} dentistId={d.id} isOwner={isOwner} />
             {viewer && !isOwner && <FollowButton slug={d.slug} initialFollowing={isFollowing} />}
             {viewer && !isOwner && messagesEnabled() && <Link href={`/messages/to/${d.slug}`} style={ui.btnGhost}>Message</Link>}
@@ -180,7 +180,7 @@ export default async function ExpertProfilePage({ params }: { params: Promise<{ 
 
         {articles.length > 0 && domain && (
           <section>
-            <h2 style={ui.h2}>Articles for patients</h2>
+            <h2 style={ui.h2}>Articles for Patients</h2>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               {articles.slice(0, 5).map(a => (
                 <a key={a.slug} href={`https://${domain}/dentist/${d.slug}/articles/${a.slug}`} style={{ ...ui.card, fontSize: 15, fontWeight: 600, color: '#0F1923', textDecoration: 'none' }}>{a.title}</a>
@@ -192,7 +192,7 @@ export default async function ExpertProfilePage({ params }: { params: Promise<{ 
         {(d.publications || d.hospital_affiliations) && (
           <section style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 12 }}>
             {d.publications && <TextBlock title="Courses, talks and publications" value={d.publications} />}
-            {d.hospital_affiliations && <TextBlock title="Hospital affiliations" value={d.hospital_affiliations} />}
+            {d.hospital_affiliations && <TextBlock title="Hospital Affiliations" value={d.hospital_affiliations} />}
           </section>
         )}
 
@@ -213,8 +213,8 @@ export default async function ExpertProfilePage({ params }: { params: Promise<{ 
             <div style={{ fontWeight: 700 }}>You&apos;re signed in as a dentist</div>
             <div style={{ fontSize: 14, color: '#CBD5E1' }}>{answersCount} replies on other dentists&apos; cases.</div>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-              <Link href={`/cases?by=${d.slug}`} style={{ ...ui.btn, background: '#fff', color: '#0F1923' }}>{isOwner ? 'My cases' : 'See their cases'}</Link>
-              {isOwner && <Link href="/cases/new" style={ui.btn}>Post a case</Link>}
+              <Link href={`/cases?by=${d.slug}`} style={{ ...ui.btn, background: '#fff', color: '#0F1923' }}>{isOwner ? 'My Cases' : 'Their Cases'}</Link>
+              {isOwner && <Link href="/cases/new" style={ui.btn}>Post a Case</Link>}
             </div>
           </section>
         )}

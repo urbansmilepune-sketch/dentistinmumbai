@@ -63,21 +63,21 @@ export default function ClaimForm({ slug, options, initialSkills, initialLine, a
           {founding && <span style={{ padding: '5px 12px', borderRadius: 999, background: '#FDE68A', color: '#78350F', fontSize: 12, fontWeight: 800 }}>Founding Dentist</span>}
         </section>
         <section style={{ background: 'linear-gradient(160deg, #0B1B33 0%, #13325E 100%)', color: '#fff', borderRadius: 14, padding: 18, display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <div style={{ fontFamily: 'var(--font-heading)', fontSize: 21, fontWeight: 800, lineHeight: 1.25 }}>{first ? 'Next: post one case. It takes 2 minutes.' : 'Next: post a case'}</div>
+          <div style={{ fontFamily: 'var(--font-heading)', fontSize: 21, fontWeight: 800, lineHeight: 1.25 }}>{first ? 'Next: post one case. It takes 2 minutes.' : 'Next: Post a Case'}</div>
           <div style={{ fontSize: 14, color: '#B9C8E3', lineHeight: 1.5 }}>Dentists across India see it today. Your cases also show on your profile as proof of your work.</div>
-          <Link href="/first-case" style={{ ...big, background: '#1D4ED8', color: '#fff' }}>Pick photos from my phone</Link>
+          <Link href="/first-case" style={{ ...big, background: '#1D4ED8', color: '#fff' }}>Pick Photos From My Phone</Link>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12.5, color: '#B9C8E3' }}>
             <span style={{ flex: 1, height: 1, background: 'rgba(255,255,255,.18)' }} />or<span style={{ flex: 1, height: 1, background: 'rgba(255,255,255,.18)' }} />
           </div>
-          <a href={POST_BY_WHATSAPP_URL} target="_blank" rel="noopener" style={{ ...big, background: '#25D366', color: '#fff' }}>Send photos on WhatsApp</a>
+          <a href={POST_BY_WHATSAPP_URL} target="_blank" rel="noopener" style={{ ...big, background: '#25D366', color: '#fff' }}>Send Photos on WhatsApp</a>
           <div style={{ fontSize: 13, color: '#E2E8F0' }}>A simple case is fine:</div>
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
             {FIRST_CASE_IDEAS.map(i => <span key={i} style={{ fontSize: 12, fontWeight: 600, padding: '5px 10px', borderRadius: 999, background: 'rgba(255,255,255,.1)', color: '#E2E8F0' }}>{i}</span>)}
           </div>
         </section>
         <div style={{ display: 'flex', justifyContent: 'center', gap: 18, flexWrap: 'wrap', fontSize: 14, fontWeight: 700 }}>
-          <a href={share} target="_blank" rel="noopener" style={{ color: '#1D4ED8', textDecoration: 'none', padding: '8px 0' }}>Share my profile</a>
-          <Link href={`/professional/${slug}`} style={{ color: '#1D4ED8', textDecoration: 'none', padding: '8px 0' }}>See my profile</Link>
+          <a href={share} target="_blank" rel="noopener" style={{ color: '#1D4ED8', textDecoration: 'none', padding: '8px 0' }}>Share My Profile</a>
+          <Link href={`/professional/${slug}`} style={{ color: '#1D4ED8', textDecoration: 'none', padding: '8px 0' }}>My Profile</Link>
           <Link href="/" style={{ color: '#64748B', textDecoration: 'none', padding: '8px 0', fontWeight: 600 }}>Later</Link>
         </div>
       </div>
@@ -108,7 +108,7 @@ export default function ClaimForm({ slug, options, initialSkills, initialLine, a
       {err && <div style={{ color: '#B91C1C', fontSize: 14, fontWeight: 600 }}>{err}</div>}
       <button type="button" onClick={save} disabled={state === 'saving'}
         style={{ minHeight: 50, borderRadius: 12, border: 'none', background: state === 'saving' ? '#93C5FD' : '#1D4ED8', color: '#fff', fontSize: 16, fontWeight: 700, cursor: state === 'saving' ? 'wait' : 'pointer', fontFamily: 'var(--font-body)' }}>
-        {state === 'saving' ? 'Saving…' : alreadyClaimed ? 'Save changes' : 'Looks good, claim my profile'}
+        {state === 'saving' ? 'Saving…' : alreadyClaimed ? 'Save Changes' : 'Looks good, claim my profile'}
       </button>
       <Link href="/professional/me/edit" style={{ fontSize: 13, fontWeight: 600, color: '#1D4ED8' }}>Add a bio, courses, talks or publications</Link>
     </section>

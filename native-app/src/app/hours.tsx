@@ -47,7 +47,7 @@ export default function Hours() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }} edges={['top', 'bottom']}>
-      <TopBar title="Working hours" />
+      <TopBar title="Working Hours" />
       <ScrollView contentContainerStyle={{ padding: 12, gap: 10, paddingBottom: 24 }}>
         {error ? <Card><Text style={{ color: C.body }}>{error}</Text></Card> : !hours ? (
           [0, 1, 2, 3].map(i => <Skeleton key={i} style={{ height: 90, borderRadius: R.card }} />)
@@ -67,7 +67,7 @@ export default function Hours() {
                     <Time label="Closes" value={d.close_time} onPress={() => pick(k, 'close_time', 'closes')} />
                   </View>
                   <View style={st.head}>
-                    <Text style={[st.sub, { flex: 1 }]}>Lunch break</Text>
+                    <Text style={[st.sub, { flex: 1 }]}>Lunch Break</Text>
                     <Switch value={d.has_break} onValueChange={v => set(k, { has_break: v })} trackColor={{ true: C.teal, false: '#CBD5E1' }} thumbColor="#fff" />
                   </View>
                   {d.has_break ? (
@@ -84,7 +84,7 @@ export default function Hours() {
         })}
         <Text style={st.hint}>Patients can book online only inside these hours.</Text>
       </ScrollView>
-      <View style={st.foot}><Button label={dirty ? 'Save hours' : 'No changes'} disabled={!dirty || !hours} busy={busy} onPress={save} /></View>
+      <View style={st.foot}><Button label={dirty ? 'Save Hours' : 'No changes'} disabled={!dirty || !hours} busy={busy} onPress={save} /></View>
     </SafeAreaView>
   )
 }

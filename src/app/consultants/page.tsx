@@ -32,11 +32,11 @@ export default async function ConsultantsPage({ searchParams }: { searchParams: 
       <NationalShell badge="Consultants">
         <main style={{ ...ui.page, maxWidth: 640 }}>
           <div style={{ ...ui.card, padding: 24, display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <span style={ui.pill('#EFF6FF', '#1D4ED8')}>Opening soon in Pune</span>
-            <h1 style={{ ...ui.h1, fontSize: 24 }}>Find a visiting consultant</h1>
+            <span style={ui.pill('#EFF6FF', '#1D4ED8')}>Opening Soon in Pune</span>
+            <h1 style={{ ...ui.h1, fontSize: 24 }}>Find a Visiting Consultant</h1>
             <p style={ui.sub}>Book endodontists, implantologists, orthodontists and oral surgeons who already visit your area, in four taps. They answer on WhatsApp.</p>
             <p style={ui.sub}>Are you a consultant who visits clinics? List your visit days now and be among the first GPs see.</p>
-            <Link href="/consultants/setup" style={{ ...ui.btn, alignSelf: 'flex-start' }}>List my visit days</Link>
+            <Link href="/consultants/setup" style={{ ...ui.btn, alignSelf: 'flex-start' }}>List My Visit Days</Link>
           </div>
         </main>
       </NationalShell>
@@ -52,7 +52,7 @@ export default async function ConsultantsPage({ searchParams }: { searchParams: 
     <NationalShell badge="Consultants">
       <main style={{ ...ui.page, maxWidth: 720, display: 'flex', flexDirection: 'column', gap: 16 }}>
         <div>
-          <h1 style={ui.h1}>Find a visiting consultant</h1>
+          <h1 style={ui.h1}>Find a Visiting Consultant</h1>
           <p style={ui.sub}>Consultants who visit clinics near you. Pick a day and send a request; they answer on WhatsApp.</p>
         </div>
         {where && (
@@ -108,7 +108,7 @@ export default async function ConsultantsPage({ searchParams }: { searchParams: 
         </p>
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 10 }}>
-          <Link href="/consultants/requests" style={ui.btnGhost}>My requests</Link>
+          <Link href="/consultants/requests" style={ui.btnGhost}>My Requests</Link>
           <Link href="/consultants/setup" style={ui.btnGhost}>I&apos;m a consultant: my profile and fees</Link>
         </div>
         {items.length > 0 && (

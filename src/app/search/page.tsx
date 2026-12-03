@@ -240,7 +240,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
                     <span style={{ display: 'block', fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 16, color: NAVY }}>Dentists in {a.name}</span>
                     <span style={{ fontSize: 13, color: 'var(--muted)' }}>{dentistCountLabel(areaCountOf(a.id))} in this area</span>
                   </span>
-                  <span style={{ color: TEAL, fontWeight: 700, fontSize: 14, whiteSpace: 'nowrap' }}>See all →</span>
+                  <span style={{ color: TEAL, fontWeight: 700, fontSize: 14, whiteSpace: 'nowrap' }}>See All →</span>
                 </Link>
               ))}
               {matchedTreatments.map(t => (
@@ -250,7 +250,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
                     <span style={{ display: 'block', fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 16, color: NAVY }}>{t.name}</span>
                     <span style={{ fontSize: 13, color: 'var(--muted)' }}>See dentists offering {t.name.toLowerCase()}</span>
                   </span>
-                  <span style={{ color: TEAL, fontWeight: 700, fontSize: 14, whiteSpace: 'nowrap' }}>See all →</span>
+                  <span style={{ color: TEAL, fontWeight: 700, fontSize: 14, whiteSpace: 'nowrap' }}>See All →</span>
                 </Link>
               ))}
             </div>
@@ -277,12 +277,12 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
                 {q ? `No results for “${q}” in ${city.cityName}` : `Browse dentists in ${city.cityName}`}
               </h2>
               <p style={{ color: 'var(--muted)', fontSize: 14, marginBottom: 22 }}>
-                {q ? 'Try browsing by area or treatment:' : 'Pick an area or a treatment to get started:'}
+                {q ? 'Try Browsing by Area or Treatment:' : 'Pick an area or a treatment to get started:'}
               </p>
 
               {(browseAreas?.length ?? 0) > 0 && (
                 <>
-                  <h3 style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: 14, color: NAVY, marginBottom: 10 }}>Popular areas</h3>
+                  <h3 style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: 14, color: NAVY, marginBottom: 10 }}>Popular Areas</h3>
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 22 }}>
                     {(browseAreas || []).map(a => (
                       <Link key={a.id} href={`/area/${a.slug}`} style={chipStyle}>📍 {a.name}</Link>
@@ -293,7 +293,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
 
               {(browseTreatments?.length ?? 0) > 0 && (
                 <>
-                  <h3 style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: 14, color: NAVY, marginBottom: 10 }}>Popular treatments</h3>
+                  <h3 style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: 14, color: NAVY, marginBottom: 10 }}>Popular Treatments</h3>
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 8 }}>
                     {(browseTreatments || []).map(t => (
                       <Link key={t.id} href={`/treatment/${t.slug}`} style={chipStyle}>{t.icon || '🦷'} {t.name}</Link>

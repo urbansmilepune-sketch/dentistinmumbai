@@ -38,42 +38,42 @@ export default function GrowScreen() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }} edges={['top']}>
-      <TopBar title="Grow your practice" />
+      <TopBar title="Grow Your Practice" />
       <ScrollView
         contentContainerStyle={{ padding: 12, gap: 12, paddingBottom: 28 }}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load() }} colors={[C.tealDark]} />}
       >
-        {error ? <Card style={{ gap: 10 }}><Text style={{ color: C.body }}>{error}</Text><Button label="Try again" kind="ghost" onPress={load} /></Card>
+        {error ? <Card style={{ gap: 10 }}><Text style={{ color: C.body }}>{error}</Text><Button label="Try Again" kind="ghost" onPress={load} /></Card>
           : !g ? [0, 1, 2].map(i => <Skeleton key={i} style={{ height: 150, borderRadius: R.card }} />)
           : (
             <>
               <Card style={{ gap: 10 }}>
-                <Text style={st.h}>Google booking button</Text>
+                <Text style={st.h}>Google Booking Button</Text>
                 <Text style={st.sub}>Add this link as the booking link on your Google listing. Patients who find you on Google book straight into your clinic.</Text>
                 <View style={st.stat}>
                   <Text style={st.big}>{g.google.monthVisits}</Text>
                   <Text style={st.sub}>visits from Google this month</Text>
                 </View>
                 <Text style={st.link} selectable numberOfLines={2}>{g.google.link}</Text>
-                <Button label="Share the link and steps" onPress={() => Share.share({ message: g.google.steps }).catch(() => {})} />
-                <Button label="Open Google Business Profile" kind="ghost" onPress={() => Linking.openURL('https://business.google.com/')} />
+                <Button label="Share the Link and Steps" onPress={() => Share.share({ message: g.google.steps }).catch(() => {})} />
+                <Button label="Google Business Profile" kind="ghost" onPress={() => Linking.openURL('https://business.google.com/')} />
                 {g.google.added
                   ? <Button label="Added on Google ✓ (tap to undo)" kind="ghost" busy={busy} onPress={() => markAdded(false)} />
-                  : <Button label="I’ve added it on Google" kind="ghost" busy={busy} onPress={() => markAdded(true)} />}
+                  : <Button label="I’ve Added It on Google" kind="ghost" busy={busy} onPress={() => markAdded(true)} />}
               </Card>
 
               <Card style={{ gap: 10 }}>
-                <Text style={st.h}>DentistIn badge</Text>
+                <Text style={st.h}>DentistIn Badge</Text>
                 <Text style={st.sub}>{g.verified ? 'Shows patients your clinic is on DentistIn. Put it on your website, Instagram or clinic display.' : 'Your badge is ready. It shows the verified tick once your profile is verified.'}</Text>
                 <View style={st.badgeBox}><Image source={{ uri: g.badgeUrl }} style={{ width: '100%', height: 120 }} contentFit="contain" /></View>
-                <Button label="Share badge link" kind="ghost" onPress={() => Share.share({ message: `${g.badgeUrl}\n\nLinks to: ${g.profileUrl}` }).catch(() => {})} />
+                <Button label="Share Badge Link" kind="ghost" onPress={() => Share.share({ message: `${g.badgeUrl}\n\nLinks to: ${g.profileUrl}` }).catch(() => {})} />
               </Card>
 
               <Card style={{ gap: 10 }}>
-                <Text style={st.h}>Your profile link</Text>
+                <Text style={st.h}>Your Profile Link</Text>
                 <Text style={st.link} selectable numberOfLines={2}>{g.profileUrl}</Text>
-                <Button label="Share with patients" onPress={() => Share.share({ message: `Book your visit with us: ${g.profileUrl}` }).catch(() => {})} />
-                <Button label="Open my profile" kind="ghost" onPress={() => Linking.openURL(g.profileUrl)} />
+                <Button label="Share with Patients" onPress={() => Share.share({ message: `Book your visit with us: ${g.profileUrl}` }).catch(() => {})} />
+                <Button label="My Profile" kind="ghost" onPress={() => Linking.openURL(g.profileUrl)} />
               </Card>
             </>
           )}

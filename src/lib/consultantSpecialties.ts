@@ -5,7 +5,7 @@ export const CONSULTANT_SPECIALTIES = [
   { slug: 'endodontics', short: 'Endo', label: 'Endodontist' },
   { slug: 'implants', short: 'Implants', label: 'Implantologist' },
   { slug: 'orthodontics', short: 'Ortho', label: 'Orthodontist' },
-  { slug: 'oral-surgery', short: 'Oral surgery', label: 'Oral surgeon' },
+  { slug: 'oral-surgery', short: 'Oral Surgery', label: 'Oral Surgeon' },
   { slug: 'periodontics', short: 'Perio', label: 'Periodontist' },
   { slug: 'pediatric', short: 'Kids', label: 'Pedodontist' },
 ] as const

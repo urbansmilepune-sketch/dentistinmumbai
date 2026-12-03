@@ -79,7 +79,7 @@ export default function WalkIn() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: '#fff' }} edges={['top', 'bottom']}>
-      <TopBar title="Add appointment" />
+      <TopBar title="Add Appointment" />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={{ padding: 16, gap: 14, paddingBottom: 24 }} keyboardShouldPersistTaps="handled">
           <Text style={st.label}>Patient</Text>
@@ -95,7 +95,7 @@ export default function WalkIn() {
             <View style={st.grid}>
               {isToday ? (
                 <Pressable onPress={() => { tap(); pickTime(NOW) }} style={[st.slot, st.nowSlot, time === NOW && st.slotOn]}>
-                  <Text style={[st.slotText, { color: C.tealDark }, time === NOW && { color: '#fff' }]}>In the chair now</Text>
+                  <Text style={[st.slotText, { color: C.tealDark }, time === NOW && { color: '#fff' }]}>In the Chair Now</Text>
                 </Pressable>
               ) : null}
               {day.closed ? <Text style={st.hint}>The clinic is usually closed this day. You can still pick “In the chair now” today, or another day.</Text> : null}
@@ -113,19 +113,19 @@ export default function WalkIn() {
 
           {treatments.length > 0 && (
             <>
-              <Text style={st.label}>Treatment (optional)</Text>
+              <Text style={st.label}>Treatment (Optional)</Text>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
                 {treatments.map(t => <Chip key={t.id} label={t.name} on={treatmentId === t.id} onPress={() => setTreatmentId(treatmentId === t.id ? null : t.id)} />)}
               </View>
             </>
           )}
 
-          <Text style={st.label}>Note (optional)</Text>
+          <Text style={st.label}>Note (Optional)</Text>
           <TextInput value={notes} onChangeText={setNotes} placeholder="e.g. Pain in lower left molar" placeholderTextColor={C.faint} style={[st.input, { minHeight: 70, textAlignVertical: 'top', paddingTop: 12 }]} multiline maxLength={1000} />
 
           <View style={st.switchRow}>
             <View style={{ flex: 1 }}>
-              <Text style={st.switchLabel}>WhatsApp the patient</Text>
+              <Text style={st.switchLabel}>WhatsApp the Patient</Text>
               <Text style={st.hint}>Sends the booking confirmation with day and time.</Text>
             </View>
             <Switch value={notify} onValueChange={setNotify} trackColor={{ true: C.teal, false: '#CBD5E1' }} thumbColor="#fff" />
@@ -134,7 +134,7 @@ export default function WalkIn() {
           {error && <Text style={st.err}>{error}</Text>}
         </ScrollView>
         <View style={st.foot}>
-          <Button label="Save appointment" busy={busy} onPress={save} />
+          <Button label="Save Appointment" busy={busy} onPress={save} />
         </View>
       </KeyboardAvoidingView>
     </SafeAreaView>

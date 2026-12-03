@@ -98,7 +98,7 @@ export default function ConsultantScreen() {
                   <View style={{ flex: 1 }}>
                     <Text style={st.name}>{d.name}</Text>
                     <Text style={st.hint}>{[d.specialties.join(', '), d.qualifications].filter(Boolean).join(' · ')}</Text>
-                    <Text style={st.verified}>✓ Council registration checked</Text>
+                    <Text style={st.verified}>✓ Council Registration Checked</Text>
                   </View>
                 </View>
                 <Text style={st.hint}>{[d.km != null ? `${d.km.toFixed(1)} km from your clinic` : null, `works with ${d.gpCount} GPs`, `${d.caseCount} cases shared`].filter(Boolean).join(' · ')}</Text>
@@ -110,11 +110,11 @@ export default function ConsultantScreen() {
                 <Text style={[st.label, { marginTop: 10 }]}>Fees</Text>
                 {fees.length ? fees.map(f => (
                   <View key={f.name} style={st.feeRow}>
-                    <View style={{ flex: 1 }}><Text style={st.feeName}>{f.name}</Text><Text style={st.hint}>{f.amount != null ? feeUnitLabel(f) : 'Ask on request'}</Text></View>
+                    <View style={{ flex: 1 }}><Text style={st.feeName}>{f.name}</Text><Text style={st.hint}>{f.amount != null ? feeUnitLabel(f) : 'Ask on Request'}</Text></View>
                     <Text style={st.feeAmt}>{f.amount == null ? 'Ask' : f.type === 'percent' ? feeLabel(f) : `from ${feeLabel(f)}`}</Text>
                   </View>
                 )) : <Text style={[st.hint, { paddingVertical: 8 }]}>Fees: ask when you request.</Text>}
-                <View style={st.feeRow}><Text style={[st.feeName, { flex: 1 }]}>Visit charge</Text><Text style={st.feeAmt}>{d.visitCharge ? inr(d.visitCharge) : 'None'}</Text></View>
+                <View style={st.feeRow}><Text style={[st.feeName, { flex: 1 }]}>Visit Charge</Text><Text style={st.feeAmt}>{d.visitCharge ? inr(d.visitCharge) : 'None'}</Text></View>
                 <Text style={[st.hint, { paddingBottom: 10 }]}>{d.openToNegotiation ? 'Open to negotiation. ' : 'Fixed fees, no negotiation. '}Only dentists see these, never patients.</Text>
               </Card>
 
@@ -122,8 +122,8 @@ export default function ConsultantScreen() {
                 <>
                   {d.days.length > 0 && d.takesReferrals && (
                     <View style={{ flexDirection: 'row', gap: 8 }}>
-                      <Pressable style={seg(mode === 'visit')} onPress={() => { tap(); setMode('visit') }}><Text style={segText(mode === 'visit')}>Visit my clinic</Text></Pressable>
-                      <Pressable style={seg(mode === 'send')} onPress={() => { tap(); setMode('send') }}><Text style={segText(mode === 'send')}>Send patient</Text></Pressable>
+                      <Pressable style={seg(mode === 'visit')} onPress={() => { tap(); setMode('visit') }}><Text style={segText(mode === 'visit')}>Visit My Clinic</Text></Pressable>
+                      <Pressable style={seg(mode === 'send')} onPress={() => { tap(); setMode('send') }}><Text style={segText(mode === 'send')}>Send Patient</Text></Pressable>
                     </View>
                   )}
                   {mode === 'visit' ? (
@@ -134,7 +134,7 @@ export default function ConsultantScreen() {
                           <Text style={st.slotText}><Text style={{ fontWeight: '800' }}>{s.label}</Text> · {s.window}</Text><Text style={st.hint}>{s.area}</Text>
                         </Pressable>
                       ))}
-                      <Pressable onPress={() => { tap(); setPick(-1) }} style={[st.slot, pick === -1 && st.slotOn]}><Text style={[st.slotText, { fontWeight: '800' }]}>Another day</Text></Pressable>
+                      <Pressable onPress={() => { tap(); setPick(-1) }} style={[st.slot, pick === -1 && st.slotOn]}><Text style={[st.slotText, { fontWeight: '800' }]}>Another Day</Text></Pressable>
                       {pick === -1 && <TextInput value={otherDay} onChangeText={setOtherDay} maxLength={80} placeholder="e.g. Any evening next week" placeholderTextColor={C.faint} style={st.input} />}
                     </Card>
                   ) : (
@@ -178,7 +178,7 @@ export default function ConsultantScreen() {
                     <Card style={{ gap: 8 }}>
                       {d.openToNegotiation ? (
                         <View style={{ flexDirection: 'row', gap: 8 }}>
-                          <Pressable style={seg(!asking)} onPress={() => { tap(); setNegotiate(false) }}><Text style={segText(!asking)}>Accept fee</Text></Pressable>
+                          <Pressable style={seg(!asking)} onPress={() => { tap(); setNegotiate(false) }}><Text style={segText(!asking)}>Accept Fee</Text></Pressable>
                           <Pressable style={[...seg(asking), !canNegotiate && { opacity: 0.5 }]} disabled={!canNegotiate} onPress={() => { tap(); setNegotiate(true) }}><Text style={segText(asking)}>Negotiate</Text></Pressable>
                         </View>
                       ) : <Text style={st.hint}>{d.name}’s fees are fixed, no negotiation.</Text>}
@@ -196,9 +196,9 @@ export default function ConsultantScreen() {
                             <Text style={st.estAmt}>{asking ? `${feeLabel(l)} → ${feeLabel(l, l.ask ?? l.amount)}` : inr(lineCost(l, l.amount))}</Text>
                           </View>
                         ))}
-                        <View style={st.estRow}><Text style={st.estText}>Visit charge</Text><Text style={st.estAmt}>{d.visitCharge == null ? 'None' : asking ? `${inr(d.visitCharge)} → ${visitAskN ? inr(visitAskN) : 'Waive'}` : inr(d.visitCharge)}</Text></View>
-                        <View style={[st.estRow, { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: C.line, paddingTop: 6 }]}><Text style={st.estTot}>{asking ? 'Their fee' : 'Estimate'}</Text><Text style={st.estTot}>{inr(listed)}{plus}</Text></View>
-                        {asking && <View style={st.estRow}><Text style={[st.estTot, { color: C.tealDark }]}>You’d like</Text><Text style={[st.estTot, { color: C.tealDark }]}>{inr(asked)}{plus}</Text></View>}
+                        <View style={st.estRow}><Text style={st.estText}>Visit Charge</Text><Text style={st.estAmt}>{d.visitCharge == null ? 'None' : asking ? `${inr(d.visitCharge)} → ${visitAskN ? inr(visitAskN) : 'Waive'}` : inr(d.visitCharge)}</Text></View>
+                        <View style={[st.estRow, { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: C.line, paddingTop: 6 }]}><Text style={st.estTot}>{asking ? 'Their Fee' : 'Estimate'}</Text><Text style={st.estTot}>{inr(listed)}{plus}</Text></View>
+                        {asking && <View style={st.estRow}><Text style={[st.estTot, { color: C.tealDark }]}>You’d Like</Text><Text style={[st.estTot, { color: C.tealDark }]}>{inr(asked)}{plus}</Text></View>}
                         <Text style={st.hint}>{asking ? `${d.name} accepts it or offers you a new price. The visit is confirmed only once you both agree.` : `From ${d.name}’s listed fees. Patients never see this.`}</Text>
                       </View>
                     </Card>
@@ -209,7 +209,7 @@ export default function ConsultantScreen() {
                     <TextInput value={note} onChangeText={setNote} maxLength={300} placeholder="Note to the consultant (optional)" placeholderTextColor={C.faint} style={st.input} />
                     <Text style={st.hint}>Never add the patient’s name. X-rays can be added on the website.</Text>
                   </Card>
-                  <Button label={asking ? 'Send request, negotiate fee' : lines.length ? 'Send request, accept fee' : 'Send request'} busy={busy} onPress={submit} />
+                  <Button label={asking ? 'Send Request, Negotiate Fee' : lines.length ? 'Send Request, Accept Fee' : 'Send Request'} busy={busy} onPress={submit} />
                 </>
               )}
             </>
