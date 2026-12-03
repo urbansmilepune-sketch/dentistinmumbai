@@ -5,6 +5,7 @@ import NationalShell from '@/components/national/NationalShell'
 import DentistsOnly from '@/components/national/DentistsOnly'
 import ConsultantAvatar, { VerifiedPill } from '@/components/national/consultants/ConsultantAvatar'
 import InviteForm from '@/components/national/consultants/InviteForm'
+import { feeLabel } from '@/lib/consultantFees'
 import { getViewerDentist, isNationalRequest, ui } from '@/lib/national'
 import { drName } from '@/lib/dentistName'
 import { CONSULTANT_SPECIALTIES, WEEKDAYS, consultantsEnabled, fmtDate, listConsultants, loadViewerClinic, specialtyLabel } from '@/lib/consultants'
@@ -90,6 +91,9 @@ export default async function ConsultantsPage({ searchParams }: { searchParams: 
                       ? <>Next visit{c.visitsYourArea ? ' near you' : ''}: <span style={{ color: '#0F766E' }}>{fmtDate(c.next.date)}</span> · {c.next.window} · {c.next.area}</>
                       : c.takes_referrals ? <>Takes patients at their clinic{c.area_name ? `, ${c.area_name}` : ''}</> : null}
                   </span>
+                  {c.fees.some(f => f.amount != null) && (
+                    <span style={{ fontSize: 12.5, color: '#475569' }}>{c.fees.filter(f => f.amount != null).slice(0, 2).map(f => `${f.name} ${f.type === 'percent' ? feeLabel(f) : `from ${feeLabel(f)}`}`).join(' · ')}</span>
+                  )}
                   {c.days.length > 1 && (
                     <span style={{ fontSize: 12.5, color: '#64748B' }}>Visits {Array.from(new Set(c.days.map(d => WEEKDAYS[d.weekday]))).join(', ')}</span>
                   )}
@@ -100,12 +104,12 @@ export default async function ConsultantsPage({ searchParams }: { searchParams: 
         )}
 
         <p style={{ margin: 0, fontSize: 12.5, color: '#64748B', borderLeft: '3px solid #E2E8F0', paddingLeft: 10 }}>
-          Sorted by who visits your area, the next visit date, then distance. Nobody pays to appear higher. Fees are agreed between you and the consultant; DentistIn takes nothing.
+          Sorted by who visits your area, the next visit date, then distance. Nobody pays to appear higher, and fees never change the order. Fees are agreed between you and the consultant; DentistIn takes nothing.
         </p>
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 10 }}>
           <Link href="/consultants/requests" style={ui.btnGhost}>My requests</Link>
-          <Link href="/consultants/setup" style={ui.btnGhost}>I&apos;m a consultant: my visit days</Link>
+          <Link href="/consultants/setup" style={ui.btnGhost}>I&apos;m a consultant: my profile and fees</Link>
         </div>
         {items.length > 0 && (
           <details style={ui.card}>

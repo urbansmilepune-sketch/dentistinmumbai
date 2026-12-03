@@ -37,6 +37,7 @@ export const INDIA_PAGES: Record<string, string> = {
   alerts: '/alerts',
   week: '/week',
   post: '/cases/new',
+  consultant: '/consultants/setup',
 }
 
 export function indiaPath(key: string | null | undefined): string {

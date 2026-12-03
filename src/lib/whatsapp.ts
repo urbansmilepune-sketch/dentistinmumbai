@@ -35,6 +35,14 @@
 //                               {{1}} first name, {{2}} GP + clinic, {{3}} when, {{4}} what for, {{5}} link
 //   consultant_request_update → GP or consultant, when the other side answers
 //                               {{1}} first name, {{2}} other dentist, {{3}} update line, {{4}} link
+//   consultant_fee_ask        → consultant, when a GP negotiates the fee (UTILITY, quick-reply
+//                               Accept / Offer new price / Can't this time). 3 Dec 2026.
+//                               {{1}} first name, {{2}} GP + clinic, {{3}} when, {{4}} what for,
+//                               {{5}} consultant's fee, {{6}} GP's ask, {{7}} link
+//   consultant_fee_offer      → GP, when the consultant offers a new price (UTILITY, quick-reply
+//                               Accept new price / Negotiate / Cancel request). 3 Dec 2026.
+//                               {{1}} first name, {{2}} consultant, {{3}} new price, {{4}} GP's ask,
+//                               {{5}} when, {{6}} link
 //   consultant_visit_reminder → GP + consultant, evening before an accepted visit
 //                               {{1}} first name, {{2}} other dentist, {{3}} when + where, {{4}} what for
 //   consultant_invite         → a dentist not on DentistIn, invited from the consultant pages (MARKETING)
@@ -71,6 +79,8 @@ export type WhatsAppTemplate =
   | 'case_new_photos_needed'
   | 'consultant_request_new'
   | 'consultant_request_update'
+  | 'consultant_fee_ask'
+  | 'consultant_fee_offer'
   | 'consultant_visit_reminder'
   | 'consultant_invite'
   | 'colleague_opinion_request'
@@ -95,6 +105,8 @@ export const TEMPLATE_VALUE_COUNT: Record<WhatsAppTemplate, number> = {
   case_new_photos_needed: 4,
   consultant_request_new: 5,
   consultant_request_update: 4,
+  consultant_fee_ask: 7,
+  consultant_fee_offer: 6,
   consultant_visit_reminder: 4,
   consultant_invite: 4,
   colleague_opinion_request: 4,

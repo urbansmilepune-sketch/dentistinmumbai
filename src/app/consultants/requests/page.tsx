@@ -7,8 +7,9 @@ import DentistsOnly from '@/components/national/DentistsOnly'
 import InviteForm from '@/components/national/consultants/InviteForm'
 import { adminDb, getViewerDentist, isMissingColumnError, isNationalRequest, ui } from '@/lib/national'
 import { drName } from '@/lib/dentistName'
-import { consultantsEnabled, prettyPhone, whenLine } from '@/lib/consultants'
-import RequestActions from './RequestActions'
+import { consultantsEnabled, money, prettyPhone, readLines, whenLine } from '@/lib/consultants'
+import { MAX_ROUNDS, feeLabel } from '@/lib/consultantFees'
+import RequestActions, { type FeeState } from './RequestActions'
 
 export const dynamic = 'force-dynamic'
 
@@ -57,6 +58,48 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
   const incoming = (toMe.data || []) as Req[]
   const isConsultant = !!prof.data
 
+  // Fee history (3 Dec 2026). Missing before the fees SQL runs: no history.
+  const reqIds = [...sent, ...incoming].filter(r => r.fee_status).map(r => r.id as string)
+  const { data: offerRows } = reqIds.length
+    ? await db.from('consultant_fee_offers').select('request_id, by_role, total, note, created_at').in('request_id', reqIds).order('created_at')
+    : { data: [] as Req[] }
+  const offersOf = new Map<string, Req[]>()
+  for (const o of (offerRows || []) as Req[]) offersOf.set(o.request_id, [...(offersOf.get(o.request_id) || []), o])
+  const feeOf = (r: Req): FeeState | undefined => r.fee_status ? {
+    status: r.fee_status, lines: readLines(r.fee_lines), round: r.fee_round || 0,
+    visitCharge: typeof r.visit_charge === 'number' ? r.visit_charge : null,
+    visitAsk: typeof r.visit_ask === 'number' ? r.visit_ask : null,
+  } : undefined
+  // After the last round, both see each other's number to settle it on a call.
+  const callTime = (r: Req) => r.status === 'sent' && r.fee_status === 'consultant_offered' && (r.fee_round || 0) >= MAX_ROUNDS
+  const feeBlock = (r: Req, side: 'gp' | 'consultant', other: string) => {
+    const f = feeOf(r)
+    if (!f || !f.lines.length) return null
+    const hist = offersOf.get(r.id) || []
+    const who = (by: string) => by === side ? 'You' : other
+    return (
+      <div style={{ background: '#F8FAFC', borderRadius: 12, padding: '10px 12px', fontSize: 13.5, display: 'flex', flexDirection: 'column', gap: 4 }}>
+        <b style={{ fontSize: 13, color: '#475569' }}>Fee</b>
+        <span>{f.lines.map(l => `${l.qty} × ${l.name} (${feeLabel(l)}${l.type === 'percent' && l.patient_fee ? ` of ₹${l.patient_fee.toLocaleString('en-IN')}` : ''})`).join(', ')}{f.visitCharge ? ` · visit ₹${f.visitCharge.toLocaleString('en-IN')}` : ''}</span>
+        {typeof r.listed_total === 'number' && <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>{side === 'consultant' ? 'Your fee' : 'Their fee'}</span><b>{money(r.listed_total, f.lines)}</b></div>}
+        {hist.map((o, i) => (
+          <div key={i} style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
+            <span>{o.by_role === 'gp' ? `${who('gp')} asked` : `${who('consultant')} offered a new price`}{o.note ? <span style={{ color: '#64748B' }}> · “{o.note}”</span> : null}</span>
+            <b>{money(o.total, f.lines)}</b>
+          </div>
+        ))}
+        {f.status === 'agreed' && typeof r.agreed_total === 'number' && <div style={{ display: 'flex', justifyContent: 'space-between', color: '#166534', fontWeight: 700 }}><span>✓ Fee agreed</span><span>{money(r.agreed_total, f.lines)}</span></div>}
+        {f.status === 'listed' && r.status === 'sent' && <span style={{ color: '#64748B' }}>{side === 'gp' ? 'You accepted their fee.' : 'They accepted your fee.'}</span>}
+      </div>
+    )
+  }
+  const feePill = (r: Req, side: 'gp' | 'consultant') => {
+    if (r.status !== 'sent') return null
+    if (r.fee_status === 'gp_asked') return side === 'consultant' ? ['Fee to answer', '#FEF3C7', '#78350F'] : ['Negotiating fee', '#EFF6FF', '#1D4ED8']
+    if (r.fee_status === 'consultant_offered') return side === 'gp' ? ['New price to answer', '#FEF3C7', '#78350F'] : ['Negotiating fee', '#EFF6FF', '#1D4ED8']
+    return null
+  }
+
   const ids = Array.from(new Set([...sent.map(r => r.consultant_id), ...incoming.map(r => r.gp_id)]))
   const { data: people } = ids.length
     ? await db.from('dentists').select('id, name, slug, clinic_name, phone, whatsapp, areas(name)').in('id', ids)
@@ -69,7 +112,7 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
   const justSent = sp.sent ? sent.find(r => r.id === sp.sent) : null
   const me = { clinic_name: null as string | null, area_name: null as string | null }
 
-  const pill = (s: string) => { const [t, bg, c] = STATUS[s] || STATUS.sent; return <span style={ui.pill(bg, c)}>{t}</span> }
+  const pill = (s: string, over?: string[] | null) => { const [t, bg, c] = over || STATUS[s] || STATUS.sent; return <span style={ui.pill(bg, c)}>{t}</span> }
   const xrays = (r: Req) => (r.xray_urls || []).length ? (
     <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
       {(r.xray_urls as string[]).map(u => (
@@ -110,15 +153,16 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
                       <b style={{ fontFamily: 'var(--font-heading)', fontSize: 15.5 }}>{drName(gp?.name)}</b>
                       <div style={{ fontSize: 13, color: '#64748B' }}>{[gp?.clinic_name, gp?.area_name].filter(Boolean).join(', ')}</div>
                     </div>
-                    {pill(r.status)}
+                    {pill(r.status, feePill(r, 'consultant'))}
                   </div>
                   <div style={{ fontSize: 14 }}><b>When:</b> {whenLine(r as any, gp)}</div>
                   <div style={{ fontSize: 14 }}><b>For:</b> {r.procedures}</div>
                   {r.note && <div style={{ fontSize: 14, color: '#334155' }}>{r.note}</div>}
                   {xrays(r)}
                   {r.status === 'other_day' && r.suggested_day && <div style={{ fontSize: 13.5, color: '#78350F' }}>You suggested {r.suggested_day}. Waiting for them to confirm.</div>}
-                  {r.status === 'accepted' && gp?.num && <div style={{ fontSize: 14 }}>Their number: <b>{gp.num}</b></div>}
-                  <RequestActions id={r.id} side="consultant" status={r.status} suggestedDay={r.suggested_day} rating={null} />
+                  {feeBlock(r, 'consultant', drName(gp?.name))}
+                  {(r.status === 'accepted' || callTime(r)) && gp?.num && <div style={{ fontSize: 14 }}>{callTime(r) ? 'Settle it on a call: ' : 'Their number: '}<b>{gp.num}</b></div>}
+                  <RequestActions id={r.id} side="consultant" status={r.status} suggestedDay={r.suggested_day} rating={null} fee={feeOf(r)} otherName={drName(gp?.name)} />
                 </article>
               )
             })}
@@ -139,16 +183,17 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
               <article key={r.id} style={{ ...ui.card, display: 'flex', flexDirection: 'column', gap: 8 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'flex-start', flexWrap: 'wrap' }}>
                   <Link href={c?.slug ? `/consultants/${c.slug}` : '/consultants'} style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 15.5, color: '#0F1923', textDecoration: 'none' }}>{drName(c?.name)}</Link>
-                  {pill(r.status)}
+                  {pill(r.status, feePill(r, 'gp'))}
                 </div>
                 <div style={{ fontSize: 14 }}><b>When:</b> {whenLine(r as any, me).replace('patient to your clinic', 'patient to their clinic')}</div>
                 <div style={{ fontSize: 14 }}><b>For:</b> {r.procedures}</div>
                 {r.status === 'other_day' && (
                   <div style={{ fontSize: 13.5, color: '#78350F' }}>{r.suggested_day ? `${drName(c?.name)} suggests ${r.suggested_day}.` : `${drName(c?.name)} is choosing another day.`}</div>
                 )}
-                {r.status === 'accepted' && c?.num && <div style={{ fontSize: 14 }}>Their number: <b>{c.num}</b></div>}
+                {feeBlock(r, 'gp', drName(c?.name))}
+                {(r.status === 'accepted' || callTime(r)) && c?.num && <div style={{ fontSize: 14 }}>{callTime(r) ? 'Settle it on a call: ' : 'Their number: '}<b>{c.num}</b></div>}
                 {r.status === 'declined' && <Link href="/consultants" style={{ fontSize: 14, color: '#1D4ED8', fontWeight: 700 }}>Find another consultant ›</Link>}
-                <RequestActions id={r.id} side="gp" status={r.status} suggestedDay={r.suggested_day} rating={r.gp_rating} />
+                <RequestActions id={r.id} side="gp" status={r.status} suggestedDay={r.suggested_day} rating={r.gp_rating} fee={feeOf(r)} otherName={drName(c?.name)} />
               </article>
             )
           })}

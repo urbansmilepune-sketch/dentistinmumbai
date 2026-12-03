@@ -1,18 +1,23 @@
 'use client'
 
-// Consultant setup form: specialty, visit days (weekday + area + time),
-// referrals at own clinic, pause, one-line note.
+// Consultant setup form: on/off, specialty, visit days (weekday + area +
+// time), fees per treatment (fixed ₹ or % of the patient fee), optional visit
+// charge, open to negotiation, referrals at own clinic, pause, one-line note.
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { CONSULTANT_SPECIALTIES, WEEKDAYS } from '@/lib/consultantSpecialties'
+import { FEE_UNITS, MAX_FEES, inr, presetsFor, type Fee } from '@/lib/consultantFees'
 
 interface Day { weekday: number; area_id: string | null; area_name: string; start_time: string; end_time: string }
 interface Props {
   areas: Array<{ id: string; name: string }>
-  initial: { specialties: string[]; takes_referrals: boolean; paused: boolean; note: string; days: Day[] }
+  initial: { specialties: string[]; takes_referrals: boolean; paused: boolean; note: string; days: Day[]; fees: Fee[]; visit_charge: number | null; open_to_negotiation: boolean; active: boolean }
   saved: boolean
 }
+
+type FeeRow = { name: string; type: Fee['type']; amount: string; unit: string }
+const toRow = (f: Fee): FeeRow => ({ name: f.name, type: f.type, amount: f.amount == null ? '' : String(f.amount), unit: f.unit })
 
 const field: React.CSSProperties = { minHeight: 44, border: '1px solid #CBD5E1', borderRadius: 10, padding: '0 10px', fontSize: 16, fontFamily: 'var(--font-body)', background: '#fff', color: '#0F1923', minWidth: 0 }
 const card: React.CSSProperties = { background: '#fff', border: '1px solid #E2E8F0', borderRadius: 14, padding: 16, display: 'flex', flexDirection: 'column', gap: 12 }
@@ -27,11 +32,22 @@ export default function SetupForm({ areas, initial, saved }: Props) {
   const [refer, setRefer] = useState(initial.takes_referrals)
   const [paused, setPaused] = useState(initial.paused)
   const [note, setNote] = useState(initial.note)
+  const [active, setActive] = useState(initial.active)
+  const [fees, setFees] = useState<FeeRow[]>((initial.fees.length ? initial.fees : presetsFor(initial.specialties)).map(toRow))
+  const [visitOn, setVisitOn] = useState(initial.visit_charge != null)
+  const [visit, setVisit] = useState(initial.visit_charge != null ? String(initial.visit_charge) : '500')
+  const [openNeg, setOpenNeg] = useState(initial.open_to_negotiation)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState<string | null>(null)
   const [ok, setOk] = useState<string | null>(null)
 
-  const toggleSpec = (s: string) => setSpecs(x => x.includes(s) ? x.filter(y => y !== s) : x.length >= 3 ? x : [...x, s])
+  const toggleSpec = (s: string) => setSpecs(x => {
+    const next = x.includes(s) ? x.filter(y => y !== s) : x.length >= 3 ? x : [...x, s]
+    // Starting fees for a newly picked specialty, if none are set yet.
+    if (!x.includes(s) && next.includes(s) && !fees.some(f => f.amount)) setFees(presetsFor(next).map(toRow))
+    return next
+  })
+  const setFee = (i: number, patch: Partial<FeeRow>) => setFees(fs => fs.map((f, j) => j === i ? { ...f, ...patch } : f))
   const setDay = (i: number, patch: Partial<Day>) => setDays(ds => ds.map((d, j) => j === i ? { ...d, ...patch } : d))
 
   async function save(e: React.FormEvent) {
@@ -41,11 +57,15 @@ export default function SetupForm({ areas, initial, saved }: Props) {
     try {
       const res = await fetch('/api/consultants/profile', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ specialties: specs, days: days.filter(d => d.area_name.trim()), takes_referrals: refer, paused, note }),
+        body: JSON.stringify({
+          specialties: specs, days: days.filter(d => d.area_name.trim()), takes_referrals: refer, paused, note, active,
+          fees: fees.filter(f => f.name.trim()).map(f => ({ ...f, amount: f.amount === '' ? null : Number(f.amount) })),
+          visit_charge: visitOn ? Number(visit) || null : null, open_to_negotiation: openNeg,
+        }),
       })
       const j = await res.json().catch(() => ({}))
       if (!res.ok) { setErr(j?.error || 'Could not save. Please try again.'); return }
-      setOk(j.verified ? 'Saved. GPs near you can now request your visits.' : 'Saved. GPs see your listing once your council number is checked.')
+      setOk(!active ? 'Saved. You are off: GPs won’t find you, and your details are kept.' : j.verified ? 'Saved. GPs near you can now request your visits.' : 'Saved. GPs see your listing once your council number is checked.')
       router.refresh()
     } catch {
       setErr('Network error. Please try again.')
@@ -64,6 +84,9 @@ export default function SetupForm({ areas, initial, saved }: Props) {
 
   return (
     <form onSubmit={save} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+      <section style={card}>
+        {toggle('I work as a visiting consultant', active, setActive, active ? 'GP clinics can find you and request visits.' : 'Off. You won’t appear in Find a consultant. Your details are kept.')}
+      </section>
       <section style={card}>
         <h2 style={h2}>Specialty</h2>
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
@@ -100,6 +123,66 @@ export default function SetupForm({ areas, initial, saved }: Props) {
             + Add a day or area
           </button>
         )}
+      </section>
+
+      <section style={card}>
+        <div>
+          <h2 style={h2}>Fees per treatment</h2>
+          <p style={{ margin: '4px 0 0', fontSize: 13, color: '#64748B' }}>What you charge the GP clinic: a fixed fee, or a % of what the clinic charges the patient. Only signed-in dentists see these, never patients. Leave the amount empty for &quot;Ask&quot;.</p>
+        </div>
+        {fees.map((f, i) => (
+          <div key={i} style={{ display: 'flex', flexDirection: 'column', gap: 8, paddingBottom: 12, borderBottom: '1px solid #E2E8F0' }}>
+            <div style={{ display: 'flex', gap: 8 }}>
+              <input aria-label="Treatment" value={f.name} onChange={e => setFee(i, { name: e.target.value })} maxLength={60} placeholder="Treatment, e.g. RCT, molar" style={{ ...field, flex: 1 }} />
+              <button type="button" aria-label={`Remove ${f.name || 'this fee'}`} onClick={() => setFees(fs => fs.filter((_, j) => j !== i))} style={{ ...field, cursor: 'pointer', padding: '0 12px' }}>✕</button>
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1fr)', gap: 8 }}>
+              <div style={{ display: 'flex', background: '#F1F5F9', borderRadius: 10, padding: 3, gap: 3 }}>
+                {(['fixed', 'percent'] as const).map(t => (
+                  <button key={t} type="button" aria-pressed={f.type === t}
+                    onClick={() => f.type !== t && setFee(i, { type: t, amount: t === 'percent' ? (f.amount && Number(f.amount) <= 100 ? f.amount : '40') : '' })}
+                    style={{ flex: 1, minHeight: 38, border: 'none', borderRadius: 8, background: f.type === t ? '#fff' : 'transparent', boxShadow: f.type === t ? '0 1px 3px rgba(0,0,0,.12)' : 'none', fontWeight: 700, fontSize: 13.5, cursor: 'pointer', color: '#0F1923', fontFamily: 'var(--font-body)' }}>
+                    {t === 'fixed' ? '₹ Fixed' : '% of fee'}
+                  </button>
+                ))}
+              </div>
+              <input aria-label={f.type === 'percent' ? 'Percentage' : 'Fee from (₹)'} inputMode="numeric" value={f.amount}
+                onChange={e => { const v = e.target.value.replace(/[^\d]/g, '').slice(0, 6); setFee(i, { amount: f.type === 'percent' && Number(v) > 100 ? '100' : v }) }}
+                placeholder={f.type === 'percent' ? '% e.g. 40' : '₹ Ask'} style={field} />
+              {f.type === 'fixed' ? (
+                <select aria-label="Charged" value={f.unit} onChange={e => setFee(i, { unit: e.target.value })} style={field}>
+                  {FEE_UNITS.map(u => <option key={u} value={u}>{u}</option>)}
+                </select>
+              ) : <span style={{ alignSelf: 'center', fontSize: 12.5, color: '#64748B' }}>of the patient fee</span>}
+            </div>
+            {f.type === 'percent' && f.amount && (
+              <span style={{ fontSize: 12.5, color: '#64748B' }}>Example: clinic charges the patient {inr(10000)} → you get {inr(10000 * Number(f.amount) / 100)}.</span>
+            )}
+          </div>
+        ))}
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          {fees.length < MAX_FEES && (
+            <button type="button" onClick={() => setFees(fs => [...fs, { name: '', type: 'fixed', amount: '', unit: 'per tooth' }])}
+              style={{ minHeight: 42, padding: '0 14px', borderRadius: 10, border: '1px dashed #94A3B8', background: '#fff', fontWeight: 600, fontSize: 14, cursor: 'pointer', fontFamily: 'var(--font-body)' }}>
+              + Add a treatment
+            </button>
+          )}
+          {!fees.length && specs.length > 0 && (
+            <button type="button" onClick={() => setFees(presetsFor(specs).map(toRow))}
+              style={{ minHeight: 42, padding: '0 14px', borderRadius: 10, border: '1px solid #CBD5E1', background: '#fff', fontWeight: 600, fontSize: 14, cursor: 'pointer', fontFamily: 'var(--font-body)' }}>
+              Start from common treatments
+            </button>
+          )}
+        </div>
+        <div style={{ borderTop: '1px solid #E2E8F0', paddingTop: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
+          {toggle('Add a visit charge', visitOn, setVisitOn, 'Your choice. Added once per trip, whatever is done.')}
+          {visitOn && (
+            <input aria-label="Visit charge (₹ per trip)" inputMode="numeric" value={visit} onChange={e => setVisit(e.target.value.replace(/[^\d]/g, '').slice(0, 5))} placeholder="₹ per trip, e.g. 500" style={field} />
+          )}
+        </div>
+        <div style={{ borderTop: '1px solid #E2E8F0', paddingTop: 12 }}>
+          {toggle('Open to negotiation', openNeg, setOpenNeg, 'GPs can accept your fee or negotiate. You then accept or offer a new price.')}
+        </div>
       </section>
 
       <section style={card}>
