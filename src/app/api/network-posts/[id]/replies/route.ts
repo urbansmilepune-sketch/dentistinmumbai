@@ -8,7 +8,7 @@ export async function POST(request: NextRequest, ctx: { params: Promise<{ id: st
   const viewer = await getViewerDentist()
   if (!viewer || !viewer.is_active) return NextResponse.json({ error: 'Please sign in again.' }, { status: 401 })
 
-  const json = await request.json().catch(() => null) as { body?: string } | null
+  const json = await request.json().catch(() => null) as { body?: string; productId?: string } | null
   const body = String(json?.body || '').replace(/\r\n/g, '\n').trim()
   if (body.length < 2) return NextResponse.json({ error: 'Write a reply first.' }, { status: 400 })
   if (body.length > 1000) return NextResponse.json({ error: 'Keep replies under 1,000 characters.' }, { status: 400 })
@@ -17,7 +17,16 @@ export async function POST(request: NextRequest, ctx: { params: Promise<{ id: st
   const { data: post } = await db.from('network_posts').select('id, dentist_id, reply_count, status').eq('id', id).maybeSingle()
   if (!post || post.status !== 'live') return NextResponse.json({ error: 'Post not found.' }, { status: 404 })
 
-  const { data, error } = await db.from('network_post_replies').insert({ post_id: id, dentist_id: viewer.id, body }).select('id, created_at').single()
+  // A product answer on a "which product" question (recommendations step 2).
+  let productId: string | null = null
+  if (json?.productId && /^[0-9a-f-]{36}$/i.test(json.productId)) {
+    const { data: p } = await db.from('products').select('id, status').eq('id', json.productId).maybeSingle()
+    if (!p || p.status !== 'live') return NextResponse.json({ error: 'That product is not listed.' }, { status: 400 })
+    productId = p.id
+  }
+  const row: Record<string, string> = { post_id: id, dentist_id: viewer.id, body }
+  if (productId) row.product_id = productId
+  const { data, error } = await db.from('network_post_replies').insert(row).select('id, created_at').single()
   if (error || !data) return NextResponse.json({ error: 'Could not reply. Please try again.' }, { status: 500 })
   // Recount instead of +1 so two replies at once can't drift the number.
   const { count } = await db.from('network_post_replies').select('id', { count: 'exact', head: true }).eq('post_id', id)

@@ -30,6 +30,7 @@ interface Props {
 const BASE_NAV = [
   { href: '/cases', label: 'Cases' },
   { href: '/events', label: 'Events' },
+  { href: '/products', label: 'Products' },
   { href: '/experts', label: 'Find an expert' },
 ]
 // "Consultants" (find a visiting consultant, 1 Dec 2026) shows once CONSULTANTS_ENABLED=true.

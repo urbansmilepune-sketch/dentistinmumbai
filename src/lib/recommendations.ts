@@ -22,7 +22,7 @@ import { adminDb } from '@/lib/national'
 import { drName } from '@/lib/dentistName'
 import { loadVerifyInfo } from '@/lib/verification'
 
-export type ItemType = 'event' | 'consultant'
+export type ItemType = 'event' | 'consultant' | 'product'
 export type Connection = 'none' | 'samples' | 'speaker' | 'paid'
 
 export const USED_HOW: Record<ItemType, Array<{ key: string; label: string }>> = {
@@ -33,6 +33,11 @@ export const USED_HOW: Record<ItemType, Array<{ key: string; label: string }>> =
   consultant: [
     { key: 'worked_with', label: 'They treated patients at my clinic' },
     { key: 'sent_patients', label: 'I sent patients to them' },
+  ],
+  // Products (step 2): at least 3 months of use before recommending.
+  product: [
+    { key: 'used_6m', label: 'Over 6 months' },
+    { key: 'used_under_6m', label: '3 to 6 months' },
   ],
 }
 
@@ -52,6 +57,8 @@ export function detailLine(r: { used_how: string; connection: string }): string 
     : r.used_how === 'attended_earlier' ? 'Attended an earlier batch'
     : r.used_how === 'worked_with' ? 'Worked together at their clinic'
     : r.used_how === 'sent_patients' ? 'Sent patients to them'
+    : r.used_how === 'used_6m' ? 'Used over 6 months'
+    : r.used_how === 'used_under_6m' ? 'Used 3 to 6 months'
     : ''
   const conn = CONNECTIONS.find(c => c.key === r.connection)?.shown || 'No connection'
   return [used, conn].filter(Boolean).join(' · ')
@@ -145,7 +152,8 @@ export async function followingSet(viewerId: string | null, db: SupabaseClient =
   return new Set(((data || []) as Array<{ following_id: string }>).map(f => f.following_id))
 }
 
-export interface GivenRec extends Rec { item: { title: string; sub: string; href: string } | null }
+export type ItemKind = 'course' | 'event' | 'consultant' | 'product'
+export interface GivenRec extends Rec { item: { title: string; sub: string; href: string; kind: ItemKind } | null }
 
 /** What a dentist recommends, with the item's name for display. */
 export async function loadRecsBy(dentistId: string, db: SupabaseClient = adminDb()): Promise<GivenRec[]> {
@@ -166,10 +174,13 @@ export async function loadRecentRecs(limit = 20, db: SupabaseClient = adminDb())
 async function attachItems(recs: Rec[], db: SupabaseClient): Promise<GivenRec[]> {
   const eventIds = recs.filter(r => r.itemType === 'event').map(r => r.itemId)
   const consultantIds = recs.filter(r => r.itemType === 'consultant').map(r => r.itemId)
-  const [evRes, consRes] = await Promise.all([
+  const productIds = recs.filter(r => r.itemType === 'product').map(r => r.itemId)
+  const [evRes, consRes, prodRes] = await Promise.all([
     eventIds.length ? db.from('events').select('id, title, kind, status, organiser').in('id', eventIds) : Promise.resolve({ data: [] as any[] }),
     consultantIds.length ? db.from('dentists').select('id, name, slug, specialization').in('id', consultantIds) : Promise.resolve({ data: [] as any[] }),
+    productIds.length ? db.from('products').select('id, name, brand, category, status').in('id', productIds) : Promise.resolve({ data: [] as any[] }),
   ])
+  const products = new Map<string, any>(((prodRes.data || []) as any[]).map(p => [p.id, p]))
   const events = new Map<string, any>(((evRes.data || []) as any[]).map(e => [e.id, e]))
   const people = new Map<string, any>(((consRes.data || []) as any[]).map(d => [d.id, d]))
   return recs.map(r => {
@@ -177,11 +188,16 @@ async function attachItems(recs: Rec[], db: SupabaseClient): Promise<GivenRec[]>
       const e = events.get(r.itemId)
       if (!e || e.status !== 'approved') return { ...r, item: null }
       const course = e.kind === 'course'
-      return { ...r, item: { title: e.title, sub: [course ? 'Course' : 'Event', e.organiser ? `by ${e.organiser}` : ''].filter(Boolean).join(' '), href: `/events?${course ? 'k=course&' : ''}e=${e.id}#ev-${e.id}` } }
+      return { ...r, item: { kind: course ? 'course' : 'event', title: e.title, sub: [course ? 'Course' : 'Event', e.organiser ? `by ${e.organiser}` : ''].filter(Boolean).join(' '), href: `/events?${course ? 'k=course&' : ''}e=${e.id}#ev-${e.id}` } }
+    }
+    if (r.itemType === 'product') {
+      const p = products.get(r.itemId)
+      if (!p || p.status !== 'live') return { ...r, item: null }
+      return { ...r, item: { kind: 'product', title: p.name, sub: ['Product', p.brand ? `by ${p.brand}` : ''].filter(Boolean).join(' '), href: `/products/${p.id}` } }
     }
     const d = people.get(r.itemId)
     if (!d) return { ...r, item: null }
-    return { ...r, item: { title: drName(d.name), sub: ['Visiting consultant', d.specialization].filter(Boolean).join(' · '), href: `/professional/${d.slug}` } }
+    return { ...r, item: { kind: 'consultant', title: drName(d.name), sub: ['Visiting consultant', d.specialization].filter(Boolean).join(' · '), href: `/professional/${d.slug}` } }
   })
 }
 

@@ -4,6 +4,7 @@
 
 import Link from 'next/link'
 import Avatar from '@/components/national/home/Avatar'
+import ItemTile from './ItemTile'
 import { detailLine, type GivenRec, type ItemSummary, type Rec } from '@/lib/recommendations'
 
 export function RecSummaryLine({ s, showQuote = true }: { s: ItemSummary; showQuote?: boolean }) {
@@ -56,9 +57,7 @@ export function GivenList({ recs }: { recs: GivenRec[] }) {
     <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
       {recs.filter(r => r.item).map(r => (
         <Link key={r.id} href={r.item!.href} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', padding: 10, border: '1px solid #E2E8F0', borderRadius: 10, background: '#F8FAFC', textDecoration: 'none', color: '#0F1923' }}>
-          <span style={{ width: 36, height: 36, borderRadius: 8, flex: 'none', display: 'grid', placeItems: 'center', fontSize: 10.5, fontWeight: 800, color: '#fff', background: r.itemType === 'consultant' ? '#7C3AED' : r.item!.sub.startsWith('Course') ? '#0F766E' : '#0369A1' }}>
-            {r.itemType === 'consultant' ? 'DR' : r.item!.sub.startsWith('Course') ? 'CRS' : 'EVT'}
-          </span>
+          <ItemTile kind={r.item!.kind} size={36} />
           <span style={{ minWidth: 0 }}>
             <span style={{ display: 'block', fontWeight: 700, fontSize: 14 }}>{r.item!.title}</span>
             <span style={{ display: 'block', fontSize: 12.5, color: '#64748B' }}>{r.item!.sub} · {detailLine({ used_how: r.usedHow, connection: r.connection })}</span>
@@ -69,3 +68,4 @@ export function GivenList({ recs }: { recs: GivenRec[] }) {
     </div>
   )
 }
+

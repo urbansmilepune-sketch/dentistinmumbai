@@ -15,6 +15,8 @@ import { useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import Avatar from './Avatar'
+import ItemTile from '@/components/national/recommend/ItemTile'
+import ProductPicker, { type PickedProduct } from '@/components/national/recommend/ProductPicker'
 import type { FeedItem, HomeEvent } from '@/lib/dentistHome'
 
 interface Props {
@@ -205,16 +207,17 @@ function PostCard({ it, meId }: { it: Extract<FeedItem, { type: 'post' }>; meId:
   const [err, setErr] = useState('')
   const [gone, setGone] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
+  const [product, setProduct] = useState<PickedProduct | null>(null)
   const mine = it.author.id === meId
 
   async function send() {
     if (busy || reply.trim().length < 2) return
     setBusy(true); setErr('')
     try {
-      const res = await fetch(`/api/network-posts/${it.id}/replies`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ body: reply }) })
+      const res = await fetch(`/api/network-posts/${it.id}/replies`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ body: reply, productId: product?.id }) })
       const data = await res.json().catch(() => ({}))
       if (!res.ok) { setErr(data?.error || 'Could not reply. Please try again.'); return }
-      setReply('')
+      setReply(''); setProduct(null)
       router.refresh()
     } catch { setErr('Network error. Please try again.') } finally { setBusy(false) }
   }
@@ -234,7 +237,7 @@ function PostCard({ it, meId }: { it: Extract<FeedItem, { type: 'post' }>; meId:
   return (
     <article style={card}>
       <Who a={it.author} when={ago(it.createdAt)} pill={
-        <span style={{ fontSize: 11.5, fontWeight: 700, padding: '3px 9px', borderRadius: 999, background: isQ ? '#EFF6FF' : '#F1F5F9', color: isQ ? '#1E3A8A' : '#334155' }}>{isQ ? 'Question' : 'Update'}</span>
+        <span style={{ fontSize: 11.5, fontWeight: 700, padding: '3px 9px', borderRadius: 999, background: it.productCategory ? '#ECFDF5' : isQ ? '#EFF6FF' : '#F1F5F9', color: it.productCategory ? '#0F766E' : isQ ? '#1E3A8A' : '#334155' }}>{it.productCategory ? `Which product? · ${it.productCategoryLabel}` : isQ ? 'Question' : 'Update'}</span>
       } />
       <p style={{ margin: 0, fontSize: 15, color: '#0F1923', lineHeight: 1.6, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{it.body}</p>
 
@@ -247,6 +250,12 @@ function PostCard({ it, meId }: { it: Extract<FeedItem, { type: 'post' }>; meId:
                 <Link href={`/professional/${r.author.slug}`} style={{ fontSize: 13, fontWeight: 700, color: '#0F1923', textDecoration: 'none' }}>{r.author.name}</Link>
                 <span style={{ fontSize: 12, color: '#64748B' }}> · {ago(r.createdAt)}</span>
                 <p style={{ margin: '2px 0 0', fontSize: 13.5, color: '#334155', lineHeight: 1.5, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{r.body}</p>
+                {r.product && (
+                  <Link href={`/products/${r.product.id}`} style={{ display: 'flex', gap: 8, alignItems: 'center', marginTop: 6, padding: 8, border: '1px solid #E2E8F0', borderRadius: 10, background: '#fff', textDecoration: 'none', color: '#0F1923' }}>
+                    <ItemTile kind="product" size={32} />
+                    <span style={{ minWidth: 0, fontSize: 13.5 }}><b>{r.product.name}</b>{r.product.brand ? <span style={{ color: '#64748B' }}> · {r.product.brand}</span> : null}</span>
+                  </Link>
+                )}
               </div>
             </div>
           ))}
@@ -256,6 +265,7 @@ function PostCard({ it, meId }: { it: Extract<FeedItem, { type: 'post' }>; meId:
         </div>
       )}
 
+      {open && it.productCategory && <ProductPicker category={it.productCategory} value={product} onChange={setProduct} />}
       {open && (
         <div style={{ display: 'flex', gap: 8, alignItems: 'flex-end' }}>
           <label htmlFor={`r-${it.id}`} style={{ position: 'absolute', left: -9999 }}>Your reply</label>
@@ -286,13 +296,12 @@ function PostCard({ it, meId }: { it: Extract<FeedItem, { type: 'post' }>; meId:
 
 // "Dr X recommends a course" (dentist recommendations, 3 Dec 2026).
 function RecCard({ it }: { it: Extract<FeedItem, { type: 'rec' }> }) {
-  const tile = it.itemKind === 'consultant' ? { bg: '#7C3AED', t: 'DR' } : it.itemKind === 'course' ? { bg: '#0F766E', t: 'CRS' } : { bg: '#0369A1', t: 'EVT' }
-  const what = it.itemKind === 'consultant' ? 'a consultant' : `${it.itemKind === 'course' ? 'a course' : 'an event'}`
+  const what = it.itemKind === 'consultant' ? 'a consultant' : it.itemKind === 'course' ? 'a course' : it.itemKind === 'product' ? 'a product' : 'an event'
   return (
     <article style={card}>
       <Who a={it.author} when={`${ago(it.createdAt)} · recommends ${what}`} />
       <Link href={it.itemHref} style={{ display: 'flex', gap: 10, alignItems: 'center', padding: 10, border: '1px solid #E2E8F0', borderRadius: 10, background: '#F8FAFC', textDecoration: 'none', color: '#0F1923' }}>
-        <span style={{ width: 40, height: 40, borderRadius: 8, flex: 'none', display: 'grid', placeItems: 'center', fontSize: 11, fontWeight: 800, color: '#fff', background: tile.bg }}>{tile.t}</span>
+        <ItemTile kind={it.itemKind} />
         <span style={{ minWidth: 0 }}>
           <span style={{ display: 'block', fontWeight: 700, fontSize: 14.5 }}>{it.itemTitle}</span>
           <span style={{ display: 'block', fontSize: 12.5, color: '#64748B' }}>{it.itemSub}</span>
