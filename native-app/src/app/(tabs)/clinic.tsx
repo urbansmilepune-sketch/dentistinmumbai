@@ -149,10 +149,17 @@ export default function Clinic() {
                 <Stat n={String(home.data.clinic.profileViews ?? 0)} label="Profile views" />
               </View>
             )}
+            <Text style={st.toolsHead}>Clinic</Text>
             <View style={st.tools}>
               <Tool icon="calendar-outline" label="Week" onPress={() => router.push('/calendar')} />
               <Tool icon="clipboard-outline" label="Pending plans" onPress={() => router.push('/plans')} />
               <Tool icon="notifications-outline" label="Recalls" onPress={() => router.push('/recalls')} />
+              <Tool icon="flask-outline" label="Lab work" onPress={() => router.push('/lab')} />
+              <Tool icon="cube-outline" label="Stock" onPress={() => router.push('/inventory')} />
+              <Tool icon="trending-down-outline" label="Expenses" onPress={() => router.push('/expenses')} />
+              <Tool icon="star-outline" label="Reviews" onPress={() => router.push('/reviews')} />
+              <Tool icon="time-outline" label="Hours" onPress={() => router.push('/hours')} />
+              <Tool icon="pricetags-outline" label="Fees" onPress={() => router.push('/treatments')} />
             </View>
             {dash && <Button label="Open the full dashboard" kind="ghost" onPress={() => Linking.openURL(dash)} />}
           </>
@@ -239,8 +246,9 @@ function Tool({ icon, label, onPress }: { icon: keyof typeof Ionicons.glyphMap; 
 }
 
 const st = StyleSheet.create({
-  tools: { flexDirection: 'row', gap: 8 },
-  tool: { flex: 1, minHeight: 74, borderRadius: R.card, backgroundColor: '#fff', borderWidth: StyleSheet.hairlineWidth, borderColor: C.line, alignItems: 'center', justifyContent: 'center', gap: 6, overflow: 'hidden' },
+  toolsHead: { fontSize: 13, fontWeight: '800', color: C.mute, textTransform: 'uppercase', letterSpacing: 0.4, marginTop: 6, paddingHorizontal: 4 },
+  tools: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  tool: { width: '31.8%', minHeight: 74, borderRadius: R.card, backgroundColor: '#fff', borderWidth: StyleSheet.hairlineWidth, borderColor: C.line, alignItems: 'center', justifyContent: 'center', gap: 6, overflow: 'hidden' },
   toolText: { fontSize: 13, fontWeight: '700', color: C.ink },
   bar: { paddingTop: 10, paddingBottom: 10, paddingHorizontal: 16, backgroundColor: '#fff', borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.line, gap: 10 },
   title: { fontSize: 22, fontWeight: '800', color: C.ink, letterSpacing: -0.4 },

@@ -63,6 +63,12 @@ export default function RootLayout() {
           <Stack.Screen name="plans" />
           <Stack.Screen name="recalls" />
           <Stack.Screen name="calendar" />
+          <Stack.Screen name="expenses" />
+          <Stack.Screen name="lab" />
+          <Stack.Screen name="inventory" />
+          <Stack.Screen name="reviews" />
+          <Stack.Screen name="hours" />
+          <Stack.Screen name="treatments" />
         </Stack.Protected>
         <Stack.Protected guard={!signedIn}>
           <Stack.Screen name="login" options={{ animation: 'fade' }} />
