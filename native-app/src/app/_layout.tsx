@@ -46,6 +46,11 @@ export default function RootLayout() {
             name="create"
             options={{ presentation: 'formSheet', sheetAllowedDetents: 'fitToContents', sheetGrabberVisible: true, sheetCornerRadius: 22, contentStyle: { backgroundColor: '#fff' } }}
           />
+          <Stack.Screen
+            name="more"
+            options={{ presentation: 'formSheet', sheetAllowedDetents: 'fitToContents', sheetGrabberVisible: true, sheetCornerRadius: 22, contentStyle: { backgroundColor: '#fff' } }}
+          />
+          <Stack.Screen name="post-view/[id]" />
           <Stack.Screen name="case/[id]" />
           <Stack.Screen name="post" options={{ animation: 'slide_from_bottom' }} />
           <Stack.Screen name="drafts" />

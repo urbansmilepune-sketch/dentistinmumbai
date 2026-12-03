@@ -16,6 +16,10 @@ export type FeedItem =
       replies: Array<{ id: string; body: string; author: Author; createdAt: string }>
       /** "Which product do you use for ...?" questions (older builds don't send it). */
       productCategoryLabel?: string | null
+      /** App Home v2 (3 Dec 2026). Missing from older website builds. */
+      topic?: string | null; topicLabel?: string | null; photos?: string[]
+      poll?: string[] | null; pollCounts?: number[] | null; myVote?: number | null
+      likes?: number; liked?: boolean; mine?: boolean
     }
   | {
       /** A colleague recommends a course, event, consultant or product. */
@@ -31,8 +35,11 @@ export interface HomeData {
     id: string; name: string; slug: string; photo: string | null; qualifications: string | null
     cityName: string | null; headline: string; founding: boolean; verified: boolean; skills: string[]
     cases: number; followers: number; following: number; helpful: number; setup: number; liveCases: number
+    citySlug?: string | null
   }
   followingIds: string[]
+  /** Events and courses for Home (App Home v2). */
+  events?: HomeEvent[]
   /** Unseen alerts for the bell (older website builds don't send it). */
   alertsUnseen?: number
   /** Private dentist messages are switched on (MESSAGES_ENABLED) for this dentist. */
@@ -49,6 +56,32 @@ export interface HomeData {
     date: string; total: number; done: number; unpaidAmount: number
     next: { id: string; patientName: string; time: string | null; treatment: string | null; status: string } | null
   }
+}
+
+export interface HomeEvent {
+  id: string; title: string; date: string; endDate: string | null; kindLabel: string; isCourse: boolean
+  place: string; fee: string | null; featured: boolean; href: string
+  interested: boolean; interestedCount: number; followingGoing: string[]
+}
+
+// GET /api/app/dentists
+export interface DentistListItem {
+  id: string; slug: string; name: string; photo: string | null; verified: boolean
+  line: string; sub: string; following: boolean
+}
+export interface DentistsResponse {
+  city: string | null; cityName: string | null; total: number; active: number; following?: number
+  sections: Array<{ key: string; title: string; items: DentistListItem[] }>
+}
+
+// GET /api/app/posts/[id]
+export interface PostPerson { id: string; name: string; slug: string; city: string | null; photo: string | null; verified: boolean }
+export interface PostDetail {
+  id: string; kind: 'question' | 'update'; body: string; createdAt: string
+  topic: string | null; topicLabel: string | null; productCategoryLabel: string | null
+  photos: string[]; poll: string[] | null; pollCounts: number[] | null; myVote: number | null
+  likes: number; liked: boolean; mine: boolean; author: PostPerson
+  replies: Array<{ id: string; body: string; createdAt: string; author: PostPerson; mine: boolean; product: { name: string; brand: string | null } | null }>
 }
 
 // GET /api/app/cases/[id]

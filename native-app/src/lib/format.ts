@@ -41,3 +41,14 @@ export function chatTime(iso: string | null): string {
   if (days < 6) return d.toLocaleDateString('en-IN', { weekday: 'short' })
   return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })
 }
+
+/** 5m, 3h, 2d, then a date. */
+export function timeAgo(iso: string): string {
+  const mins = Math.max(0, Math.floor((Date.now() - Date.parse(iso)) / 60000))
+  if (mins < 60) return `${Math.max(1, mins)}m`
+  const h = Math.floor(mins / 60)
+  if (h < 24) return `${h}h`
+  const d = Math.floor(h / 24)
+  if (d < 30) return `${d}d`
+  return new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })
+}

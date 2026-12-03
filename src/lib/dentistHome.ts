@@ -19,6 +19,7 @@ import { casePath } from '@/lib/caseSlug'
 import { summaryText } from '@/lib/caseSummary'
 import { getSpecialty } from '@/lib/dentalSpecialties'
 import { drName } from '@/lib/dentistName'
+import { topicLabel } from '@/lib/postTopics'
 import { setupPct } from '@/lib/setupSteps'
 import { GBP_ADDED_EVENT } from '@/lib/googleBooking'
 import { placeLabel } from '@/lib/eventCountries'
@@ -54,6 +55,8 @@ export type FeedItem =
       replies: PostReply[]
       /** "Which product do you use for ...?" (recommendations step 2). */
       productCategory: string | null; productCategoryLabel: string | null
+      /** App Home v2 (3 Dec 2026): topic, photos, poll and likes. Empty before its SQL runs. */
+      topic: string | null; topicLabel: string | null; photos: string[]; poll: string[] | null; likes: number
     }
   | {
       /** A colleague recommends a course, event or consultant (3 Dec 2026). */
@@ -69,6 +72,8 @@ export interface DentistHomeData {
   me: {
     id: string; name: string; slug: string; photo: string | null; qualifications: string | null
     cityName: string | null; headline: string; founding: boolean; verified: boolean; skills: string[]
+    /** The dentist's city slug (e.g. 'pune'), for city filters in the app. */
+    citySlug: string | null
     cases: number; followers: number; following: number; helpful: number; setup: number
     /** Cases live or in review. 0 = show the "post your first case" card. */
     liveCases: number
@@ -178,6 +183,10 @@ async function loadFeed(db: SupabaseClient, viewer: FeedViewer): Promise<{ items
       replies: replies.get(p.id) || [],
       productCategory: p.product_category || null,
       productCategoryLabel: p.product_category ? categoryLabel(p.product_category) : null,
+      topic: p.topic || null, topicLabel: topicLabel(p.topic),
+      photos: Array.isArray(p.photos) ? p.photos : [],
+      poll: Array.isArray(p.poll_options) && p.poll_options.length >= 2 ? p.poll_options : null,
+      likes: p.like_count || 0,
     })),
     ...recs.filter(r => !blocked.has(r.by.id)).map((r): FeedItem => ({
       type: 'rec', id: r.id, createdAt: r.createdAt,
@@ -197,6 +206,9 @@ async function loadFeed(db: SupabaseClient, viewer: FeedViewer): Promise<{ items
 async function loadPosts(db: SupabaseClient) {
   const base = 'id, kind, body, reply_count, created_at, dentist_id, dentists(id, name, slug, city, profile_photo)'
   const q = (select: string) => db.from('network_posts').select(select).eq('status', 'live').order('created_at', { ascending: false }).limit(40)
+  // Newest columns first; each step back works before that SQL has run.
+  const v2 = await q(`${base}, product_category, topic, photos, poll_options, like_count`)
+  if (!v2.error) return v2
   const withTag = await q(`${base}, product_category`)
   return withTag.error ? q(base) : withTag
 }
@@ -273,7 +285,7 @@ export async function loadDentistHome(dentistId: string): Promise<DentistHomeDat
   return {
     me: {
       id: dentist.id, name: drName(dentist.name), slug: dentist.slug, photo: dentist.profile_photo || null,
-      qualifications: dentist.qualifications || null, cityName,
+      qualifications: dentist.qualifications || null, cityName, citySlug: dentist.city || null,
       headline: expertHeadline(dentist, stats.topSpecialties),
       founding: isFoundingDentist(dentist.created_at), verified: !!dentist.is_verified,
       skills: Array.isArray(dentist.top_skills) ? dentist.top_skills.slice(0, 3) : [],

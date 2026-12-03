@@ -43,7 +43,9 @@ async function call<T>(path: string, init: RequestInit, token?: string, timeoutM
 }
 
 async function callOnce<T>(path: string, init: RequestInit, token: string | undefined, timeoutMs: number): Promise<{ status: number; body: T & { error?: string } }> {
-  const headers: Record<string, string> = { Accept: 'application/json', 'X-DentistIn-App': 'native' }
+  // App-Build tells the website which feed cards this build can draw (2 = recommendation
+  // cards and App Home v2 posts).
+  const headers: Record<string, string> = { Accept: 'application/json', 'X-DentistIn-App': 'native', 'X-DentistIn-App-Build': '2' }
   // FormData (photo uploads) sets its own multipart Content-Type.
   if (typeof init.body === 'string') headers['Content-Type'] = 'application/json'
   if (token) headers.Authorization = `Bearer ${token}`
