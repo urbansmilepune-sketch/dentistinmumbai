@@ -2,13 +2,15 @@
 
 // "Recommend" button and its sheet (screen 3 of the approved mockup,
 // recommendations/mockup.html): have you used it, why, any connection.
-// Signed-out dentists get a sign-in link; dentists we have not checked yet
-// are sent to /verify.
+// Signed-out dentists get a sign-in link. Dentists we have not checked yet
+// see exactly what is stopping them and the next step (blockReason.ts).
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 
-export type RecommendAccess = 'yes' | 'verify' | 'signin'
+import { blockReason, type RecommendGate } from './blockReason'
+
+export type { RecommendAccess, RecommendGate } from './blockReason'
 
 interface Mine { usedHow: string; reason: string; connection: string }
 
@@ -18,7 +20,7 @@ interface Props {
   itemTitle: string
   /** "course", "event" or "consultant" */
   noun: string
-  access: RecommendAccess
+  gate: RecommendGate
   mine: Mine | null
   usedOptions: Array<{ key: string; label: string }>
   connections: Array<{ key: string; label: string }>
@@ -32,8 +34,9 @@ interface Props {
 const MIN = 20
 const MAX = 200
 
-export default function RecommendButton({ itemType, itemId, itemTitle, noun, access, mine, usedOptions, connections, next, compact, autoOpen }: Props) {
+export default function RecommendButton({ itemType, itemId, itemTitle, noun, gate, mine, usedOptions, connections, next, compact, autoOpen }: Props) {
   const router = useRouter()
+  const access = gate.access
   const [open, setOpen] = useState(!!autoOpen && !mine && access === 'yes')
   const [usedHow, setUsedHow] = useState(mine?.usedHow || '')
   const [reason, setReason] = useState(mine?.reason || '')
@@ -49,7 +52,8 @@ export default function RecommendButton({ itemType, itemId, itemTitle, noun, acc
   }
 
   if (access === 'signin') return <a href={`/for-dentists/login?next=${encodeURIComponent(next)}`} style={btn}>Recommend</a>
-  if (access === 'verify') return <a href="/verify" title="Only dentists whose registration we have checked can recommend" style={btn}>Recommend</a>
+  const blocked = blockReason(gate)
+  if (blocked) return <BlockedRecommend reason={blocked} next={next} btn={btn} />
 
   async function save() {
     if (busy) return
@@ -143,6 +147,37 @@ export default function RecommendButton({ itemType, itemId, itemTitle, noun, acc
                 Withdraw my recommendation
               </button>
             )}
+          </div>
+        </div>
+      )}
+    </>
+  )
+}
+
+/** Recommend button for a dentist who cannot recommend yet: says why, and what to do. */
+function BlockedRecommend({ reason, next, btn }: { reason: NonNullable<ReturnType<typeof blockReason>>; next: string; btn: React.CSSProperties }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      <button type="button" onClick={() => setOpen(true)} style={btn}>Recommend</button>
+      {open && (
+        <div role="dialog" aria-modal="true" aria-label={reason.title}
+          onClick={e => { if (e.target === e.currentTarget) setOpen(false) }}
+          style={{ position: 'fixed', inset: 0, zIndex: 60, background: 'rgba(15,23,42,0.45)', display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}>
+          <div style={{ background: '#fff', width: '100%', maxWidth: 520, borderRadius: '18px 18px 0 0', padding: '18px 16px calc(18px + env(safe-area-inset-bottom, 0px))', display: 'flex', flexDirection: 'column', gap: 12, fontFamily: 'var(--font-body)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10 }}>
+              <div style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 18, color: '#0F1923' }}>{reason.title}</div>
+              <button type="button" onClick={() => setOpen(false)} aria-label="Close" style={{ border: 'none', background: 'none', fontSize: 22, lineHeight: 1, cursor: 'pointer', color: '#475569', padding: 4 }}>×</button>
+            </div>
+            <p style={{ margin: 0, fontSize: 14.5, color: '#334155', lineHeight: 1.55, overflowWrap: 'anywhere' }}>{reason.body}</p>
+            <a href={`${reason.href}?next=${encodeURIComponent(next)}`}
+              style={{ minHeight: 48, borderRadius: 10, background: '#0F766E', color: '#fff', fontWeight: 700, fontSize: 15.5, display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none' }}>
+              {reason.cta}
+            </a>
+            <button type="button" onClick={() => setOpen(false)}
+              style={{ minHeight: 40, borderRadius: 10, border: '1px solid #E2E8F0', background: '#fff', color: '#475569', fontWeight: 600, fontSize: 14, cursor: 'pointer', fontFamily: 'var(--font-body)' }}>
+              Not now
+            </button>
           </div>
         </div>
       )}

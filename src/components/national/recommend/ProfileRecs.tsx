@@ -3,12 +3,12 @@
 // and "<Name> recommends" for what they vouch for. Dentists only: patients
 // never see these, so no recommendation reads as an advert to patients.
 
-import RecommendButton, { type RecommendAccess } from './RecommendButton'
+import RecommendButton from './RecommendButton'
 import { GivenList, RecList } from './RecViews'
 import { adminDb, ui } from '@/lib/national'
 import { drName } from '@/lib/dentistName'
 import {
-  CONNECTIONS, USED_HOW, canRecommend, loadRecsBy, loadRecsFor, recommendationsReady,
+  CONNECTIONS, USED_HOW, recommendGate, loadRecsBy, loadRecsFor, recommendationsReady,
 } from '@/lib/recommendations'
 
 interface Props {
@@ -30,7 +30,7 @@ export default async function ProfileRecs({ dentist, viewerId, showGiven = true 
   const isOwner = viewerId === dentist.id
   const mine = received.find(r => r.by.id === viewerId) || null
   const counted = received.filter(r => r.connection !== 'paid').length
-  const access: RecommendAccess = (await canRecommend(viewerId, db)) ? 'yes' : 'verify'
+  const gate = await recommendGate(viewerId, db)
   const firstName = drName(dentist.name)
   const givenShown = given.filter(g => g.item)
   if (!isConsultant && !givenShown.length) return null
@@ -44,7 +44,7 @@ export default async function ProfileRecs({ dentist, viewerId, showGiven = true 
               Recommended by colleagues{counted ? ` · ${counted}` : ''}
             </h2>
             {!isOwner && (
-              <RecommendButton itemType="consultant" itemId={dentist.id} itemTitle={firstName} noun="consultant" access={access}
+              <RecommendButton itemType="consultant" itemId={dentist.id} itemTitle={firstName} noun="consultant" gate={gate}
                 mine={mine ? { usedHow: mine.usedHow, reason: mine.reason, connection: mine.connection } : null}
                 usedOptions={USED_HOW.consultant} connections={CONNECTIONS} next={`/professional/${dentist.slug}`} compact />
             )}

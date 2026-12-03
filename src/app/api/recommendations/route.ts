@@ -10,9 +10,10 @@ import { NextRequest, NextResponse, after } from 'next/server'
 import { adminDb, getViewerDentist } from '@/lib/national'
 import { addAlert } from '@/lib/networkAlerts'
 import {
-  CONNECTIONS, REASON_MIN, USED_HOW, canRecommend, cleanReason, recommendationsReady,
+  CONNECTIONS, REASON_MIN, USED_HOW, cleanReason, recommendGate, recommendationsReady,
   type Connection, type ItemType,
 } from '@/lib/recommendations'
+import { blockReason } from '@/components/national/recommend/blockReason'
 
 const UUID = /^[0-9a-f-]{36}$/i
 
@@ -35,9 +36,8 @@ export async function POST(request: NextRequest) {
 
   const db = adminDb()
   if (!(await recommendationsReady(db))) return NextResponse.json({ error: 'Recommendations open soon.' }, { status: 503 })
-  if (!(await canRecommend(viewer.id, db))) {
-    return NextResponse.json({ error: 'Only dentists whose registration we have checked can recommend. Add your number on the Verify page.', verify: true }, { status: 403 })
-  }
+  const blocked = blockReason(await recommendGate(viewer.id, db))
+  if (blocked) return NextResponse.json({ error: `${blocked.title}. ${blocked.body}`, verify: true }, { status: 403 })
 
   const usedHow = String(body.usedHow || '')
   if (!USED_HOW[item.itemType].some(u => u.key === usedHow)) {

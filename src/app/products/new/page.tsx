@@ -4,7 +4,8 @@ import Link from 'next/link'
 import NationalShell from '@/components/national/NationalShell'
 import DentistsOnly from '@/components/national/DentistsOnly'
 import { getViewerDentist, isNationalRequest, ui } from '@/lib/national'
-import { canRecommend } from '@/lib/recommendations'
+import { recommendGate } from '@/lib/recommendations'
+import { blockReason } from '@/components/national/recommend/blockReason'
 import { PRODUCT_CATEGORIES } from '@/lib/products'
 import AddProductForm from './AddProductForm'
 
@@ -18,19 +19,20 @@ export default async function NewProductPage() {
   if (!(await isNationalRequest())) notFound()
   const viewer = await getViewerDentist()
   if (!viewer) return <DentistsOnly next="/products/new" title="Product recommendations are for dentists" />
-  const allowed = await canRecommend(viewer.id)
+  const blocked = blockReason(await recommendGate(viewer.id))
   return (
     <NationalShell>
       <main style={{ ...ui.page, maxWidth: 560 }}>
         <Link href="/products" style={{ fontSize: 14, color: '#1D4ED8', fontWeight: 600, textDecoration: 'none' }}>‹ Products</Link>
         <h1 style={{ ...ui.h1, marginTop: 10 }}>Recommend a product</h1>
         <p style={{ ...ui.sub, marginBottom: 16 }}>A material, instrument, machine or software you have used for at least 3 months.</p>
-        {allowed
+        {!blocked
           ? <AddProductForm categories={PRODUCT_CATEGORIES} />
           : (
             <div style={ui.card}>
-              <p style={{ ...ui.sub, margin: '0 0 12px' }}>Only dentists whose registration we have checked can recommend. It takes a minute to send your number.</p>
-              <Link href="/verify" style={ui.btn}>Verify my registration</Link>
+              <h2 style={{ ...ui.h2, margin: '0 0 6px', fontSize: 16 }}>{blocked.title}</h2>
+              <p style={{ ...ui.sub, margin: '0 0 12px' }}>{blocked.body}</p>
+              <Link href={`${blocked.href}?next=${encodeURIComponent('/products/new')}`} style={ui.btn}>{blocked.cta}</Link>
             </div>
           )}
       </main>

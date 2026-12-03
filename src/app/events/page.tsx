@@ -8,9 +8,9 @@ import { adminDb, getViewerDentist, isNationalRequest, cityNameOf, EVENT_KIND_LA
 import EventActions from './EventActions'
 import { isFeaturedNow } from '@/lib/eventFeatured'
 import { isInternational, placeLabel } from '@/lib/eventCountries'
-import RecommendButton, { type RecommendAccess } from '@/components/national/recommend/RecommendButton'
+import RecommendButton from '@/components/national/recommend/RecommendButton'
 import { RecSummaryLine } from '@/components/national/recommend/RecViews'
-import { CONNECTIONS, USED_HOW, canRecommend, followingSet, groupByItem, loadRecsFor, recommendationsReady, summarise } from '@/lib/recommendations'
+import { CONNECTIONS, USED_HOW, recommendGate, followingSet, groupByItem, loadRecsFor, recommendationsReady, summarise } from '@/lib/recommendations'
 
 export const dynamic = 'force-dynamic'
 
@@ -72,7 +72,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
   const recsReady = await recommendationsReady(db)
   const recsByItem = groupByItem(recsReady ? await loadRecsFor('event', ids, db) : [])
   const follows = await followingSet(viewer?.id ?? null, db)
-  const access: RecommendAccess = !viewer ? 'signin' : (await canRecommend(viewer.id, db)) ? 'yes' : 'verify'
+  const gate = await recommendGate(viewer?.id, db)
 
   const link = (patch: Partial<SP>) => {
     const next = { ...sp, ...patch }
@@ -133,7 +133,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
           {rs && (
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
               <RecommendButton itemType="event" itemId={e.id} itemTitle={e.title} noun={e.kind === 'course' ? 'course' : 'event'}
-                access={access} mine={rs.mine ? { usedHow: rs.mine.usedHow, reason: rs.mine.reason, connection: rs.mine.connection } : null}
+                gate={gate} mine={rs.mine ? { usedHow: rs.mine.usedHow, reason: rs.mine.reason, connection: rs.mine.connection } : null}
                 usedOptions={USED_HOW.event} connections={CONNECTIONS} next={`/events${tab === 'course' ? '?k=course' : ''}`} compact />
             </div>
           )}
