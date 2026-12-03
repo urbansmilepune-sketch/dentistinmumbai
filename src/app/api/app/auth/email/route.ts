@@ -2,6 +2,7 @@
 // The code itself is sent by the website's /api/auth/email-otp/send. On a
 // right code this returns { session } for the app to keep on the phone.
 
+import { timingSafeEqual } from 'crypto'
 import { NextRequest, NextResponse } from 'next/server'
 import { guardRequest } from '@/lib/apiGuards'
 import { checkLoginCode, dentistByEmail, fail, serviceDb, sessionForEmail } from '@/lib/appApi'
@@ -19,10 +20,25 @@ export async function POST(request: NextRequest) {
   if (!/^\d{6}$/.test(otp)) return fail('Enter the 6-digit code from your email.', 400)
 
   const db = serviceDb()
-  const wrong = await checkLoginCode(db, email, otp)
-  if (wrong) return fail(wrong, 400)
+  if (!isStoreReviewLogin(email, otp)) {
+    const wrong = await checkLoginCode(db, email, otp)
+    if (wrong) return fail(wrong, 400)
+  }
   if (!(await dentistByEmail(db, email))) return fail('No dentist profile uses this email. Register on dentistinindia.in first.', 404)
   const session = await sessionForEmail(db, email)
   if (!session) return fail('Could not sign you in. Please ask for a new code.', 500)
   return NextResponse.json({ session })
+}
+
+// App store reviewers (Google Play, Apple) can't receive our login codes, so
+// one review-only email may sign in with a fixed code. Off unless BOTH
+// APP_REVIEW_EMAIL and APP_REVIEW_CODE (6 digits) are set in Vercel, and it
+// only works for that one email. Remove them after review to switch it off.
+function isStoreReviewLogin(email: string, otp: string): boolean {
+  const reviewEmail = (process.env.APP_REVIEW_EMAIL || '').trim().toLowerCase()
+  const reviewCode = (process.env.APP_REVIEW_CODE || '').trim()
+  if (!reviewEmail || !/^\d{6}$/.test(reviewCode) || email !== reviewEmail) return false
+  const a = Buffer.from(otp)
+  const b = Buffer.from(reviewCode)
+  return a.length === b.length && timingSafeEqual(a, b)
 }
