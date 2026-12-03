@@ -40,6 +40,7 @@ export default function Me() {
         <View style={{ padding: 12, gap: 12 }}>
           <Card style={{ paddingVertical: 2 }}>
             <Row label="My public profile" onPress={() => me && open(`/professional/${me.slug}`)} />
+            <Row label="Edit clinic profile" onPress={() => router.push('/profile')} />
             {data?.clinic.domain ? <Row label="My clinic website" value={data.clinic.domain} onPress={() => Linking.openURL(`https://${data.clinic.domain}`)} /> : null}
             <Row label="Invite a colleague" onPress={() => Share.share({ message: `I share cases and get opinions from dentists across India on DentistIn. Join me: ${webUrl('/claim')}` }).catch(() => {})} />
             <Row label="Saved cases" onPress={() => open('/cases/saved')} />
