@@ -12,7 +12,7 @@ This is the new native app for dentists, built with Expo (React Native). It repl
 |---|---|---|
 | **1** | Sign-in (mobile number code on WhatsApp/SMS, email code, Google), bottom tabs (Home, Cases, +, Clinic, Me), new Home (next patient, quick tiles, Following / All India feed), Cases with specialty chips, Clinic numbers, Me with profile and account. Opens instantly from the copy saved on the phone, with pull to refresh and loading placeholders. CI builds a test APK. | done |
 | **2 (this PR)** | Case screen inside the app (photos full screen, replies and answers, helpful, like, save, share, follow), Post a case with camera and up to 12 photos, drafts saved on the phone that work offline, Ask colleagues (WhatsApp, up to 3), Ask DentistIn with sources, Alerts screen, phone notifications that open the right screen | done |
-| 3 (started) | Clinic tab in full: today's list, swipe Done / Move, accept booking requests, patient sheet (allergy first, dues, Start visit, Call, WhatsApp, Bill), walk-in, patients search | about 4 weeks |
+| 3 (built, testing) | Clinic tab in full: today's list, swipe Done / Move, accept booking requests, patient sheet (allergy first, dues, Start visit, Call, WhatsApp, Bill), walk-in, patients search | about 4 weeks |
 | 4 | Visit, prescription and bill screens, store polish, signed Play Store build replaces the Capacitor app, iPhone build on TestFlight then App Store | about 4 weeks |
 
 That's about 3 to 4 months to fully replace the current app. The Capacitor app stays live, unchanged, until phase 4, so the Play and Apple listings are never blocked.
@@ -42,9 +42,15 @@ Phase 3, first part (Dec 2026):
 - `GET /api/app/clinic?date=YYYY-MM-DD`: a day's appointments plus booking requests waiting, from the appointments table only.
 - Status changes (Accept, Done, No-show, Cancel) use the existing `PATCH /api/dentist/appointments/[id]`, so patients get the same messages as from the dashboard.
 
+Phase 3, second part (Dec 2026). Patient data is read the same way as the dashboard: through the dentist's own sign-in (Supabase RLS, `appClinicClient()` in `src/lib/appApi.ts`), never the service key, and every query is also scoped to the dentist's id.
+- `/api/app/clinic` also returns the day's free times (clinic hours, same rule as the booking page) and each appointment's patient id.
+- Move to another time: `move.tsx` saves through `PATCH /api/dentist/appointments/[id]` with `status: 'confirmed'`, so the patient gets the new time.
+- `GET /api/app/patients?q=` (search) and `GET /api/app/patients/[id]` (patient file: allergies, medicines, history, dues, upcoming, visits, bills).
+- `GET/POST /api/app/walkin`: add a walk-in or phone booking (finds the patient by mobile or adds them); the app then calls `/api/dentist/appointments/[id]/notify` for the WhatsApp confirmation.
+- `GET /api/app/bills` and `POST /api/app/bills/[id]`: unpaid bills, Mark paid (cash / UPI / card / bank) or back to unpaid, and a WhatsApp payment reminder.
+
 Still to add in later phases:
-- Phase 3: today's appointments, appointment status, booking accept/move, patient summary, patient search, walk-in
-- Phase 4: visits, prescriptions, invoices
+- Phase 4: start a visit, prescriptions, making new bills, store release
 
 ## Test it (Android)
 
