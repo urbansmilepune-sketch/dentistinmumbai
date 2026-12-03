@@ -1,0 +1,14 @@
+name: diag-domain
+on:
+  push:
+    branches: [claude/project-thread-mkymq1]
+    paths: ['.github/workflows/diag-domain.yml']
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          for u in https://dentistin.in https://www.dentistin.in https://dentistin.in/dentists http://dentistin.in; do
+            echo "== $u"; curl -sS -o /dev/null -D - --max-time 20 "$u" | grep -iE "^(HTTP|location|server|x-vercel)" || true
+          done
+          dig +short NS dentistin.in; dig +short A dentistin.in
