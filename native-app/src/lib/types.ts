@@ -7,6 +7,8 @@ export type FeedItem =
       specialty: string | null; specialtyLabel: string | null; specialtyColor: string; specialtyBg: string
       author: Author; createdAt: string; replies: number; likes: number; photos: string[]; hasFollowup: boolean
       inReview: boolean; firstCase: boolean; pinned: boolean
+      /** The viewer already liked / saved it; mine = the viewer posted it. */
+      liked?: boolean; saved?: boolean; mine?: boolean
     }
   | {
       type: 'post'; id: string; kind: 'question' | 'update'; body: string

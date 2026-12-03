@@ -26,10 +26,12 @@ export default function Clinic() {
   const [data, setData] = useState<ClinicDay | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [refreshing, setRefreshing] = useState(false)
-  const params = useLocalSearchParams<{ view?: string }>()
+  const params = useLocalSearchParams<{ view?: string; date?: string }>()
   const [view, setView] = useState<'day' | 'requests'>('day')
   // Home's Requests tile opens this tab on Requests.
   useEffect(() => { if (params.view === 'requests') { setView('requests'); router.setParams({ view: undefined }) } }, [params.view])
+  // From the week calendar: open that day.
+  useEffect(() => { if (params.date && /^\d{4}-\d{2}-\d{2}$/.test(params.date)) { setView('day'); setDate(params.date); router.setParams({ date: undefined }) } }, [params.date])
   const [busyId, setBusyId] = useState<string | null>(null)
 
   const load = useCallback(async (d: string | null) => {
@@ -80,6 +82,7 @@ export default function Clinic() {
     if (a.status !== 'completed' && a.status !== 'cancelled') opts.push({ text: 'Mark done', run: () => setStatus(a, 'completed', 'mark done') })
     if (a.status === 'pending' || a.status === 'confirmed') opts.push({ text: 'No-show', run: () => setStatus(a, 'no_show', 'mark no-show') })
     if (a.status === 'pending' || a.status === 'confirmed') opts.push({ text: 'Move to another time', run: () => moveIt(a) })
+    if (a.patientId && a.status !== 'cancelled') opts.push({ text: 'Start visit', run: () => router.push(`/visit/${a.patientId}`) })
     if (a.patientId) opts.push({ text: 'Patient file', run: () => router.push(`/patient/${a.patientId}`) })
     // Online bookings may not be linked to a patient yet: look them up by number.
     else if (a.phone) opts.push({ text: 'Find patient file', run: () => router.push({ pathname: '/patients', params: { q: a.phone!.replace(/\D/g, '').slice(-10) } }) })
@@ -146,6 +149,11 @@ export default function Clinic() {
                 <Stat n={String(home.data.clinic.profileViews ?? 0)} label="Profile views" />
               </View>
             )}
+            <View style={st.tools}>
+              <Tool icon="calendar-outline" label="Week" onPress={() => router.push('/calendar')} />
+              <Tool icon="clipboard-outline" label="Pending plans" onPress={() => router.push('/plans')} />
+              <Tool icon="notifications-outline" label="Recalls" onPress={() => router.push('/recalls')} />
+            </View>
             {dash && <Button label="Open the full dashboard" kind="ghost" onPress={() => Linking.openURL(dash)} />}
           </>
         ) : (
@@ -221,7 +229,19 @@ function Quick({ icon, label, onPress, badge = 0 }: { icon: keyof typeof Ionicon
   )
 }
 
+function Tool({ icon, label, onPress }: { icon: keyof typeof Ionicons.glyphMap; label: string; onPress: () => void }) {
+  return (
+    <Pressable onPress={() => { tap(); onPress() }} style={st.tool} android_ripple={{ color: 'rgba(0,0,0,0.06)' }} accessibilityLabel={label}>
+      <Ionicons name={icon} size={22} color={C.tealDark} />
+      <Text style={st.toolText} numberOfLines={1}>{label}</Text>
+    </Pressable>
+  )
+}
+
 const st = StyleSheet.create({
+  tools: { flexDirection: 'row', gap: 8 },
+  tool: { flex: 1, minHeight: 74, borderRadius: R.card, backgroundColor: '#fff', borderWidth: StyleSheet.hairlineWidth, borderColor: C.line, alignItems: 'center', justifyContent: 'center', gap: 6, overflow: 'hidden' },
+  toolText: { fontSize: 13, fontWeight: '700', color: C.ink },
   bar: { paddingTop: 10, paddingBottom: 10, paddingHorizontal: 16, backgroundColor: '#fff', borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.line, gap: 10 },
   title: { fontSize: 22, fontWeight: '800', color: C.ink, letterSpacing: -0.4 },
   seg: { flexDirection: 'row', backgroundColor: C.bg, borderRadius: 12, padding: 4 },

@@ -40,9 +40,25 @@ export async function GET(request: NextRequest) {
   const treatmentOf = (a: Appt) => (Array.isArray(a.treatments) ? a.treatments[0]?.name : a.treatments?.name) ?? null
   const unpaidAmount = ((unpaidRes.data ?? []) as { total: number | null }[]).reduce((s, r) => s + Number(r.total || 0), 0)
 
+  // Which feed cases this dentist already liked or saved, so the app's
+  // hearts and bookmarks show the right state and work in place.
+  const caseIds = home.feed.filter(it => it.type === 'case').map(it => it.id)
+  const [likedRes, savedRes] = caseIds.length
+    ? await Promise.all([
+      db.from('case_likes').select('case_id').eq('dentist_id', me.id).in('case_id', caseIds),
+      db.from('case_saves').select('case_id').eq('dentist_id', me.id).in('case_id', caseIds),
+    ])
+    : [{ data: [] }, { data: [] }]
+  const likedIds = new Set(((likedRes.data || []) as { case_id: string }[]).map(r => r.case_id))
+  const savedIds = new Set(((savedRes.data || []) as { case_id: string }[]).map(r => r.case_id))
+  const feed = home.feed.map(it => (it.type === 'case'
+    ? { ...it, liked: likedIds.has(it.id), saved: savedIds.has(it.id), mine: it.author.id === me.id }
+    : it))
+
   after(() => touchNetworkSeen(me.id))
   return NextResponse.json({
     ...home,
+    feed,
     // Red count on the app's bell: unseen DentistIn alerts (0 if the table is missing).
     alertsUnseen: alertsRes.error ? 0 : (alertsRes.count ?? 0),
     today: {

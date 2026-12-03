@@ -10,11 +10,14 @@ export class ApiError extends Error {
 // Turns any error reply into one short sentence a dentist can read.
 // Our routes send { error: "text" }. The hosting platform (timeouts, outages)
 // can send { error: { code, message } } or an HTML page instead.
-function readable(body: unknown, status: number): string {
+function readable(body: unknown, status: number, mitigated: string | null): string {
   const e = (body as { error?: unknown } | null)?.error
   if (typeof e === 'string' && e.trim()) return e
+  // The hosting firewall (Vercel) answers with a browser check page that an
+  // app can't pass. Say so plainly, with a code we can recognise.
+  if (mitigated) return `The website's security check blocked the app. Please tell DentistIn support. (${status} ${mitigated})`
   const code = e && typeof e === 'object' ? String((e as { code?: unknown }).code ?? '') : ''
-  if (status === 429) return 'Too many tries. Please wait a few minutes and try again.'
+  if (status === 429) return `Too many tries. Please wait a few minutes and try again. (${code || status})`
   if (status === 504 || /TIMEOUT/i.test(code)) return `The server took too long to answer. Please try again in a minute. (${code || status})`
   if (status >= 500) return `The server had a problem. Please try again in a minute. (${code || status})`
   if (status === 401) return 'Please sign in again.'
@@ -43,7 +46,7 @@ async function call<T>(path: string, init: RequestInit, token?: string, timeoutM
   const raw = await res.text().catch(() => '')
   let body: unknown = {}
   try { body = raw ? JSON.parse(raw) : {} } catch { body = {} }
-  if (res.status >= 400) body = { ...(body as object), error: readable(body, res.status) }
+  if (res.status >= 400) body = { ...(body as object), error: readable(body, res.status, res.headers.get('x-vercel-mitigated')) }
   return { status: res.status, body: body as T & { error?: string } }
 }
 

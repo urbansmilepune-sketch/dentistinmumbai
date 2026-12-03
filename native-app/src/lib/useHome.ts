@@ -60,3 +60,12 @@ export function useHome() {
 }
 
 export function clearHomeMemory() { memory = null; savedAt = null }
+
+/** Update one case in the saved feed (after a like or save), everywhere it shows. */
+export function patchFeedCase(id: string, p: { liked?: boolean; saved?: boolean; likes?: number; replies?: number }) {
+  if (!memory) return
+  const next: HomeData = { ...memory, feed: memory.feed.map(it => (it.type === 'case' && it.id === id ? { ...it, ...p } : it)) }
+  memory = next
+  subs.forEach(s => s(next))
+  AsyncStorage.setItem(KEY, JSON.stringify({ at: savedAt ?? Date.now(), data: next })).catch(() => {})
+}

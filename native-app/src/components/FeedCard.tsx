@@ -1,11 +1,13 @@
-import { memo } from 'react'
-import { Linking, Pressable, StyleSheet, Text, View } from 'react-native'
+import { memo, useEffect, useState } from 'react'
+import { Alert, Linking, Pressable, Share, StyleSheet, Text, View } from 'react-native'
 import { router } from 'expo-router'
 import { Image } from 'expo-image'
 import { Ionicons } from '@expo/vector-icons'
 import { Avatar, tap } from './ui'
 import { C, R } from '../lib/theme'
 import { webUrl } from '../lib/config'
+import { send } from '../lib/api'
+import { patchFeedCase } from '../lib/useHome'
 import type { FeedItem } from '../lib/types'
 
 export function timeAgo(iso: string): string {
@@ -53,12 +55,7 @@ function FeedCardInner({ item }: { item: FeedItem }) {
           {item.specialtyLabel && (
             <Text style={[st.spec, { color: item.specialtyColor || C.tealDark, backgroundColor: item.specialtyBg || C.tealSoft }]}>{item.specialtyLabel}</Text>
           )}
-          <View style={st.acts}>
-            <Act icon="heart-outline" label={String(item.likes)} />
-            <Act icon="chatbubble-outline" label={String(item.replies)} />
-            <Act icon="bookmark-outline" label="Save" />
-            <Act icon="arrow-redo-outline" label="Share" />
-          </View>
+          <CaseActions item={item} onOpen={open} />
         </>
       ) : (
         <>
@@ -72,12 +69,64 @@ function FeedCardInner({ item }: { item: FeedItem }) {
   )
 }
 
-function Act({ icon, label }: { icon: keyof typeof Ionicons.glyphMap; label: string }) {
+type CaseItem = Extract<FeedItem, { type: 'case' }>
+
+// Like, reply, save and share right on the card (like LinkedIn): the heart
+// turns red at once and the count moves; if the server says otherwise, it
+// goes back. The saved Home copy is updated so every tab agrees.
+function CaseActions({ item, onOpen }: { item: CaseItem; onOpen: () => void }) {
+  const [liked, setLiked] = useState(!!item.liked)
+  const [likes, setLikes] = useState(item.likes)
+  const [saved, setSaved] = useState(!!item.saved)
+  useEffect(() => { setLiked(!!item.liked); setLikes(item.likes) }, [item.liked, item.likes])
+  useEffect(() => { setSaved(!!item.saved) }, [item.saved])
+
+  async function like() {
+    if (item.mine) return Alert.alert('Your own case', 'You can’t like your own case.')
+    const was = liked, n = likes
+    setLiked(!was); setLikes(n + (was ? -1 : 1))
+    try {
+      const r = await send<{ liked: boolean; like_count: number }>(`/api/cases/${item.id}/like`)
+      setLiked(r.liked); setLikes(r.like_count)
+      patchFeedCase(item.id, { liked: r.liked, likes: r.like_count })
+    } catch (e) {
+      setLiked(was); setLikes(n)
+      Alert.alert('Could not like', (e as Error).message)
+    }
+  }
+  async function save() {
+    const was = saved
+    setSaved(!was)
+    try {
+      const r = await send<{ saved: boolean }>(`/api/cases/${item.id}/save`)
+      setSaved(r.saved)
+      patchFeedCase(item.id, { saved: r.saved })
+    } catch (e) {
+      setSaved(was)
+      Alert.alert('Could not save', (e as Error).message)
+    }
+  }
+  function share() {
+    if (item.inReview) return Alert.alert('Not yet', 'You can share this case once our team has checked it, usually the same day.')
+    Share.share({ message: `${item.title}\n${webUrl(item.href)}` }).catch(() => {})
+  }
   return (
-    <View style={st.act}>
-      <Ionicons name={icon} size={18} color={C.body} />
-      <Text style={st.actText}>{label}</Text>
+    <View style={st.acts}>
+      <Act icon={liked ? 'heart' : 'heart-outline'} color={liked ? C.red : C.body} label={likes ? String(likes) : 'Like'} onPress={like} label2={liked ? 'Unlike' : 'Like'} />
+      <Act icon="chatbubble-outline" label={item.replies ? String(item.replies) : 'Reply'} onPress={onOpen} label2="Open replies" />
+      <Act icon={saved ? 'bookmark' : 'bookmark-outline'} color={saved ? C.tealDark : C.body} label={saved ? 'Saved' : 'Save'} onPress={save} label2={saved ? 'Unsave' : 'Save'} />
+      <Act icon="arrow-redo-outline" label="Share" onPress={share} label2="Share" />
     </View>
+  )
+}
+
+function Act({ icon, label, onPress, color = C.body, label2 }: { icon: keyof typeof Ionicons.glyphMap; label: string; onPress?: () => void; color?: string; label2?: string }) {
+  return (
+    <Pressable style={st.act} onPress={onPress ? () => { tap(); onPress() } : undefined} hitSlop={4} accessibilityRole="button" accessibilityLabel={label2 || label}
+      android_ripple={onPress ? { color: 'rgba(0,0,0,0.06)', borderless: false } : undefined}>
+      <Ionicons name={icon} size={18} color={color} />
+      <Text style={[st.actText, color !== C.body && { color }]}>{label}</Text>
+    </Pressable>
   )
 }
 
