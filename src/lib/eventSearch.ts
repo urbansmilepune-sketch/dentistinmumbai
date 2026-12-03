@@ -122,6 +122,7 @@ function parseItems(text: string): Found[] {
 const CITY_BY_NAME: Record<string, string> = (() => {
   const m: Record<string, string> = {}
   for (const c of Object.values(CITY_CONFIGS)) {
+    if (c.catchAll) continue
     m[c.cityName.toLowerCase()] = c.citySlug
     m[c.citySlug.toLowerCase()] = c.citySlug
   }

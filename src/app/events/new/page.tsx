@@ -21,6 +21,7 @@ export default async function NewEventPage({ searchParams }: { searchParams: Pro
   const sp = await searchParams
   const viewer = await getViewerDentist()
   const cities = Object.values(CITY_CONFIGS)
+    .filter(c => !c.catchAll)
     .map(c => ({ slug: c.citySlug as string, name: c.cityName }))
     .sort((a, b) => a.name.localeCompare(b.name))
   const topics = SPECIALTIES.map(s => ({ slug: s.slug, label: s.label }))

@@ -4,8 +4,9 @@ import { withSentryConfig } from "@sentry/nextjs";
 // Portfolio domains with no site of their own: spelling variants and
 // duplicates point at the real city site for good. Every other owned city
 // domain is a CITY_CONFIGS entry (see `opening` in src/config/cities.ts).
+// dentistin.in is its own site since 3 Dec 2026: the catch-all for towns
+// with no city site (CITY_CONFIGS.india).
 const ALIAS_DOMAINS: Record<string, string> = {
-  'dentistin.in': 'https://dentistinindia.in',
   'dentistinsambhajinager.in': 'https://dentistinsambhajinagar.com',
   'dentistinsambhajinager.com': 'https://dentistinsambhajinagar.com',
   'dentistinaurangabad.in': 'https://dentistinsambhajinagar.com',

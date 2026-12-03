@@ -21,7 +21,7 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient as createServiceClient } from '@supabase/supabase-js'
-import { CITY_CONFIGS, type CitySlug, NATIONAL_HOST } from '@/config/cities'
+import { CITY_CONFIGS, type CitySlug, NATIONAL_HOST, CATCH_ALL_CITY } from '@/config/cities'
 import { NATIONAL_FROM_EMAIL, sendAdminNewRegistrationAlert } from '@/lib/email'
 import {
   honeypotTripped,
@@ -132,14 +132,21 @@ export async function POST(request: NextRequest) {
   if (experience === null)                              return NextResponse.json({ error: 'Years of experience required' }, { status: 400 })
   if (!mci)                                             return NextResponse.json({ error: 'State Dental Council registration number required' }, { status: 400 })
 
-  // City: must be one of the 13 live slugs, or the sentinel "other".
-  // "other" routes to dentist_registrations with city=null and the
-  // dentists row is not created (no city site to host them) — but
-  // they still get a national professional profile under city='other'.
+  // City: one of the CITY_CONFIGS slugs, or the sentinel "other" for a
+  // town with no city site. Since 3 Dec 2026 "other" is no longer left
+  // without a clinic profile: the dentist types their town or district and
+  // is listed on the catch-all site (dentistin.in, CITY_CONFIGS.india) with
+  // that town as their area.
   const isKnownCity = Object.prototype.hasOwnProperty.call(CITY_CONFIGS, citySlug)
   const isOtherCity = citySlug === 'other'
   if (!isKnownCity && !isOtherCity) return NextResponse.json({ error: 'Select a valid city' }, { status: 400 })
-  const cityForRow: CitySlug | null = isKnownCity ? (citySlug as CitySlug) : null
+  const cityForRow: CitySlug = isKnownCity ? (citySlug as CitySlug) : CATCH_ALL_CITY
+  const isCatchAll = cityForRow === CATCH_ALL_CITY
+  const town = cap(payload.town, 80)
+  if (isCatchAll && !town) return NextResponse.json({ error: 'Type your town or district' }, { status: 400 })
+  // Area shown on the clinic profile: the town for the catch-all site, empty
+  // for a city site (the dentist picks an area later in the profile editor).
+  const area = isCatchAll ? (town as string) : ''
 
   // ── Uniqueness ───────────────────────────────────────────────────────
   // Reject if a dentist with this email already exists. We check both
@@ -191,7 +198,7 @@ export async function POST(request: NextRequest) {
       phone,
       email,
       clinic_name: clinicName,
-      area: '',
+      area,
       qualification: specialization, // city register stuffs degree here; we
                                      // store the specialty + a separate
                                      // specialization column below
@@ -215,12 +222,10 @@ export async function POST(request: NextRequest) {
   }
 
   // ── Insert dentists row (live immediately) ───────────────────────────
-  // Skip the dentists row when the dentist picked "Other" city — there's
-  // no city homepage to surface them on, and the city column is NOT NULL.
-  // They still get a dentist_registrations row, which the admin can move
-  // to a real city once we launch one matching theirs.
+  // Every signup gets one now; towns with no city site land on the
+  // catch-all site with their town as sub_area.
   let slug: string | null = null
-  if (cityForRow) {
+  {
     const baseSlug = slugify(clinicName || name) || 'dentist'
     slug = await uniqueSlug(baseSlug)
     const { error: dentErr } = await admin
@@ -236,7 +241,7 @@ export async function POST(request: NextRequest) {
         mci_number: mci,
         slug,
         address: '',
-        sub_area: '',
+        sub_area: area,
         bio: '',
         website: '',
         is_active: true,
@@ -284,13 +289,13 @@ export async function POST(request: NextRequest) {
       await admin.from('dentist_registrations').update({ ref_code: refCode }).eq('ref_no', refNo)
     }
 
-    // Admin email alert — best-effort; never blocks the signup. The national
-    // flow has no area field, so it's omitted (the helper drops empty rows).
+    // Admin email alert — best-effort; never blocks the signup. City sites
+    // have no area yet (the helper drops empty rows); catch-all gets the town.
     await sendAdminNewRegistrationAlert({
       dentistName: name,
       clinicName: clinicName,
-      city: CITY_CONFIGS[cityForRow].cityName,
-      area: '',
+      city: isCatchAll ? `${town} (dentistin.in)` : CITY_CONFIGS[cityForRow].cityName,
+      area,
       phone,
       email,
       refNo,
@@ -298,9 +303,9 @@ export async function POST(request: NextRequest) {
   }
 
   // ── Welcome email + admin WhatsApp notification (best-effort) ────────
-  const cityCfg = cityForRow ? CITY_CONFIGS[cityForRow] : null
-  const cityName = cityCfg?.cityName || 'your city'
-  const cityDomain = cityCfg?.domain || ''
+  const cityCfg = CITY_CONFIGS[cityForRow]
+  const cityName = isCatchAll ? (town as string) : cityCfg.cityName
+  const cityDomain = cityCfg.domain
   const RESEND_KEY = process.env.RESEND_API_KEY
   if (RESEND_KEY) {
     const html = `
@@ -316,7 +321,7 @@ export async function POST(request: NextRequest) {
             <a href="https://${NATIONAL_HOST}/professional/${slug || ''}" style="color: #1D4ED8; font-weight: 600;">dentistinindia.in</a>
             is already live — share clinical cases, follow peers, and build your reputation.
           </p>
-          ${cityCfg ? `<p style="font-size: 15px; line-height: 1.65; color: #475569;">You're also listed on <strong>${cityDomain}</strong> as part of our ${cityName} directory. An admin will verify your credentials within 24 hours and add a ✓ verified badge to your profile.</p>` : ''}
+          <p style="font-size: 15px; line-height: 1.65; color: #475569;">You're also listed on <strong>${cityDomain}</strong>${isCatchAll ? `, under ${cityName}` : ` as part of our ${cityName} directory`}. An admin will verify your credentials within 24 hours and add a ✓ verified badge to your profile.</p>
           <p style="margin-top: 24px;">
             <a href="https://${NATIONAL_HOST}/for-dentists/login" style="display: inline-block; padding: 12px 22px; background: #1D4ED8; color: #fff; text-decoration: none; border-radius: 8px; font-weight: 700;">Sign in to your profile →</a>
           </p>
@@ -352,8 +357,8 @@ export async function POST(request: NextRequest) {
     success: true,
     slug,
     city: cityForRow,
-    message: cityForRow
-      ? `Profile created! You're listed on ${CITY_CONFIGS[cityForRow].domain} and your professional profile on ${NATIONAL_HOST} is live.`
-      : `Profile created! Your professional profile on ${NATIONAL_HOST} is live. We'll list you on a city directory as soon as we launch one matching yours.`,
+    message: isCatchAll
+      ? `Profile created! Your clinic is listed on ${cityDomain} under ${cityName}, and your professional profile on ${NATIONAL_HOST} is live.`
+      : `Profile created! You're listed on ${cityDomain} and your professional profile on ${NATIONAL_HOST} is live.`,
   })
 }

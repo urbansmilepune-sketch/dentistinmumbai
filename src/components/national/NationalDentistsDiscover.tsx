@@ -197,9 +197,12 @@ export default async function NationalDentistsDiscover({ searchParams }: Props) 
 
           <FilterRow label="City">
             <Pill href={buildHref({ city: null })} active={!cityFilter}>All cities</Pill>
-            {(Object.entries(CITY_CONFIGS) as Array<[CitySlug, { cityName: string }]>).sort((a, b) => a[1].cityName.localeCompare(b[1].cityName)).map(([slug, cfg]) => (
-              <Pill key={slug} href={buildHref({ city: slug })} active={cityFilter === slug}>{cfg.cityName}</Pill>
-            ))}
+            {(Object.entries(CITY_CONFIGS) as Array<[CitySlug, { cityName: string; catchAll?: boolean }]>)
+              .map(([slug, cfg]) => [slug, cfg.catchAll ? 'Other Towns' : cfg.cityName] as const)
+              .sort((a, b) => a[1].localeCompare(b[1]))
+              .map(([slug, label]) => (
+                <Pill key={slug} href={buildHref({ city: slug })} active={cityFilter === slug}>{label}</Pill>
+              ))}
           </FilterRow>
           <FilterRow label="Specialty">
             <Pill href={buildHref({ spec: null })} active={!specFilter}>All</Pill>
