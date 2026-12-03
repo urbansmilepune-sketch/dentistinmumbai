@@ -6,10 +6,11 @@
 // - Walk-in, Patients and Bills buttons at the top.
 // Status changes use the website's own route, so the patient gets the same
 // confirmation / cancellation messages as from the dashboard.
-import { useCallback, useMemo, useState } from 'react'
-import { ActionSheetIOS, Alert, Linking, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { Alert, Linking, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { router, useFocusEffect } from 'expo-router'
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
+import { showActions } from '../../components/ActionSheet'
 import { Ionicons } from '@expo/vector-icons'
 import { Button, Card, Skeleton, tap } from '../../components/ui'
 import { api, send } from '../../lib/api'
@@ -25,7 +26,10 @@ export default function Clinic() {
   const [data, setData] = useState<ClinicDay | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [refreshing, setRefreshing] = useState(false)
+  const params = useLocalSearchParams<{ view?: string }>()
   const [view, setView] = useState<'day' | 'requests'>('day')
+  // Home's Requests tile opens this tab on Requests.
+  useEffect(() => { if (params.view === 'requests') { setView('requests'); router.setParams({ view: undefined }) } }, [params.view])
   const [busyId, setBusyId] = useState<string | null>(null)
 
   const load = useCallback(async (d: string | null) => {
@@ -77,25 +81,18 @@ export default function Clinic() {
     if (a.status === 'pending' || a.status === 'confirmed') opts.push({ text: 'No-show', run: () => setStatus(a, 'no_show', 'mark no-show') })
     if (a.status === 'pending' || a.status === 'confirmed') opts.push({ text: 'Move to another time', run: () => moveIt(a) })
     if (a.patientId) opts.push({ text: 'Patient file', run: () => router.push(`/patient/${a.patientId}`) })
+    // Online bookings may not be linked to a patient yet: look them up by number.
+    else if (a.phone) opts.push({ text: 'Find patient file', run: () => router.push({ pathname: '/patients', params: { q: a.phone!.replace(/\D/g, '').slice(-10) } }) })
     if (a.phone) {
       opts.push({ text: 'Call', run: () => Linking.openURL(`tel:${a.phone}`) })
       opts.push({ text: 'WhatsApp', run: () => Linking.openURL(whatsappUrl(a.phone!)) })
     }
     if (a.status === 'pending' || a.status === 'confirmed') opts.push({ text: 'Cancel appointment', run: () => confirmCancel(a), destructive: true })
-    const title = `${a.patientName}${a.time ? ` · ${slot(a.time)}` : ''}`
-    if (Platform.OS === 'ios') {
-      ActionSheetIOS.showActionSheetWithOptions(
-        { title, options: [...opts.map(o => o.text), 'Close'], cancelButtonIndex: opts.length, destructiveButtonIndex: opts.findIndex(o => o.destructive) },
-        i => { if (i < opts.length) opts[i].run() },
-      )
-    } else {
-      // Android shows at most 3 dialog buttons, so use a short list in steps.
-      const main = opts.slice(0, 2)
-      Alert.alert(title, [a.treatment, a.notes].filter(Boolean).join('\n') || undefined, [
-        ...main.map(o => ({ text: o.text, onPress: o.run, style: o.destructive ? 'destructive' as const : 'default' as const })),
-        ...(opts.length > 2 ? [{ text: 'More…', onPress: () => Alert.alert(title, undefined, [...opts.slice(2).map(o => ({ text: o.text, onPress: o.run, style: o.destructive ? 'destructive' as const : 'default' as const })), { text: 'Close', style: 'cancel' as const }], { cancelable: true }) }] : [{ text: 'Close', style: 'cancel' as const }]),
-      ], { cancelable: true })
-    }
+    showActions({
+      title: `${a.patientName}${a.time ? ` · ${slot(a.time)}` : ''}`,
+      message: [a.treatment, a.notes].filter(Boolean).join(' · ') || undefined,
+      options: opts.map(o => ({ text: o.text, onPress: o.run, destructive: o.destructive })),
+    })
   }
 
   const reqCount = data?.requests.length ?? 0

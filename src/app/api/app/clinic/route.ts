@@ -55,7 +55,9 @@ export async function GET(request: NextRequest) {
   ])
   if (dayRes.error) return fail('Could not load appointments. Please try again.', 500)
 
-  const day = ((dayRes.data || []) as unknown as Row[]).map(shape)
+  // Stored times mix "14:00" and "2:00 PM", so sort them as 24-hour times.
+  const byTime = (a: Row, b: Row) => a.appt_date.localeCompare(b.appt_date) || normaliseSlot(a.time_slot).localeCompare(normaliseSlot(b.time_slot))
+  const day = ((dayRes.data || []) as unknown as Row[]).sort(byTime).map(shape)
   // Free times for "Move to another time": the clinic's hours for the day
   // (same rule as the booking page), minus times already taken.
   const hours = (hoursRes.data as { working_hours?: WorkingHours } | null)?.working_hours ?? null
@@ -67,7 +69,7 @@ export async function GET(request: NextRequest) {
     closed: open === null,
     slots: (open || []).map(t => ({ time: t, taken: taken.has(t) })),
     appointments: day,
-    requests: ((reqRes.data || []) as unknown as Row[]).map(shape),
+    requests: ((reqRes.data || []) as unknown as Row[]).sort(byTime).map(shape),
     counts: {
       total: day.filter(a => a.status !== 'cancelled').length,
       done: day.filter(a => a.status === 'completed').length,

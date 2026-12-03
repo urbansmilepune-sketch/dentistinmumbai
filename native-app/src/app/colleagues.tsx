@@ -30,7 +30,7 @@ export default function Colleagues() {
 
   useEffect(() => {
     const term = q.trim()
-    if (term.length < 2) { setFound([]); return }
+    if (term.length < 2) { setFound([]); setSearching(false); return }
     setSearching(true)
     const t = setTimeout(async () => {
       try { setFound((await api<{ results: Found[] }>(`/api/colleagues/search?q=${encodeURIComponent(term)}`)).results) } catch { setFound([]) }

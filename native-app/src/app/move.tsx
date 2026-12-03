@@ -11,7 +11,7 @@ import { TopBar } from '../components/TopBar'
 import { DayStrip } from '../components/DayStrip'
 import { api, send } from '../lib/api'
 import { addDays, isPast, longDate, type ClinicDay } from '../lib/clinic'
-import { slot } from '../lib/format'
+import { normSlot, slot } from '../lib/format'
 import { C, R } from '../lib/theme'
 
 export default function MoveAppointment() {
@@ -35,7 +35,7 @@ export default function MoveAppointment() {
   }, [date, tries])
 
   const days = useMemo(() => (today ? Array.from({ length: 21 }, (_, i) => addDays(today, i)) : []), [today])
-  const sameAsNow = (t: string) => date === p.date && (p.time || '').slice(0, 5) === t
+  const sameAsNow = (t: string) => date === p.date && normSlot(p.time) === t
 
   async function save() {
     if (!date || !pick) return

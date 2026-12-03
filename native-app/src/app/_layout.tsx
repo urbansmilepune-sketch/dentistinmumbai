@@ -8,6 +8,8 @@ import { loadSession, useAuth } from '../lib/auth'
 import { C } from '../lib/theme'
 import { registerPush, urlOf } from '../lib/push'
 import { openLink } from '../lib/links'
+import { clearHomeMemory } from '../lib/useHome'
+import { ActionSheetHost } from '../components/ActionSheet'
 
 SplashScreen.preventAutoHideAsync().catch(() => {})
 
@@ -18,6 +20,9 @@ export default function RootLayout() {
 
   // Phone alerts: register once signed in; a tapped alert opens its screen.
   useEffect(() => { if (signedIn) registerPush(true) }, [signedIn])
+  // Signed out (by hand or because the session ran out): drop the last
+  // dentist's screens so the next sign-in never shows them.
+  useEffect(() => { if (loaded && !signedIn) clearHomeMemory() }, [loaded, signedIn])
   const response = Notifications.useLastNotificationResponse()
   const handled = useRef<string | null>(null)
   useEffect(() => {
@@ -59,6 +64,7 @@ export default function RootLayout() {
           <Stack.Screen name="login" options={{ animation: 'fade' }} />
         </Stack.Protected>
       </Stack>
+      <ActionSheetHost />
     </SafeAreaProvider>
   )
 }

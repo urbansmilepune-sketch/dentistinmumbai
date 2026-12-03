@@ -13,6 +13,7 @@ import * as ImagePicker from 'expo-image-picker'
 import { Ionicons } from '@expo/vector-icons'
 import { Button, Chip, tap } from '../components/ui'
 import { TopBar } from '../components/TopBar'
+import { showActions } from '../components/ActionSheet'
 import { ApiError } from '../lib/api'
 import { deleteDraft, getDraft, isEmpty, keepPhoto, newDraft, publishDraft, removePhotoFile, saveDraft, type Draft, type PhotoKind } from '../lib/drafts'
 import { clearHomeMemory } from '../lib/useHome'
@@ -79,11 +80,13 @@ export default function PostCase() {
   function photoMenu(i: number) {
     if (!d) return
     tap()
-    Alert.alert('This photo is', undefined, [
-      ...PHOTO_KINDS.map(k => ({ text: k.label, onPress: () => set({ photos: d.photos.map((p, j) => (j === i ? { ...p, kind: k.kind, url: p.kind === k.kind ? p.url : undefined } : p)) }) })),
-      { text: 'Remove photo', style: 'destructive' as const, onPress: () => { removePhotoFile(d.photos[i].uri); set({ photos: d.photos.filter((_, j) => j !== i) }) } },
-      { text: 'Cancel', style: 'cancel' as const },
-    ])
+    showActions({
+      title: 'This photo is',
+      options: [
+        ...PHOTO_KINDS.map(k => ({ text: k.label, onPress: () => set({ photos: d.photos.map((p, j) => (j === i ? { ...p, kind: k.kind, url: p.kind === k.kind ? p.url : undefined } : p)) }) })),
+        { text: 'Remove photo', destructive: true, onPress: () => { removePhotoFile(d.photos[i].uri); set({ photos: d.photos.filter((_, j) => j !== i) }) } },
+      ],
+    })
   }
 
   function problem(x: Draft): string | null {

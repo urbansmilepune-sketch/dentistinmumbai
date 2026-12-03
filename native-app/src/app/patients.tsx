@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { FlatList, Pressable, RefreshControl, StyleSheet, Text, TextInput, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { router } from 'expo-router'
+import { router, useLocalSearchParams } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'
 import { Avatar, Button, Card, Skeleton, tap } from '../components/ui'
 import { BarIcon, TopBar } from '../components/TopBar'
@@ -13,7 +13,8 @@ import { C, R } from '../lib/theme'
 interface Pt { id: string; name: string; phone: string | null; age: number | null; gender: string | null; allergy: boolean }
 
 export default function Patients() {
-  const [q, setQ] = useState('')
+  const params = useLocalSearchParams<{ q?: string }>()
+  const [q, setQ] = useState(params.q || '')
   const [list, setList] = useState<Pt[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [refreshing, setRefreshing] = useState(false)
