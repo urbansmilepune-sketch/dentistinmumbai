@@ -7,6 +7,7 @@ import { getDentistPublishedArticles } from '@/lib/publicArticles'
 import { NATIONAL_ORIGIN } from '@/config/cities'
 import { drName } from '@/lib/dentistName'
 import FollowButton from '@/components/national/FollowButton'
+import { messagesEnabled } from '@/lib/dentistMessages'
 import { loadExpertProfile, expertHeadline } from '@/lib/expertProfile'
 import ProfileShareButton from '@/components/national/ProfileShareButton'
 import InviteBox from '@/components/national/InviteBox'
@@ -126,6 +127,7 @@ export default async function ExpertProfilePage({ params }: { params: Promise<{ 
             {isOwner && <Link href="/claim" style={ui.btnGhost}>Edit my profile</Link>}
             <ProfileShareButton slug={d.slug} name={d.name} dentistId={d.id} isOwner={isOwner} />
             {viewer && !isOwner && <FollowButton slug={d.slug} initialFollowing={isFollowing} />}
+            {viewer && !isOwner && messagesEnabled() && <Link href={`/messages/to/${d.slug}`} style={ui.btnGhost}>Message</Link>}
           </div>
           {domain && <div style={{ fontSize: 12, color: '#475569' }}>Booking opens on {domain}</div>}
         </section>

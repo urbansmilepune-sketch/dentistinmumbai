@@ -115,6 +115,12 @@ export default function Home() {
         <Pressable hitSlop={8} style={st.icon} onPress={() => { tap(); Linking.openURL(webUrl('/experts')) }} accessibilityLabel="Search dentists">
           <Ionicons name="search" size={22} color={C.ink} />
         </Pressable>
+        {data?.messagesOn ? (
+          <Pressable hitSlop={8} style={st.icon} onPress={() => { tap(); setTimeout(reload, 1500); router.push('/inbox') }} accessibilityLabel={data.messagesUnread ? `Messages, ${data.messagesUnread} unread` : 'Messages'}>
+            <Ionicons name="chatbubble-ellipses-outline" size={23} color={C.ink} />
+            {data.messagesUnread ? <View style={st.dot}><Text style={st.dotText}>{data.messagesUnread > 99 ? '99+' : data.messagesUnread}</Text></View> : null}
+          </Pressable>
+        ) : null}
         <Pressable hitSlop={8} style={st.icon} onPress={() => { tap(); if (data) setTimeout(reload, 1500); router.push('/alerts') }} accessibilityLabel="Alerts">
           <Ionicons name="notifications-outline" size={23} color={C.ink} />
           {data?.alertsUnseen ? <View style={st.dot}><Text style={st.dotText}>{data.alertsUnseen > 99 ? '99+' : data.alertsUnseen}</Text></View> : null}

@@ -20,11 +20,13 @@ const GROUPS: Array<{ title: string; rows: Array<[string, string, string]> }> = 
   { title: 'Dentists on DentistIn', rows: [
     ['push_replies', 'Replies and comments', 'Right away, at most 1 per case per hour'],
     ['push_summary', 'Likes and new followers', 'One summary at 7 PM'],
+    ['push_messages', 'Private messages', 'Right away. You can also mute one chat'],
   ] },
   { title: 'WhatsApp', rows: [
     ['whatsapp_summary', 'Activity summary', 'At most twice a week, only if you missed something'],
     ['whatsapp_digest', 'Monday cases digest', 'New cases from dentists you follow'],
     ['whatsapp_week', 'Monday "Your week" recap', 'Only after a good week'],
+    ['whatsapp_messages', 'Unread messages', 'At most once a day, after 2 hours unread'],
   ] },
   { title: 'Privacy', rows: [
     ['show_my_views', 'Show my name when I view a case', 'Off: the author only sees that a dentist viewed privately'],

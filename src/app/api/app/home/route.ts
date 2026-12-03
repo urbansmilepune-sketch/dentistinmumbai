@@ -9,6 +9,7 @@ import { loadDentistHome } from '@/lib/dentistHome'
 import { touchNetworkSeen } from '@/lib/networkAlerts'
 import { appMember, fail, serviceDb } from '@/lib/appApi'
 import { normaliseSlot } from '@/lib/clinicSlots'
+import { messagesEnabled, unreadCount } from '@/lib/dentistMessages'
 
 export const dynamic = 'force-dynamic'
 
@@ -23,7 +24,9 @@ export async function GET(request: NextRequest) {
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: IST, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date())
   const nowHm = new Intl.DateTimeFormat('en-GB', { timeZone: IST, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date())
 
-  const [home, apptRes, unpaidRes, alertsRes] = await Promise.all([
+  // Private messages (3 Dec 2026): dentists only, not the clinic team.
+  const messagesOn = messagesEnabled() && !me.role
+  const [home, apptRes, unpaidRes, alertsRes, messagesUnread] = await Promise.all([
     loadDentistHome(me.id),
     db.from('appointments').select('id, patient_name, time_slot, status, treatments(name)')
       .eq('dentist_id', me.id).eq('appt_date', today).order('time_slot', { ascending: true }),
@@ -31,6 +34,7 @@ export async function GET(request: NextRequest) {
     me.role
       ? Promise.resolve({ count: 0, error: null })
       : db.from('network_alerts').select('id', { count: 'exact', head: true }).eq('recipient_id', me.id).is('seen_at', null),
+    messagesOn ? unreadCount(me.id, db).catch(() => 0) : Promise.resolve(0),
   ])
   if (!home) return fail('Dentist profile not found.', 404)
 
@@ -69,6 +73,9 @@ export async function GET(request: NextRequest) {
     feed,
     // Red count on the app's bell: unseen DentistIn alerts (0 if the table is missing).
     alertsUnseen: alertsRes.error ? 0 : (alertsRes.count ?? 0),
+    // Chat icon on the app's Home bar: unread chats + waiting requests.
+    messagesOn,
+    messagesUnread,
     today: {
       date: today,
       total: todayList.filter(a => a.status !== 'cancelled').length,

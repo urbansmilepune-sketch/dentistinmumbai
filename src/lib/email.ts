@@ -1326,3 +1326,24 @@ export async function sendAccountDeletionAdminAlert(data: { name: string; email:
     `,
   })
 }
+
+/** Dentist-to-dentist messages (3 Dec 2026): a chat was reported, or a sender was paused. */
+export async function sendAdminMessagesAlert(data: { heading: string; intro: string; rows: [string, string][] }) {
+  try {
+    return await resend.emails.send({
+      from: getCityFrom('mumbai'),
+      to: ADMIN_EMAIL,
+      subject: `🚩 ${data.heading}`,
+      html: adminAlertHtml({
+        heading: data.heading,
+        intro: data.intro,
+        rows: data.rows,
+        ctaLabel: 'Open Admin Panel',
+        ctaHref: ADMIN_PANEL_URL,
+      }),
+    })
+  } catch (err) {
+    console.error('[email] sendAdminMessagesAlert failed', err)
+    return null
+  }
+}

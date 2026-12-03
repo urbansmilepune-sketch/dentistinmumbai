@@ -42,8 +42,12 @@ export interface AlertPrefs {
   app_booking: boolean
   app_change: boolean
   app_review: boolean
+  /** Private messages from other dentists (3 Dec 2026): phone alert per message. */
+  push_messages: boolean
+  /** One WhatsApp a day when messages sit unread for 2 hours. */
+  whatsapp_messages: boolean
 }
-export const PREF_KEYS: (keyof AlertPrefs)[] = ['push_replies', 'push_summary', 'whatsapp_summary', 'whatsapp_digest', 'whatsapp_week', 'show_my_views', 'app_booking', 'app_change', 'app_review']
+export const PREF_KEYS: (keyof AlertPrefs)[] = ['push_replies', 'push_summary', 'whatsapp_summary', 'whatsapp_digest', 'whatsapp_week', 'show_my_views', 'app_booking', 'app_change', 'app_review', 'push_messages', 'whatsapp_messages']
 
 export function readPrefs(raw: unknown): AlertPrefs {
   const p = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>
@@ -57,6 +61,8 @@ export function readPrefs(raw: unknown): AlertPrefs {
     app_booking: p.app_booking !== false,
     app_change: p.app_change !== false,
     app_review: p.app_review !== false,
+    push_messages: p.push_messages !== false,
+    whatsapp_messages: p.whatsapp_messages !== false,
   }
 }
 

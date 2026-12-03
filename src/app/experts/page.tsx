@@ -6,7 +6,8 @@ import { SPECIALTIES, getSpecialty } from '@/lib/dentalSpecialties'
 import { LIVE_CITY_CONFIGS, NATIONAL_ORIGIN } from '@/config/cities'
 import { adminDb, getViewerDentist, isNationalRequest, AFTER_KINDS, cityNameOf, initialsOf, isFoundingDentist, ui } from '@/lib/national'
 import { drName } from '@/lib/dentistName'
-import CardFollow, { CARD_FOLLOW_SPACE, followingIdsOf } from '@/components/national/CardFollow'
+import CardFollow, { CARD_FOLLOW_SPACE, CARD_MESSAGE_SPACE, followingIdsOf } from '@/components/national/CardFollow'
+import { messagesEnabled } from '@/lib/dentistMessages'
 
 export const dynamic = 'force-dynamic'
 
@@ -77,6 +78,8 @@ export default async function ExpertsPage({ searchParams }: { searchParams: Prom
   // Follow buttons: who is looking, and whom they already follow.
   const viewer = await getViewerDentist()
   const followingIds = await followingIdsOf(db, viewer?.id ?? null, experts.map(e => e.d.id))
+  // Chat icon on each card for signed-in dentists once private messages are on.
+  const canMessage = !!viewer && messagesEnabled()
   const followSlug = typeof sp.follow === 'string' ? sp.follow : ''
 
   const link = (patch: Partial<SP>) => {
@@ -115,7 +118,7 @@ export default async function ExpertsPage({ searchParams }: { searchParams: Prom
             {experts.map(({ d, cases: n, followups }) => (
               <div key={d.id} style={{ position: 'relative', display: 'flex' }}>
               <Link href={`/professional/${d.slug}`} style={{ ...ui.card, flex: 1, minWidth: 0, textDecoration: 'none', color: '#0F1923', display: 'flex', flexDirection: 'column', gap: 10 }}>
-                <div style={{ display: 'flex', gap: 12, alignItems: 'center', paddingRight: CARD_FOLLOW_SPACE }}>
+                <div style={{ display: 'flex', gap: 12, alignItems: 'center', paddingRight: CARD_FOLLOW_SPACE + (canMessage ? CARD_MESSAGE_SPACE : 0) }}>
                   <div style={{ width: 52, height: 52, borderRadius: '50%', overflow: 'hidden', flexShrink: 0, background: '#DBEAFE', color: '#1D4ED8', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800 }}>
                     {d.profile_photo ? <img src={d.profile_photo} alt="" loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : initialsOf(d.name)}
                   </div>
@@ -133,7 +136,7 @@ export default async function ExpertsPage({ searchParams }: { searchParams: Prom
                   {isFoundingDentist(d.created_at) && <span style={ui.pill('#FEF3C7', '#78350F')}>Founding Dentist</span>}
                 </div>
               </Link>
-              <CardFollow slug={d.slug} isMe={viewer?.id === d.id} signedIn={!!viewer} following={followingIds.has(d.id)} autoFollow={!!followSlug && followSlug === d.slug} />
+              <CardFollow slug={d.slug} isMe={viewer?.id === d.id} signedIn={!!viewer} following={followingIds.has(d.id)} autoFollow={!!followSlug && followSlug === d.slug} messageHref={canMessage ? `/messages/to/${d.slug}` : null} />
               </div>
             ))}
           </div>

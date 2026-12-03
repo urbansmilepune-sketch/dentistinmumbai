@@ -27,6 +27,9 @@ export interface HomeData {
   followingIds: string[]
   /** Unseen alerts for the bell (older website builds don't send it). */
   alertsUnseen?: number
+  /** Private dentist messages are switched on (MESSAGES_ENABLED) for this dentist. */
+  messagesOn?: boolean
+  messagesUnread?: number
   feed: FeedItem[]
   suggestions: Array<{ slug: string; name: string; photo: string | null; line: string }>
   clinic: {
@@ -78,4 +81,17 @@ export interface AskAnswer {
     sources: Array<{ n: number; title: string; journal: string; year: string; url: string }>
     cases: Array<{ id: string; title: string; replies: number }>
   }
+}
+
+// Private dentist-to-dentist messages (/api/messages, 3 Dec 2026).
+export interface DmPerson { id: string; name: string; slug: string; photo: string | null; line: string; verified: boolean; onNetwork: boolean }
+export interface DmChat {
+  id: string; other: DmPerson; status: string; requestSide: 'incoming' | 'outgoing' | null
+  preview: string; lastAt: string | null; lastFromMe: boolean; unread: boolean; muted: boolean
+}
+export interface DmMessage { id: string; mine: boolean; body: string; at: string; case: { title: string; href: string; photo: string | null } | null }
+export interface DmThread {
+  id: string | null; other: DmPerson; status: 'request' | 'accepted' | 'ignored' | 'new'
+  requestSide: 'incoming' | 'outgoing' | null; messages: DmMessage[]; otherReadAt: string | null; muted: boolean
+  blockedReason: string | null; invite: { needed: boolean; left: number } | null
 }

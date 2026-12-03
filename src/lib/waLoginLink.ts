@@ -78,3 +78,11 @@ export function waConsultantsLink(dentistId: string): string {
   const t = waLoginToken(dentistId)
   return t ? `${NATIONAL_ORIGIN}/wa/${t}?to=consultants` : `${NATIONAL_ORIGIN}/consultants/requests`
 }
+
+/** Link in message WhatsApps (invite + unread nudge): one tap signs in and opens the chat or the inbox. */
+export function waMessagesLink(dentistId: string, conversationId?: string | null): string {
+  const t = waLoginToken(dentistId)
+  const chat = conversationId && /^[0-9a-f-]{36}$/i.test(conversationId) ? conversationId : ''
+  if (!t) return `${NATIONAL_ORIGIN}/messages${chat ? `/${chat}` : ''}`
+  return `${NATIONAL_ORIGIN}/wa/${t}?to=messages${chat ? `&chat=${chat}` : ''}`
+}

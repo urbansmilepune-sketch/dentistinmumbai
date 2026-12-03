@@ -16,7 +16,7 @@ import { PhotoViewer } from '../../components/PhotoViewer'
 import { reportOrBlock } from '../../components/ReportBlock'
 import { timeAgo } from '../../components/FeedCard'
 import { api, send } from '../../lib/api'
-import { patchFeedCase } from '../../lib/useHome'
+import { homeSnapshot, patchFeedCase } from '../../lib/useHome'
 import { PHOTO_KINDS } from '../../lib/specialties'
 import { C, R } from '../../lib/theme'
 import type { CaseComment, CaseDetail, CaseResponse } from '../../lib/types'
@@ -31,6 +31,9 @@ function photoLabel(kind: string, monthsAfter: number | null): string {
 export default function CaseScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
   const [data, setData] = useState<CaseDetail | null>(null)
+  // Private messages (3 Dec 2026): on once the website switches them on.
+  const messagesOn = !!homeSnapshot()?.messagesOn
+  const messageAuthor = (c: CaseComment) => router.push({ pathname: '/chat/[id]', params: { id: 'new', to: c.author.slug } })
   const [hiddenBy, setHiddenBy] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [refreshing, setRefreshing] = useState(false)
@@ -214,6 +217,11 @@ export default function CaseScreen() {
                   <Text style={st.authorName} numberOfLines={1}>{data.author.name}{data.author.verified ? '  ✓' : ''}</Text>
                   <Text style={st.meta} numberOfLines={1}>{[data.author.clinic, data.author.city, timeAgo(data.createdAt)].filter(Boolean).join(' · ')}</Text>
                 </View>
+                {!data.isAuthor && messagesOn && (
+                  <Pressable onPress={() => { tap(); router.push({ pathname: '/chat/[id]', params: { id: 'new', to: data.author.slug } }) }} style={[st.follow, st.following]} accessibilityLabel={`Message ${data.author.name}`}>
+                    <Ionicons name="chatbubble-ellipses-outline" size={18} color={C.ink} />
+                  </Pressable>
+                )}
                 {!data.isAuthor && (
                   <Pressable onPress={() => { tap(); follow() }} style={[st.follow, data.following && st.following]}>
                     <Text style={[st.followText, data.following && { color: C.body }]}>{data.following ? 'Following' : 'Follow'}</Text>
@@ -291,10 +299,10 @@ export default function CaseScreen() {
                 <View style={{ paddingHorizontal: 12, gap: 10 }}>
                   {threads.map(t => (
                     <Card key={t.top.id} style={{ gap: 12 }}>
-                      <Comment c={t.top} onReport={c => reportOrBlock({ kind: 'comment', id: c.id, author: c.author, onBlocked: load })} onHelpful={helpful} onReply={() => { setReplyTo(t.top); input.current?.focus() }} onDelete={remove} canReply={data.canComment} />
+                      <Comment c={t.top} onReport={c => reportOrBlock({ kind: 'comment', id: c.id, author: c.author, onBlocked: load })} onHelpful={helpful} onReply={() => { setReplyTo(t.top); input.current?.focus() }} onDelete={remove} canReply={data.canComment} onMessage={messagesOn ? messageAuthor : undefined} />
                       {t.answers.map(a => (
                         <View key={a.id} style={st.answer}>
-                          <Comment c={a} onReport={c => reportOrBlock({ kind: 'comment', id: c.id, author: c.author, onBlocked: load })} onHelpful={helpful} onReply={() => { setReplyTo(t.top); input.current?.focus() }} onDelete={remove} canReply={data.canComment} />
+                          <Comment c={a} onReport={c => reportOrBlock({ kind: 'comment', id: c.id, author: c.author, onBlocked: load })} onHelpful={helpful} onReply={() => { setReplyTo(t.top); input.current?.focus() }} onDelete={remove} canReply={data.canComment} onMessage={messagesOn ? messageAuthor : undefined} />
                         </View>
                       ))}
                     </Card>
@@ -340,8 +348,10 @@ export default function CaseScreen() {
   )
 }
 
-function Comment({ c, onHelpful, onReply, onDelete, onReport, canReply }: {
+function Comment({ c, onHelpful, onReply, onDelete, onReport, canReply, onMessage }: {
   c: CaseComment; onReport: (c: CaseComment) => void; onHelpful: (c: CaseComment) => void; onReply: () => void; onDelete: (c: CaseComment) => void; canReply: boolean
+  /** Private messages on: "Message" opens a chat with this reply's author. */
+  onMessage?: (c: CaseComment) => void
 }) {
   return (
     <View style={{ flexDirection: 'row', gap: 10 }}>
@@ -363,6 +373,7 @@ function Comment({ c, onHelpful, onReply, onDelete, onReport, canReply }: {
           {c.mine && c.helpful > 0 && <Text style={st.cTime}>{c.helpful} found this helpful</Text>}
           {canReply && <Pressable hitSlop={8} onPress={() => { tap(); onReply() }}><Text style={st.cAct}>Reply</Text></Pressable>}
           {c.mine && <Pressable hitSlop={8} onPress={() => onDelete(c)}><Text style={[st.cAct, { color: C.mute }]}>Delete</Text></Pressable>}
+          {!c.mine && onMessage && <Pressable hitSlop={8} onPress={() => { tap(); onMessage(c) }}><Text style={st.cAct}>Message</Text></Pressable>}
           {!c.mine && <Pressable hitSlop={8} onPress={() => { tap(); onReport(c) }} accessibilityLabel="Report or block"><Ionicons name="ellipsis-horizontal" size={16} color={C.mute} /></Pressable>}
         </View>
       </View>

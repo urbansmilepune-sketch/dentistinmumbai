@@ -18,6 +18,7 @@ import FollowUpAdder from './FollowUpAdder'
 import ReplacePhotos from './ReplacePhotos'
 import LikeButton from './LikeButton'
 import FollowButton from '@/components/national/FollowButton'
+import { messagesEnabled } from '@/lib/dentistMessages'
 import { getViewerDentist, cityNameOf, ui } from '@/lib/national'
 import { drName } from '@/lib/dentistName'
 import { caseSlug, casePath, isCaseUuid, shortIdFromSlug, uuidRangeForShortId } from '@/lib/caseSlug'
@@ -409,6 +410,9 @@ export default async function CaseDetailPage({ params }: { params: Promise<{ id:
               {!isAuthor && data.row.dentists.slug && (
                 <span style={{ marginLeft: 10, verticalAlign: 'middle' }}>
                   <FollowButton slug={data.row.dentists.slug} initialFollowing={!!myFollow} compact />
+                  {messagesEnabled() && (
+                    <Link href={`/messages/to/${data.row.dentists.slug}`} style={{ marginLeft: 6, display: 'inline-flex', alignItems: 'center', minHeight: 32, padding: '0 12px', borderRadius: 999, border: '1px solid #CBD5E1', background: '#fff', color: '#0F1923', fontSize: 13, fontWeight: 700, textDecoration: 'none' }}>Message</Link>
+                  )}
                 </span>
               )}
             </div>
@@ -513,6 +517,7 @@ export default async function CaseDetailPage({ params }: { params: Promise<{ id:
             initialComments={comments as any}
             currentDentist={currentDentist}
             discussionEnabled={data.row.discussion_enabled}
+            messagesOn={messagesEnabled()}
           />
         )}
 

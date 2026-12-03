@@ -23,5 +23,11 @@ export function openLink(href: string) {
   const askMatch = /^\/ask\/([0-9a-f-]{36})/i.exec(path)
   if (askMatch) return router.push({ pathname: '/ask/[id]', params: { id: askMatch[1] } })
   if (/^\/alerts\b/.test(path)) return router.push('/alerts')
+  // Private messages: /messages, /messages/<chat id>, /messages/to/<slug>.
+  const chatMatch = /^\/messages\/([0-9a-f-]{36})/i.exec(path)
+  if (chatMatch) return router.push({ pathname: '/chat/[id]', params: { id: chatMatch[1] } })
+  const toMatch = /^\/messages\/to\/([^/?#]+)/.exec(path)
+  if (toMatch) return router.push({ pathname: '/chat/[id]', params: { id: 'new', to: decodeURIComponent(toMatch[1]) } })
+  if (/^\/messages\/?(?:[?#].*)?$/.test(path)) return router.push('/inbox')
   return Linking.openURL(/^https?:/i.test(href) ? href : webUrl(path))
 }
