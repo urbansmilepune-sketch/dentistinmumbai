@@ -8,6 +8,7 @@ import { after } from 'next/server'
 import { loadDentistHome } from '@/lib/dentistHome'
 import { touchNetworkSeen } from '@/lib/networkAlerts'
 import { appDentist, fail, serviceDb } from '@/lib/appApi'
+import { normaliseSlot } from '@/lib/clinicSlots'
 
 export const dynamic = 'force-dynamic'
 
@@ -20,7 +21,7 @@ export async function GET(request: NextRequest) {
   if (!me) return fail('Please sign in again.', 401)
 
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: IST, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date())
-  const nowHm = new Intl.DateTimeFormat('en-GB', { timeZone: IST, hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date())
+  const nowHm = new Intl.DateTimeFormat('en-GB', { timeZone: IST, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date())
 
   const [home, apptRes, unpaidRes, alertsRes] = await Promise.all([
     loadDentistHome(me.id),
@@ -32,9 +33,10 @@ export async function GET(request: NextRequest) {
   if (!home) return fail('Dentist profile not found.', 404)
 
   type Appt = { id: string; patient_name: string | null; time_slot: string | null; status: string; treatments: { name: string | null } | { name: string | null }[] | null }
-  const todayList = (apptRes.data ?? []) as Appt[]
+  // Times are stored as "14:00" or "2:00 PM": compare them as 24-hour HH:MM.
+  const todayList = ((apptRes.data ?? []) as Appt[]).sort((a, b) => normaliseSlot(a.time_slot).localeCompare(normaliseSlot(b.time_slot)))
   const open = todayList.filter(a => !CLOSED.has(a.status))
-  const next = open.find(a => (a.time_slot ?? '') > nowHm) || open[0] || null
+  const next = open.find(a => normaliseSlot(a.time_slot) > nowHm) || open[0] || null
   const treatmentOf = (a: Appt) => (Array.isArray(a.treatments) ? a.treatments[0]?.name : a.treatments?.name) ?? null
   const unpaidAmount = ((unpaidRes.data ?? []) as { total: number | null }[]).reduce((s, r) => s + Number(r.total || 0), 0)
 

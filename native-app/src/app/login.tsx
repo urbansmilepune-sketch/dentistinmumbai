@@ -6,7 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { Ionicons } from '@expo/vector-icons'
 import { GoogleSignin, isSuccessResponse, isErrorWithCode, statusCodes } from '@react-native-google-signin/google-signin'
 import { Button, tap } from '../components/ui'
-import { publicPost } from '../lib/api'
+import { publicGet, publicPost } from '../lib/api'
 import { setSession, type Session } from '../lib/auth'
 import { GOOGLE_WEB_CLIENT_ID, webUrl } from '../lib/config'
 import { C, R, TAP } from '../lib/theme'
@@ -26,6 +26,15 @@ export default function Login() {
   const codeRef = useRef<TextInput>(null)
 
   useEffect(() => { if (sentTo) setTimeout(() => codeRef.current?.focus(), 250) }, [sentTo])
+
+  // Mobile-number codes can be switched off on the website (waiting for
+  // WhatsApp approval). Then open on Email and hide the mobile tab.
+  const [mobileOn, setMobileOn] = useState(true)
+  useEffect(() => {
+    publicGet<{ mobile: boolean }>('/api/app/auth/options')
+      .then(r => { if (!r.mobile) { setMobileOn(false); setMode('email') } })
+      .catch(() => {})
+  }, [])
 
   const switchMode = (m: Mode) => { tap(); setMode(m); setId(''); setSentTo(null); setCode(''); setError(null); setNote(null) }
 
@@ -102,7 +111,7 @@ export default function Login() {
               <>
                 <Text style={st.h}>Sign in</Text>
                 <View style={st.seg}>
-                  {(['phone', 'email'] as Mode[]).map(m => (
+                  {(mobileOn ? ['phone', 'email'] as Mode[] : ['email'] as Mode[]).map(m => (
                     <Pressable key={m} onPress={() => switchMode(m)} style={[st.segBtn, mode === m && st.segOn]}>
                       <Text style={[st.segText, mode === m && { color: C.ink }]}>{m === 'phone' ? 'Mobile number' : 'Email'}</Text>
                     </Pressable>

@@ -86,6 +86,13 @@ export function send<T>(path: string, data?: unknown, method: 'POST' | 'DELETE' 
   return api<T>(path, { method, body: data === undefined ? undefined : JSON.stringify(data) }, timeoutMs)
 }
 
+/** GET before sign-in (which sign-in ways are on). */
+export async function publicGet<T>(path: string, timeoutMs = 10_000): Promise<T> {
+  const r = await call<T>(path, { method: 'GET' }, undefined, timeoutMs)
+  if (r.status >= 400) throw new ApiError(r.body.error || 'Something went wrong. Please try again.', r.status)
+  return r.body
+}
+
 /** Request before sign-in (login codes). */
 export async function publicPost<T>(path: string, data: unknown): Promise<T> {
   const r = await call<T>(path, { method: 'POST', body: JSON.stringify(data) })

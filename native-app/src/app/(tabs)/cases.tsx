@@ -13,7 +13,9 @@ type CaseItem = Extract<FeedItem, { type: 'case' }>
 
 export default function Cases() {
   const { data, refreshing, reload, error } = useHome()
-  const [filter, setFilter] = useState<string>('following')
+  const [picked, setFilter] = useState<string | null>(null)
+  // Start on Following only when the dentist follows someone.
+  const filter = picked ?? (data?.followingIds.length ? 'following' : 'all')
   const cases = useMemo(() => (data?.feed ?? []).filter((it): it is CaseItem => it.type === 'case'), [data])
   const specialties = useMemo(() => {
     const seen = new Map<string, string>()

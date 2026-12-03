@@ -45,8 +45,8 @@ function TodayCard({ data }: { data: HomeData }) {
 function Tiles({ data }: { data: HomeData }) {
   const items: Array<{ label: string; value: React.ReactNode; tone?: 'amber'; onPress: () => void }> = [
     { label: 'Today', value: <Text style={st.tileNum}>{data.today.total}</Text>, onPress: () => router.navigate('/clinic') },
-    { label: 'Requests', value: <Text style={[st.tileNum, data.clinic.requests > 0 && { color: C.amberInk }]}>{data.clinic.requests}</Text>, tone: data.clinic.requests > 0 ? 'amber' : undefined, onPress: () => router.navigate('/clinic') },
-    { label: 'Unpaid', value: <Text style={[st.tileNum, { fontSize: 15 }]}>{rupees(data.today.unpaidAmount)}</Text>, onPress: () => router.navigate('/clinic') },
+    { label: 'Requests', value: <Text style={[st.tileNum, data.clinic.requests > 0 && { color: C.amberInk }]}>{data.clinic.requests}</Text>, tone: data.clinic.requests > 0 ? 'amber' : undefined, onPress: () => router.navigate({ pathname: '/clinic', params: { view: 'requests' } }) },
+    { label: 'Unpaid', value: <Text style={[st.tileNum, { fontSize: 15 }]}>{rupees(data.today.unpaidAmount)}</Text>, onPress: () => router.push('/bills') },
     { label: 'Ask', value: <Ionicons name="sparkles-outline" size={22} color={C.tealDark} />, onPress: () => router.push('/ask') },
   ]
   return (

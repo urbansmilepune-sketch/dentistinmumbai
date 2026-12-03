@@ -17,7 +17,7 @@ export function openLink(href: string) {
     return Linking.openURL(href)
   }
   const caseMatch = /^\/cases\/([^/?#]+)\/?(?:[?#].*)?$/.exec(path)
-  if (caseMatch && caseMatch[1] !== 'new' && caseMatch[1] !== 'drafts') {
+  if (caseMatch && !['new', 'drafts', 'saved'].includes(caseMatch[1])) {
     return router.push({ pathname: '/case/[id]', params: { id: decodeURIComponent(caseMatch[1]) } })
   }
   const askMatch = /^\/ask\/([0-9a-f-]{36})/i.exec(path)

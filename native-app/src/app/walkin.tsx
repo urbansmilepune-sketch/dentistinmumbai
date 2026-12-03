@@ -20,7 +20,8 @@ interface Treatment { id: string; name: string }
 export default function WalkIn() {
   const p = useLocalSearchParams<{ name?: string; phone?: string }>()
   const [name, setName] = useState(p.name || '')
-  const [phone, setPhone] = useState((p.phone || '').replace(/^\+?91(?=\d{10}$)/, ''))
+  // "+91 98765 43210" → "9876543210"
+  const [phone, setPhone] = useState(() => { const d = (p.phone || '').replace(/\D/g, ''); return d.length === 12 && d.startsWith('91') ? d.slice(2) : d })
   const [date, setDate] = useState<string | null>(null)
   const [day, setDay] = useState<ClinicDay | null>(null)
   const [today, setToday] = useState<string | null>(null)
