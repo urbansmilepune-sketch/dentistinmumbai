@@ -115,7 +115,7 @@ export default async function DentistHome({ data }: { data: DentistHomeData }) {
         ) : (
           <Link href="/claim" style={{ fontSize: 13, fontWeight: 700, color: '#1D4ED8', textDecoration: 'none' }}>Pick Your Top 3 Skills →</Link>
         )}
-        {me.setup < 100 && (
+        {me.setup < 100 && !me.student && (
           <div style={{ width: '100%', textAlign: 'left', display: 'flex', flexDirection: 'column', gap: 6 }}>
             <div style={{ height: 8, borderRadius: 99, background: '#E2E8F0', overflow: 'hidden' }}>
               <div style={{ width: `${me.setup}%`, height: '100%', background: '#1D4ED8', borderRadius: 99 }} />
@@ -178,6 +178,21 @@ export default async function DentistHome({ data }: { data: DentistHomeData }) {
 
   const right = (
     <>
+      {me.student ? (
+      <section style={{ ...card, background: 'linear-gradient(160deg, #0F766E 0%, #115E59 100%)', border: 'none', color: '#fff' }}>
+        <div>
+          <h2 style={{ ...h4, color: '#fff', fontSize: 16 }}>{me.graduated ? 'Graduated? Switch to Practising' : 'Student Profile'}</h2>
+          <p style={{ ...sub, color: '#CCFBF1' }}>
+            {me.graduated
+              ? 'Add your registration number and clinic. Your followers, cases and comments stay with you.'
+              : 'Your profile is on DentistIn India only, not on patient sites. When you graduate, switch to practising in one step.'}
+          </p>
+        </div>
+        <Link href="/professional/me/switch" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 46, borderRadius: 10, background: '#fff', color: '#0F766E', fontWeight: 800, fontSize: 15, textDecoration: 'none' }}>
+          Switch to Practising
+        </Link>
+      </section>
+      ) : (
       <section style={{ ...card, background: 'linear-gradient(160deg, #0F766E 0%, #115E59 100%)', border: 'none', color: '#fff' }}>
         <div>
           <h2 style={{ ...h4, color: '#fff', fontSize: 16 }}>Manage My Clinic</h2>
@@ -200,6 +215,7 @@ export default async function DentistHome({ data }: { data: DentistHomeData }) {
         </ClinicLink>
         <div style={{ fontSize: 12, color: '#CCFBF1', textAlign: 'center' }}>Opens already signed in. No second login.</div>
       </section>
+      )}
 
       <section style={{ ...card, borderTop: '3px solid #0F766E' }}>
         <div>
@@ -221,7 +237,7 @@ export default async function DentistHome({ data }: { data: DentistHomeData }) {
         <Link href="/experts" style={{ fontSize: 13.5, fontWeight: 700, color: '#1D4ED8', textDecoration: 'none' }}>Find More Dentists →</Link>
       </section>
 
-      <section style={{ ...card, borderTop: '3px solid #0F766E', gap: 4 }}>
+      {!me.student && <section style={{ ...card, borderTop: '3px solid #0F766E', gap: 4 }}>
         <h2 style={h4}>Your Clinic Website</h2>
         <p style={{ ...sub, marginBottom: 6 }}>{clinic.domain ? `Your page on ${clinic.domain}, where patients book` : 'Your Page Where Patients Book'}</p>
         {row('Profile Page', statusPill(clinic.live ? 'Live' : 'Hidden', clinic.live ? 'ok' : 'todo'), true)}
@@ -231,7 +247,7 @@ export default async function DentistHome({ data }: { data: DentistHomeData }) {
         {row('Patient Reviews', <ClinicLink page="reviews" style={{ border: 'none', background: 'none', padding: 0 }}>{statusPill(String(clinic.reviews), 'num')}</ClinicLink>)}
         {row('Profile views this month', statusPill(String(clinic.profileViews), 'num'))}
         {row('Profile Complete', me.setup >= 100 ? statusPill('100%', 'ok') : <ClinicLink page="profile" style={{ border: 'none', background: 'none', padding: 0 }}>{statusPill(`${me.setup}%`, 'todo')}</ClinicLink>)}
-      </section>
+      </section>}
     </>
   )
 

@@ -84,6 +84,12 @@ export default async function PublicBookingPage({ params, searchParams }: Props)
     .single()
 
   if (!dentist) notFound()
+  // Dental students can't be booked (3 Dec 2026). A separate read, so a
+  // missing column can never block real bookings.
+  {
+    const { data: acct } = await supabase.from('dentists').select('account_type').eq('id', dentist.id).maybeSingle()
+    if ((acct as { account_type?: string } | null)?.account_type === 'student') notFound()
+  }
 
   // Multi-branch support: a dentist with >1 clinic_locations rows shows a
   // branch picker in BookingFlow, and the picked branch's working_hours

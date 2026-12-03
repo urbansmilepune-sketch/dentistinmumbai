@@ -26,7 +26,10 @@ export const metadata: Metadata = {
 // clinical case review between verified dentists; vendor discovery is a
 // footer-level utility. The form itself is unchanged.
 
-export default function JoinPage() {
+export default async function JoinPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  // /join?as=student opens the form on Student (links from the app and invites).
+  const as = (await searchParams).as
+  const initialType = as === 'student' ? 'student' : 'dentist'
   return (
     <NationalShell badge="Claim profile">
       <MetaPixel />
@@ -39,11 +42,14 @@ export default function JoinPage() {
             Takes 5 minutes. Your State Dental Council registration is what lets you publish cases
             and review your colleagues&apos; work — and it lists you on your city directory automatically.
           </p>
+          <p style={{ fontSize: 14, color: '#475569', lineHeight: 1.55, marginTop: 10 }}>
+            Dental student? Pick <strong>Student</strong> below. No clinic or registration number needed.
+          </p>
         </div>
       </section>
 
       <main style={{ maxWidth: 640, margin: '0 auto', padding: '24px 20px 64px' }}>
-        <JoinForm />
+        <JoinForm initialType={initialType} />
       </main>
     </NationalShell>
   )

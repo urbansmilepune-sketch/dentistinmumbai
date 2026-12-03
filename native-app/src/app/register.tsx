@@ -3,6 +3,9 @@
 // for a town with no city site, on dentistin.in listed under that town.
 // The email is proved with a 6-digit code instead of a password, and the
 // app opens signed in.
+// Dental students (3 Dec 2026) pick "I'm a Student": course, college and
+// graduation year instead of a clinic and council number. Their profile is
+// on dentistinindia.in only, and the app hides the Clinic tab for them.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
@@ -20,8 +23,22 @@ const SPECIALIZATIONS = [
 
 type City = { slug: string; name: string; state: string }
 
+const COURSES = ['BDS', 'BDS Intern', 'MDS'] as const
+// Same list as src/lib/student.ts MDS_BRANCHES (full name → chip label).
+const MDS_BRANCHES: Array<[string, string]> = [
+  ['Conservative Dentistry and Endodontics', 'Endodontics'], ['Orthodontics', 'Ortho'], ['Periodontics', 'Perio'],
+  ['Prosthodontics', 'Prostho'], ['Oral and Maxillofacial Surgery', 'Oral Surgery'], ['Pedodontics', 'Pedo'],
+  ['Oral Medicine and Radiology', 'Oral Medicine'], ['Oral Pathology', 'Oral Pathology'], ['Public Health Dentistry', 'Public Health'],
+]
+const THIS_YEAR = new Date().getFullYear()
+const GRAD_YEARS = Array.from({ length: 7 }, (_, i) => String(THIS_YEAR + i))
+
 export default function Register() {
   const [step, setStep] = useState<'form' | 'code'>('form')
+  const [kind, setKind] = useState<'dentist' | 'student'>('dentist')
+  const student = kind === 'student'
+  const [stu, setStu] = useState({ course: '', branch: '', college: '', year: '', grad: '' })
+  const setS = (k: keyof typeof stu) => (v: string) => setStu(p => ({ ...p, [k]: v }))
   const [f, setF] = useState({ name: '', email: '', phone: '', clinic: '', exp: '', council: '', spec: '' })
   const set = (k: keyof typeof f) => (v: string) => setF(p => ({ ...p, [k]: v }))
   const [cities, setCities] = useState<City[]>([])
@@ -50,6 +67,13 @@ export default function Register() {
     if (f.name.trim().length < 3) return 'Enter your full name.'
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim())) return 'Enter a valid email address.'
     if (f.phone.replace(/\D/g, '').length < 10) return 'Enter your 10-digit mobile number.'
+    if (student) {
+      if (!stu.course) return 'Pick your course.'
+      if (stu.course === 'MDS' && !stu.branch) return 'Pick your MDS branch.'
+      if (stu.college.trim().length < 4) return 'Enter your college name.'
+      if (!stu.grad) return 'Pick the year you expect to graduate.'
+      return null
+    }
     if (!f.clinic.trim()) return 'Enter your clinic name.'
     if (placeText.length < 2) return 'Enter your city, town or district.'
     if (!f.spec) return 'Pick your specialization.'
@@ -79,7 +103,13 @@ export default function Register() {
     setBusy(true)
     setError(null)
     try {
-      const r = await publicPost<{ session: Session }>('/api/app/register', {
+      const r = await publicPost<{ session: Session }>('/api/app/register', student ? {
+        email: f.email.trim(), otp, account_type: 'student',
+        name: f.name.trim(), phone: f.phone.trim(),
+        student_course: stu.course, student_branch: stu.course === 'MDS' ? stu.branch : '',
+        college: stu.college.trim(), study_year: stu.year ? Number(stu.year) : null,
+        graduation_year: Number(stu.grad),
+      } : {
         email: f.email.trim(), otp,
         name: f.name.trim(), phone: f.phone.trim(), clinic_name: f.clinic.trim(),
         specialization: f.spec, experience_years: Number(f.exp), mci_registration: f.council.trim(),
@@ -103,12 +133,56 @@ export default function Register() {
 
           {step === 'form' ? (
             <>
-              <Text style={st.h}>Register Your Clinic</Text>
-              <Text style={st.sub}>Free. Your clinic profile goes live today, and you get the full app.</Text>
+              <Text style={st.h}>{student ? 'Create Your Profile' : 'Register Your Clinic'}</Text>
+              <Text style={st.sub}>{student
+                ? 'Free. Learn from real cases, follow dentists and share your own. Not shown on patient sites.'
+                : 'Free. Your clinic profile goes live today, and you get the full app.'}</Text>
 
-              <Field label="Full Name" value={f.name} onChange={set('name')} placeholder="Dr. is added automatically" autoComplete="name" />
-              <Field label="Email" value={f.email} onChange={set('email')} placeholder="you@clinic.com" keyboard="email-address" autoComplete="email" />
+              <View style={st.seg} accessibilityRole="radiogroup">
+                {([['dentist', 'Register My Clinic'], ['student', "I'm a Student"]] as const).map(([v, t]) => (
+                  <Pressable key={v} accessibilityRole="radio" accessibilityState={{ selected: kind === v }}
+                    onPress={() => { setKind(v); setError(null) }} style={[st.segBtn, kind === v && st.segOn]}>
+                    <Text style={[st.segText, kind === v && { color: C.ink }]}>{t}</Text>
+                  </Pressable>
+                ))}
+              </View>
+
+              <Field label="Full Name" value={f.name} onChange={set('name')} placeholder={student ? 'Your full name' : 'Dr. is added automatically'} autoComplete="name" />
+              <Field label="Email" value={f.email} onChange={set('email')} placeholder={student ? 'you@gmail.com' : 'you@clinic.com'} keyboard="email-address" autoComplete="email" />
               <Field label="Mobile Number" value={f.phone} onChange={set('phone')} placeholder="98765 43210" keyboard="phone-pad" autoComplete="tel" max={14} />
+              {student ? (
+                <>
+                  <Text style={st.label}>Course</Text>
+                  <View style={st.chips}>
+                    {COURSES.map(c => <Chip key={c} label={c} on={stu.course === c} onPress={() => setS('course')(c)} />)}
+                  </View>
+                  {stu.course === 'MDS' && (
+                    <>
+                      <Text style={st.hint}>Already running or working at a clinic? Pick Register My Clinic instead, so patients can find you.</Text>
+                      <Text style={st.label}>MDS Branch</Text>
+                      <View style={st.chips}>
+                        {MDS_BRANCHES.map(([full, short]) => <Chip key={full} label={short} on={stu.branch === full} onPress={() => setS('branch')(full)} />)}
+                      </View>
+                    </>
+                  )}
+                  <Field label="College" value={stu.college} onChange={setS('college')} placeholder="e.g. Govt. Dental College, Nagpur" max={160} />
+                  {stu.course !== 'BDS Intern' && (
+                    <>
+                      <Text style={st.label}>Year</Text>
+                      <View style={st.chips}>
+                        {(stu.course === 'MDS' ? ['1', '2', '3'] : ['1', '2', '3', '4']).map(y => (
+                          <Chip key={y} label={['1st', '2nd', '3rd', '4th'][Number(y) - 1]} on={stu.year === y} onPress={() => setS('year')(y)} />
+                        ))}
+                      </View>
+                    </>
+                  )}
+                  <Text style={st.label}>Expected to Graduate</Text>
+                  <View style={st.chips}>
+                    {GRAD_YEARS.map(y => <Chip key={y} label={y} on={stu.grad === y} onPress={() => setS('grad')(y)} />)}
+                  </View>
+                  <Text style={st.hint}>No clinic or registration number needed. When you graduate, switch to practising from Me.</Text>
+                </>
+              ) : (<>
               <Field label="Clinic Name" value={f.clinic} onChange={set('clinic')} placeholder="The clinic you practise at" />
 
               <Field label="City, Town or District" value={place} onChange={setPlace} placeholder="e.g. Pune, Baramati, Hajipur" max={80} />
@@ -130,6 +204,7 @@ export default function Register() {
 
               <Field label="Years of Experience" value={f.exp} onChange={v => set('exp')(v.replace(/\D/g, '').slice(0, 2))} placeholder="e.g. 8" keyboard="number-pad" />
               <Field label="State Dental Council Registration Number" value={f.council} onChange={set('council')} placeholder="As issued by your State Dental Council" max={60} />
+              </>)}
 
               {error && <Text style={st.err}>{error}</Text>}
               <Button label="Email Me a Code" onPress={sendCode} busy={busy} style={{ marginTop: 18 }} />
@@ -186,4 +261,8 @@ const st = StyleSheet.create({
   hint: { fontSize: 13.5, color: C.tealDark, marginTop: 8, lineHeight: 19 },
   err: { color: C.red, fontSize: 14, marginTop: 12 },
   small: { fontSize: 13, color: C.mute, marginTop: 10, textAlign: 'center' },
+  seg: { flexDirection: 'row', backgroundColor: C.bg, borderRadius: 12, padding: 4, gap: 4, marginTop: 14 },
+  segBtn: { flex: 1, minHeight: 42, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
+  segOn: { backgroundColor: '#fff', shadowColor: '#000', shadowOpacity: 0.08, shadowRadius: 3, shadowOffset: { width: 0, height: 1 }, elevation: 1 },
+  segText: { fontSize: 14, fontWeight: '700', color: C.mute },
 })

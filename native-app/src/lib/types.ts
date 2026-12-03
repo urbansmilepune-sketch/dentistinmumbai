@@ -36,6 +36,10 @@ export interface HomeData {
     cityName: string | null; headline: string; founding: boolean; verified: boolean; skills: string[]
     cases: number; followers: number; following: number; helpful: number; setup: number; liveCases: number
     citySlug?: string | null
+    /** Dental student (3 Dec 2026): no Clinic tab, Switch to Practising on Me. */
+    student?: boolean
+    /** Student whose graduation year has passed. */
+    graduated?: boolean
   }
   followingIds: string[]
   /** Events and courses for Home (App Home v2). */
@@ -97,7 +101,9 @@ export interface CaseDetail {
   title: string; question: string | null
   specialty: string; specialtyLabel: string | null; specialtyColor: string; specialtyBg: string
   complexity: number; createdAt: string
-  author: { id: string; name: string; slug: string; photo: string | null; clinic: string | null; city: string | null; verified: boolean }
+  author: { id: string; name: string; slug: string; photo: string | null; clinic: string | null; city: string | null; verified: boolean; student?: boolean }
+  /** Students' cases: the faculty member who guided the treatment. */
+  guidedBy?: string | null; guideDepartment?: string | null
   isAuthor: boolean; following: boolean; liked: boolean; saved: boolean; likes: number
   canComment: boolean; discussionOn: boolean
   sections: Array<{ label: string; body: string }>

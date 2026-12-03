@@ -70,6 +70,8 @@ export default async function ExpertsPage({ searchParams }: { searchParams: Prom
     return words.some(w => text.includes(w))
   }
   const experts = ((dentistRows || []) as Array<Record<string, any>>)
+    // Patients use this list to pick a dentist: never students (3 Dec 2026).
+    .filter(d => d.account_type !== 'student' && d.city !== 'student')
     .filter(d => perDentist.has(d.id) || listsIt(d))
     .map(d => ({ d, ...(perDentist.get(d.id) || { cases: 0, followups: 0 }) }))
     .sort((a, b) => b.cases - a.cases || b.followups - a.followups || Number(!!b.d.is_verified) - Number(!!a.d.is_verified) || String(a.d.name).localeCompare(String(b.d.name)))

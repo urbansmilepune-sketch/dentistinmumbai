@@ -2,7 +2,8 @@ import Link from 'next/link'
 import { createClient as createServiceClient } from '@supabase/supabase-js'
 import NationalShell from './NationalShell'
 import { CITY_CONFIGS, type CitySlug, LIVE_CITY_CONFIGS } from '@/config/cities'
-import { drName } from '@/lib/dentistName'
+import { cleanName, drName } from '@/lib/dentistName'
+import { STUDENT_CITY, STUDENT_TAG_STYLE, isStudent, studentLine } from '@/lib/student'
 import { getViewerDentist } from '@/lib/national'
 import CardFollow, { followingIdsOf } from './CardFollow'
 
@@ -58,6 +59,8 @@ interface DentistCard {
   is_verified: boolean | null
   case_count: number
   follower_count: number
+  student: boolean
+  student_line: string
 }
 
 interface Props {
@@ -65,6 +68,9 @@ interface Props {
 }
 
 export default async function NationalDentistsDiscover({ searchParams }: Props) {
+  // ?city=students lists dental students only (3 Dec 2026); every other
+  // view leaves them out.
+  const studentsOnly = searchParams.city === 'students'
   const cityFilter = typeof searchParams.city === 'string' && Object.prototype.hasOwnProperty.call(CITY_CONFIGS, searchParams.city) ? (searchParams.city as CitySlug) : null
   const specFilter = typeof searchParams.spec === 'string' && SPECIALIZATIONS.includes(searchParams.spec) ? searchParams.spec : null
   const expBand    = EXPERIENCE_BANDS.find(b => b.slug === searchParams.exp) || EXPERIENCE_BANDS[0]
@@ -81,10 +87,12 @@ export default async function NationalDentistsDiscover({ searchParams }: Props) 
   // list fits in one round-trip; once we cross ~1k active dentists
   // we'll add ?page= cursors.
   let q = admin.from('dentists')
-    .select('id, slug, name, city, clinic_name, qualifications, specialties, experience_years, profile_photo, is_verified, created_at')
+    .select('id, slug, name, city, clinic_name, qualifications, specialties, experience_years, profile_photo, is_verified, created_at, account_type, student_course, student_branch, college, study_year')
     .eq('is_active', true)
     .limit(2000)
   if (cityFilter)   q = q.eq('city', cityFilter)
+  else if (studentsOnly) q = q.eq('city', STUDENT_CITY)
+  else q = q.neq('city', STUDENT_CITY)
   if (specFilter)   q = q.contains('specialties', [specFilter])
   if (expBand.slug !== 'any') q = q.gte('experience_years', expBand.min).lte('experience_years', expBand.max)
   if (keyword) {
@@ -125,6 +133,8 @@ export default async function NationalDentistsDiscover({ searchParams }: Props) 
     is_verified: d.is_verified,
     case_count: caseCounts.get(d.id) || 0,
     follower_count: followerCounts.get(d.id) || 0,
+    student: isStudent(d),
+    student_line: isStudent(d) ? studentLine(d) : '',
   }))
 
   // Sort JS-side because case_count / follower_count are derived. For
@@ -152,7 +162,7 @@ export default async function NationalDentistsDiscover({ searchParams }: Props) 
 
   function buildHref(opts: { city?: string | null; spec?: string | null; exp?: string | null; q?: string | null; sort?: string | null }) {
     const u = new URLSearchParams()
-    const finalCity = opts.city !== undefined ? opts.city : cityFilter
+    const finalCity = opts.city !== undefined ? opts.city : (studentsOnly ? 'students' : cityFilter)
     const finalSpec = opts.spec !== undefined ? opts.spec : specFilter
     const finalExp  = opts.exp  !== undefined ? opts.exp  : (expBand.slug === 'any' ? null : expBand.slug)
     const finalQ    = opts.q    !== undefined ? opts.q    : (keyword || null)
@@ -196,13 +206,14 @@ export default async function NationalDentistsDiscover({ searchParams }: Props) 
           </form>
 
           <FilterRow label="City">
-            <Pill href={buildHref({ city: null })} active={!cityFilter}>All Cities</Pill>
+            <Pill href={buildHref({ city: null })} active={!cityFilter && !studentsOnly}>All Cities</Pill>
             {(Object.entries(CITY_CONFIGS) as Array<[CitySlug, { cityName: string; catchAll?: boolean }]>)
               .map(([slug, cfg]) => [slug, cfg.catchAll ? 'Other Towns' : cfg.cityName] as const)
               .sort((a, b) => a[1].localeCompare(b[1]))
               .map(([slug, label]) => (
                 <Pill key={slug} href={buildHref({ city: slug })} active={cityFilter === slug}>{label}</Pill>
               ))}
+            <Pill href={buildHref({ city: 'students' })} active={studentsOnly}>Students</Pill>
           </FilterRow>
           <FilterRow label="Specialty">
             <Pill href={buildHref({ spec: null })} active={!specFilter}>All</Pill>
@@ -244,13 +255,18 @@ export default async function NationalDentistsDiscover({ searchParams }: Props) 
                   </div>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 2 }}>
-                      <span style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 14, lineHeight: 1.3 }}>{drName(d.name)}</span>
-                      {d.is_verified && <span style={{ fontSize: 10, padding: '1px 6px', background: '#DCFCE7', color: '#166534', borderRadius: 999, fontWeight: 700 }}>✓</span>}
+                      <span style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 14, lineHeight: 1.3 }}>{d.student ? cleanName(d.name) : drName(d.name)}</span>
+                      {d.student && <span style={STUDENT_TAG_STYLE}>Student</span>}
+                      {d.is_verified && !d.student && <span style={{ fontSize: 10, padding: '1px 6px', background: '#DCFCE7', color: '#166534', borderRadius: 999, fontWeight: 700 }}>✓</span>}
                     </div>
+                    {d.student ? (
+                      <div style={{ fontSize: 11, color: '#64748B' }}>{d.student_line}</div>
+                    ) : (<>
                     {d.qualifications && <div style={{ fontSize: 11, color: '#64748B' }}>{d.qualifications}</div>}
                     <div style={{ fontSize: 11, color: '#94A3B8', marginTop: 4 }}>
                       {cityCfg?.cityName || '—'}{typeof d.experience_years === 'number' && d.experience_years > 0 ? ` · ${d.experience_years}y` : ''}
                     </div>
+                    </>)}
                     <div style={{ display: 'flex', gap: 12, marginTop: 8, fontSize: 11, color: '#475569' }}>
                       <span><strong style={{ color: '#0F1923' }}>{d.case_count}</strong> case{d.case_count === 1 ? '' : 's'}</span>
                       <span><strong style={{ color: '#0F1923' }}>{d.follower_count}</strong> follower{d.follower_count === 1 ? '' : 's'}</span>

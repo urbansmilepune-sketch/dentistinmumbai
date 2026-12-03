@@ -3,7 +3,7 @@ import { Alert, Linking, ScrollView, Share, StyleSheet, Text, View } from 'react
 import { router } from 'expo-router'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import Constants from 'expo-constants'
-import { Avatar, Card, Row, Skeleton } from '../../components/ui'
+import { Avatar, Button, Card, Row, Skeleton } from '../../components/ui'
 import { useHome, clearHomeMemory } from '../../lib/useHome'
 import { signOut } from '../../lib/auth'
 import { webUrl } from '../../lib/config'
@@ -37,7 +37,7 @@ export default function Me() {
             <>
               <Text style={st.name}>{me.name}</Text>
               <Text style={st.line}>{[me.headline, me.cityName].filter(Boolean).join(' · ')}</Text>
-              {me.verified && <Text style={st.verified}>Registration Checked ✓</Text>}
+              {me.student ? <Text style={st.student}>Student</Text> : me.verified ? <Text style={st.verified}>Registration Checked ✓</Text> : null}
               <View style={st.stats}>
                 <Stat n={me.followers} l="Followers" />
                 <Stat n={me.cases} l="Cases" />
@@ -48,8 +48,17 @@ export default function Me() {
         </View>
         <View style={{ padding: 12, gap: 12 }}>
           {/* Clinic tools moved here from the Clinic tab (v2, 3 Dec 2026). */}
-          {me ? <Text style={st.section}>Clinic Tools</Text> : null}
-          {me ? <ClinicTools staff={staff} /> : null}
+          {me?.student ? (
+            <Card style={{ gap: 10 }}>
+              <Text style={{ fontSize: 16, fontWeight: '800', color: C.ink }}>{me.graduated ? 'Graduated? Switch to Practising' : 'Student Profile'}</Text>
+              <Text style={{ fontSize: 14, color: C.body, lineHeight: 20 }}>{me.graduated
+                ? 'Add your registration number and clinic. Your followers, cases and comments stay with you.'
+                : 'Your profile is on DentistIn India only, not on patient sites. When you graduate, switch to practising here.'}</Text>
+              <Button label="Switch to Practising" onPress={() => router.push('/switch-practising')} />
+            </Card>
+          ) : null}
+          {me && !me.student ? <Text style={st.section}>Clinic Tools</Text> : null}
+          {me && !me.student ? <ClinicTools staff={staff} /> : null}
           {staff ? (
             <Card style={{ paddingVertical: 2 }}>
               {data?.clinic.domain ? <Row label="Clinic Website" value={data.clinic.domain} onPress={() => Linking.openURL(`https://${data.clinic.domain}`)} /> : null}
@@ -59,8 +68,8 @@ export default function Me() {
           ) : (<>
           <Card style={{ paddingVertical: 2 }}>
             <Row label="My Public Profile" onPress={() => me && open(`/professional/${me.slug}`)} />
-            <Row label="Edit Clinic Profile" onPress={() => router.push('/profile')} />
-            <Row label="Consultant Profile" value="Fees, areas" onPress={() => router.push('/consultant-profile')} />
+            {me?.student ? null : <Row label="Edit Clinic Profile" onPress={() => router.push('/profile')} />}
+            {me?.student ? null : <Row label="Consultant Profile" value="Fees, areas" onPress={() => router.push('/consultant-profile')} />}
             <Row label="Find a Consultant" onPress={() => router.push('/consultants')} />
             <Row label="Consultant Requests" onPress={() => router.push('/consultant-requests')} />
             {data?.clinic.domain ? <Row label="My Clinic Website" value={data.clinic.domain} onPress={() => Linking.openURL(`https://${data.clinic.domain}`)} /> : null}
@@ -111,6 +120,7 @@ const st = StyleSheet.create({
   name: { fontSize: 21, fontWeight: '800', color: C.ink, marginTop: 8, letterSpacing: -0.3 },
   line: { fontSize: 14, color: C.mute, marginTop: 2 },
   verified: { fontSize: 13, color: C.tealDark, fontWeight: '700', marginTop: 4 },
+  student: { alignSelf: 'center', marginTop: 6, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 6, backgroundColor: '#DBEAFE', color: '#1D4ED8', fontSize: 12, fontWeight: '700', overflow: 'hidden' },
   stats: { flexDirection: 'row', marginTop: 14 },
   section: { fontSize: 13, fontWeight: '800', color: C.mute, textTransform: 'uppercase', letterSpacing: 0.4, paddingHorizontal: 4 },
   ver: { textAlign: 'center', color: C.faint, fontSize: 12 },

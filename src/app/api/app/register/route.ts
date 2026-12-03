@@ -56,14 +56,23 @@ export async function POST(request: NextRequest) {
       mci_registration: body.mci_registration,
       linkedin_url: '',
       ref: body.ref,
+      // Dental students (3 Dec 2026): course, college and graduation year
+      // instead of a clinic and council number.
+      account_type: body.account_type === 'student' ? 'student' : undefined,
+      student_course: body.student_course,
+      student_branch: body.student_branch,
+      college: body.college,
+      study_year: body.study_year,
+      graduation_year: body.graduation_year,
+      student_place: body.student_place,
     }),
   }))
-  const data = await res.json().catch(() => ({})) as { success?: boolean; error?: string; message?: string; slug?: string; city?: string }
+  const data = await res.json().catch(() => ({})) as { success?: boolean; error?: string; message?: string; slug?: string; city?: string; student?: boolean }
   if (!res.ok || !data.success) return fail(data.error || 'Could not create your profile. Please try again.', res.status >= 400 ? res.status : 500)
 
   // Use the code up now, and sign the new dentist in.
   await checkLoginCode(db, email, otp)
   const session = await sessionForEmail(db, email)
   if (!session) return fail('Your profile is ready, but sign-in failed. Please sign in with your email.', 500)
-  return NextResponse.json({ session, message: data.message, slug: data.slug, city: data.city })
+  return NextResponse.json({ session, message: data.message, slug: data.slug, city: data.city, student: !!data.student })
 }

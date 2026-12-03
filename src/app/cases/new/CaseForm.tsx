@@ -60,9 +60,11 @@ const POST_KINDS: Kind[] = ['after', 'xray_after']
 
 const SATISFACTION_OPTIONS = ['Excellent', 'Good', 'Satisfactory', 'Requires follow-up']
 
-export default function CaseForm({ dentistName, isVerified, initialPhotos = [], initialNote = '', whatsappDraftIds = [], initialDraft, draftId: initialDraftId }: {
+export default function CaseForm({ dentistName, isVerified, isStudent = false, initialPhotos = [], initialNote = '', whatsappDraftIds = [], initialDraft, draftId: initialDraftId }: {
   dentistName: string
   isVerified: boolean
+  /** Dental student: must name the faculty member who guided the case. */
+  isStudent?: boolean
   /** Photos sent on WhatsApp (v2), pre-filled as clinical "before" photos. */
   initialPhotos?: string[]
   /** Text sent with the WhatsApp photos, pre-filled into the treatment notes. */
@@ -82,6 +84,8 @@ export default function CaseForm({ dentistName, isVerified, initialPhotos = [], 
   const [complexity, setComplexity]             = useState(d?.complexity ?? 3)
   const [description, setDescription]           = useState(d?.description ?? initialNote)
   const [question, setQuestion]                 = useState(d?.question ?? '')
+  const [guidedBy, setGuidedBy]                 = useState('')
+  const [guideDept, setGuideDept]               = useState('')
   const [consent, setConsent]                   = useState(false)
 
   // Section 1 — Patient introduction (no name/contact for privacy)
@@ -258,6 +262,8 @@ export default function CaseForm({ dentistName, isVerified, initialPhotos = [], 
     if (!diagnosis.trim())          return setSubmitErr('Add a diagnosis')
     if (!treatmentPlanDetail.trim()) return setSubmitErr('Add a treatment plan')
     if (photos.length === 0)        return setSubmitErr('Upload at least one photo')
+    if (isStudent && guidedBy.trim().length < 3) return setSubmitErr('Add the name of the faculty member who guided this treatment')
+    if (isStudent && !guideDept.trim()) return setSubmitErr('Add the department')
     if (!consent)                   return setSubmitErr('Tick the patient consent box before submitting')
 
     setSubmitting(true)
@@ -268,6 +274,7 @@ export default function CaseForm({ dentistName, isVerified, initialPhotos = [], 
         body: JSON.stringify({
           title, specialty, complexity,
           question: question || null,
+          ...(isStudent ? { guided_by: guidedBy.trim(), guide_department: guideDept.trim() } : {}),
           patient_consent: consent,
           description, clinical_notes: clinicalNotes,
           is_private_notes: isPrivateNotes,
@@ -423,6 +430,24 @@ export default function CaseForm({ dentistName, isVerified, initialPhotos = [], 
             placeholder="e.g. Would you load at 3 months or wait for 4?" style={inputStyle} />
           <p style={{ fontSize: 12, color: '#475569', marginTop: 6 }}>A clear question gets faster, better replies.</p>
         </div>
+
+        {isStudent && (
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 240px), 1fr))', gap: 14, marginBottom: 14 }}>
+            <div>
+              <label style={labelStyle} htmlFor="case-guide">Guided By <span style={{ color: '#DC2626' }}>*</span></label>
+              <input id="case-guide" value={guidedBy} onChange={e => setGuidedBy(e.target.value)} maxLength={120}
+                placeholder="e.g. Dr. Amit Deshmukh" style={inputStyle} />
+            </div>
+            <div>
+              <label style={labelStyle} htmlFor="case-dept">Department <span style={{ color: '#DC2626' }}>*</span></label>
+              <input id="case-dept" value={guideDept} onChange={e => setGuideDept(e.target.value)} maxLength={120}
+                placeholder="e.g. Conservative Dentistry and Endodontics" style={inputStyle} />
+            </div>
+            <p style={{ gridColumn: '1 / -1', fontSize: 12, color: '#0F766E', background: '#F0FDFA', borderRadius: 8, padding: '8px 10px', margin: 0 }}>
+              Students name the faculty member who supervised the treatment. It shows on the case as &ldquo;Guided by&rdquo;.
+            </p>
+          </div>
+        )}
 
         <div>
           <label style={labelStyle} htmlFor="case-desc">Treatment description{aiTag('summary')}</label>

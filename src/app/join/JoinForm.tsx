@@ -16,6 +16,7 @@ import { CITY_CONFIGS, type CitySlug } from '@/config/cities'
 import { HONEYPOT_FIELD } from '@/lib/registrationGuards'
 import { captureRef } from '@/lib/inviteClient'
 import { trackCompleteRegistration } from '@/lib/metaPixel'
+import { MDS_BRANCHES, STUDENT_COURSES } from '@/lib/student'
 
 const SPECIALIZATIONS = [
   'General Dentist',
@@ -34,7 +35,16 @@ const CITY_OPTIONS = (Object.entries(CITY_CONFIGS) as Array<[CitySlug, { cityNam
   .map(([slug, cfg]) => ({ slug, label: cfg.cityName }))
   .sort((a, b) => a.label.localeCompare(b.label))
 
-export default function JoinForm() {
+const THIS_YEAR = new Date().getFullYear()
+const GRAD_YEARS = Array.from({ length: 8 }, (_, i) => THIS_YEAR - 1 + i)
+
+export default function JoinForm({ initialType = 'dentist' }: { initialType?: 'dentist' | 'student' }) {
+  // Practising dentist (clinic profile on the city site) or dental student
+  // (profile on dentistinindia.in only, 3 Dec 2026).
+  const [accountType, setAccountType] = useState<'dentist' | 'student'>(initialType)
+  const student = accountType === 'student'
+  const [stu, setStu] = useState({ student_course: '', student_branch: '', college: '', study_year: '', graduation_year: '', student_place: '' })
+  const setS = (k: keyof typeof stu, v: string) => setStu(p => ({ ...p, [k]: v }))
   const [form, setForm] = useState({
     name: '',
     email: '',
@@ -74,11 +84,20 @@ export default function JoinForm() {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault()
+    if (student && !stu.student_course) { setState('error'); setErr('Pick your course.'); return }
     setState('sending'); setErr('')
     try {
       const res = await fetch('/api/india/register', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+        body: JSON.stringify(student ? {
+          account_type: 'student',
+          name: form.name, email: form.email, phone: form.phone, password: form.password,
+          ...stu,
+          study_year: stu.study_year ? Number(stu.study_year) : null,
+          graduation_year: stu.graduation_year ? Number(stu.graduation_year) : null,
+          ref: captureRef() || undefined,
+          [HONEYPOT_FIELD]: honeypotRef.current?.value || '',
+        } : {
           ...form,
           experience_years: form.experience_years ? Number(form.experience_years) : null,
           ref: captureRef() || undefined,
@@ -132,14 +151,24 @@ export default function JoinForm() {
         <label htmlFor="j-website">Website</label>
         <input id="j-website" name={HONEYPOT_FIELD} ref={honeypotRef} type="text" tabIndex={-1} autoComplete="off" defaultValue="" />
       </div>
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14, marginBottom: 14 }}>
+      <div style={{ ...labelStyle, marginBottom: 8 }}>I Am a</div>
+      <div role="radiogroup" aria-label="I am a" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6, background: '#F1F5F9', borderRadius: 12, padding: 4, marginBottom: 18 }}>
+        {([['dentist', 'Practising Dentist', 'I have a clinic'], ['student', 'Student', 'BDS, intern or MDS']] as const).map(([v, t, sub]) => (
+          <button key={v} type="button" role="radio" aria-checked={accountType === v} onClick={() => { setAccountType(v); setErr('') }}
+            style={{ minHeight: 52, border: 'none', borderRadius: 9, cursor: 'pointer', fontFamily: 'var(--font-body)', background: accountType === v ? '#fff' : 'transparent', boxShadow: accountType === v ? '0 1px 3px rgba(15,25,35,0.12)' : 'none', color: '#0F1923' }}>
+            <span style={{ display: 'block', fontSize: 14, fontWeight: 700 }}>{t}</span>
+            <span style={{ display: 'block', fontSize: 12, color: '#64748B' }}>{sub}</span>
+          </button>
+        ))}
+      </div>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', gap: 14, marginBottom: 14 }}>
         <div>
           <label style={labelStyle} htmlFor="j-name">Full Name</label>
-          <input id="j-name" required value={form.name} onChange={e => set('name', e.target.value)} placeholder="(Dr. is added automatically)" style={inputStyle} />
+          <input id="j-name" required value={form.name} onChange={e => set('name', e.target.value)} placeholder={student ? 'Your full name' : '(Dr. is added automatically)'} style={inputStyle} />
         </div>
         <div>
           <label style={labelStyle} htmlFor="j-email">Email</label>
-          <input id="j-email" type="email" required value={form.email} onChange={e => set('email', e.target.value)} placeholder="you@clinic.com" style={inputStyle} />
+          <input id="j-email" type="email" required value={form.email} onChange={e => set('email', e.target.value)} placeholder={student ? 'you@gmail.com' : 'you@clinic.com'} style={inputStyle} />
         </div>
         <div>
           <label style={labelStyle} htmlFor="j-phone">Phone</label>
@@ -149,6 +178,54 @@ export default function JoinForm() {
           <label style={labelStyle} htmlFor="j-pass">Password</label>
           <input id="j-pass" type="password" required minLength={8} value={form.password} onChange={e => set('password', e.target.value)} placeholder="8+ characters" style={inputStyle} />
         </div>
+        {student ? (<>
+          <div style={{ gridColumn: '1 / -1' }}>
+            <div style={labelStyle}>Course</div>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+              {STUDENT_COURSES.map(c => (
+                <button key={c} type="button" aria-pressed={stu.student_course === c} onClick={() => setS('student_course', c)}
+                  style={{ minHeight: 40, padding: '0 16px', borderRadius: 999, cursor: 'pointer', fontFamily: 'var(--font-body)', fontSize: 14, fontWeight: 700, border: stu.student_course === c ? '1px solid #0F172A' : '1px solid #CBD5E1', background: stu.student_course === c ? '#0F172A' : '#fff', color: stu.student_course === c ? '#fff' : '#0F1923' }}>
+                  {c}
+                </button>
+              ))}
+            </div>
+            {stu.student_course === 'MDS' && (
+              <div style={{ fontSize: 12, color: '#64748B', marginTop: 6, lineHeight: 1.5 }}>Already running or working at a clinic? Pick Practising Dentist instead, so patients can find you.</div>
+            )}
+          </div>
+          {stu.student_course === 'MDS' && (
+            <div style={{ gridColumn: '1 / -1' }}>
+              <label style={labelStyle} htmlFor="j-branch">MDS Branch</label>
+              <select id="j-branch" required value={stu.student_branch} onChange={e => setS('student_branch', e.target.value)} style={inputStyle}>
+                <option value="">Select…</option>
+                {MDS_BRANCHES.map(b => <option key={b} value={b}>{b}</option>)}
+              </select>
+            </div>
+          )}
+          <div style={{ gridColumn: '1 / -1' }}>
+            <label style={labelStyle} htmlFor="j-college">College</label>
+            <input id="j-college" required minLength={4} maxLength={160} value={stu.college} onChange={e => setS('college', e.target.value)} placeholder="e.g. Govt. Dental College, Nagpur" style={inputStyle} />
+          </div>
+          {stu.student_course !== 'BDS Intern' && (
+            <div>
+              <label style={labelStyle} htmlFor="j-year">Year</label>
+              <select id="j-year" value={stu.study_year} onChange={e => setS('study_year', e.target.value)} style={inputStyle}>
+                <option value="">Select…</option>
+                {(stu.student_course === 'MDS' ? [1, 2, 3] : [1, 2, 3, 4]).map(y => <option key={y} value={y}>{['1st', '2nd', '3rd', '4th'][y - 1]} Year</option>)}
+              </select>
+            </div>
+          )}
+          <div>
+            <label style={labelStyle} htmlFor="j-grad">Expected to Graduate</label>
+            <select id="j-grad" required value={stu.graduation_year} onChange={e => setS('graduation_year', e.target.value)} style={inputStyle}>
+              <option value="">Select…</option>
+              {GRAD_YEARS.map(y => <option key={y} value={y}>{y}</option>)}
+            </select>
+          </div>
+          <div style={{ gridColumn: '1 / -1', fontSize: 13, color: '#0F766E', background: '#F0FDFA', borderRadius: 8, padding: '10px 12px', lineHeight: 1.5 }}>
+            No clinic or registration number needed. Your profile is only on DentistIn India, not on patient sites. When you graduate, switch to practising in one step.
+          </div>
+        </>) : (<>
         <div>
           <label style={labelStyle} htmlFor="j-spec">Specialization</label>
           <select id="j-spec" required value={form.specialization} onChange={e => set('specialization', e.target.value)} style={inputStyle}>
@@ -189,6 +266,7 @@ export default function JoinForm() {
           <label style={labelStyle} htmlFor="j-li">LinkedIn URL <span style={{ color: '#94A3B8', textTransform: 'none', letterSpacing: 0, fontSize: 11 }}>(optional)</span></label>
           <input id="j-li" type="url" value={form.linkedin_url} onChange={e => set('linkedin_url', e.target.value)} placeholder="https://linkedin.com/in/…" style={inputStyle} />
         </div>
+        </>)}
       </div>
 
       {state === 'error' && err && (
@@ -197,7 +275,7 @@ export default function JoinForm() {
 
       <button type="submit" disabled={state === 'sending'}
         style={{ width: '100%', padding: '13px 16px', minHeight: 48, background: state === 'sending' ? '#93C5FD' : '#1D4ED8', color: '#fff', border: 'none', borderRadius: 10, fontFamily: 'var(--font-body)', fontSize: 14, fontWeight: 700, cursor: state === 'sending' ? 'wait' : 'pointer' }}>
-        {state === 'sending' ? 'Creating Profile…' : 'Create My Profile →'}
+        {state === 'sending' ? 'Creating Profile…' : student ? 'Create Student Profile →' : 'Create My Profile →'}
       </button>
       <p style={{ fontSize: 11, color: '#94A3B8', marginTop: 12, textAlign: 'center', lineHeight: 1.6 }}>
         Already a member? <a href="/for-dentists/login" style={{ color: '#1D4ED8', fontWeight: 600, textDecoration: 'none' }}>Sign In →</a>

@@ -2,7 +2,7 @@
 // (3 Dec 2026). Shared by the Recommend button, /products/new and the API,
 // so keep it free of server imports.
 
-export type RecommendAccess = 'yes' | 'signin' | 'no_number' | 'pending' | 'rejected'
+export type RecommendAccess = 'yes' | 'signin' | 'no_number' | 'pending' | 'rejected' | 'student'
 
 export interface RecommendGate {
   access: RecommendAccess
@@ -14,6 +14,11 @@ export interface RecommendGate {
 export interface BlockReason { title: string; body: string; cta: string; href: string }
 
 export function blockReason(g: RecommendGate): BlockReason | null {
+  if (g.access === 'student') return {
+    title: 'Recommending Is for Practising Dentists',
+    body: 'Only council-registered dentists can recommend, so every recommendation comes from a dentist in practice. You can recommend after you switch to practising.',
+    cta: 'Switch to Practising', href: '/professional/me/switch',
+  }
   if (g.access === 'no_number') return {
     title: 'Add Your Registration Number First',
     body: 'Only dentists whose State Dental Council registration we have checked can recommend. This keeps every recommendation from a real dentist. Add your number and state; we usually check it within a day.',

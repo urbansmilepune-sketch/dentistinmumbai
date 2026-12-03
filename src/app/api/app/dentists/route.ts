@@ -9,14 +9,14 @@ import { NextRequest, NextResponse } from 'next/server'
 import { appDentist, fail, serviceDb } from '@/lib/appApi'
 import { loadBlockedIds } from '@/lib/blocks'
 import { cityNameOf } from '@/lib/national'
-import { drName } from '@/lib/dentistName'
+import { isStudent, personName, studentLine } from '@/lib/student'
 import { getSpecialty } from '@/lib/dentalSpecialties'
 import { followedIds } from '@/lib/followDigest'
 import { haversineKm } from '@/lib/distance'
 
 export const dynamic = 'force-dynamic'
 
-const SELECT = 'id, name, slug, city, clinic_name, profile_photo, qualifications, top_skills, specialties, is_verified, lat, lng, created_at, areas(name)'
+const SELECT = 'id, name, slug, city, clinic_name, profile_photo, qualifications, top_skills, specialties, is_verified, lat, lng, created_at, areas(name), account_type, student_course, student_branch, college, study_year'
 const WEEK = 7 * 86400000
 
 interface Item {
@@ -90,8 +90,8 @@ export async function GET(request: NextRequest) {
     const place = city ? area : (cityNameOf(d.city) || area)
     const facts = [n ? `${n} case${n === 1 ? '' : 's'}` : null, extra || null].filter(Boolean).join(' · ')
     return {
-      id: d.id, slug: d.slug, name: drName(d.name), photo: d.profile_photo || null, verified: !!d.is_verified,
-      line: [what(d, n), place].filter(Boolean).join(' · '),
+      id: d.id, slug: d.slug, name: personName(d.name, d), photo: d.profile_photo || null, verified: !!d.is_verified && !isStudent(d),
+      line: isStudent(d) ? `Student · ${studentLine(d)}` : [what(d, n), place].filter(Boolean).join(' · '),
       sub: facts || (d.clinic_name || ''),
       following: followSet.has(d.id),
     }

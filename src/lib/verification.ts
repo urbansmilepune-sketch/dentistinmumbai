@@ -35,6 +35,8 @@ export interface VerifyInfo {
   councilState: string
   /** Why our team could not verify the last request, shown to the dentist. */
   note: string
+  /** Dental student (3 Dec 2026): can use Ask DentistIn, can't recommend. */
+  student: boolean
 }
 
 export async function loadVerifyInfo(dentistId: string, db: SupabaseClient = adminDb()): Promise<VerifyInfo> {
@@ -53,12 +55,16 @@ export async function loadVerifyInfo(dentistId: string, db: SupabaseClient = adm
   // Checked = verified_at (3 Dec 2026). is_verified alone only means listed.
   const checked = sqlRun ? !!row?.verified_at : !!row?.is_verified
   const state: VerifyState = checked ? 'verified' : regNumber && !note ? 'pending' : 'needs_details'
-  return { state, listed: !!row?.is_verified, regNumber, councilState: String(row?.council_state || ''), note }
+  // Student flag: a separate read so a missing column (SQL not run) never
+  // changes the verification answer above.
+  const acct = await db.from('dentists').select('account_type').eq('id', dentistId).maybeSingle()
+  const student = !acct.error && (acct.data as { account_type?: string } | null)?.account_type === 'student'
+  return { state, listed: !!row?.is_verified, regNumber, councilState: String(row?.council_state || ''), note, student }
 }
 
 /** Ask DentistIn / Ask colleagues: checked, listed, or registration on file and waiting. */
 export function canUseDentistTools(v: VerifyInfo): boolean {
-  return v.state !== 'needs_details' || v.listed
+  return v.state !== 'needs_details' || v.listed || v.student
 }
 
 export function cleanRegNumber(raw: unknown): string {

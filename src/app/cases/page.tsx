@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation'
 import NationalShell from '@/components/national/NationalShell'
 import { SPECIALTIES, getSpecialty } from '@/lib/dentalSpecialties'
 import { adminDb, getViewerDentist, isNationalRequest, AFTER_KINDS, cityNameOf, ui } from '@/lib/national'
-import { drName } from '@/lib/dentistName'
+import { isStudent, personName } from '@/lib/student'
 import { casePath } from '@/lib/caseSlug'
 import { followedIds, sinceDaysAgo } from '@/lib/followDigest'
 import { summaryText } from '@/lib/caseSummary'
@@ -73,9 +73,9 @@ export default async function CaseLibraryPage({ searchParams }: { searchParams: 
   const keyword = (sp.q || '').trim().slice(0, 80)
 
   const db = adminDb()
-  let byDentist: { id: string; name: string; slug: string } | null = null
+  let byDentist: { id: string; name: string; slug: string; city?: string | null } | null = null
   if (sp.by) {
-    const { data } = await db.from('dentists').select('id, name, slug').eq('slug', sp.by).order('created_at').limit(1)
+    const { data } = await db.from('dentists').select('id, name, slug, city').eq('slug', sp.by).order('created_at').limit(1)
     byDentist = (data?.[0] as any) || null
   }
 
@@ -145,7 +145,7 @@ export default async function CaseLibraryPage({ searchParams }: { searchParams: 
       }
       const top = others.reduce((a, b) => (score(b) > score(a) ? b : a))
       best.set(cid, {
-        name: drName(top.dentist?.name), city: cityNameOf(top.dentist?.city), photo: top.dentist?.profile_photo || null,
+        name: personName(top.dentist?.name, top.dentist), city: cityNameOf(top.dentist?.city), photo: top.dentist?.profile_photo || null,
         text: String(top.content || '').replace(/\s+/g, ' ').trim(), helpful: (marks.get(top.id) || []).includes(author!),
       })
     }
@@ -171,7 +171,7 @@ export default async function CaseLibraryPage({ searchParams }: { searchParams: 
       <main style={ui.page}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, flexWrap: 'wrap', marginBottom: 16 }}>
           <div>
-            <h1 style={ui.h1}>{byDentist ? `Cases by ${drName(byDentist.name)}` : 'Case Library'}</h1>
+            <h1 style={ui.h1}>{byDentist ? `Cases by ${personName(byDentist.name, byDentist)}` : 'Case Library'}</h1>
             <p style={ui.sub}>Real cases from dentists across India. Ask, answer, and come back for the follow-ups.</p>
           </div>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
@@ -207,7 +207,7 @@ export default async function CaseLibraryPage({ searchParams }: { searchParams: 
           <Link href={link({ f: filter === 'discussed' ? undefined : 'discussed' })} style={ui.chip(filter === 'discussed')}>Being discussed</Link>
           <Link href={link({ f: filter === 'open' ? undefined : 'open' })} style={ui.chip(filter === 'open')}>Needs an Answer</Link>
           <Link href={link({ f: filter === 'followup' ? undefined : 'followup' })} style={ui.chip(filter === 'followup')}>Has follow-up</Link>
-          {byDentist && <Link href={link({ by: undefined })} style={ui.chip(true)}>{drName(byDentist.name)} ✕</Link>}
+          {byDentist && <Link href={link({ by: undefined })} style={ui.chip(true)}>{personName(byDentist.name, byDentist)} ✕</Link>}
         </div>
 
         <div style={{ fontSize: 13, color: '#475569', marginBottom: 10 }}>{cases.length} case{cases.length === 1 ? '' : 's'}</div>
@@ -238,7 +238,7 @@ export default async function CaseLibraryPage({ searchParams }: { searchParams: 
                     <div style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
                       {spec && <span style={{ ...ui.pill(spec.bg, spec.color), alignSelf: 'flex-start', fontSize: 11, padding: '2px 8px' }}>{spec.label}</span>}
                       <span style={{ fontWeight: 700, fontSize: 14, lineHeight: 1.3 }}>{c.title}</span>
-                      <span style={{ fontSize: 12, color: '#475569' }}>{drName(c.dentists?.name)}{cityNameOf(c.dentists?.city) ? ` · ${cityNameOf(c.dentists?.city)}` : ''}</span>
+                      <span style={{ fontSize: 12, color: '#475569' }}>{personName(c.dentists?.name, c.dentists)}{isStudent(c.dentists) ? ' · Student' : ''}{cityNameOf(c.dentists?.city) ? ` · ${cityNameOf(c.dentists?.city)}` : ''}</span>
                     </div>
                   </div>
                   {b && (
@@ -348,7 +348,7 @@ async function PublicCaseLibrary({ specialty, page }: { specialty: string | null
                   {summary && <p style={{ fontSize: 13, color: '#475569', lineHeight: 1.5, margin: 0 }}>{summary}</p>}
                   {d?.slug && (
                     <span style={{ fontSize: 12, color: '#475569' }}>
-                      By <Link href={`/professional/${d.slug}`} style={{ color: '#1D4ED8', fontWeight: 700, textDecoration: 'none' }}>{drName(d.name)}</Link>
+                      By <Link href={`/professional/${d.slug}`} style={{ color: '#1D4ED8', fontWeight: 700, textDecoration: 'none' }}>{personName(d.name, d)}</Link>
                     </span>
                   )}
                   <Link href={href} style={{ fontSize: 13, fontWeight: 700, color: '#1D4ED8', textDecoration: 'none', marginTop: 'auto' }}>Read Case →</Link>

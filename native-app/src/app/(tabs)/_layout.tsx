@@ -18,11 +18,12 @@ const ICONS: Record<string, [IconName, IconName, string]> = {
   me: ['person-circle', 'person-circle-outline', 'Me'],
 }
 
-function TabBar({ state, navigation, staff }: BottomTabBarProps & { staff: boolean }) {
+function TabBar({ state, navigation, staff, student }: BottomTabBarProps & { staff: boolean; student: boolean }) {
   const insets = useSafeAreaInsets()
   // A clinic team member (receptionist / associate) has no Home feed, cases
   // or posting: just Clinic and Me.
-  const routes = state.routes.filter(r => r.name in ICONS && !(staff && (r.name === 'index' || r.name === 'dentists')))
+  // A dental student (3 Dec 2026) has no clinic: Home, Dentists, + and Me.
+  const routes = state.routes.filter(r => r.name in ICONS && !(staff && (r.name === 'index' || r.name === 'dentists')) && !(student && r.name === 'clinic'))
   const tab = (r: (typeof routes)[number]) => {
     const i = state.routes.indexOf(r)
     const focused = state.index === i
@@ -51,15 +52,17 @@ function TabBar({ state, navigation, staff }: BottomTabBarProps & { staff: boole
         <View style={st.plus}><Ionicons name="add" size={30} color="#fff" /></View>
       </Pressable>
       {tab(routes[2])}
-      {tab(routes[3])}
+      {routes[3] ? tab(routes[3]) : null}
     </View>
   )
 }
 
 export default function TabsLayout() {
-  const staff = !!useHome().data?.staff
+  const home = useHome().data
+  const staff = !!home?.staff
+  const student = !staff && !!home?.me?.student
   return (
-    <Tabs tabBar={props => <TabBar {...props} staff={staff} />} screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: C.bg } }}>
+    <Tabs tabBar={props => <TabBar {...props} staff={staff} student={student} />} screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: C.bg } }}>
       <Tabs.Screen name="index" />
       <Tabs.Screen name="dentists" />
       <Tabs.Screen name="cases" />
