@@ -15,6 +15,7 @@ import { BarIcon, TopBar } from '../../components/TopBar'
 import { PhotoViewer } from '../../components/PhotoViewer'
 import { timeAgo } from '../../components/FeedCard'
 import { api, send } from '../../lib/api'
+import { patchFeedCase } from '../../lib/useHome'
 import { PHOTO_KINDS } from '../../lib/specialties'
 import { C, R } from '../../lib/theme'
 import type { CaseComment, CaseDetail, CaseResponse } from '../../lib/types'
@@ -62,6 +63,7 @@ export default function CaseScreen() {
     try {
       const r = await send<{ liked: boolean; like_count: number }>(`/api/cases/${data.id}/like`)
       patch({ liked: r.liked, likes: r.like_count })
+      patchFeedCase(data.id, { liked: r.liked, likes: r.like_count })
     } catch (e) {
       patch({ liked: was, likes: data.likes })
       Alert.alert('Could not like', (e as Error).message)
@@ -75,6 +77,7 @@ export default function CaseScreen() {
     try {
       const r = await send<{ saved: boolean }>(`/api/cases/${data.id}/save`)
       patch({ saved: r.saved })
+      patchFeedCase(data.id, { saved: r.saved })
     } catch (e) {
       patch({ saved: was })
       Alert.alert('Could not save', (e as Error).message)
