@@ -136,7 +136,7 @@ export default function PatientSheet() {
             </Section>
 
             <Text style={st.since}>Patient since {shortDate(p.since)}</Text>
-            {dash ? <Button label="Edit on the dashboard" kind="ghost" onPress={() => Linking.openURL(dash)} /> : null}
+            {dash ? <Button label="New treatment plan (website)" kind="ghost" onPress={() => Linking.openURL(dash)} /> : null}
           </>
         )}
       </ScrollView>

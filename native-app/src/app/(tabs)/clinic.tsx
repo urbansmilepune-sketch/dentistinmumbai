@@ -99,7 +99,6 @@ export default function Clinic() {
   }
 
   const reqCount = data?.requests.length ?? 0
-  const dash = home.data?.clinic.domain ? `https://${home.data.clinic.domain}/for-dentists/dashboard` : null
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }} edges={['top']}>
@@ -163,8 +162,14 @@ export default function Clinic() {
               <Tool icon="id-card-outline" label="Profile" onPress={() => router.push('/profile')} />
               <Tool icon="images-outline" label="Photos" onPress={() => router.push('/photos')} />
               <Tool icon="stats-chart-outline" label="Analytics" onPress={() => router.push('/analytics')} />
+              <Tool icon="document-text-outline" label="Rx templates" onPress={() => router.push('/templates')} />
+              <Tool icon="create-outline" label="Consent forms" onPress={() => router.push('/consent')} />
+              <Tool icon="chatbubbles-outline" label="Messages" onPress={() => router.push('/messages')} />
+              <Tool icon="people-circle-outline" label="Team" onPress={() => router.push('/staff')} />
+              <Tool icon="business-outline" label="Branches" onPress={() => router.push('/locations')} />
+              <Tool icon="newspaper-outline" label="Articles" onPress={() => router.push('/articles')} />
+              <Tool icon="rocket-outline" label="Grow" onPress={() => router.push('/grow')} />
             </View>
-            {dash && <Button label="Open the full dashboard" kind="ghost" onPress={() => Linking.openURL(dash)} />}
           </>
         ) : (
           <>
