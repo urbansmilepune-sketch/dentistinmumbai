@@ -28,7 +28,7 @@ export default function Ask() {
     setBusy(true)
     setError(null)
     try {
-      const r = await send<{ id: string }>('/api/ask', { question })
+      const r = await send<{ id: string }>('/api/ask', { question }, 'POST', 75_000)
       router.replace({ pathname: '/ask/[id]', params: { id: r.id } })
     } catch (e) {
       setError((e as Error).message)
