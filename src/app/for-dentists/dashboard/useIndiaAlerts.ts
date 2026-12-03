@@ -32,6 +32,6 @@ export function useIndiaAlerts(enabled = true): Summary {
 }
 
 /** One-tap sign-in to dentistinindia.in, landing on home, alerts or post. */
-export function indiaHref(page: 'home' | 'alerts' | 'post'): string {
+export function indiaHref(page: 'home' | 'alerts' | 'post' | 'consultant'): string {
   return `/api/auth/india-handoff?next=${page}`
 }

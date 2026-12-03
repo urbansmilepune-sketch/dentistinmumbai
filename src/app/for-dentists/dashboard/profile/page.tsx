@@ -10,6 +10,7 @@ import { buildMapsIframe, classifyMapsInput, extractMapsIframeSrc, hasValidEmbed
 import PhotoCropModal from './PhotoCropModal'
 import StampEditorModal from './StampEditorModal'
 import { stampImageSrc } from '@/lib/pdfImage'
+import { indiaHref } from '../useIndiaAlerts'
 import WhatsAppNumberPrompt, { resolveWhatsApp, sameIndianNumber } from '@/components/WhatsAppNumberPrompt'
 
 const HOURS_DAYS: { key: string; label: string }[] = [
@@ -685,6 +686,17 @@ export default function EditProfilePage() {
           }}
         />
       </div>
+
+      {/* Visiting consultant (3 Dec 2026): specialty, areas, fees and the
+          on/off switch live on dentistinindia.in/consultants/setup; one tap
+          signs the dentist in there. */}
+      <a href={indiaHref('consultant')} style={{ ...sectionStyle, display: 'flex', alignItems: 'center', gap: 12, textDecoration: 'none', color: 'inherit' }}>
+        <span style={{ flex: 1, minWidth: 0 }}>
+          <span style={{ display: 'block', fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: 16 }}>Do you work as a visiting consultant?</span>
+          <span style={{ display: 'block', fontSize: 13.5, color: 'var(--muted)', marginTop: 2 }}>Set your specialty, the areas you visit and your fees per treatment. GP clinics can then find you and request visits.</span>
+        </span>
+        <span style={{ flex: 'none', padding: '9px 14px', borderRadius: 10, background: 'var(--blue)', color: '#fff', fontWeight: 700, fontSize: 13.5 }}>Consultant profile ›</span>
+      </a>
 
       {/* Basic Info */}
       <div style={sectionStyle}>

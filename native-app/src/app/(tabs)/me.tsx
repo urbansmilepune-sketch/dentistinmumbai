@@ -56,6 +56,9 @@ export default function Me() {
           <Card style={{ paddingVertical: 2 }}>
             <Row label="My public profile" onPress={() => me && open(`/professional/${me.slug}`)} />
             <Row label="Edit clinic profile" onPress={() => router.push('/profile')} />
+            <Row label="Consultant profile" value="Fees, areas" onPress={() => router.push('/consultant-profile')} />
+            <Row label="Find a consultant" onPress={() => router.push('/consultants')} />
+            <Row label="Consultant requests" onPress={() => router.push('/consultant-requests')} />
             {data?.clinic.domain ? <Row label="My clinic website" value={data.clinic.domain} onPress={() => Linking.openURL(`https://${data.clinic.domain}`)} /> : null}
             <Row label="Invite a colleague" onPress={() => Share.share({ message: `I share cases and get opinions from dentists across India on DentistIn. Join me: ${webUrl('/claim')}` }).catch(() => {})} />
             <Row label="Saved cases" onPress={() => router.push('/saved')} />

@@ -8,6 +8,7 @@ import { getViewerDentist, isNationalRequest, ui } from '@/lib/national'
 import { drName } from '@/lib/dentistName'
 import { WEEKDAYS, consultantsEnabled, fmtWindow, loadConsultantBySlug, loadViewerClinic, slotsFor, specialtyLabel } from '@/lib/consultants'
 import RequestForm from './RequestForm'
+import { feeLabel, feeUnitLabel, inr } from '@/lib/consultantFees'
 
 export const dynamic = 'force-dynamic'
 
@@ -78,13 +79,31 @@ export default async function ConsultantPage({ params }: { params: Promise<{ slu
               <p style={{ fontSize: 13.5, color: '#475569', margin: '8px 0 0' }}>Also sees referred patients at {card.clinic_name || 'their clinic'}{card.area_name ? `, ${card.area_name}` : ''}.</p>
             )}
           </div>
+          <div>
+            <h2 style={{ ...ui.h2, fontSize: 15, marginBottom: 6 }}>Fees</h2>
+            {card.fees.length ? (
+              <div style={{ display: 'flex', flexDirection: 'column' }}>
+                {card.fees.map(f => (
+                  <div key={f.name} style={{ display: 'flex', justifyContent: 'space-between', gap: 10, padding: '7px 0', borderTop: '1px solid #F1F5F9', fontSize: 14 }}>
+                    <span>{f.name}<span style={{ display: 'block', fontSize: 12.5, color: '#64748B' }}>{f.amount != null ? feeUnitLabel(f) : 'Ask on request'}</span></span>
+                    <b style={{ whiteSpace: 'nowrap', color: f.amount == null ? '#64748B' : '#0F1923' }}>{f.amount == null ? 'Ask' : f.type === 'percent' ? feeLabel(f) : `from ${feeLabel(f)}`}</b>
+                  </div>
+                ))}
+                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, padding: '7px 0', borderTop: '1px solid #F1F5F9', fontSize: 14 }}>
+                  <span>Visit charge<span style={{ display: 'block', fontSize: 12.5, color: '#64748B' }}>per trip</span></span>
+                  <b>{card.visitCharge ? inr(card.visitCharge) : 'None'}</b>
+                </div>
+              </div>
+            ) : <p style={{ ...ui.sub, margin: 0 }}>Fees: ask when you request.</p>}
+            <p style={{ fontSize: 12.5, color: '#64748B', margin: '6px 0 0' }}>{card.openToNegotiation ? 'Open to negotiation. ' : 'Fixed fees, no negotiation. '}Only dentists see these, never patients.</p>
+          </div>
           <Link href={`/professional/${card.slug}`} style={{ fontSize: 14, color: '#1D4ED8', fontWeight: 600, textDecoration: 'none' }}>Cases and profile ›</Link>
         </section>
 
         {self ? (
           <div style={{ ...ui.card, background: '#EFF6FF', borderColor: '#BFDBFE' }}>
             <p style={{ margin: '0 0 10px', fontSize: 14.5 }}>This is how GPs see you.</p>
-            <Link href="/consultants/setup" style={ui.btn}>Edit my visit days</Link>
+            <Link href="/consultants/setup" style={ui.btn}>Edit my consultant profile</Link>
           </div>
         ) : paused ? (
           <div style={ui.card}><p style={{ ...ui.sub, margin: 0 }}>{drName(card.name)} is not taking new requests right now.</p></div>
@@ -92,7 +111,8 @@ export default async function ConsultantPage({ params }: { params: Promise<{ slu
           <section style={{ ...ui.card, display: 'flex', flexDirection: 'column', gap: 12 }}>
             <h2 style={{ ...ui.h2, margin: 0 }}>Request a visit</h2>
             <RequestForm consultantId={card.id} consultantName={drName(card.name)} takesReferrals={card.takes_referrals}
-              canVisit={card.days.length > 0} slots={slots} clinicLabel={[clinic?.clinic_name, clinic?.area_name].filter(Boolean).join(', ')} />
+              canVisit={card.days.length > 0} slots={slots} clinicLabel={[clinic?.clinic_name, clinic?.area_name].filter(Boolean).join(', ')}
+              fees={card.fees} visitCharge={card.visitCharge} openToNegotiation={card.openToNegotiation} />
           </section>
         )}
       </main>
