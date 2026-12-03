@@ -17,7 +17,8 @@ interface Bill { id: string; no: string; date: string; total: number; status: st
 const METHODS: Array<[string, string]> = [['cash', 'Cash'], ['upi', 'UPI'], ['card', 'Card'], ['bank', 'Bank']]
 const inr = (n: number) => `₹${Math.round(n).toLocaleString('en-IN')}`
 
-export default function Bills() {
+/** embedded: shown inside the Clinic tab's Bills view (no top bar). */
+export default function Bills({ embedded = false }: { embedded?: boolean }) {
   const home = useHome()
   const [show, setShow] = useState<'unpaid' | 'all'>('unpaid')
   const [data, setData] = useState<{ bills: Bill[]; unpaidTotal: number } | null>(null)
@@ -61,12 +62,12 @@ export default function Bills() {
   }
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }} edges={['top']}>
-      <TopBar title="Bills" />
+    <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }} edges={embedded ? [] : ['top']}>
+      {!embedded && <TopBar title="Bills" />}
       <FlatList
         data={data?.bills ?? []}
         keyExtractor={b => b.id}
-        contentContainerStyle={{ padding: 12, gap: 8, paddingBottom: 28 }}
+        contentContainerStyle={{ padding: 12, gap: 8, paddingBottom: embedded ? 96 : 28 }}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(show) }} colors={[C.tealDark]} />}
         ListHeaderComponent={
           <View style={{ gap: 10, marginBottom: 2 }}>

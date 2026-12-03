@@ -11,6 +11,7 @@ import { C } from '../../lib/theme'
 import { ROLE_LABEL } from '../../lib/role'
 import { GoogleSignin } from '@react-native-google-signin/google-signin'
 import { pushReady, registerPush, unregisterPush } from '../../lib/push'
+import { ClinicTools } from '../../components/ClinicTools'
 
 export default function Me() {
   const { data } = useHome()
@@ -46,6 +47,9 @@ export default function Me() {
           ) : <Skeleton style={{ height: 18, width: 180, marginTop: 12 }} />}
         </View>
         <View style={{ padding: 12, gap: 12 }}>
+          {/* Clinic tools moved here from the Clinic tab (v2, 3 Dec 2026). */}
+          {me ? <Text style={st.section}>Clinic Tools</Text> : null}
+          {me ? <ClinicTools staff={staff} /> : null}
           {staff ? (
             <Card style={{ paddingVertical: 2 }}>
               {data?.clinic.domain ? <Row label="Clinic Website" value={data.clinic.domain} onPress={() => Linking.openURL(`https://${data.clinic.domain}`)} /> : null}
@@ -108,5 +112,6 @@ const st = StyleSheet.create({
   line: { fontSize: 14, color: C.mute, marginTop: 2 },
   verified: { fontSize: 13, color: C.tealDark, fontWeight: '700', marginTop: 4 },
   stats: { flexDirection: 'row', marginTop: 14 },
+  section: { fontSize: 13, fontWeight: '800', color: C.mute, textTransform: 'uppercase', letterSpacing: 0.4, paddingHorizontal: 4 },
   ver: { textAlign: 'center', color: C.faint, fontSize: 12 },
 })

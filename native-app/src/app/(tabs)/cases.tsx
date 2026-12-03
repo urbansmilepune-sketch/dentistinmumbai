@@ -4,6 +4,7 @@ import { router } from 'expo-router'
 import { FlatList, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Chip, Card } from '../../components/ui'
+import { BarIcon } from '../../components/TopBar'
 import { FeedCard } from '../../components/FeedCard'
 import { FeedSkeleton } from '../../components/FeedSkeleton'
 import { useHome } from '../../lib/useHome'
@@ -30,7 +31,10 @@ export default function Cases() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }} edges={['top']}>
-      <View style={st.bar}><Text style={st.title}>Cases</Text></View>
+      <View style={st.bar}>
+        <Text style={st.title}>Cases</Text>
+        <BarIcon name="bookmark-outline" label="Saved Cases" onPress={() => router.push('/saved')} />
+      </View>
       <View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={st.chips}>
           <Chip label="Following" on={filter === 'following'} onPress={() => setFilter('following')} />
@@ -60,7 +64,7 @@ export default function Cases() {
 }
 
 const st = StyleSheet.create({
-  bar: { height: 56, justifyContent: 'center', paddingHorizontal: 16, backgroundColor: '#fff', borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.line },
+  bar: { height: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, backgroundColor: '#fff', borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.line },
   title: { fontSize: 22, fontWeight: '800', color: C.ink, letterSpacing: -0.4 },
   chips: { gap: 8, paddingHorizontal: 12, paddingTop: 12, paddingBottom: 2 },
 })
