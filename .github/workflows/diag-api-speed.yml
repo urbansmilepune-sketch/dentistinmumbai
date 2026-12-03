@@ -9,8 +9,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          for round in 1 2; do
-            for p in / /api/app/auth/options /api/app/home /api/app/photos /api/app/plans /api/app/calendar /api/app/reviews /api/dentist/locations /api/dentist/articles /api/dentist/inventory; do
+          for round in 1 2 3; do
+            for p in / /cases /experts /products /events /api/products /api/app/auth/options /api/app/home /api/app/photos /api/app/plans /api/app/calendar /api/app/reviews /api/dentist/locations /api/dentist/articles /api/dentist/inventory; do
               curl -s -o /tmp/b -w "$round GET $p -> %{http_code} %{time_total}s\n" -m 60 -H "X-DentistIn-App: native" -H "Authorization: Bearer x.y.z" "https://dentistinindia.in$p" || echo "$round $p curl failed"
               head -c 160 /tmp/b; echo
             done
