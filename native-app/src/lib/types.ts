@@ -17,6 +17,8 @@ export type FeedItem =
     }
 
 export interface HomeData {
+  /** Set when a clinic team member (not the dentist) is signed in. */
+  staff?: { role: 'owner' | 'associate_dentist' | 'reception'; name: string } | null
   me: {
     id: string; name: string; slug: string; photo: string | null; qualifications: string | null
     cityName: string | null; headline: string; founding: boolean; verified: boolean; skills: string[]

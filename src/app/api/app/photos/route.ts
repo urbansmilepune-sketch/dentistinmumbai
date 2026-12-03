@@ -3,13 +3,14 @@
 // dashboard's Photos page. Uploads go through the existing
 // /api/cloudinary/upload route; DELETE /api/app/photos/[id] removes one.
 import { NextResponse } from 'next/server'
-import { appClinicClient, fail } from '@/lib/appApi'
+import { appClinicClient, fail, roleBlocked } from '@/lib/appApi'
 
 export const dynamic = 'force-dynamic'
 
 export async function GET() {
   const c = await appClinicClient()
   if (!c) return fail('Please sign in again.', 401)
+  if (roleBlocked(c.role, ['associate_dentist'])) return fail('Your clinic role cannot open this. Ask the clinic owner.', 403)
   const [d, g] = await Promise.all([
     c.supabase.from('dentists').select('profile_photo, cover_photo').eq('id', c.dentist.id).maybeSingle(),
     c.supabase.from('gallery_photos').select('id, url, caption, category, created_at').eq('dentist_id', c.dentist.id).order('created_at', { ascending: false }),

@@ -8,12 +8,15 @@ import { useHome, clearHomeMemory } from '../../lib/useHome'
 import { signOut } from '../../lib/auth'
 import { webUrl } from '../../lib/config'
 import { C } from '../../lib/theme'
+import { ROLE_LABEL } from '../../lib/role'
 import { GoogleSignin } from '@react-native-google-signin/google-signin'
 import { pushReady, registerPush, unregisterPush } from '../../lib/push'
 
 export default function Me() {
   const { data } = useHome()
   const me = data?.me
+  // A receptionist or associate: their own name and role, no network rows.
+  const staff = data?.staff ?? null
   const open = (p: string) => Linking.openURL(webUrl(p))
 
   return (
@@ -24,7 +27,12 @@ export default function Me() {
           <View style={st.avatarRing}>
             {me ? <Avatar name={me.name} photo={me.photo} size={84} /> : <Skeleton style={{ width: 84, height: 84, borderRadius: 42 }} />}
           </View>
-          {me ? (
+          {me && staff ? (
+            <>
+              <Text style={st.name}>{staff.name || ROLE_LABEL[staff.role]}</Text>
+              <Text style={st.line}>{`${ROLE_LABEL[staff.role]} · ${me.name}'s clinic`}</Text>
+            </>
+          ) : me ? (
             <>
               <Text style={st.name}>{me.name}</Text>
               <Text style={st.line}>{[me.headline, me.cityName].filter(Boolean).join(' · ')}</Text>
@@ -38,6 +46,13 @@ export default function Me() {
           ) : <Skeleton style={{ height: 18, width: 180, marginTop: 12 }} />}
         </View>
         <View style={{ padding: 12, gap: 12 }}>
+          {staff ? (
+            <Card style={{ paddingVertical: 2 }}>
+              {data?.clinic.domain ? <Row label="Clinic website" value={data.clinic.domain} onPress={() => Linking.openURL(`https://${data.clinic.domain}`)} /> : null}
+              <Row label="Help" onPress={() => open('/contact')} />
+              <Row label="Sign out" onPress={async () => { await unregisterPush(); clearHomeMemory(); GoogleSignin.signOut().catch(() => {}); await signOut() }} danger last />
+            </Card>
+          ) : (<>
           <Card style={{ paddingVertical: 2 }}>
             <Row label="My public profile" onPress={() => me && open(`/professional/${me.slug}`)} />
             <Row label="Edit clinic profile" onPress={() => router.push('/profile')} />
@@ -63,6 +78,7 @@ export default function Me() {
             <Row label="Delete my account" onPress={() => router.push('/delete-account')} danger />
             <Row label="Sign out" onPress={async () => { await unregisterPush(); clearHomeMemory(); GoogleSignin.signOut().catch(() => {}); await signOut() }} danger last />
           </Card>
+          </>)}
           <Text style={st.ver}>DentistIn {Constants.expoConfig?.version ?? ''}</Text>
         </View>
       </ScrollView>

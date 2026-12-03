@@ -15,6 +15,7 @@ import { Ionicons } from '@expo/vector-icons'
 import { Button, Card, Skeleton, tap } from '../../components/ui'
 import { api, send } from '../../lib/api'
 import { useHome } from '../../lib/useHome'
+import { can } from '../../lib/role'
 import { rupees, slot } from '../../lib/format'
 import { C, R } from '../../lib/theme'
 import { DayStrip } from '../../components/DayStrip'
@@ -22,6 +23,10 @@ import { STATUS, addDays, longDate, whatsappUrl, type Appt, type ClinicDay } fro
 
 export default function Clinic() {
   const home = useHome()
+  // A receptionist or associate sees only their role's tools.
+  const staff = home.data?.staff ?? null
+  const A = 'associate_dentist' as const
+  const RC = 'reception' as const
   const [date, setDate] = useState<string | null>(null)
   const [data, setData] = useState<ClinicDay | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -114,7 +119,7 @@ export default function Clinic() {
         <View style={st.quick}>
           <Quick icon="person-add" label="Walk-in" onPress={() => router.push('/walkin')} />
           <Quick icon="people" label="Patients" onPress={() => router.push('/patients')} />
-          <Quick icon="wallet" label="Bills" onPress={() => router.push('/bills')} badge={home.data?.clinic.unpaid || 0} />
+          {can(staff, [RC]) ? <Quick icon="wallet" label="Bills" onPress={() => router.push('/bills')} badge={home.data?.clinic.unpaid || 0} /> : null}
         </View>
       </View>
 
@@ -142,7 +147,7 @@ export default function Clinic() {
               </Card>
             ) : data.appointments.map(a => <ApptRow key={a.id} a={a} busy={busyId === a.id} onPress={() => actions(a)} onDone={() => setStatus(a, 'completed', 'mark done')} />)}
 
-            {home.data && (
+            {home.data && !staff && (
               <View style={st.grid}>
                 <Stat n={rupees(home.data.today.unpaidAmount)} label={`${home.data.clinic.unpaid} unpaid bills`} onPress={() => router.push('/bills')} />
                 <Stat n={String(home.data.clinic.profileViews ?? 0)} label="Profile views" />
@@ -150,25 +155,25 @@ export default function Clinic() {
             )}
             <Text style={st.toolsHead}>Clinic</Text>
             <View style={st.tools}>
-              <Tool icon="calendar-outline" label="Week" onPress={() => router.push('/calendar')} />
-              <Tool icon="clipboard-outline" label="Pending plans" onPress={() => router.push('/plans')} />
-              <Tool icon="notifications-outline" label="Recalls" onPress={() => router.push('/recalls')} />
-              <Tool icon="flask-outline" label="Lab work" onPress={() => router.push('/lab')} />
-              <Tool icon="cube-outline" label="Stock" onPress={() => router.push('/inventory')} />
-              <Tool icon="trending-down-outline" label="Expenses" onPress={() => router.push('/expenses')} />
-              <Tool icon="star-outline" label="Reviews" onPress={() => router.push('/reviews')} />
-              <Tool icon="time-outline" label="Hours" onPress={() => router.push('/hours')} />
-              <Tool icon="pricetags-outline" label="Fees" onPress={() => router.push('/treatments')} />
-              <Tool icon="id-card-outline" label="Profile" onPress={() => router.push('/profile')} />
-              <Tool icon="images-outline" label="Photos" onPress={() => router.push('/photos')} />
-              <Tool icon="stats-chart-outline" label="Analytics" onPress={() => router.push('/analytics')} />
-              <Tool icon="document-text-outline" label="Rx templates" onPress={() => router.push('/templates')} />
-              <Tool icon="create-outline" label="Consent forms" onPress={() => router.push('/consent')} />
-              <Tool icon="chatbubbles-outline" label="Messages" onPress={() => router.push('/messages')} />
-              <Tool icon="people-circle-outline" label="Team" onPress={() => router.push('/staff')} />
-              <Tool icon="business-outline" label="Branches" onPress={() => router.push('/locations')} />
-              <Tool icon="newspaper-outline" label="Articles" onPress={() => router.push('/articles')} />
-              <Tool icon="rocket-outline" label="Grow" onPress={() => router.push('/grow')} />
+              {can(staff, [A, RC]) ? <Tool icon="calendar-outline" label="Week" onPress={() => router.push('/calendar')} /> : null}
+              {can(staff, [A]) ? <Tool icon="clipboard-outline" label="Pending plans" onPress={() => router.push('/plans')} /> : null}
+              {can(staff, [RC]) ? <Tool icon="notifications-outline" label="Recalls" onPress={() => router.push('/recalls')} /> : null}
+              {can(staff, [A]) ? <Tool icon="flask-outline" label="Lab work" onPress={() => router.push('/lab')} /> : null}
+              {can(staff, []) ? <Tool icon="cube-outline" label="Stock" onPress={() => router.push('/inventory')} /> : null}
+              {can(staff, []) ? <Tool icon="trending-down-outline" label="Expenses" onPress={() => router.push('/expenses')} /> : null}
+              {can(staff, []) ? <Tool icon="star-outline" label="Reviews" onPress={() => router.push('/reviews')} /> : null}
+              {can(staff, []) ? <Tool icon="time-outline" label="Hours" onPress={() => router.push('/hours')} /> : null}
+              {can(staff, [A]) ? <Tool icon="pricetags-outline" label="Fees" onPress={() => router.push('/treatments')} /> : null}
+              {can(staff, []) ? <Tool icon="id-card-outline" label="Profile" onPress={() => router.push('/profile')} /> : null}
+              {can(staff, [A]) ? <Tool icon="images-outline" label="Photos" onPress={() => router.push('/photos')} /> : null}
+              {can(staff, []) ? <Tool icon="stats-chart-outline" label="Analytics" onPress={() => router.push('/analytics')} /> : null}
+              {can(staff, [A]) ? <Tool icon="document-text-outline" label="Rx templates" onPress={() => router.push('/templates')} /> : null}
+              {can(staff, [A, RC]) ? <Tool icon="create-outline" label="Consent forms" onPress={() => router.push('/consent')} /> : null}
+              {can(staff, []) ? <Tool icon="chatbubbles-outline" label="Messages" onPress={() => router.push('/messages')} /> : null}
+              {can(staff, []) ? <Tool icon="people-circle-outline" label="Team" onPress={() => router.push('/staff')} /> : null}
+              {can(staff, []) ? <Tool icon="business-outline" label="Branches" onPress={() => router.push('/locations')} /> : null}
+              {can(staff, []) ? <Tool icon="newspaper-outline" label="Articles" onPress={() => router.push('/articles')} /> : null}
+              {can(staff, []) ? <Tool icon="rocket-outline" label="Grow" onPress={() => router.push('/grow')} /> : null}
             </View>
           </>
         ) : (

@@ -4,7 +4,7 @@
 // POST { treatmentId } → add one. Same dentist_treatments rows as the
 // dashboard's Treatments & fees page, through RLS as the dentist.
 import { NextRequest, NextResponse } from 'next/server'
-import { appClinicClient, fail } from '@/lib/appApi'
+import { appClinicClient, fail, roleBlocked } from '@/lib/appApi'
 
 export const dynamic = 'force-dynamic'
 
@@ -18,6 +18,7 @@ function shape(r: Row) {
 export async function GET() {
   const c = await appClinicClient()
   if (!c) return fail('Please sign in again.', 401)
+  if (roleBlocked(c.role, ['associate_dentist'])) return fail('Your clinic role cannot open this. Ask the clinic owner.', 403)
   const [all, mine] = await Promise.all([
     c.supabase.from('treatments').select('id, name').order('name'),
     c.supabase.from('dentist_treatments').select(COLS).eq('dentist_id', c.dentist.id),
@@ -34,6 +35,7 @@ export async function GET() {
 export async function POST(request: NextRequest) {
   const c = await appClinicClient()
   if (!c) return fail('Please sign in again.', 401)
+  if (roleBlocked(c.role, ['associate_dentist'])) return fail('Your clinic role cannot open this. Ask the clinic owner.', 403)
   const b = await request.json().catch(() => null) as { treatmentId?: string } | null
   if (!b?.treatmentId) return fail('Pick a treatment.', 400)
   const { data, error } = await c.supabase.from('dentist_treatments')

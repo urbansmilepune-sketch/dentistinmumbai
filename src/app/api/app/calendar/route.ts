@@ -3,7 +3,7 @@
 // India time), for the app's week view. Reads only the appointments table,
 // like /api/app/clinic.
 import { NextRequest, NextResponse } from 'next/server'
-import { appDentist, fail, serviceDb } from '@/lib/appApi'
+import { appMember, fail, serviceDb } from '@/lib/appApi'
 import { normaliseSlot } from '@/lib/clinicSlots'
 
 export const dynamic = 'force-dynamic'
@@ -16,7 +16,7 @@ function addDays(iso: string, n: number): string {
 
 export async function GET(request: NextRequest) {
   const db = serviceDb()
-  const me = await appDentist(request, db)
+  const me = await appMember(request, db)
   if (!me) return fail('Please sign in again.', 401)
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date())
   const asked = request.nextUrl.searchParams.get('start') || ''

@@ -3,13 +3,14 @@
 // like the dashboard's Recalls page. Read through RLS as the dentist.
 // Sending uses the existing POST /api/dentist/recalls/[id]/send.
 import { NextResponse } from 'next/server'
-import { appClinicClient, fail } from '@/lib/appApi'
+import { appClinicClient, fail, roleBlocked } from '@/lib/appApi'
 
 export const dynamic = 'force-dynamic'
 
 export async function GET() {
   const c = await appClinicClient()
   if (!c) return fail('Please sign in again.', 401)
+  if (roleBlocked(c.role, ['reception'])) return fail('Your clinic role cannot open this. Ask the clinic owner.', 403)
   const { data, error } = await c.supabase.from('recall_reminders')
     .select('id, reminder_type, due_date, status, sent_at, notes, message_channel, patients(id, name, phone)')
     .eq('dentist_id', c.dentist.id).in('status', ['pending', 'sent'])

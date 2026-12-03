@@ -1,5 +1,6 @@
 // Cases: the community's cases, filtered by specialty with one tap.
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { router } from 'expo-router'
 import { FlatList, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Chip, Card } from '../../components/ui'
@@ -14,6 +15,8 @@ type CaseItem = Extract<FeedItem, { type: 'case' }>
 export default function Cases() {
   const { data, refreshing, reload, error } = useHome()
   const [picked, setFilter] = useState<string | null>(null)
+  const staff = !!data?.staff
+  useEffect(() => { if (staff) router.navigate('/clinic') }, [staff])
   // Start on Following only when the dentist follows someone.
   const filter = picked ?? (data?.followingIds.length ? 'following' : 'all')
   const cases = useMemo(() => (data?.feed ?? []).filter((it): it is CaseItem => it.type === 'case'), [data])

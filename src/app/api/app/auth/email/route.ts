@@ -5,7 +5,7 @@
 import { timingSafeEqual } from 'crypto'
 import { NextRequest, NextResponse } from 'next/server'
 import { guardRequest } from '@/lib/apiGuards'
-import { checkLoginCode, dentistByEmail, fail, serviceDb, sessionForEmail } from '@/lib/appApi'
+import { canUseApp, checkLoginCode, fail, serviceDb, sessionForEmail } from '@/lib/appApi'
 
 export async function POST(request: NextRequest) {
   const limited = guardRequest(request, 'app-email-verify', {
@@ -24,7 +24,10 @@ export async function POST(request: NextRequest) {
     const wrong = await checkLoginCode(db, email, otp)
     if (wrong) return fail(wrong, 400)
   }
-  if (!(await dentistByEmail(db, email))) return fail('No dentist profile uses this email. Register on dentistinindia.in first.', 404)
+  // Dentists, and (phase 5) the clinic team members they invited from Team.
+  const who = await canUseApp(db, email)
+  if (who === 'pending') return fail('Your clinic invited you, but the invite is not accepted yet. Open the invite email, tap Accept, then sign in here.', 403)
+  if (who === 'none') return fail('No dentist profile uses this email. Register on dentistinindia.in first.', 404)
   const session = await sessionForEmail(db, email)
   if (!session) return fail('Could not sign you in. Please ask for a new code.', 500)
   return NextResponse.json({ session })

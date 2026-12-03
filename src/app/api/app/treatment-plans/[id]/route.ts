@@ -9,7 +9,7 @@
 // Every write selects its rows back so a write RLS filtered out shows as an
 // error instead of a silent no-op.
 import { NextRequest, NextResponse } from 'next/server'
-import { appClinicClient, fail } from '@/lib/appApi'
+import { appClinicClient, fail, roleBlocked } from '@/lib/appApi'
 import { PLAN_SELECT, cleanSteps, shapePlan, type PlanRow } from '@/lib/appPlans'
 
 export const dynamic = 'force-dynamic'
@@ -22,6 +22,7 @@ type Ctx = { params: Promise<{ id: string }> }
 export async function POST(request: NextRequest, ctx: Ctx) {
   const c = await appClinicClient()
   if (!c) return fail('Please sign in again.', 401)
+  if (roleBlocked(c.role, ['associate_dentist'])) return fail('Your clinic role cannot open this. Ask the clinic owner.', 403)
   const { id } = await ctx.params
   const { supabase, dentist } = c
   const load = async () => {
@@ -125,6 +126,7 @@ export async function POST(request: NextRequest, ctx: Ctx) {
 export async function DELETE(_request: NextRequest, ctx: Ctx) {
   const c = await appClinicClient()
   if (!c) return fail('Please sign in again.', 401)
+  if (roleBlocked(c.role, ['associate_dentist'])) return fail('Your clinic role cannot open this. Ask the clinic owner.', 403)
   const { id } = await ctx.params
   const { data, error } = await c.supabase.from('treatment_plans').delete().eq('id', id).eq('dentist_id', c.dentist.id).select('id')
   if (error || !data?.length) return fail('The plan was not deleted. Please try again.', 500)

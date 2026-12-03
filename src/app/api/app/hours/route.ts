@@ -3,7 +3,7 @@
 // POST { hours } → save them. Same dentists.working_hours column and shape as
 // the dashboard's Working hours page, through RLS as the dentist.
 import { NextRequest, NextResponse } from 'next/server'
-import { appClinicClient, fail } from '@/lib/appApi'
+import { appClinicClient, fail, roleBlocked } from '@/lib/appApi'
 
 export const dynamic = 'force-dynamic'
 
@@ -18,6 +18,7 @@ const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/
 export async function GET() {
   const c = await appClinicClient()
   if (!c) return fail('Please sign in again.', 401)
+  if (roleBlocked(c.role, [])) return fail('Only the clinic owner can open this.', 403)
   const { data, error } = await c.supabase.from('dentists').select('working_hours').eq('id', c.dentist.id).maybeSingle()
   if (error) return fail('Could not load your hours. Please try again.', 500)
   const saved = (data?.working_hours || {}) as Record<string, Partial<DayRow>>
@@ -28,6 +29,7 @@ export async function GET() {
 export async function POST(request: NextRequest) {
   const c = await appClinicClient()
   if (!c) return fail('Please sign in again.', 401)
+  if (roleBlocked(c.role, [])) return fail('Only the clinic owner can open this.', 403)
   const b = await request.json().catch(() => null) as { hours?: Record<string, Partial<DayRow>> } | null
   const out: Record<string, DayRow> = {}
   for (const k of DAYS) {

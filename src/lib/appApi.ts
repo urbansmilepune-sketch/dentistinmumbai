@@ -115,17 +115,87 @@ export async function dentistByEmail(db: SupabaseClient, email: string): Promise
   return d ? { id: d.id, email, name: d.name ?? '', slug: d.slug ?? '' } : null
 }
 
+export type StaffRole = 'owner' | 'associate_dentist' | 'reception'
+
+/** ilike that matches the text exactly: emails can hold "_" (a wildcard). */
+const exactLike = (s: string) => s.replace(/[\\%_]/g, '\\$&')
+
+/**
+ * Clinic team members (Dec 2026, phase 5): a receptionist or associate the
+ * owner invited from Team. They sign in with their own email, which has no
+ * dentists row, and work on the owner's clinic. Only 'active' rows count
+ * (the invite was accepted); 'pending' and 'inactive' do not.
+ */
+export async function staffByEmail(db: SupabaseClient, email: string): Promise<{ dentistId: string; role: StaffRole; name: string | null; status: string } | null> {
+  const { data } = await db.from('clinic_staff').select('dentist_id, role, name, status')
+    .ilike('email', exactLike(email)).order('invited_at', { ascending: true }).limit(5)
+  const rows = (data || []) as Array<{ dentist_id: string; role: StaffRole; name: string | null; status: string }>
+  const row = rows.find(r => r.status === 'active') || rows[0]
+  return row ? { dentistId: row.dentist_id, role: row.role, name: row.name, status: row.status } : null
+}
+
+export interface AppMember extends AppDentist {
+  /** null: the dentist themself. Otherwise the team member's role. */
+  role: StaffRole | null
+  /** The team member's own name (null for the dentist). */
+  staffName: string | null
+}
+
+/**
+ * The clinic behind the Bearer token: the dentist, or an active team member
+ * working on their owner's clinic. Use it only where team members are meant
+ * to reach (the Clinic tab); network and owner-only routes keep appDentist.
+ */
+export async function appMember(request: NextRequest, db: SupabaseClient): Promise<AppMember | null> {
+  const auth = request.headers.get('authorization') ?? ''
+  const jwt = auth.startsWith('Bearer ') ? auth.slice(7).trim() : ''
+  if (!jwt) return null
+  const { data: { user } } = await db.auth.getUser(jwt)
+  const email = user?.email?.toLowerCase()
+  if (!email) return null
+  const own = await dentistByEmail(db, email)
+  if (own) return { ...own, role: null, staffName: null }
+  const staff = await staffByEmail(db, email)
+  if (!staff || staff.status !== 'active') return null
+  const { data: d } = await db.from('dentists').select('id, name, slug').eq('id', staff.dentistId).maybeSingle()
+  if (!d) return null
+  return { id: d.id as string, email, name: (d.name as string) ?? '', slug: (d.slug as string) ?? '', role: staff.role, staffName: staff.name }
+}
+
+/** Who may sign in to the app: a dentist, or an active clinic team member. */
+export async function canUseApp(db: SupabaseClient, email: string): Promise<'ok' | 'pending' | 'none'> {
+  if (await dentistByEmail(db, email)) return 'ok'
+  const staff = await staffByEmail(db, email)
+  if (!staff) return 'none'
+  return staff.status === 'active' ? 'ok' : staff.status === 'pending' ? 'pending' : 'none'
+}
+
 /**
  * Patient data for the app (Ashish's decision, 3 Dec 2026): read and written
  * exactly like the dashboard does, as the signed-in dentist through RLS, never
  * with the service role. Every query must also filter on dentist.id.
+ *
+ * Team members (phase 5) get their owner's clinic id here, the same way the
+ * dashboard does (resolveCurrentDentist); RLS decides which tables they can
+ * reach. `role` is null for the dentist; owner-only routes must refuse a
+ * non-null role other than 'owner'.
  */
-export async function appClinicClient(): Promise<{ supabase: Awaited<ReturnType<typeof createRlsClient>>; dentist: { id: string; email: string } } | null> {
+export async function appClinicClient(): Promise<{ supabase: Awaited<ReturnType<typeof createRlsClient>>; dentist: { id: string; email: string }; role: StaffRole | null } | null> {
   const supabase = await createRlsClient()
   const { data: { user } } = await supabase.auth.getUser()
   const email = user?.email?.toLowerCase()
   if (!email) return null
   const { data } = await supabase.from('dentists').select('id').eq('email', email).order('created_at', { ascending: true }).limit(1)
   const id = data?.[0]?.id as string | undefined
-  return id ? { supabase, dentist: { id, email } } : null
+  if (id) return { supabase, dentist: { id, email }, role: null }
+  // RLS lets a team member read their own clinic_staff row.
+  const { data: staff } = await supabase.from('clinic_staff').select('dentist_id, role')
+    .ilike('email', exactLike(email)).eq('status', 'active').limit(1)
+  const row = staff?.[0] as { dentist_id: string; role: StaffRole } | undefined
+  return row ? { supabase, dentist: { id: row.dentist_id, email }, role: row.role } : null
+}
+
+/** True for a team member whose role is not in `roles` (the dentist always passes). */
+export function roleBlocked(role: StaffRole | null, roles: StaffRole[]): boolean {
+  return role !== null && role !== 'owner' && !roles.includes(role)
 }

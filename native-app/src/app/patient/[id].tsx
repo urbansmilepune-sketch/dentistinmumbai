@@ -12,6 +12,8 @@ import { api } from '../../lib/api'
 import { STATUS, longDate, shortDate, whatsappUrl } from '../../lib/clinic'
 import { slot } from '../../lib/format'
 import { C, R } from '../../lib/theme'
+import { useHome } from '../../lib/useHome'
+import { can } from '../../lib/role'
 
 type Field = { state: 'blank' | 'none' | 'value'; text: string | null }
 interface Sheet {
@@ -27,6 +29,7 @@ const inr = (n: number) => `₹${Math.round(n).toLocaleString('en-IN')}`
 
 export default function PatientSheet() {
   const { id } = useLocalSearchParams<{ id: string }>()
+  const staff = useHome().data?.staff ?? null
   const [p, setP] = useState<Sheet | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [refreshing, setRefreshing] = useState(false)
@@ -75,7 +78,7 @@ export default function PatientSheet() {
 
             <View style={{ flexDirection: 'row', gap: 8 }}>
               <Button label="Start visit" style={{ flex: 1 }} icon={<Ionicons name="medkit-outline" size={18} color="#fff" />} onPress={() => router.push(`/visit/${p.id}`)} />
-              <Button label="Treatment plans" kind="light" style={{ flex: 1 }} icon={<Ionicons name="clipboard-outline" size={18} color={C.ink} />} onPress={() => router.push(`/plan/${p.id}`)} />
+              {can(staff, ['associate_dentist']) ? <Button label="Treatment plans" kind="light" style={{ flex: 1 }} icon={<Ionicons name="clipboard-outline" size={18} color={C.ink} />} onPress={() => router.push(`/plan/${p.id}`)} /> : null}
             </View>
 
             <Card style={{ gap: 10 }}>
