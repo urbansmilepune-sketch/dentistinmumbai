@@ -60,6 +60,7 @@ export default function RootLayout() {
           <Stack.Screen name="walkin" options={{ animation: 'slide_from_bottom' }} />
           <Stack.Screen name="bills" />
           <Stack.Screen name="visit/[patientId]" />
+          <Stack.Screen name="plan/[patientId]" />
           <Stack.Screen name="plans" />
           <Stack.Screen name="recalls" />
           <Stack.Screen name="calendar" />

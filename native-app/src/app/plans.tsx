@@ -77,7 +77,7 @@ export default function Plans() {
         }
         renderItem={({ item: p }) => (
           <View style={st.card}>
-            <Pressable onPress={() => { if (p.patientId) { tap(); router.push(`/patient/${p.patientId}`) } }} style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
+            <Pressable onPress={() => { if (p.patientId) { tap(); router.push(`/plan/${p.patientId}`) } }} style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
               <View style={{ flex: 1 }}>
                 <Text style={st.name} numberOfLines={1}>{p.patientName}</Text>
                 <Text style={st.sub} numberOfLines={1}>{p.title}</Text>
