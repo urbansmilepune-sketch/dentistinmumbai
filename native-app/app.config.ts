@@ -39,6 +39,7 @@ const config: ExpoConfig = {
     ],
   },
   plugins: [
+    './plugins/withUploadSigning',
     'expo-router',
     'expo-secure-store',
     'expo-image',

@@ -13,6 +13,7 @@ import { Ionicons } from '@expo/vector-icons'
 import { Avatar, Button, Card, Skeleton, tap } from '../../components/ui'
 import { BarIcon, TopBar } from '../../components/TopBar'
 import { PhotoViewer } from '../../components/PhotoViewer'
+import { reportOrBlock } from '../../components/ReportBlock'
 import { timeAgo } from '../../components/FeedCard'
 import { api, send } from '../../lib/api'
 import { patchFeedCase } from '../../lib/useHome'
@@ -176,6 +177,7 @@ export default function CaseScreen() {
           <>
             <BarIcon name={data.saved ? 'bookmark' : 'bookmark-outline'} color={data.saved ? C.tealDark : C.ink} onPress={save} label="Save case" />
             <BarIcon name="share-social-outline" onPress={share} label="Share case" />
+            {!data.isAuthor ? <BarIcon name="ellipsis-vertical" label="Report or block" onPress={() => reportOrBlock({ kind: 'case', id: data.id, author: data.author, onBlocked: load })} /> : null}
           </>
         ) : null}
       />
@@ -288,10 +290,10 @@ export default function CaseScreen() {
                 <View style={{ paddingHorizontal: 12, gap: 10 }}>
                   {threads.map(t => (
                     <Card key={t.top.id} style={{ gap: 12 }}>
-                      <Comment c={t.top} onHelpful={helpful} onReply={() => { setReplyTo(t.top); input.current?.focus() }} onDelete={remove} canReply={data.canComment} />
+                      <Comment c={t.top} onReport={c => reportOrBlock({ kind: 'comment', id: c.id, author: c.author, onBlocked: load })} onHelpful={helpful} onReply={() => { setReplyTo(t.top); input.current?.focus() }} onDelete={remove} canReply={data.canComment} />
                       {t.answers.map(a => (
                         <View key={a.id} style={st.answer}>
-                          <Comment c={a} onHelpful={helpful} onReply={() => { setReplyTo(t.top); input.current?.focus() }} onDelete={remove} canReply={data.canComment} />
+                          <Comment c={a} onReport={c => reportOrBlock({ kind: 'comment', id: c.id, author: c.author, onBlocked: load })} onHelpful={helpful} onReply={() => { setReplyTo(t.top); input.current?.focus() }} onDelete={remove} canReply={data.canComment} />
                         </View>
                       ))}
                     </Card>
@@ -337,8 +339,8 @@ export default function CaseScreen() {
   )
 }
 
-function Comment({ c, onHelpful, onReply, onDelete, canReply }: {
-  c: CaseComment; onHelpful: (c: CaseComment) => void; onReply: () => void; onDelete: (c: CaseComment) => void; canReply: boolean
+function Comment({ c, onHelpful, onReply, onDelete, onReport, canReply }: {
+  c: CaseComment; onReport: (c: CaseComment) => void; onHelpful: (c: CaseComment) => void; onReply: () => void; onDelete: (c: CaseComment) => void; canReply: boolean
 }) {
   return (
     <View style={{ flexDirection: 'row', gap: 10 }}>
@@ -360,6 +362,7 @@ function Comment({ c, onHelpful, onReply, onDelete, canReply }: {
           {c.mine && c.helpful > 0 && <Text style={st.cTime}>{c.helpful} found this helpful</Text>}
           {canReply && <Pressable hitSlop={8} onPress={() => { tap(); onReply() }}><Text style={st.cAct}>Reply</Text></Pressable>}
           {c.mine && <Pressable hitSlop={8} onPress={() => onDelete(c)}><Text style={[st.cAct, { color: C.mute }]}>Delete</Text></Pressable>}
+          {!c.mine && <Pressable hitSlop={8} onPress={() => { tap(); onReport(c) }} accessibilityLabel="Report or block"><Ionicons name="ellipsis-horizontal" size={16} color={C.mute} /></Pressable>}
         </View>
       </View>
     </View>

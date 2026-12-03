@@ -9,8 +9,12 @@
 #  - EXPO_PUBLIC_API_URL: defaults to https://dentistinindia.in.
 # Secret GOOGLE_SERVICES_JSON (already set for the old app) turns on phone alerts.
 # The test APK is signed with the standard debug key (SHA-1
-# 5E:8F:16:06:2E:A3:CD:2C:4A:0D:54:78:76:BA:A6:F3:8C:AB:F6:25). Play Store
-# signing comes in the launch phase.
+# 5E:8F:16:06:2E:A3:CD:2C:4A:0D:54:78:76:BA:A6:F3:8C:AB:F6:25).
+# Play Store: when the 4 signing secrets of the old app exist
+# (ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS,
+# ANDROID_KEY_PASSWORD), each run also builds dentistin-native-play-bundle,
+# an .aab signed with the same upload key, so it updates the same listing.
+# Version codes start at 1000 + run number, above every old-app build.
 name: Native app
 
 on:
@@ -32,7 +36,6 @@ jobs:
       run:
         working-directory: native-app
     env:
-      APP_VERSION_CODE: ${{ github.run_number }}
       APP_VERSION_NAME: 2.0.${{ github.run_number }}
       EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID: ${{ vars.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID }}
       EXPO_PUBLIC_API_URL: ${{ vars.EXPO_PUBLIC_API_URL }}
@@ -48,6 +51,8 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
+      - name: Version code above the old app's builds
+        run: echo "APP_VERSION_CODE=$((1000 + GITHUB_RUN_NUMBER))" >> "$GITHUB_ENV"
       - run: npm ci
       - run: npx tsc --noEmit
       - name: Firebase settings for phone alerts
@@ -73,3 +78,28 @@ jobs:
           name: dentistin-native-apk
           path: native-app/android/app/build/outputs/apk/release/app-release.apk
           retention-days: 14
+      - name: Build the signed Play Store bundle, if signing is set up
+        id: bundle
+        working-directory: native-app/android
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "Signing not set up (no ANDROID_KEYSTORE_BASE64 secret). Skipping the Play bundle."
+            exit 0
+          fi
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+          export ANDROID_KEYSTORE_FILE="$RUNNER_TEMP/upload.jks"
+          ./gradlew bundleRelease --no-daemon -PuploadSigning=true
+          rm -f "$RUNNER_TEMP/upload.jks"
+          echo "built=true" >> "$GITHUB_OUTPUT"
+          echo "Version code $APP_VERSION_CODE, version $APP_VERSION_NAME"
+      - uses: actions/upload-artifact@v4
+        if: steps.bundle.outputs.built == 'true'
+        with:
+          name: dentistin-native-play-bundle
+          path: native-app/android/app/build/outputs/bundle/release/app-release.aab
+          retention-days: 30
