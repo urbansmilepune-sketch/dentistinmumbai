@@ -15,7 +15,16 @@
 // `new jsPDF()` throws "jsPDF is not a constructor" at runtime.
 import { jsPDF } from 'jspdf'
 import { getCityBySlug } from '@/config/cities'
-import { loadImageData, loadStampImage, fitImage } from '@/lib/pdfImage'
+import { loadImageData, loadStampImage, fitImage, type PdfImage } from '@/lib/pdfImage'
+
+/** Where the logo, signature and stamp pictures come from: the browser
+ *  (canvas, signed-in stamp route) or the server (app bill links, Dec 2026). */
+export type InvoiceImageLoaders = {
+  image: (url: string) => Promise<PdfImage | null>
+  stamp: (stampUpdatedAt: string) => Promise<PdfImage | null>
+}
+
+const browserLoaders: InvoiceImageLoaders = { image: loadImageData, stamp: loadStampImage }
 
 // Currency is rendered as an ASCII "Rs." prefix on jsPDF's built-in Helvetica.
 // We previously embedded a Noto Sans subset to print the ₹ glyph (U+20B9, which
@@ -77,7 +86,8 @@ export type Invoice = {
 // here was an unhandled rejection — the download button just did nothing.
 export async function downloadInvoicePdf(inv: Invoice, dentist: InvoiceDentist) {
   try {
-    await renderInvoicePdf(inv, dentist)
+    const doc = await buildInvoicePdf(inv, dentist, browserLoaders)
+    doc.save(`Invoice-${inv.invoice_no}.pdf`)
   } catch (err) {
     console.error('Invoice PDF error:', err)
     try { console.error('Invoice data:', JSON.stringify(inv)) } catch { /* circular / non-serialisable */ }
@@ -86,7 +96,9 @@ export async function downloadInvoicePdf(inv: Invoice, dentist: InvoiceDentist) 
   }
 }
 
-async function renderInvoicePdf(inv: Invoice, dentist: InvoiceDentist) {
+/** The invoice as a jsPDF document (same layout on the website and for the
+ *  app's shareable bill link). */
+export async function buildInvoicePdf(inv: Invoice, dentist: InvoiceDentist, loaders: InvoiceImageLoaders) {
   const doc = new jsPDF({ unit: 'pt', format: 'a4' })
 
   // Draw a pre-formatted currency string at the current font size + colour.
@@ -141,14 +153,14 @@ async function renderInvoicePdf(inv: Invoice, dentist: InvoiceDentist) {
     // never be the reason an invoice won't download — fall back to the
     // no-logo layout on any error.
     try {
-      const logo = await loadImageData(dentist.clinic_logo_url)
+      const logo = await loaders.image(dentist.clinic_logo_url)
       if (logo && logo.width > 0 && logo.height > 0) {
         const LOGO_MAX_H = 56
         const LOGO_MAX_W = 90
         let h = LOGO_MAX_H
         let w = (logo.width / logo.height) * h
         if (w > LOGO_MAX_W) { w = LOGO_MAX_W; h = (logo.height / logo.width) * w }
-        doc.addImage(logo.dataUrl, 'PNG', MARGIN, 44, w, h)
+        doc.addImage(logo.dataUrl, logo.format || 'PNG', MARGIN, 44, w, h)
         textX = MARGIN + w + 14
       }
     } catch (e) {
@@ -420,10 +432,10 @@ async function renderInvoicePdf(inv: Invoice, dentist: InvoiceDentist) {
   let stampDrawn = false
   if (dentist.stamp_updated_at) {
     try {
-      const stamp = await loadStampImage(dentist.stamp_updated_at)
+      const stamp = await loaders.stamp(dentist.stamp_updated_at)
       if (stamp && stamp.width > 0 && stamp.height > 0) {
         const { w, h } = fitImage(stamp, STAMP_BOX_W, 64)
-        doc.addImage(stamp.dataUrl, 'PNG', STAMP_BOX_X, SIG_Y - h, w, h)
+        doc.addImage(stamp.dataUrl, stamp.format || 'PNG', STAMP_BOX_X, SIG_Y - h, w, h)
         stampDrawn = true
       }
     } catch (e) {
@@ -455,7 +467,7 @@ async function renderInvoicePdf(inv: Invoice, dentist: InvoiceDentist) {
   // image never blocks the download.
   if (dentist.signature_url) {
     try {
-      const sig = await loadImageData(dentist.signature_url)
+      const sig = await loaders.image(dentist.signature_url)
       if (sig && sig.width > 0 && sig.height > 0) {
         const SIG_MAX_H = 38
         const SIG_MAX_W = 150
@@ -463,7 +475,7 @@ async function renderInvoicePdf(inv: Invoice, dentist: InvoiceDentist) {
         let w = (sig.width / sig.height) * h
         if (w > SIG_MAX_W) { w = SIG_MAX_W; h = (sig.height / sig.width) * w }
         // Bottom edge rests 2pt above the signature line, right edge at SIG_LINE_X2.
-        doc.addImage(sig.dataUrl, 'PNG', SIG_LINE_X2 - w, SIG_Y - h - 2, w, h)
+        doc.addImage(sig.dataUrl, sig.format || 'PNG', SIG_LINE_X2 - w, SIG_Y - h - 2, w, h)
       }
     } catch (e) {
       console.warn('Invoice signature skipped:', e)
@@ -494,5 +506,5 @@ async function renderInvoicePdf(inv: Invoice, dentist: InvoiceDentist) {
   doc.setTextColor(140, 140, 140)
   doc.text(`Powered by ${domain}`, PAGE_W / 2, PAGE_H - 30, { align: 'center' })
 
-  doc.save(`Invoice-${inv.invoice_no}.pdf`)
+  return doc
 }

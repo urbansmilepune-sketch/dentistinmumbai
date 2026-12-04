@@ -13,6 +13,8 @@ export interface Appt {
 export interface ClinicDay {
   /** Finish Your Profile score (owner only; null for students, no clinic, or older website builds). */
   setupPct?: number | null
+  /** Checked in on the tablet today, not seen yet (Phase 2, Dec 2026). */
+  waiting?: Array<{ id: string; patientId: string; name: string; at: string }>
   date: string; today: string; closed: boolean; slots: Array<{ time: string; taken: boolean }>
   appointments: Appt[]; requests: Appt[]; counts: { total: number; done: number; waiting: number; arrived?: number }
 }

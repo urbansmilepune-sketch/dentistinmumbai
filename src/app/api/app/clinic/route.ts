@@ -81,6 +81,19 @@ async function extras(patientIds: string[]): Promise<Record<string, Extra>> {
   return out
 }
 
+async function waitingToday(today: string): Promise<Array<{ id: string; patientId: string; name: string; at: string }>> {
+  const c = await appClinicClient()
+  if (!c) return []
+  const { data, error } = await c.supabase.from('patient_intakes').select('id, patient_id, created_at, patients(name)')
+    .eq('dentist_id', c.dentist.id).eq('status', 'waiting').gte('created_at', new Date(`${today}T00:00:00+05:30`).toISOString())
+    .order('created_at', { ascending: true }).limit(20)
+  if (error) return []
+  return ((data || []) as Array<{ id: string; patient_id: string; created_at: string; patients: { name?: string | null } | Array<{ name?: string | null }> | null }>).map(r => {
+    const p = Array.isArray(r.patients) ? r.patients[0] : r.patients
+    return { id: r.id, patientId: r.patient_id, name: p?.name || 'Patient', at: r.created_at }
+  })
+}
+
 export async function GET(request: NextRequest) {
   const db = serviceDb()
   const me = await appMember(request, db)
@@ -116,8 +129,12 @@ export async function GET(request: NextRequest) {
   // Finish Your Profile card (4 Dec 2026): the same score as the website.
   const prof = hoursRes.data as (SetupFields & { account_type?: string }) | null
   const setupScore = prof && prof.account_type !== 'student' && prof.account_type !== 'no_clinic' ? setupPct(prof) : null
+  // Checked in on the tablet today and not seen yet (Phase 2, Dec 2026).
+  // Best-effort: any failure just hides the card.
+  const waiting = date === today ? await waitingToday(today).catch(() => []) : []
   return NextResponse.json({
     setupPct: setupScore,
+    waiting,
     date,
     today,
     closed: open === null,

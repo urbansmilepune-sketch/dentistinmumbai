@@ -26,7 +26,7 @@ export function loadImageData(url: string): Promise<{ dataUrl: string; width: nu
   })
 }
 
-export type PdfImage = { dataUrl: string; width: number; height: number }
+export type PdfImage = { dataUrl: string; width: number; height: number; format?: 'PNG' | 'JPEG' }
 
 // The clinic stamp is private (see src/lib/clinicStampServer.ts); the browser
 // can only get it from this same-origin route while signed in to that clinic.

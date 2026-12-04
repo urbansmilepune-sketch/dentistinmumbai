@@ -1,6 +1,7 @@
 // The patient sheet: allergies, medicines and conditions first (so they are
 // seen before treatment), then dues, upcoming appointments, recent visits and
-// bills, with Start visit and Treatment plans.
+// bills, with Start visit and Treatment plans. Phase 2 (Dec 2026) adds the
+// full history, X-rays and photos, consent, Edit Details and New Bill.
 import { useCallback, useState } from 'react'
 import { Linking, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
@@ -24,6 +25,10 @@ interface Sheet {
   visits: Array<{ id: string; date: string; complaint: string | null; done: string | null }>
   invoices: Array<{ id: string; no: string; date: string; total: number; status: string }>
 }
+
+type Tool = [keyof typeof Ionicons.glyphMap, string, () => void, boolean]
+// Rows of 3 with flex: 1 (a percentage width wrapped to 2 columns on some Android phones).
+function rows3<T>(list: T[]): T[][] { const out: T[][] = []; for (let i = 0; i < list.length; i += 3) out.push(list.slice(i, i + 3)); return out }
 
 const inr = (n: number) => `₹${Math.round(n).toLocaleString('en-IN')}`
 
@@ -81,6 +86,26 @@ export default function PatientSheet() {
               {can(staff, ['associate_dentist']) ? <Button label="Plans" kind="light" style={{ flex: 1 }} icon={<Ionicons name="clipboard-outline" size={18} color={C.ink} />} onPress={() => router.push(`/plan/${p.id}`)} /> : null}
             </View>
 
+            <View style={{ gap: 8 }}>
+              {rows3(([
+                ['time-outline', 'History', () => router.push({ pathname: '/patient-history', params: { id: p.id } }), true],
+                ['images-outline', 'X-Rays & Photos', () => router.push({ pathname: '/patient-images', params: { id: p.id, name: p.name } }), !staff],
+                ['create-outline', 'Consent Form', () => router.push({ pathname: '/consent', params: { patientId: p.id, name: p.name, phone: p.phone || '' } }), can(staff, ['associate_dentist', 'reception'])],
+                ['receipt-outline', 'New Bill', () => router.push({ pathname: '/bill', params: { patientId: p.id, name: p.name } }), can(staff, ['reception'])],
+                ['person-outline', 'Edit Details', () => router.push({ pathname: '/patient-edit', params: { id: p.id } }), true],
+              ] as Tool[]).filter(t => t[3])).map((row, r) => (
+                <View key={r} style={{ flexDirection: 'row', gap: 8 }}>
+                  {row.map(([icon, label, go]) => (
+                    <Pressable key={label} onPress={() => { tap(); go() }} style={st.tool} accessibilityLabel={label} android_ripple={{ color: 'rgba(0,0,0,0.06)' }}>
+                      <Ionicons name={icon} size={20} color={C.tealDark} />
+                      <Text style={st.toolText} numberOfLines={2}>{label}</Text>
+                    </Pressable>
+                  ))}
+                  {row.length < 3 ? Array.from({ length: 3 - row.length }, (_, i) => <View key={`pad${i}`} style={{ flex: 1 }} />) : null}
+                </View>
+              ))}
+            </View>
+
             <Card style={{ gap: 10 }}>
               <Text style={st.h}>Before You Treat</Text>
               <Safety label="Allergies" f={p.allergies} danger />
@@ -125,7 +150,7 @@ export default function PatientSheet() {
 
             <Section title="Bills" empty="No bills yet.">
               {p.invoices.map(i => (
-                <View key={i.id} style={st.line}>
+                <Pressable key={i.id} style={st.line} onPress={() => { tap(); router.push({ pathname: '/bill', params: { id: i.id } }) }}>
                   <View style={{ flex: 1 }}>
                     <Text style={st.lineMain}>{inr(i.total)}</Text>
                     <Text style={st.sub}>{[i.no, shortDate(i.date)].filter(Boolean).join(' · ')}</Text>
@@ -133,7 +158,7 @@ export default function PatientSheet() {
                   <Text style={[st.pill, i.status === 'paid' ? { backgroundColor: '#DCFCE7', color: '#166534' } : { backgroundColor: C.amberSoft, color: C.amberInk }]}>
                     {i.status === 'paid' ? 'Paid' : i.status === 'overdue' ? 'Overdue' : 'Unpaid'}
                   </Text>
-                </View>
+                </Pressable>
               ))}
             </Section>
 
@@ -187,5 +212,7 @@ const st = StyleSheet.create({
   line: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: C.line },
   lineMain: { fontSize: 15, fontWeight: '700', color: C.ink },
   pill: { fontSize: 11.5, fontWeight: '800', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999, overflow: 'hidden' },
+  tool: { flex: 1, minHeight: 66, borderRadius: R.card, backgroundColor: '#fff', borderWidth: StyleSheet.hairlineWidth, borderColor: C.line, alignItems: 'center', justifyContent: 'center', gap: 4, paddingHorizontal: 4, overflow: 'hidden' },
+  toolText: { fontSize: 12.5, fontWeight: '700', color: C.ink, textAlign: 'center' },
   since: { fontSize: 12.5, color: C.faint, textAlign: 'center' },
 })
