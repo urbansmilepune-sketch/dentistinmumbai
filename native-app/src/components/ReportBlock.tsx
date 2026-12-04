@@ -47,7 +47,7 @@ function pickReason(kind: 'case' | 'comment', id: string) {
 }
 
 function block(author: { id: string; name: string }, onBlocked?: () => void) {
-  Alert.alert(`Block ${author.name}?`, 'You won’t see their cases or replies, and they can’t reply to yours. You can unblock them later on the website under Account.', [
+  Alert.alert(`Block ${author.name}?`, 'You won’t see their cases or replies, and they can’t reply to yours. You can unblock them later in Me › What Others See.', [
     { text: 'Cancel', style: 'cancel' },
     {
       text: 'Block', style: 'destructive', onPress: async () => {

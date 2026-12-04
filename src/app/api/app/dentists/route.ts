@@ -13,10 +13,11 @@ import { isStudent, personName, studentLine } from '@/lib/student'
 import { getSpecialty } from '@/lib/dentalSpecialties'
 import { followedIds } from '@/lib/followDigest'
 import { haversineKm } from '@/lib/distance'
+import { shownPhoto } from '@/lib/networkPrivacy'
 
 export const dynamic = 'force-dynamic'
 
-const SELECT = 'id, name, slug, city, clinic_name, profile_photo, qualifications, top_skills, specialties, is_verified, lat, lng, created_at, areas(name), account_type, student_course, student_branch, college, study_year'
+const SELECT = 'id, name, slug, city, clinic_name, profile_photo, network_privacy, qualifications, top_skills, specialties, is_verified, lat, lng, created_at, areas(name), account_type, student_course, student_branch, college, study_year'
 const WEEK = 7 * 86400000
 
 interface Item {
@@ -90,7 +91,7 @@ export async function GET(request: NextRequest) {
     const place = city ? area : (cityNameOf(d.city) || area)
     const facts = [n ? `${n} case${n === 1 ? '' : 's'}` : null, extra || null].filter(Boolean).join(' · ')
     return {
-      id: d.id, slug: d.slug, name: personName(d.name, d), photo: d.profile_photo || null, verified: !!d.is_verified && !isStudent(d),
+      id: d.id, slug: d.slug, name: personName(d.name, d), photo: shownPhoto(d), verified: !!d.is_verified && !isStudent(d),
       line: isStudent(d) ? `Student · ${studentLine(d)}` : [what(d, n), place].filter(Boolean).join(' · '),
       sub: facts || (d.clinic_name || ''),
       following: followSet.has(d.id),

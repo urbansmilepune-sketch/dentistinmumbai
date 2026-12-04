@@ -28,6 +28,7 @@ import { firstCaseByAuthor, liveCaseCount, FIRST_CASE_PIN_HOURS, PENDING_FEED_DA
 import { loadBlockedIds } from '@/lib/blocks'
 import { detailLine, loadRecentRecs } from '@/lib/recommendations'
 import { categoryLabel } from '@/lib/products'
+import { shownPhoto } from '@/lib/networkPrivacy'
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -102,7 +103,7 @@ export interface DentistHomeData {
 }
 
 function author(d: any): Author {
-  return { id: d?.id ?? '', name: personName(d?.name, d), slug: d?.slug ?? '', city: d?.city ?? null, photo: d?.profile_photo || null }
+  return { id: d?.id ?? '', name: personName(d?.name, d), slug: d?.slug ?? '', city: d?.city ?? null, photo: shownPhoto(d) }
 }
 
 function istToday(): string {
@@ -118,7 +119,7 @@ function monthStartIso(): string {
 interface FeedViewer { id: string; city: string | null; specialty: string | null }
 
 async function loadFeed(db: SupabaseClient, viewer: FeedViewer): Promise<{ items: FeedItem[]; postsEnabled: boolean }> {
-  const caseSelect = 'id, title, description, specialty, status, comment_count, like_count, created_at, dentist_id, dentists!dentist_id(id, name, slug, city, profile_photo)'
+  const caseSelect = 'id, title, description, specialty, status, comment_count, like_count, created_at, dentist_id, dentists!dentist_id(id, name, slug, city, profile_photo, network_privacy)'
   const [casesRes, pendingRes, postsRes, recs] = await Promise.all([
     db.from('cases').select(caseSelect)
       .eq('status', 'approved').order('created_at', { ascending: false }).limit(40),
@@ -153,7 +154,7 @@ async function loadFeed(db: SupabaseClient, viewer: FeedViewer): Promise<{ items
   const replies = new Map<string, PostReply[]>()
   const withReplies = posts.filter(p => (p.reply_count || 0) > 0).map(p => p.id)
   if (withReplies.length) {
-    const replySelect = 'id, post_id, body, created_at, dentist_id, dentists(id, name, slug, city, profile_photo)'
+    const replySelect = 'id, post_id, body, created_at, dentist_id, dentists(id, name, slug, city, profile_photo, network_privacy)'
     const repliesQuery = (select: string) => db.from('network_post_replies').select(select)
       .in('post_id', withReplies).order('created_at', { ascending: true }).limit(500)
     // Product answers need the products SQL; fall back to plain replies before it runs.
@@ -213,7 +214,7 @@ async function loadFeed(db: SupabaseClient, viewer: FeedViewer): Promise<{ items
 
 // Posts, with the product question tag once the products SQL has run.
 async function loadPosts(db: SupabaseClient) {
-  const base = 'id, kind, body, reply_count, created_at, dentist_id, dentists(id, name, slug, city, profile_photo)'
+  const base = 'id, kind, body, reply_count, created_at, dentist_id, dentists(id, name, slug, city, profile_photo, network_privacy)'
   const q = (select: string) => db.from('network_posts').select(select).eq('status', 'live').order('created_at', { ascending: false }).limit(40)
   // Newest columns first; each step back works before that SQL has run.
   const v2 = await q(`${base}, product_category, topic, photos, poll_options, like_count`)
@@ -234,7 +235,7 @@ async function loadEvent(db: SupabaseClient, city: string | null): Promise<HomeE
 async function loadSuggestions(db: SupabaseClient, meId: string, city: string | null, following: string[]): Promise<Suggestion[]> {
   if (!city) return []
   const { data, error } = await db.from('dentists')
-    .select('id, name, slug, profile_photo, top_skills, specialties, network_claimed_at, created_at')
+    .select('id, name, slug, profile_photo, network_privacy, top_skills, specialties, network_claimed_at, created_at')
     .eq('city', city).eq('is_active', true).neq('id', meId)
     .order('created_at', { ascending: true }).limit(300)
   if (error || !data?.length) return []
@@ -251,7 +252,7 @@ async function loadSuggestions(db: SupabaseClient, meId: string, city: string | 
     .map(d => {
       const n = caseCount.get(d.id) || 0
       const what = expertHeadline(d, [])
-      return { slug: d.slug, name: drName(d.name), photo: d.profile_photo || null, line: n ? `${what} · ${n} case${n === 1 ? '' : 's'}` : what }
+      return { slug: d.slug, name: drName(d.name), photo: shownPhoto(d), line: n ? `${what} · ${n} case${n === 1 ? '' : 's'}` : what }
     })
 }
 

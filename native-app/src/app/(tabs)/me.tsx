@@ -82,6 +82,7 @@ export default function Me() {
               consultants and events are on Home's More sheet. */}
           <Card style={{ paddingVertical: 2 }}>
             <Row label="My Public Profile" onPress={() => me && router.push({ pathname: '/dentist/[slug]', params: { slug: me.slug } })} />
+            <Row label="What Others See" value="Privacy" onPress={() => router.push('/what-others-see')} />
             {me?.student || me?.noClinic ? null : <Row label="Edit Clinic Profile" onPress={() => router.push('/profile')} />}
             {me?.student || me?.noClinic || !data?.clinic.domain ? null : <Row label="My Clinic Website" value={data.clinic.domain} onPress={() => Linking.openURL(`https://${data.clinic.domain}`)} />}
             {me?.student ? null : <Row label="Consultant Profile" value="Fees, areas" onPress={() => router.push('/consultant-profile')} />}

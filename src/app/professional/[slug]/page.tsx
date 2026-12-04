@@ -7,13 +7,15 @@ import { getDentistPublishedArticles } from '@/lib/publicArticles'
 import { NATIONAL_ORIGIN } from '@/config/cities'
 import { drName } from '@/lib/dentistName'
 import FollowButton from '@/components/national/FollowButton'
-import { messagesEnabled } from '@/lib/dentistMessages'
+import { messagesEnabled, messageRuleFor } from '@/lib/dentistMessages'
+import { readPrivacy } from '@/lib/networkPrivacy'
 import { loadExpertProfile, expertHeadline } from '@/lib/expertProfile'
 import ProfileShareButton from '@/components/national/ProfileShareButton'
 import InviteBox from '@/components/national/InviteBox'
 import StudentTag from '@/components/national/StudentTag'
 import { isStudent, isNoClinic, personName, studentLine, shouldNudgeSwitch } from '@/lib/student'
 import OpenToWorkTag from '@/components/national/OpenToWorkTag'
+import BlockButton from '@/components/national/BlockButton'
 import OpenToWorkCard from '@/components/national/OpenToWorkCard'
 import ProfileRecs from '@/components/national/recommend/ProfileRecs'
 import { getOrCreateInviteCode, loadInviteStats, type InviteStats } from '@/lib/invites'
@@ -56,7 +58,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     data.followupCount ? `${data.followupCount} checked after treatment` : null,
     d.is_verified ? 'registration verified' : null,
   ].filter(Boolean).join(', ')
-  const description = `${drName(d.name)}${d.clinic_name ? ', ' + d.clinic_name : ''}${city ? ', ' + city : ''}. ${bits ? bits.charAt(0).toUpperCase() + bits.slice(1) + '.' : ''} ${isNoClinic(d) ? 'See their cases and expertise.' : 'See their expertise and book at the clinic.'}`.trim()
+  const description = `${drName(d.name)}${d.clinic_name && readPrivacy(d.network_privacy).clinic ? ', ' + d.clinic_name : ''}${city ? ', ' + city : ''}. ${bits ? bits.charAt(0).toUpperCase() + bits.slice(1) + '.' : ''} ${isNoClinic(d) ? 'See their cases and expertise.' : 'See their expertise and book at the clinic.'}`.trim()
   return {
     title: { absolute: title },
     description,
@@ -83,10 +85,28 @@ export default async function ExpertProfilePage({ params }: { params: Promise<{ 
 
   const viewer = await getViewerDentist()
   const isOwner = !!viewer && viewer.id === d.id
+  // What Others See (4 Dec 2026, src/lib/networkPrivacy.ts). The owner sees
+  // the same page, so it works as a preview.
+  const pv = readPrivacy(d.network_privacy)
   let isFollowing = false
+  let canMessage = false
+  let messageNote = ''
+  let iBlocked = false
   if (viewer && !isOwner) {
+    // Blocking (4 Dec 2026): a dentist who blocked you is gone for you.
+    const { data: blocks } = await adminDb().from('dentist_blocks').select('blocker_id')
+      .or(`and(blocker_id.eq.${viewer.id},blocked_id.eq.${d.id}),and(blocker_id.eq.${d.id},blocked_id.eq.${viewer.id})`).limit(2)
+    if ((blocks || []).some((b: { blocker_id: string }) => b.blocker_id === d.id)) notFound()
+    iBlocked = (blocks || []).some((b: { blocker_id: string }) => b.blocker_id === viewer.id)
+  }
+  if (viewer && !isOwner && !iBlocked) {
     const { data: f } = await adminDb().from('dentist_follows').select('id').eq('follower_id', viewer.id).eq('following_id', d.id).maybeSingle()
     isFollowing = !!f
+    if (messagesEnabled()) {
+      const rule = await messageRuleFor(adminDb(), d.id, viewer.id)
+      canMessage = rule.allowed
+      messageNote = rule.note
+    }
   }
   const articles = await getDentistPublishedArticles(d.id).catch(() => [])
 
@@ -127,7 +147,7 @@ export default async function ExpertProfilePage({ params }: { params: Promise<{ 
       <main style={{ maxWidth: 760, margin: '0 auto', padding: '24px 16px 64px', display: 'flex', flexDirection: 'column', gap: 18 }}>
         <section style={{ ...ui.card, padding: '28px 20px', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: 10 }}>
           <div style={{ width: 96, height: 96, borderRadius: '50%', overflow: 'hidden', background: '#DBEAFE', color: '#1D4ED8', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: 30 }}>
-            {d.profile_photo ? <img src={d.profile_photo} alt={name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : initialsOf(d.name)}
+            {d.profile_photo && pv.photo ? <img src={d.profile_photo} alt={name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : initialsOf(d.name)}
           </div>
           <h1 style={{ ...ui.h1, margin: 0 }}>{name}{student && <> <StudentTag style={{ fontSize: 13, marginLeft: 4 }} /></>}{openToWork && <> <OpenToWorkTag style={{ fontSize: 13, marginLeft: 4 }} /></>}</h1>
           {student ? (
@@ -145,9 +165,9 @@ export default async function ExpertProfilePage({ params }: { params: Promise<{ 
             </div>
           )}
           {!student && <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', justifyContent: 'center' }}>
-            {d.qualifications && <span style={ui.pill('#EFF6FF', '#1D4ED8')}>{d.qualifications}</span>}
-            {typeof d.experience_years === 'number' && d.experience_years > 0 && <span style={ui.pill('#EFF6FF', '#1D4ED8')}>{d.experience_years}+ years</span>}
-            {d.clinic_name && <span style={ui.pill('#F1F5F9', '#334155')}>{d.clinic_name}</span>}
+            {pv.experience && d.qualifications && <span style={ui.pill('#EFF6FF', '#1D4ED8')}>{d.qualifications}</span>}
+            {pv.experience && typeof d.experience_years === 'number' && d.experience_years > 0 && <span style={ui.pill('#EFF6FF', '#1D4ED8')}>{d.experience_years}+ years</span>}
+            {pv.clinic && d.clinic_name && <span style={ui.pill('#F1F5F9', '#334155')}>{d.clinic_name}</span>}
           </div>}
           {d.patient_line && (
             <p style={{ fontSize: 15, fontStyle: 'italic', color: '#334155', margin: '4px 0 0', maxWidth: 520 }}>&ldquo;{d.patient_line}&rdquo;</p>
@@ -157,12 +177,16 @@ export default async function ExpertProfilePage({ params }: { params: Promise<{ 
               <a href={`https://${domain}/dentist/${d.slug}`} style={ui.btn}>Book at the clinic{cityName ? ` in ${cityName}` : ''}</a>
             )}
             {isOwner && <Link href="/claim" style={ui.btnGhost}>Edit My Profile</Link>}
+            {isOwner && <Link href="/professional/me/privacy" style={ui.btnGhost}>What Others See</Link>}
             {isOwner && student && <Link href="/professional/me/switch" style={ui.btn}>Switch to Practising</Link>}
             {isOwner && noClinic && <Link href="/professional/me/switch" style={ui.btn}>Add Your Clinic</Link>}
             <ProfileShareButton slug={d.slug} name={d.name} dentistId={d.id} isOwner={isOwner} />
-            {viewer && !isOwner && <FollowButton slug={d.slug} initialFollowing={isFollowing} />}
-            {viewer && !isOwner && messagesEnabled() && <Link href={`/messages/to/${d.slug}`} style={ui.btnGhost}>Message</Link>}
+            {viewer && !isOwner && !iBlocked && <FollowButton slug={d.slug} initialFollowing={isFollowing} />}
+            {viewer && !isOwner && <BlockButton dentistId={d.id} name={drName(d.name)} initialBlocked={iBlocked} />}
+            {viewer && !isOwner && canMessage && <Link href={`/messages/to/${d.slug}`} style={ui.btnGhost}>Message</Link>}
           </div>
+          {iBlocked && <div style={{ fontSize: 12, color: '#475569' }}>You blocked this dentist. You don&apos;t see their cases or posts, and you can&apos;t message each other.</div>}
+          {messageNote && !canMessage && <div style={{ fontSize: 12, color: '#475569' }}>{messageNote}</div>}
           {domain && !student && <div style={{ fontSize: 12, color: '#475569' }}>Booking opens on {domain}</div>}
         </section>
 
@@ -178,7 +202,7 @@ export default async function ExpertProfilePage({ params }: { params: Promise<{ 
           <OpenToWorkCard initialOpen={!!d.open_to_work} initialRoles={otwRoles} initialPlace={d.open_to_work_place || ''} />
         )}
 
-        <section>
+        {pv.counts && <section>
           <h2 style={ui.h2}>{student ? 'Activity on DentistIn' : 'Why other dentists trust this doctor'}</h2>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 10 }}>
             {stats.map(s => (
@@ -188,7 +212,7 @@ export default async function ExpertProfilePage({ params }: { params: Promise<{ 
               </div>
             ))}
           </div>
-        </section>
+        </section>}
 
         {badges.length > 0 && (
           <section>
@@ -256,9 +280,9 @@ export default async function ExpertProfilePage({ params }: { params: Promise<{ 
         {viewer && (
           <section style={{ ...ui.card, background: '#0F1923', borderColor: '#0F1923', color: '#fff', display: 'flex', flexDirection: 'column', gap: 10 }}>
             <div style={{ fontWeight: 700 }}>{viewer.student ? 'You\'re signed in as a student' : 'You\'re signed in as a dentist'}</div>
-            <div style={{ fontSize: 14, color: '#CBD5E1' }}>{answersCount} replies on other dentists&apos; cases.</div>
+            {(isOwner || (pv.posts && pv.counts)) && <div style={{ fontSize: 14, color: '#CBD5E1' }}>{answersCount} replies on other dentists&apos; cases.</div>}
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-              <Link href={`/cases?by=${d.slug}`} style={{ ...ui.btn, background: '#fff', color: '#0F1923' }}>{isOwner ? 'My Cases' : 'Their Cases'}</Link>
+              {(isOwner || pv.cases) && <Link href={`/cases?by=${d.slug}`} style={{ ...ui.btn, background: '#fff', color: '#0F1923' }}>{isOwner ? 'My Cases' : 'Their Cases'}</Link>}
               {isOwner && <Link href="/cases/new" style={ui.btn}>Post a Case</Link>}
             </div>
           </section>

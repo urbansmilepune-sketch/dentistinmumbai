@@ -1,3 +1,4 @@
+// GET    /api/dentist-blocks                 my blocked dentists (What Others See, 4 Dec 2026)
 // POST   /api/dentist-blocks { dentistId }  block a dentist
 // DELETE /api/dentist-blocks { dentistId }  unblock
 // Store requirement (1 Dec 2026). A blocked dentist's cases, posts and
@@ -6,6 +7,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient as createServiceClient } from '@supabase/supabase-js'
 import { createClient } from '@/lib/supabase/server'
+import { drName } from '@/lib/dentistName'
+import { cityNameOf } from '@/lib/national'
 
 const admin = createServiceClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -18,8 +21,9 @@ async function me(): Promise<string | null> {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user?.email) return null
-  const { data } = await supabase.from('dentists').select('id').eq('email', user.email).single()
-  return (data?.id as string) || null
+  // Branch profiles can share one email: the oldest is the main profile.
+  const { data } = await supabase.from('dentists').select('id').eq('email', user.email).order('created_at', { ascending: true }).limit(1)
+  return (data?.[0]?.id as string) || null
 }
 
 async function target(request: NextRequest): Promise<string | null> {
@@ -28,6 +32,18 @@ async function target(request: NextRequest): Promise<string | null> {
     const id = typeof body?.dentistId === 'string' ? body.dentistId : ''
     return UUID.test(id) ? id : null
   } catch { return null }
+}
+
+export async function GET() {
+  const blocker = await me()
+  if (!blocker) return NextResponse.json({ error: 'Please sign in again.' }, { status: 401 })
+  const { data, error } = await admin.from('dentist_blocks')
+    .select('blocked_id, created_at, dentist:blocked_id(name, slug, city)')
+    .eq('blocker_id', blocker).order('created_at', { ascending: false }).limit(200)
+  const rows = (error ? [] : (data || [])) as unknown as Array<{ blocked_id: string; dentist: { name?: string; slug?: string; city?: string } | null }>
+  return NextResponse.json({
+    blocked: rows.map(r => ({ id: r.blocked_id, name: drName(r.dentist?.name), slug: r.dentist?.slug || null, city: cityNameOf(r.dentist?.city ?? null) })),
+  }, { headers: { 'Cache-Control': 'no-store' } })
 }
 
 export async function POST(request: NextRequest) {
