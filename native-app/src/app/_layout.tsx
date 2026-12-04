@@ -92,6 +92,7 @@ export default function RootLayout() {
           <Stack.Screen name="profile" />
           <Stack.Screen name="photos" />
           <Stack.Screen name="analytics" />
+          <Stack.Screen name="reports" />
           <Stack.Screen name="staff" />
           <Stack.Screen name="templates" />
           <Stack.Screen name="consent" />
