@@ -20,7 +20,7 @@ type Initial = { kind: 'inbox' } | { kind: 'chat'; id: string } | { kind: 'to'; 
 type Sel = { kind: 'chat'; id: string } | { kind: 'to'; slug: string } | null
 
 const BLUE = '#1D4ED8', INK = '#0F1923', MUTE = '#64748B', LINE = '#E2E8F0'
-const COLORS = ['#1D4ED8', '#7C3AED', '#0891B2', '#DB2777', '#B45309', '#0F766E']
+const COLORS = ['#1D4ED8', '#7C3AED', '#0891B2', '#DB2777', '#B45309', '#095C99']
 const PHONE_RE = /(?:\+?91[\s-]?)?[6-9]\d{2}[\s-]?\d{3}[\s-]?\d{4}\b|\b\d{10}\b/
 const PATIENT_RE = /\bpatient'?s?\s+(?:name|number|phone|mobile|contact|address)\b/i
 const REASONS = ['Spam or selling', 'Asking for patient details', 'Rude or harassing', 'Not a real dentist', 'Something else']
@@ -322,8 +322,8 @@ function ChatPane({ meId, sel, wide, claimed, onBack, onOpened, onChanged }: {
       {/* Messages */}
       <div style={{ flex: 1, overflowY: 'auto', minHeight: 0, padding: '14px 12px', display: 'flex', flexDirection: 'column', gap: 8 }}>
         {thread.status === 'new' && thread.invite?.needed && (
-          <div style={{ background: '#F0FDFA', border: '1px solid #99F6E4', borderRadius: 12, padding: '12px 14px', fontSize: 14, color: '#115E59', lineHeight: 1.55 }}>
-            <b style={{ color: '#134E4A' }}>{o.name} isn&apos;t on DentistIn India yet.</b> We&apos;ll send your message as a WhatsApp invite. They read it after claiming their free profile.
+          <div style={{ background: '#EAF6FF', border: '1px solid #B9DDF6', borderRadius: 12, padding: '12px 14px', fontSize: 14, color: '#084A7C', lineHeight: 1.55 }}>
+            <b style={{ color: '#073D66' }}>{o.name} isn&apos;t on DentistIn India yet.</b> We&apos;ll send your message as a WhatsApp invite. They read it after claiming their free profile.
             {' '}{thread.invite.left > 0 ? `You can invite ${thread.invite.left} more dentist${thread.invite.left === 1 ? '' : 's'} today.` : 'You’ve used today’s 3 invites. Try again tomorrow.'}
           </div>
         )}

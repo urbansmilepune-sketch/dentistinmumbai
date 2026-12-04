@@ -33,12 +33,12 @@ export default function ProofStrip({ avgRating, reviewCount, experienceYears, to
           {reviewCount > 0 ? (
             <a href="#reviews" style={{ display: 'block', textDecoration: 'none' }}>
               <div style={valueStyle}><StarIcon size={17} color="#F59E0B" />{avgRating}</div>
-              <div style={{ ...labelStyle, color: '#0F766E', textDecoration: 'underline' }}>{reviewCount} {reviewCount === 1 ? 'review' : 'reviews'}</div>
+              <div style={{ ...labelStyle, color: '#095C99', textDecoration: 'underline' }}>{reviewCount} {reviewCount === 1 ? 'review' : 'reviews'}</div>
             </a>
           ) : (
             <>
               <div style={valueStyle}>
-                <span style={{ fontSize: 12, fontWeight: 800, color: TEAL, background: '#CCFBF1', padding: '3px 10px', borderRadius: 999, letterSpacing: '0.03em' }}>NEW</span>
+                <span style={{ fontSize: 12, fontWeight: 800, color: TEAL, background: '#D9EDFB', padding: '3px 10px', borderRadius: 999, letterSpacing: '0.03em' }}>NEW</span>
               </div>
               <div style={labelStyle}>Be the first</div>
             </>

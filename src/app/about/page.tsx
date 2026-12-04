@@ -59,7 +59,7 @@ export default async function AboutPage() {
       </header>
 
       <main style={{ background: 'var(--bg)', minHeight: '100vh' }}>
-        <section style={{ background: 'linear-gradient(135deg, #003F7A, #0057A8)', padding: '60px 20px' }}>
+        <section style={{ background: 'linear-gradient(135deg, #095C99, #0B6FB8)', padding: '60px 20px' }}>
           <div className="container" style={{ textAlign: 'center' }}>
             <h1 style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 'clamp(2rem, 4vw, 3rem)', color: '#fff', marginBottom: 16 }}>About {city.domain}</h1>
             <p style={{ color: 'rgba(255,255,255,0.8)', fontSize: 18, maxWidth: 560, margin: '0 auto' }}>

@@ -59,7 +59,7 @@ export default function AlertSettings({ initial, highlight }: { initial: Prefs; 
                     <span style={{ display: 'block', fontWeight: 700, fontSize: 14, color: '#0F1923' }}>{r.label}</span>
                     <span style={{ display: 'block', fontSize: 12.5, color: '#64748B' }}>{r.hint}</span>
                   </span>
-                  <span aria-hidden="true" style={{ width: 42, height: 24, borderRadius: 99, background: on ? '#0D9488' : '#CBD5E1', position: 'relative', flex: 'none', transition: 'background .15s' }}>
+                  <span aria-hidden="true" style={{ width: 42, height: 24, borderRadius: 99, background: on ? '#095C99' : '#CBD5E1', position: 'relative', flex: 'none', transition: 'background .15s' }}>
                     <span style={{ position: 'absolute', top: 3, left: on ? 21 : 3, width: 18, height: 18, borderRadius: '50%', background: '#fff', transition: 'left .15s' }} />
                   </span>
                 </button>
@@ -70,7 +70,7 @@ export default function AlertSettings({ initial, highlight }: { initial: Prefs; 
       ))}
       <p style={{ margin: 0, fontSize: 12.5, color: '#64748B' }}>
         Phone alerts come from the DentistIn dentist app on your phone. Turn them on in the app under More, Notifications. You can also reply STOP to any DentistIn India WhatsApp.
-        {msg && <strong style={{ marginLeft: 6, color: msg === 'Saved' ? '#0F766E' : '#B91C1C' }}>{msg}</strong>}
+        {msg && <strong style={{ marginLeft: 6, color: msg === 'Saved' ? '#095C99' : '#B91C1C' }}>{msg}</strong>}
       </p>
     </div>
   )

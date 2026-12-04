@@ -133,7 +133,7 @@ export default function ReviewsSection({ reviews, avgRating, drName, dentistId, 
               <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--muted)' }}>Patients often mention</span>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
                 {topTags.map(([t, c]) => (
-                  <span key={t} style={{ padding: '6px 11px', borderRadius: 999, background: '#F0FDFA', border: '1px solid #99F6E4', fontSize: 13, fontWeight: 600, color: '#115E59' }}>{t} · {c}</span>
+                  <span key={t} style={{ padding: '6px 11px', borderRadius: 999, background: '#EAF6FF', border: '1px solid #B9DDF6', fontSize: 13, fontWeight: 600, color: '#084A7C' }}>{t} · {c}</span>
                 ))}
               </div>
             </div>

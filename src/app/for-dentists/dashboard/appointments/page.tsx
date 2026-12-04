@@ -1123,7 +1123,7 @@ export default function AppointmentsPage() {
                       <a href={waLink(a.patient_phone, portalText)}
                         target="_blank" rel="noopener noreferrer"
                         title="Send the patient a link to their records portal"
-                        style={{ ...secondaryBtn, color: '#0F766E', borderColor: '#99F6E4' }}>
+                        style={{ ...secondaryBtn, color: '#095C99', borderColor: '#B9DDF6' }}>
                         🔐 Share Portal Access
                       </a>
                     )

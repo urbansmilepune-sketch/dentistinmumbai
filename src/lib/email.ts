@@ -124,13 +124,13 @@ export async function sendRegistrationEmailToAdmin(data: {
     subject: `🦷 New Dentist Registration — ${data.name} | ${data.ref_no}`,
     html: `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
-        <div style="background: #0057A8; padding: 20px; border-radius: 10px 10px 0 0; text-align: center;">
+        <div style="background: #0B6FB8; padding: 20px; border-radius: 10px 10px 0 0; text-align: center;">
           <h1 style="color: white; margin: 0; font-size: 22px;">New Dentist Registration</h1>
           <p style="color: rgba(255,255,255,0.8); margin: 8px 0 0;">${city.domain}</p>
         </div>
         <div style="background: #f8faff; padding: 24px; border: 1px solid #e2e8f0; border-top: none; border-radius: 0 0 10px 10px;">
           <table style="width: 100%; border-collapse: collapse;">
-            <tr><td style="padding: 10px 0; border-bottom: 1px solid #e2e8f0; color: #64748b; width: 40%;">Reference</td><td style="padding: 10px 0; border-bottom: 1px solid #e2e8f0; font-weight: bold; color: #0057A8;">${data.ref_no}</td></tr>
+            <tr><td style="padding: 10px 0; border-bottom: 1px solid #e2e8f0; color: #64748b; width: 40%;">Reference</td><td style="padding: 10px 0; border-bottom: 1px solid #e2e8f0; font-weight: bold; color: #0B6FB8;">${data.ref_no}</td></tr>
             <tr><td style="padding: 10px 0; border-bottom: 1px solid #e2e8f0; color: #64748b;">Name</td><td style="padding: 10px 0; border-bottom: 1px solid #e2e8f0; font-weight: bold;">${data.name}</td></tr>
             <tr><td style="padding: 10px 0; border-bottom: 1px solid #e2e8f0; color: #64748b;">Clinic</td><td style="padding: 10px 0; border-bottom: 1px solid #e2e8f0;">${data.clinic_name}</td></tr>
             <tr><td style="padding: 10px 0; border-bottom: 1px solid #e2e8f0; color: #64748b;">City</td><td style="padding: 10px 0; border-bottom: 1px solid #e2e8f0;">${city.cityName}</td></tr>
@@ -140,7 +140,7 @@ export async function sendRegistrationEmailToAdmin(data: {
             <tr><td style="padding: 10px 0; color: #64748b;">Qualification</td><td style="padding: 10px 0;">${data.qualification}</td></tr>
           </table>
           <div style="margin-top: 24px; text-align: center;">
-            <a href="${city.origin}/admin" style="background: #0057A8; color: white; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: bold;">Review in Admin Panel →</a>
+            <a href="${city.origin}/admin" style="background: #0B6FB8; color: white; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: bold;">Review in Admin Panel →</a>
           </div>
         </div>
       </div>
@@ -171,7 +171,7 @@ export async function sendAutoApprovedAdminAlert(data: {
           <p style="margin: 6px 0 0; color: #166534; font-size: 13px;">All gating checks passed (phone, State Dental Council, name, clinic, area).</p>
         </div>
         <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
-          <tr><td style="padding: 8px 0; color: #64748b; width: 40%;">Reference</td><td style="padding: 8px 0; font-weight: bold; color: #0057A8;">${data.ref_no}</td></tr>
+          <tr><td style="padding: 8px 0; color: #64748b; width: 40%;">Reference</td><td style="padding: 8px 0; font-weight: bold; color: #0B6FB8;">${data.ref_no}</td></tr>
           <tr><td style="padding: 8px 0; color: #64748b;">Name</td><td style="padding: 8px 0; font-weight: bold;">${data.name}</td></tr>
           <tr><td style="padding: 8px 0; color: #64748b;">Clinic</td><td style="padding: 8px 0;">${data.clinic_name}</td></tr>
           <tr><td style="padding: 8px 0; color: #64748b;">City · Area</td><td style="padding: 8px 0;">${city.cityName} · ${data.area}</td></tr>
@@ -179,8 +179,8 @@ export async function sendAutoApprovedAdminAlert(data: {
           <tr><td style="padding: 8px 0; color: #64748b;">Email</td><td style="padding: 8px 0;">${data.email}</td></tr>
         </table>
         <div style="margin-top: 20px; display: flex; gap: 10px; flex-wrap: wrap;">
-          <a href="${city.origin}/dentist/${data.slug}" style="background: #0057A8; color: #fff; padding: 11px 20px; border-radius: 8px; text-decoration: none; font-weight: 700; display: inline-block; font-size: 14px;">View Live Profile →</a>
-          <a href="${city.origin}/admin" style="background: #fff; color: #0057A8; border: 2px solid #0057A8; padding: 9px 18px; border-radius: 8px; text-decoration: none; font-weight: 700; display: inline-block; font-size: 14px;">Open Admin Panel</a>
+          <a href="${city.origin}/dentist/${data.slug}" style="background: #0B6FB8; color: #fff; padding: 11px 20px; border-radius: 8px; text-decoration: none; font-weight: 700; display: inline-block; font-size: 14px;">View Live Profile →</a>
+          <a href="${city.origin}/admin" style="background: #fff; color: #0B6FB8; border: 2px solid #0B6FB8; padding: 9px 18px; border-radius: 8px; text-decoration: none; font-weight: 700; display: inline-block; font-size: 14px;">Open Admin Panel</a>
         </div>
       </div>
     `,
@@ -207,7 +207,7 @@ export async function sendStaffInviteEmail(data: {
     subject: `${data.owner_name} invited you to join ${data.clinic_name} on ${city.domain}`,
     html: `
       <div style="font-family: Arial, sans-serif; max-width: 560px; margin: 0 auto; padding: 24px;">
-        <div style="background: linear-gradient(135deg, #003F7A, #0057A8); padding: 28px 20px; border-radius: 12px 12px 0 0; text-align: center;">
+        <div style="background: linear-gradient(135deg, #095C99, #0B6FB8); padding: 28px 20px; border-radius: 12px 12px 0 0; text-align: center;">
           <h1 style="color: white; margin: 0; font-size: 22px;">You're invited 👋</h1>
           <p style="color: rgba(255,255,255,0.85); margin: 8px 0 0; font-size: 14px;">Join ${data.clinic_name} on ${city.domain}</p>
         </div>
@@ -219,7 +219,7 @@ export async function sendStaffInviteEmail(data: {
             Click the button below to accept the invite and sign in. The link is single-use and expires in 30 days.
           </p>
           <div style="text-align: center; margin: 28px 0;">
-            <a href="${data.invite_url}" style="background: #0057A8; color: white; padding: 14px 30px; border-radius: 10px; text-decoration: none; font-weight: 700; font-size: 15px; display: inline-block;">Accept Invite →</a>
+            <a href="${data.invite_url}" style="background: #0B6FB8; color: white; padding: 14px 30px; border-radius: 10px; text-decoration: none; font-weight: 700; font-size: 15px; display: inline-block;">Accept Invite →</a>
           </div>
           <p style="color: #64748b; font-size: 12px; line-height: 1.6;">
             If you weren't expecting this email, you can safely ignore it — the invite won't activate until you click the link.
@@ -250,7 +250,7 @@ export async function sendNewRegistrationAdminAlert(data: {
     html: `
       <div style="font-family: Arial, sans-serif; max-width: 560px; margin: 0 auto; padding: 24px;">
         <p style="font-size: 15px; color: #0F1923; line-height: 1.6; margin: 0 0 18px;">${summary.replace('Approve here:', '<br/><br/>Approve here:')}</p>
-        <a href="${city.origin}/admin" style="background: #0057A8; color: #fff; padding: 12px 22px; border-radius: 8px; text-decoration: none; font-weight: 700; display: inline-block;">Open Admin Panel →</a>
+        <a href="${city.origin}/admin" style="background: #0B6FB8; color: #fff; padding: 12px 22px; border-radius: 8px; text-decoration: none; font-weight: 700; display: inline-block;">Open Admin Panel →</a>
       </div>
     `,
   })
@@ -291,7 +291,7 @@ function adminAlertHtml(opts: {
     .join('')
   return `
       <div style="font-family: Arial, sans-serif; max-width: 560px; margin: 0 auto; padding: 20px;">
-        <div style="background: #0057A8; padding: 22px 20px; border-radius: 10px 10px 0 0;">
+        <div style="background: #0B6FB8; padding: 22px 20px; border-radius: 10px 10px 0 0;">
           <h1 style="color: #fff; margin: 0; font-size: 19px;">${escapeHtml(opts.heading)}</h1>
           <p style="color: rgba(255,255,255,0.8); margin: 6px 0 0; font-size: 12px;">dentistinmumbai.in · admin notification</p>
         </div>
@@ -300,7 +300,7 @@ function adminAlertHtml(opts: {
           <table style="width: 100%; border-collapse: collapse;">${rowsHtml}
           </table>
           <div style="margin-top: 22px; text-align: center;">
-            <a href="${opts.ctaHref}" style="background: #0057A8; color: #fff; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 14px; display: inline-block;">${escapeHtml(opts.ctaLabel)} →</a>
+            <a href="${opts.ctaHref}" style="background: #0B6FB8; color: #fff; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 14px; display: inline-block;">${escapeHtml(opts.ctaLabel)} →</a>
           </div>
         </div>
       </div>`
@@ -502,14 +502,14 @@ export async function sendRegistrationEmailToDentist(data: {
     subject: `Welcome to ${city.domain} — Your Registration is Confirmed!`,
     html: `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
-        <div style="background: linear-gradient(135deg, #003F7A, #0057A8); padding: 32px 20px; border-radius: 10px 10px 0 0; text-align: center;">
+        <div style="background: linear-gradient(135deg, #095C99, #0B6FB8); padding: 32px 20px; border-radius: 10px 10px 0 0; text-align: center;">
           <h1 style="color: white; margin: 0; font-size: 26px;">Welcome, ${data.name.split(' ')[0]}! 🎉</h1>
           <p style="color: rgba(255,255,255,0.85); margin: 10px 0 0; font-size: 15px;">Your registration on ${city.domain} is confirmed</p>
         </div>
         <div style="background: #fff; padding: 32px; border: 1px solid #e2e8f0; border-top: none; border-radius: 0 0 10px 10px;">
           <div style="background: #E8F3FF; border: 1px solid #BFDBFE; border-radius: 10px; padding: 20px; text-align: center; margin-bottom: 24px;">
             <p style="color: #64748b; margin: 0 0 4px; font-size: 13px;">Your Reference Number</p>
-            <p style="color: #0057A8; font-size: 28px; font-weight: bold; margin: 0;">${data.ref_no}</p>
+            <p style="color: #0B6FB8; font-size: 28px; font-weight: bold; margin: 0;">${data.ref_no}</p>
           </div>
           <h3 style="color: #0F1923; margin-bottom: 16px;">What happens next?</h3>
           <div style="display: flex; flex-direction: column; gap: 12px;">
@@ -531,7 +531,7 @@ export async function sendRegistrationEmailToDentist(data: {
             <a href="${city.origin}/for-dentists/login" style="background: #FF6135; color: white; padding: 12px 28px; border-radius: 8px; text-decoration: none; font-weight: bold; font-size: 15px;">Access Your Dashboard →</a>
           </div>
           <div style="margin-top: 24px; text-align: center;">
-            <p style="color: #94a3b8; font-size: 12px;">Questions? Email us at <a href="mailto:admin@${city.domain}" style="color: #0057A8;">admin@${city.domain}</a></p>
+            <p style="color: #94a3b8; font-size: 12px;">Questions? Email us at <a href="mailto:admin@${city.domain}" style="color: #0B6FB8;">admin@${city.domain}</a></p>
             <p style="color: #94a3b8; font-size: 12px; margin-top: 4px;">© ${new Date().getFullYear()} DentistIn. All rights reserved.</p>
           </div>
         </div>
@@ -574,8 +574,8 @@ export async function sendDeclineEmail(data: {
           <p style="color: #374151; font-size: 15px; line-height: 1.6;">If you believe this was a mistake, or if you can address the points raised above, you are welcome to submit a fresh registration. Our team is also happy to discuss your application directly — please reach out and we will help where we can.</p>
           <div style="background: #f8faff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 18px 20px; margin: 22px 0;">
             <p style="margin: 0 0 8px; color: #0F1923; font-size: 14px; font-weight: bold;">Next steps</p>
-            <p style="margin: 0 0 6px; color: #374151; font-size: 14px; line-height: 1.6;">• Reapply: <a href="${city.origin}/for-dentists/register" style="color: #0057A8;">${city.domain}/for-dentists/register</a></p>
-            <p style="margin: 0; color: #374151; font-size: 14px; line-height: 1.6;">• Contact us: <a href="mailto:${ADMIN_EMAIL}" style="color: #0057A8;">${ADMIN_EMAIL}</a></p>
+            <p style="margin: 0 0 6px; color: #374151; font-size: 14px; line-height: 1.6;">• Reapply: <a href="${city.origin}/for-dentists/register" style="color: #0B6FB8;">${city.domain}/for-dentists/register</a></p>
+            <p style="margin: 0; color: #374151; font-size: 14px; line-height: 1.6;">• Contact us: <a href="mailto:${ADMIN_EMAIL}" style="color: #0B6FB8;">${ADMIN_EMAIL}</a></p>
           </div>
           <p style="color: #374151; font-size: 15px; line-height: 1.6;">We appreciate the time you took to apply and wish you the very best with your practice.</p>
           <p style="color: #374151; font-size: 15px; margin-top: 20px;">Warm regards,<br/><strong>The ${city.domain} team</strong></p>
@@ -601,7 +601,7 @@ export async function sendProfileReminderEmail(data: {
     <a href="${city.origin}${item.href}" style="display: flex; align-items: center; gap: 12px; padding: 14px 16px; background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; text-decoration: none; margin-bottom: 8px;">
       <span style="display: inline-block; width: 24px; height: 24px; border-radius: 50%; background: #FEE2E2; color: #991B1B; text-align: center; line-height: 24px; font-size: 14px; font-weight: bold; flex-shrink: 0;">✗</span>
       <span style="color: #0F1923; font-size: 14px; font-weight: 600; flex: 1;">${item.label}</span>
-      <span style="color: #0057A8; font-size: 13px; font-weight: 600;">Fix →</span>
+      <span style="color: #0B6FB8; font-size: 13px; font-weight: 600;">Fix →</span>
     </a>
   `).join('')
 
@@ -611,7 +611,7 @@ export async function sendProfileReminderEmail(data: {
     subject: `Your ${city.domain} profile needs attention 🦷`,
     html: `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
-        <div style="background: linear-gradient(135deg, #003F7A, #0057A8); padding: 28px 20px; border-radius: 10px 10px 0 0; text-align: center;">
+        <div style="background: linear-gradient(135deg, #095C99, #0B6FB8); padding: 28px 20px; border-radius: 10px 10px 0 0; text-align: center;">
           <h1 style="color: white; margin: 0; font-size: 22px;">Hi ${data.name.split(' ')[0]}, your profile needs a little love 🦷</h1>
           <p style="color: rgba(255,255,255,0.85); margin: 10px 0 0; font-size: 14px;">Your profile is <strong>${data.completion_pct}% complete</strong></p>
         </div>
@@ -680,7 +680,7 @@ export async function sendApprovalEmail(data: {
             <p style="margin: 0 0 16px; color: #3D4F60; font-size: 14px; line-height: 1.6;">
               Click below to access your dashboard — no password needed for first login. You can set a password from your profile settings.
             </p>
-            <a href="${data.auth_link}" style="display: inline-block; background: #0057A8; color: white; padding: 14px 30px; border-radius: 10px; text-decoration: none; font-weight: 700; font-size: 15px;">Access Your Dashboard →</a>
+            <a href="${data.auth_link}" style="display: inline-block; background: #0B6FB8; color: white; padding: 14px 30px; border-radius: 10px; text-decoration: none; font-weight: 700; font-size: 15px;">Access Your Dashboard →</a>
             <p style="margin: 12px 0 0; color: #64748B; font-size: 12px;">This single-use link expires in 24 hours. Keep this email safe until you log in.</p>
           </div>`
     : `
@@ -696,7 +696,7 @@ export async function sendApprovalEmail(data: {
     subject: `🎉 Your ${city.domain} profile is LIVE!`,
     html: `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
-        <div style="background: linear-gradient(135deg, #00A878, #0057A8); padding: 32px 20px; border-radius: 10px 10px 0 0; text-align: center;">
+        <div style="background: linear-gradient(135deg, #00A878, #0B6FB8); padding: 32px 20px; border-radius: 10px 10px 0 0; text-align: center;">
           <h1 style="color: white; margin: 0; font-size: 26px;">Your Profile is Live! 🎉</h1>
           <p style="color: rgba(255,255,255,0.85); margin: 10px 0 0;">Patients can now find and book you on ${city.domain}</p>
         </div>
@@ -707,7 +707,7 @@ export async function sendApprovalEmail(data: {
           ${dashboardBlock}
 
           <div style="text-align: center; margin: 24px 0;">
-            <a href="${city.origin}/dentist/${data.slug}" style="background: #fff; color: #0057A8; border: 2px solid #0057A8; padding: 12px 26px; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 14px;">View Your Live Profile →</a>
+            <a href="${city.origin}/dentist/${data.slug}" style="background: #fff; color: #0B6FB8; border: 2px solid #0B6FB8; padding: 12px 26px; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 14px;">View Your Live Profile →</a>
           </div>${planBlock}
 
           <div style="background: #f8faff; border-radius: 10px; padding: 20px; margin-bottom: 20px;">
@@ -751,13 +751,13 @@ export async function sendLoginOtpEmail(data: {
     html: `
       <div style="font-family: Arial, sans-serif; max-width: 480px; margin: 0 auto; padding: 24px;">
         <div style="text-align: center; margin-bottom: 24px;">
-          <span style="font-family: Arial, sans-serif; font-weight: bold; font-size: 20px; color: #0057A8;">DentistIn<span style="color: #FF6135;">${city.cityName.replace(/\s+/g, '')}</span></span>
+          <span style="font-family: Arial, sans-serif; font-weight: bold; font-size: 20px; color: #0B6FB8;">DentistIn<span style="color: #FF6135;">${city.cityName.replace(/\s+/g, '')}</span></span>
         </div>
         <div style="background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 32px 28px; text-align: center;">
           <p style="color: #0F1923; font-size: 16px; font-weight: 600; margin: 0 0 6px;">Your login code</p>
           <p style="color: #64748b; font-size: 13px; margin: 0 0 22px;">Enter this code on the sign-in page to log in.</p>
           <div style="background: #F1F5F9; border: 1px solid #e2e8f0; border-radius: 10px; padding: 18px 12px; margin-bottom: 22px;">
-            <span style="font-family: 'Courier New', monospace; font-size: 38px; font-weight: 800; letter-spacing: 10px; color: #0057A8;">${data.otp}</span>
+            <span style="font-family: 'Courier New', monospace; font-size: 38px; font-weight: 800; letter-spacing: 10px; color: #0B6FB8;">${data.otp}</span>
           </div>
           <p style="color: #64748b; font-size: 13px; line-height: 1.6; margin: 0;">
             This code expires in <strong>10 minutes</strong> and can be used once.
@@ -796,7 +796,7 @@ export async function sendDentistLoginLinkEmail(data: {
     text: `Hello ${data.name}, your clinic profile is live. Open your dashboard using this link (expires in 1 hour): ${data.action_link}`,
     html: `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-        <div style="background: linear-gradient(135deg, #003F7A, #0057A8); padding: 28px; border-radius: 10px 10px 0 0; text-align: center;">
+        <div style="background: linear-gradient(135deg, #095C99, #0B6FB8); padding: 28px; border-radius: 10px 10px 0 0; text-align: center;">
           <h1 style="color: white; margin: 0; font-size: 22px;">${city.domain}</h1>
           <p style="color: rgba(255,255,255,0.8); margin: 6px 0 0; font-size: 14px;">Your Dashboard Access</p>
         </div>
@@ -805,7 +805,7 @@ export async function sendDentistLoginLinkEmail(data: {
           <p style="color: #374151; font-size: 15px; margin-bottom: 8px;">Your clinic profile is live on ${city.domain}.</p>
           <p style="color: #374151; font-size: 15px; margin-bottom: 24px;">You already had an account with us from an earlier sign-up attempt, so we've linked your new profile to it rather than creating a duplicate. Click below to open your dashboard — the link expires in 1 hour.</p>
           <div style="text-align: center; margin: 24px 0;">
-            <a href="${data.action_link}" style="background: #0057A8; color: white; padding: 14px 28px; border-radius: 8px; text-decoration: none; font-weight: bold; font-size: 15px;">Open My Dashboard →</a>
+            <a href="${data.action_link}" style="background: #0B6FB8; color: white; padding: 14px 28px; border-radius: 8px; text-decoration: none; font-weight: bold; font-size: 15px;">Open My Dashboard →</a>
           </div>
           <p style="color: #64748b; font-size: 13px;">Once inside, set a password from your profile settings so you can sign in directly next time.</p>
           <p style="color: #94a3b8; font-size: 12px; margin-top: 20px; text-align: center;">© ${new Date().getFullYear()} DentistIn. All rights reserved.</p>
@@ -853,7 +853,7 @@ export async function sendBookingRequestToPatient(data: {
     subject: `Appointment request received — Ref: ${data.reference_no}`,
     html: `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
-        <div style="background: linear-gradient(135deg, #003F7A, #0057A8); padding: 26px 20px; border-radius: 12px 12px 0 0; text-align: center;">
+        <div style="background: linear-gradient(135deg, #095C99, #0B6FB8); padding: 26px 20px; border-radius: 12px 12px 0 0; text-align: center;">
           <h1 style="color: white; margin: 0; font-size: 22px;">Appointment request received</h1>
           <p style="color: rgba(255,255,255,0.85); margin: 8px 0 0; font-size: 14px;">${city.domain}</p>
         </div>
@@ -867,7 +867,7 @@ export async function sendBookingRequestToPatient(data: {
             <tr><td style="padding: 8px 0; color: #64748b;">Doctor</td><td style="padding: 8px 0; font-weight: 600; color: #0F1923;">${escapeHtml(data.dentist_name)}</td></tr>
             <tr><td style="padding: 8px 0; color: #64748b;">Date</td><td style="padding: 8px 0; font-weight: 600; color: #0F1923;">${dateLabel}</td></tr>
             <tr><td style="padding: 8px 0; color: #64748b;">Time</td><td style="padding: 8px 0; font-weight: 600; color: #0F1923;">${escapeHtml(data.time_slot)}</td></tr>
-            <tr><td style="padding: 8px 0; color: #64748b;">Reference</td><td style="padding: 8px 0; font-weight: 700; color: #0057A8; font-family: monospace;">${data.reference_no}</td></tr>
+            <tr><td style="padding: 8px 0; color: #64748b;">Reference</td><td style="padding: 8px 0; font-weight: 700; color: #0B6FB8; font-family: monospace;">${data.reference_no}</td></tr>
           </table>
 
           <div style="background: #FEF3C7; border: 1px solid #FDE68A; border-radius: 10px; padding: 14px 16px; margin-bottom: 18px;">
@@ -909,7 +909,7 @@ export async function sendBookingRequestToDentist(data: {
     subject: `New appointment request — ${data.patient_name} on ${dateLabel}`,
     html: `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
-        <div style="background: linear-gradient(135deg, #003F7A, #0057A8); padding: 26px 20px; border-radius: 12px 12px 0 0; text-align: center;">
+        <div style="background: linear-gradient(135deg, #095C99, #0B6FB8); padding: 26px 20px; border-radius: 12px 12px 0 0; text-align: center;">
           <h1 style="color: white; margin: 0; font-size: 22px;">🦷 New appointment request</h1>
           <p style="color: rgba(255,255,255,0.85); margin: 8px 0 0; font-size: 14px;">${city.domain}</p>
         </div>
@@ -924,7 +924,7 @@ export async function sendBookingRequestToDentist(data: {
             <tr><td style="padding: 8px 0; color: #64748b;">Date</td><td style="padding: 8px 0; font-weight: 600; color: #0F1923;">${dateLabel}</td></tr>
             <tr><td style="padding: 8px 0; color: #64748b;">Time</td><td style="padding: 8px 0; font-weight: 600; color: #0F1923;">${escapeHtml(data.time_slot)}</td></tr>
             <tr><td style="padding: 8px 0; color: #64748b;">Treatment</td><td style="padding: 8px 0; color: #0F1923;">${escapeHtml(data.treatment_name)}</td></tr>
-            <tr><td style="padding: 8px 0; color: #64748b;">Reference</td><td style="padding: 8px 0; font-weight: 700; color: #0057A8; font-family: monospace;">${data.reference_no}</td></tr>
+            <tr><td style="padding: 8px 0; color: #64748b;">Reference</td><td style="padding: 8px 0; font-weight: 700; color: #0B6FB8; font-family: monospace;">${data.reference_no}</td></tr>
           </table>
 
           <!-- Two CTAs that land on the same dashboard route — we don't have a
@@ -973,7 +973,7 @@ export async function sendAppointmentConfirmedToPatient(data: {
     subject: `Appointment confirmed ✅ — ${data.clinic_name}`,
     html: `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
-        <div style="background: linear-gradient(135deg, #00A878, #0057A8); padding: 28px 20px; border-radius: 12px 12px 0 0; text-align: center;">
+        <div style="background: linear-gradient(135deg, #00A878, #0B6FB8); padding: 28px 20px; border-radius: 12px 12px 0 0; text-align: center;">
           <h1 style="color: white; margin: 0; font-size: 24px;">✅ Appointment confirmed</h1>
           <p style="color: rgba(255,255,255,0.88); margin: 8px 0 0; font-size: 14px;">${city.domain}</p>
         </div>
@@ -991,7 +991,7 @@ export async function sendAppointmentConfirmedToPatient(data: {
             ${addressRow}
             <tr><td style="padding: 8px 0; color: #64748b;">Date</td><td style="padding: 8px 0; font-weight: 600; color: #0F1923;">${dateLabel}</td></tr>
             <tr><td style="padding: 8px 0; color: #64748b;">Time</td><td style="padding: 8px 0; font-weight: 600; color: #0F1923;">${escapeHtml(data.time_slot)}</td></tr>
-            <tr><td style="padding: 8px 0; color: #64748b;">Reference</td><td style="padding: 8px 0; font-weight: 700; color: #0057A8; font-family: monospace;">${data.reference_no}</td></tr>
+            <tr><td style="padding: 8px 0; color: #64748b;">Reference</td><td style="padding: 8px 0; font-weight: 700; color: #0B6FB8; font-family: monospace;">${data.reference_no}</td></tr>
           </table>
 
           <p style="color: #374151; font-size: 14px; line-height: 1.6; margin: 0;">
@@ -1020,8 +1020,8 @@ export async function sendAppointmentCancelledToPatient(data: {
   const city = resolveCity(data.city)
   const dateLabel = formatApptDate(data.appt_date)
   const rebookLine = data.clinic_phone
-    ? `Please call <a href="tel:${escapeHtml(data.clinic_phone)}" style="color: #0057A8;">${escapeHtml(data.clinic_phone)}</a> or visit <a href="${city.origin}" style="color: #0057A8;">${city.domain}</a> to rebook.`
-    : `Please visit <a href="${city.origin}" style="color: #0057A8;">${city.domain}</a> to rebook.`
+    ? `Please call <a href="tel:${escapeHtml(data.clinic_phone)}" style="color: #0B6FB8;">${escapeHtml(data.clinic_phone)}</a> or visit <a href="${city.origin}" style="color: #0B6FB8;">${city.domain}</a> to rebook.`
+    : `Please visit <a href="${city.origin}" style="color: #0B6FB8;">${city.domain}</a> to rebook.`
   return resend.emails.send({
     from: getCityFrom(city.citySlug),
     to: data.to_email,
@@ -1044,7 +1044,7 @@ export async function sendAppointmentCancelledToPatient(data: {
           </div>
 
           <table style="width: 100%; border-collapse: collapse; font-size: 14px; margin-bottom: 8px;">
-            <tr><td style="padding: 8px 0; color: #64748b; width: 38%;">Reference</td><td style="padding: 8px 0; font-weight: 700; color: #0057A8; font-family: monospace;">${data.reference_no}</td></tr>
+            <tr><td style="padding: 8px 0; color: #64748b; width: 38%;">Reference</td><td style="padding: 8px 0; font-weight: 700; color: #0B6FB8; font-family: monospace;">${data.reference_no}</td></tr>
           </table>
 
           <div style="margin-top: 22px; padding-top: 16px; border-top: 1px solid #e2e8f0; text-align: center;">
@@ -1115,7 +1115,7 @@ export async function sendUpgradeConfirmationEmail(data: {
     subject: `🎉 Your ${city.domain} ${t.label} plan is now active!`,
     html: `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
-        <div style="background: linear-gradient(135deg, #003F7A, #0057A8); padding: 32px 20px; border-radius: 12px 12px 0 0; text-align: center;">
+        <div style="background: linear-gradient(135deg, #095C99, #0B6FB8); padding: 32px 20px; border-radius: 12px 12px 0 0; text-align: center;">
           <h1 style="color: white; margin: 0; font-size: 26px;">${t.emoji} You're on ${t.label}!</h1>
           <p style="color: rgba(255,255,255,0.85); margin: 10px 0 0; font-size: 15px;">Hi ${firstName}, your ${t.label} plan is now active on ${city.domain}.</p>
         </div>
@@ -1131,7 +1131,7 @@ export async function sendUpgradeConfirmationEmail(data: {
           </div>
 
           <div style="text-align: center; margin: 22px 0 18px;">
-            <a href="${city.origin}/for-dentists/dashboard" style="display: inline-block; background: #0057A8; color: white; padding: 14px 30px; border-radius: 10px; text-decoration: none; font-weight: 700; font-size: 15px;">Go to Dashboard →</a>
+            <a href="${city.origin}/for-dentists/dashboard" style="display: inline-block; background: #0B6FB8; color: white; padding: 14px 30px; border-radius: 10px; text-decoration: none; font-weight: 700; font-size: 15px;">Go to Dashboard →</a>
           </div>
 
           <div style="margin-top: 24px; padding-top: 18px; border-top: 1px solid #e2e8f0; text-align: center;">
@@ -1173,14 +1173,14 @@ export async function sendAdminBulkMessage(data: {
     subject: data.subject,
     html: `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
-        <div style="background: linear-gradient(135deg, #003F7A, #0057A8); padding: 24px 20px; border-radius: 10px 10px 0 0;">
+        <div style="background: linear-gradient(135deg, #095C99, #0B6FB8); padding: 24px 20px; border-radius: 10px 10px 0 0;">
           <h1 style="color: #fff; margin: 0; font-size: 18px; font-family: Arial, sans-serif;">${city.domain}</h1>
         </div>
         <div style="background: #fff; padding: 28px; border: 1px solid #e2e8f0; border-top: none; border-radius: 0 0 10px 10px;">
           <p style="color: #374151; font-size: 15px; margin: 0 0 14px;">${greeting}</p>
           <div style="color: #374151; font-size: 15px; line-height: 1.7;">${safeBody}</div>
           <div style="margin-top: 28px; padding-top: 18px; border-top: 1px solid #e2e8f0; text-align: center;">
-            <a href="${city.origin}/for-dentists/dashboard" style="display: inline-block; background: #0057A8; color: #fff; padding: 11px 24px; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 14px;">Open Dashboard →</a>
+            <a href="${city.origin}/for-dentists/dashboard" style="display: inline-block; background: #0B6FB8; color: #fff; padding: 11px 24px; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 14px;">Open Dashboard →</a>
           </div>
           <p style="color: #94a3b8; font-size: 12px; text-align: center; margin: 20px 0 0;">
             © ${new Date().getFullYear()} DentistIn. All rights reserved.
@@ -1225,7 +1225,7 @@ export async function sendPatientMessage(data: {
     subject: data.subject,
     html: `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
-        <div style="background: linear-gradient(135deg, #003F7A, #0057A8); padding: 24px 20px; border-radius: 10px 10px 0 0;">
+        <div style="background: linear-gradient(135deg, #095C99, #0B6FB8); padding: 24px 20px; border-radius: 10px 10px 0 0;">
           <h1 style="color: #fff; margin: 0; font-size: 20px; font-family: Arial, sans-serif;">${safeClinic}</h1>
           ${safeDentist ? `<p style="margin: 4px 0 0; color: rgba(255,255,255,0.8); font-size: 13px;">${safeDentist}</p>` : ''}
         </div>
@@ -1287,7 +1287,7 @@ export async function sendPatientChangedAppointmentToDentist(data: {
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
         <div style="background: #0F172A; padding: 24px 20px; border-radius: 12px 12px 0 0; text-align: center;">
           <h1 style="color: white; margin: 0; font-size: 21px;">${moved ? 'Appointment moved by patient' : 'Appointment cancelled by patient'}</h1>
-          <p style="color: #5EEAD4; margin: 8px 0 0; font-size: 13px;">From the DentistIn patient app</p>
+          <p style="color: #7CC4F2; margin: 8px 0 0; font-size: 13px;">From the DentistIn patient app</p>
         </div>
         <div style="background: #fff; padding: 26px; border: 1px solid #e2e8f0; border-top: none; border-radius: 0 0 12px 12px;">
           <p style="color: #374151; font-size: 15px; line-height: 1.6; margin: 0 0 16px;">
@@ -1300,7 +1300,7 @@ export async function sendPatientChangedAppointmentToDentist(data: {
             ${moved ? row('New time', `${formatApptDate(data.new_date || '')}, ${escapeHtml(data.new_time || '')}`) : ''}
             ${data.reference_no ? row('Reference', escapeHtml(data.reference_no)) : ''}
           </table>
-          <a href="${dashboardUrl}" style="display: block; text-align: center; background: #14B8A6; color: #fff; padding: 13px 18px; border-radius: 10px; text-decoration: none; font-weight: 700; font-size: 14px;">Open appointments</a>
+          <a href="${dashboardUrl}" style="display: block; text-align: center; background: #0B6FB8; color: #fff; padding: 13px 18px; border-radius: 10px; text-decoration: none; font-weight: 700; font-size: 14px;">Open appointments</a>
         </div>
       </div>
     `,

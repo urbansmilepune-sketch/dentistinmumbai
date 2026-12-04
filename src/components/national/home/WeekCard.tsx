@@ -171,7 +171,7 @@ export default function WeekCard({ week, dentistId, inviteLink, inviteMessage, j
                 style={{ ...btn, background: '#fff', color: '#0F1923', border: '1px solid #CBD5E1', fontSize: 13 }}>Story Card</a>
             </div>
             {joined > 0 && (
-              <div style={{ background: '#ECFDF5', color: '#0F766E', borderRadius: 10, padding: '9px 12px', fontSize: 13 }}>
+              <div style={{ background: '#EAF6FF', color: '#095C99', borderRadius: 10, padding: '9px 12px', fontSize: 13 }}>
                 <b>{joined} colleague{joined === 1 ? '' : 's'} joined</b> from your link so far
               </div>
             )}

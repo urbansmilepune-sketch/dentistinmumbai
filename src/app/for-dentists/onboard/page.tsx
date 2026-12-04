@@ -27,9 +27,9 @@ import {
 } from '@/lib/setupSteps'
 
 const NAVY = '#0F172A'
-const TEAL = '#14B8A6'
-const TEAL_DARK = '#0D9488'
-const TINT = '#CCFBF1'
+const TEAL = '#0B6FB8'
+const TEAL_DARK = '#095C99'
+const TINT = '#D9EDFB'
 const MUTED = '#64748B'
 const LINE = '#E2E8F0'
 
@@ -434,7 +434,7 @@ export default function OnboardWizard() {
   const stepBars = (
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 4 }}>
       {steps.map(s => (
-        <i key={s.step} style={{ display: 'block', height: 6, borderRadius: 99, background: s.done ? TEAL : (s.step === step ? '#99F6E4' : LINE) }} />
+        <i key={s.step} style={{ display: 'block', height: 6, borderRadius: 99, background: s.done ? TEAL : (s.step === step ? '#B9DDF6' : LINE) }} />
       ))}
     </div>
   )
@@ -442,7 +442,7 @@ export default function OnboardWizard() {
   // Live preview: the result card a patient sees, filling in as steps save.
   const preview = (
     <div style={{ background: NAVY, color: '#fff', padding: '12px 16px 14px', display: 'grid', gap: 8 }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#5EEAD4' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#7CC4F2' }}>
         <span>Patients See</span>
         <span style={{ color: '#94A3B8', textTransform: 'none', letterSpacing: 0, fontWeight: 500 }}>live preview</span>
       </div>
@@ -548,7 +548,7 @@ export default function OnboardWizard() {
                   <label style={{
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
                     minHeight: 200, border: `2px ${form.profile_photo ? 'solid' : 'dashed'} ${TEAL}`, borderRadius: 16, cursor: 'pointer',
-                    background: form.profile_photo ? `center/cover no-repeat url(${form.profile_photo})` : '#F0FDFA',
+                    background: form.profile_photo ? `center/cover no-repeat url(${form.profile_photo})` : '#EAF6FF',
                   }}>
                     {!form.profile_photo && <span style={{ color: TEAL_DARK, fontWeight: 700 }}>{busy ? 'Uploading…' : 'Tap to upload or take a photo'}</span>}
                     <input type="file" accept="image/*" style={{ display: 'none' }}
@@ -755,7 +755,7 @@ export default function OnboardWizard() {
                   <label style={{
                     display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 100,
                     border: `2px ${form.cover_photo ? 'solid' : 'dashed'} ${TEAL}`, borderRadius: 14, cursor: 'pointer',
-                    background: form.cover_photo ? `center/cover no-repeat url(${form.cover_photo})` : '#F0FDFA',
+                    background: form.cover_photo ? `center/cover no-repeat url(${form.cover_photo})` : '#EAF6FF',
                   }}>
                     {!form.cover_photo && <span style={{ color: TEAL_DARK, fontWeight: 700 }}>{busy ? 'Uploading…' : '+ Add a photo of your clinic'}</span>}
                     <input type="file" accept="image/*" style={{ display: 'none' }}

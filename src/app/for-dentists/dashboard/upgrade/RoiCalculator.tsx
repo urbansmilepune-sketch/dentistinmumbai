@@ -51,7 +51,7 @@ export default function RoiCalculator() {
       <div style={{ background: '#fff', border: '1px solid #FDE68A', borderRadius: 12, padding: '16px 18px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 12 }}>
         <Stat label="Extra revenue / month" value={`₹${monthlyRevenue.toLocaleString('en-IN')}`} color="#166534" />
         <Stat label="Pays Back Gold In" value={monthsToPay > 0 && monthsToPay <= 30 ? `${monthsToPay.toFixed(1)} days` : '—'} color="#7C2D12" />
-        <Stat label="Annual ROI" value={roiAnnual >= 1 ? `${roiAnnual}×` : '—'} color="#003F7A" />
+        <Stat label="Annual ROI" value={roiAnnual >= 1 ? `${roiAnnual}×` : '—'} color="#095C99" />
       </div>
 
       <p style={{ fontSize: 11, color: '#92400E', marginTop: 12, lineHeight: 1.5 }}>
@@ -72,7 +72,7 @@ function Field({ label, value, input }: { label: string; value: string; input: R
     <div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 6 }}>
         <span style={{ fontSize: 12, fontWeight: 700, color: '#7C2D12' }}>{label}</span>
-        <span style={{ fontSize: 14, fontWeight: 800, color: '#003F7A', fontFamily: 'var(--font-heading)' }}>{value}</span>
+        <span style={{ fontSize: 14, fontWeight: 800, color: '#095C99', fontFamily: 'var(--font-heading)' }}>{value}</span>
       </div>
       {input}
     </div>

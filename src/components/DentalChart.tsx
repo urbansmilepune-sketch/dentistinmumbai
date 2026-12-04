@@ -16,7 +16,7 @@ const CONDITIONS = [
   { id: 'crown', label: 'Crown', color: '#F59E0B' },
   { id: 'missing', label: 'Missing', color: '#6B7280' },
   { id: 'rct', label: 'RCT Done', color: '#8B5CF6' },
-  { id: 'implant', label: 'Implant', color: '#0057A8' },
+  { id: 'implant', label: 'Implant', color: '#0B6FB8' },
   { id: 'bridge', label: 'Bridge', color: '#EC4899' },
   { id: 'extraction', label: 'For Extraction', color: '#DC2626' },
   { id: 'fractured', label: 'Fractured', color: '#F97316' },
@@ -114,7 +114,7 @@ export default function DentalChart({ patientId, dentistId, readonly = false }: 
           style={{
             width: 32, height: 38,
             background: color,
-            border: `2px solid ${isSelected ? '#0057A8' : color === '#F1F5F9' ? '#CBD5E1' : color}`,
+            border: `2px solid ${isSelected ? '#0B6FB8' : color === '#F1F5F9' ? '#CBD5E1' : color}`,
             borderRadius: 6,
             cursor: readonly ? 'default' : 'pointer',
             display: 'flex', alignItems: 'center', justifyContent: 'center',

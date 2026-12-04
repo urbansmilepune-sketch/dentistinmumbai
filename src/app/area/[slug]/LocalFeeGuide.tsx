@@ -42,8 +42,8 @@ export default function LocalFeeGuide({ areaName, totalCount, pricedCount, avgFe
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
             {tiles.map(t => (
               <div key={t.label} style={{
-                flex: '1 1 140px', padding: '16px 18px', background: '#F0FDFA',
-                border: '1px solid #99F6E4', borderRadius: 12,
+                flex: '1 1 140px', padding: '16px 18px', background: '#EAF6FF',
+                border: '1px solid #B9DDF6', borderRadius: 12,
               }}>
                 <div style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 22, color: TEAL }}>{t.value}</div>
                 <div style={{ fontSize: 12.5, color: 'var(--muted)', marginTop: 2 }}>{t.label}</div>

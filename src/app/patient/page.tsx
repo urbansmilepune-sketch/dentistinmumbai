@@ -8,9 +8,9 @@ import { savePortalSession, loadPortalSession, takeIdleLogoutNotice, type Portal
 
 // Patient app login. Same navy/teal as the dentist app.
 const NAVY = '#0F172A'
-const TEAL = '#14B8A6'
-const TEAL_DARK = '#0F766E'
-const TEAL_LIGHT = '#CCFBF1'
+const TEAL = '#0B6FB8'
+const TEAL_DARK = '#095C99'
+const TEAL_LIGHT = '#D9EDFB'
 
 type Step = 'phone' | 'otp' | 'clinic'
 // How the patient logs in: SMS code to their mobile, email code, or Google
@@ -165,7 +165,7 @@ export default function PatientLoginPage() {
         <div style={{ textAlign: 'center', marginTop: 12, marginBottom: 24, color: '#fff' }}>
           <img src="/icons/dentist-app-192.png" alt="" width={56} height={56} style={{ borderRadius: 14, display: 'block', margin: '0 auto 10px' }} />
           <div style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 20 }}>DentistIn</div>
-          <div style={{ fontSize: 13, color: '#5EEAD4', marginTop: 2 }}>For Patients</div>
+          <div style={{ fontSize: 13, color: '#7CC4F2', marginTop: 2 }}>For Patients</div>
         </div>
 
         <div style={card}>

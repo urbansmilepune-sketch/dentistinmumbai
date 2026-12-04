@@ -41,7 +41,7 @@ export default function AdminLoginPage() {
             <input type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="••••••••" onKeyDown={e => e.key === 'Enter' && handleLogin()} style={{ width: '100%', padding: '11px 14px', borderRadius: 10, border: '1.5px solid #E2E8F0', fontSize: 14, outline: 'none', boxSizing: 'border-box' }} />
           </div>
           {error && <div style={{ padding: '10px 14px', background: '#FEE2E2', borderRadius: 8, fontSize: 13, color: '#991B1B', marginBottom: 16 }}>{error}</div>}
-          <button onClick={handleLogin} disabled={loading} style={{ width: '100%', padding: 13, background: '#0057A8', color: '#fff', border: 'none', borderRadius: 10, fontWeight: 700, fontSize: 15, cursor: loading ? 'not-allowed' : 'pointer', opacity: loading ? 0.7 : 1 }}>
+          <button onClick={handleLogin} disabled={loading} style={{ width: '100%', padding: 13, background: '#0B6FB8', color: '#fff', border: 'none', borderRadius: 10, fontWeight: 700, fontSize: 15, cursor: loading ? 'not-allowed' : 'pointer', opacity: loading ? 0.7 : 1 }}>
             {loading ? 'Logging In...' : 'Login to Admin'}
           </button>
         </div>

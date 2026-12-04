@@ -9,8 +9,8 @@ import {
   type PushPrefs,
 } from '@/lib/pushClient'
 
-const TEAL = '#14B8A6'
-const TEAL_DARK = '#0D9488'
+const TEAL = '#0B6FB8'
+const TEAL_DARK = '#095C99'
 
 type View = 'loading' | 'unsupported' | 'install_first' | 'not_ready' | 'blocked' | 'off' | 'on'
 
@@ -102,7 +102,7 @@ export default function NotificationsPage() {
   }
 
   const card: React.CSSProperties = { background: '#fff', border: '1px solid var(--border)', borderRadius: 16, overflow: 'hidden' }
-  const primaryBtn: React.CSSProperties = { background: TEAL, color: '#042F2E', border: 'none', borderRadius: 12, padding: '13px 16px', fontWeight: 800, fontSize: 15, cursor: 'pointer', fontFamily: 'inherit', width: '100%', opacity: busy ? 0.7 : 1 }
+  const primaryBtn: React.CSSProperties = { background: TEAL, color: '#fff', border: 'none', borderRadius: 12, padding: '13px 16px', fontWeight: 800, fontSize: 15, cursor: 'pointer', fontFamily: 'inherit', width: '100%', opacity: busy ? 0.7 : 1 }
   const outlineBtn: React.CSSProperties = { background: '#fff', color: TEAL_DARK, border: `1.5px solid ${TEAL}`, borderRadius: 12, padding: '12px 16px', fontWeight: 700, fontSize: 14, cursor: 'pointer', fontFamily: 'inherit', width: '100%', opacity: busy ? 0.7 : 1 }
   const note = (text: React.ReactNode) => <div style={{ ...card, padding: 16, fontSize: 14, lineHeight: 1.5 }}>{text}</div>
 

@@ -244,7 +244,7 @@ export default function PerioChart({ patientId, dentistId }: Props) {
   th, td { border: 1px solid #E2E8F0; padding: 6px 8px; text-align: center; }
   thead { background: #F8FAFC; }
   .group { background: #F1F5F9; font-weight: 700; }
-  .notes { margin-top: 18px; padding: 12px; background: #F8FAFC; border-left: 3px solid #0057A8; font-size: 13px; }
+  .notes { margin-top: 18px; padding: 12px; background: #F8FAFC; border-left: 3px solid #0B6FB8; font-size: 13px; }
   @media print { @page { size: A4 landscape; margin: 14mm } }
 </style></head><body>
   <h1>Periodontal Charting Report</h1>
@@ -457,7 +457,7 @@ function ArchRow({ title, teeth, measurements, previousChart, selected, onPick }
                 position: 'relative',
                 width: 38, minHeight: 50, padding: '4px 2px',
                 background: bg,
-                border: `2px solid ${isSelected ? '#0057A8' : border}`,
+                border: `2px solid ${isSelected ? '#0B6FB8' : border}`,
                 borderRadius: 6,
                 cursor: 'pointer',
                 display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2,

@@ -217,7 +217,7 @@ export default function EditProfilePage() {
     if (!ctx) return
 
     const FONT_STACK = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'
-    const BLUE = '#003F7A'
+    const BLUE = '#095C99'
     const INK = '#0F1923'
     const MUTED = '#64748B'
     const HAIRLINE = '#E2E8F0'

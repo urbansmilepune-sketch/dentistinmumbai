@@ -237,7 +237,7 @@ function PostCard({ it, meId }: { it: Extract<FeedItem, { type: 'post' }>; meId:
   return (
     <article style={card}>
       <Who a={it.author} when={ago(it.createdAt)} pill={
-        <span style={{ fontSize: 11.5, fontWeight: 700, padding: '3px 9px', borderRadius: 999, background: it.productCategory ? '#ECFDF5' : isQ ? '#EFF6FF' : '#F1F5F9', color: it.productCategory ? '#0F766E' : isQ ? '#1E3A8A' : '#334155' }}>{it.productCategory ? `Which product? · ${it.productCategoryLabel}` : [it.topicLabel, it.poll ? 'Poll' : isQ ? 'Question' : 'Update'].filter(Boolean).join(' · ')}</span>
+        <span style={{ fontSize: 11.5, fontWeight: 700, padding: '3px 9px', borderRadius: 999, background: it.productCategory ? '#EAF6FF' : isQ ? '#EFF6FF' : '#F1F5F9', color: it.productCategory ? '#095C99' : isQ ? '#1E3A8A' : '#334155' }}>{it.productCategory ? `Which product? · ${it.productCategoryLabel}` : [it.topicLabel, it.poll ? 'Poll' : isQ ? 'Question' : 'Update'].filter(Boolean).join(' · ')}</span>
       } />
       <p style={{ margin: 0, fontSize: 15, color: '#0F1923', lineHeight: 1.6, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{it.body}</p>
       {(it.photos || []).length > 0 && (
@@ -371,7 +371,7 @@ function PostPoll({ postId, options }: { postId: string; options: string[] }) {
       {options.map((o, i) => {
         const pct = counts && total ? Math.round((counts[i] / total) * 100) : 0
         return (
-          <button key={i} type="button" onClick={() => pick(i)} style={{ position: 'relative', overflow: 'hidden', textAlign: 'left', minHeight: 42, borderRadius: 21, border: `1.5px solid ${vote === i ? '#0F766E' : '#CBD5E1'}`, background: '#fff', padding: '0 16px', fontSize: 14, fontWeight: vote === i ? 700 : 500, color: '#0F1923', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, fontFamily: 'inherit' }}>
+          <button key={i} type="button" onClick={() => pick(i)} style={{ position: 'relative', overflow: 'hidden', textAlign: 'left', minHeight: 42, borderRadius: 21, border: `1.5px solid ${vote === i ? '#095C99' : '#CBD5E1'}`, background: '#fff', padding: '0 16px', fontSize: 14, fontWeight: vote === i ? 700 : 500, color: '#0F1923', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, fontFamily: 'inherit' }}>
             {counts && <span aria-hidden style={{ position: 'absolute', inset: 0, width: `${pct}%`, background: '#E6F4F1' }} />}
             <span style={{ position: 'relative' }}>{o}</span>
             {counts && <span style={{ position: 'relative', fontWeight: 700, color: '#334155' }}>{pct}%</span>}

@@ -335,7 +335,7 @@ const jumpCardStyle: React.CSSProperties = {
 }
 
 const chipStyle: React.CSSProperties = {
-  padding: '8px 16px', background: '#F0FDFA', color: TEAL,
-  border: '1px solid #99F6E4', borderRadius: 20, fontSize: 13, fontWeight: 600,
+  padding: '8px 16px', background: '#EAF6FF', color: TEAL,
+  border: '1px solid #B9DDF6', borderRadius: 20, fontSize: 13, fontWeight: 600,
   textDecoration: 'none',
 }

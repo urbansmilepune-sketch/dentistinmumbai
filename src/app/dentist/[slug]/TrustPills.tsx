@@ -37,14 +37,14 @@ export default function TrustPills({ emiAvailable, languages, gender }: Props) {
       )}
       {langs.length > 0 && (
         <span style={pill}>
-          <LanguagesIcon size={14} color="#0D9488" /> {langs.join(', ')}
+          <LanguagesIcon size={14} color="#095C99" /> {langs.join(', ')}
         </span>
       )}
       {showGender && (
         <span style={pill}>
           {g === 'male'
-            ? <GenderMaleIcon size={14} color="#0D9488" />
-            : <GenderFemaleIcon size={14} color="#0D9488" />}
+            ? <GenderMaleIcon size={14} color="#095C99" />
+            : <GenderFemaleIcon size={14} color="#095C99" />}
           {g === 'male' ? 'Male Dentist' : 'Female Dentist'}
         </span>
       )}

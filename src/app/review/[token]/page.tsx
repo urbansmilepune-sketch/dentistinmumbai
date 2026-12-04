@@ -62,7 +62,7 @@ export default async function ReviewByLinkPage({ params }: Props) {
   const shell = (children: React.ReactNode) => (
     <main style={{ minHeight: '100vh', background: '#F8FAFC', color: NAVY, fontFamily: 'var(--font-body)' }}>
       <div style={{ background: NAVY, color: '#fff', padding: '14px 18px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <span style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 17 }}>Dentist<span style={{ color: '#2DD4BF' }}>In</span></span>
+        <span style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 17 }}>Dentist<span style={{ color: '#38B6FF' }}>In</span></span>
         <span style={{ fontSize: 12, color: '#CBD5E1' }}>{city.cityName}</span>
       </div>
       <div style={{ maxWidth: 480, margin: '0 auto', padding: '18px 18px 0' }}>{children}</div>
@@ -95,7 +95,7 @@ export default async function ReviewByLinkPage({ params }: Props) {
           // eslint-disable-next-line @next/next/no-img-element
           <img src={d.profile_photo} alt="" width={52} height={52} style={{ width: 52, height: 52, borderRadius: '50%', objectFit: 'cover', flexShrink: 0 }} />
         ) : (
-          <span style={{ width: 52, height: 52, flexShrink: 0, borderRadius: '50%', background: '#CCFBF1', color: '#0F766E', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: 17 }}>{initialsFrom(d.name)}</span>
+          <span style={{ width: 52, height: 52, flexShrink: 0, borderRadius: '50%', background: '#D9EDFB', color: '#095C99', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: 17 }}>{initialsFrom(d.name)}</span>
         )}
         <div style={{ minWidth: 0, display: 'grid', gap: 3 }}>
           <b style={{ fontSize: 16 }}>{drName}</b>

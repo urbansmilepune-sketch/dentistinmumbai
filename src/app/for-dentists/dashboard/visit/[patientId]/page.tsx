@@ -28,7 +28,7 @@ import {
 
 const LINE = '#E2E8F0'
 const MUTED = '#64748B'
-const TINT = '#CCFBF1'
+const TINT = '#D9EDFB'
 const AMBER_BG = '#FFFBEB'
 const AMBER_LINE = '#FCD34D'
 const AMBER_INK = '#92400E'
@@ -1001,7 +1001,7 @@ export default function VisitPage() {
                 const on = nextMode === o.id
                 return (
                   <button key={o.id} type="button" role="radio" aria-checked={on} onClick={() => setNextMode(o.id)}
-                    style={{ display: 'flex', gap: 10, alignItems: 'flex-start', textAlign: 'left', padding: '11px 12px', borderRadius: 12, cursor: 'pointer', fontFamily: 'var(--font-body)', color: NAVY, border: `1.5px solid ${on ? TEAL : LINE}`, background: on ? '#F0FDFA' : '#fff', boxShadow: on ? `0 0 0 3px ${TINT}` : 'none' }}>
+                    style={{ display: 'flex', gap: 10, alignItems: 'flex-start', textAlign: 'left', padding: '11px 12px', borderRadius: 12, cursor: 'pointer', fontFamily: 'var(--font-body)', color: NAVY, border: `1.5px solid ${on ? TEAL : LINE}`, background: on ? '#EAF6FF' : '#fff', boxShadow: on ? `0 0 0 3px ${TINT}` : 'none' }}>
                     <span aria-hidden style={{ width: 18, height: 18, borderRadius: '50%', flexShrink: 0, marginTop: 1, border: `2px solid ${on ? TEAL : '#CBD5E1'}`, display: 'grid', placeItems: 'center' }}>
                       {on && <span style={{ width: 8, height: 8, borderRadius: '50%', background: TEAL }} />}
                     </span>

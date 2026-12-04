@@ -67,7 +67,7 @@ export default function CityPicker() {
           .famdent-grid { grid-template-columns: 1fr 1fr; }
         }
         .famdent-city-btn {
-          background: #0057A8;
+          background: #0B6FB8;
           color: #fff;
           font-weight: 700;
           font-size: 16px;

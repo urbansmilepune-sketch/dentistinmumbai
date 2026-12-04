@@ -229,7 +229,7 @@ export default function NewArticlePage() {
                   type="checkbox"
                   checked={consent}
                   onChange={e => setConsent(e.target.checked)}
-                  style={{ width: 18, height: 18, marginTop: 1, flexShrink: 0, accentColor: '#14B8A6' }}
+                  style={{ width: 18, height: 18, marginTop: 1, flexShrink: 0, accentColor: '#0B6FB8' }}
                 />
                 <span>
                   <b>The patient agreed to share this case.</b> I have not used their name, face, phone number or anything else that identifies them.

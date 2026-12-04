@@ -88,7 +88,7 @@ interface Patient {
   created_at: string
 }
 
-const PALETTE = ['#0057A8', '#00A878', '#F59E0B', '#DC2626', '#7C3AED', '#0E7490', '#EC4899', '#84CC16', '#F97316']
+const PALETTE = ['#0B6FB8', '#00A878', '#F59E0B', '#DC2626', '#7C3AED', '#0E7490', '#EC4899', '#84CC16', '#F97316']
 
 const DOW_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
@@ -570,7 +570,7 @@ export default function ReportsView() {
                 <XAxis dataKey="week" tick={{ fontSize: 11 }} />
                 <YAxis tickFormatter={v => `₹${(v / 1000).toFixed(0)}k`} tick={{ fontSize: 11 }} />
                 <Tooltip formatter={(v: any) => fmtINR(Number(v))} />
-                <Bar dataKey="revenue" fill="#0057A8" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="revenue" fill="#0B6FB8" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           )}
@@ -592,7 +592,7 @@ export default function ReportsView() {
           <ResponsiveContainer width="100%" height={220}>
             <PieChart>
               <Pie data={newVsReturning} dataKey="value" nameKey="name" outerRadius={80} label>
-                <Cell fill="#0057A8" />
+                <Cell fill="#0B6FB8" />
                 <Cell fill="#00A878" />
               </Pie>
               <Tooltip />

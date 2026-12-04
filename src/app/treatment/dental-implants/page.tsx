@@ -327,7 +327,7 @@ export default async function DentalImplantsPage() {
             <ol style={{ listStyle: 'none', padding: 0, margin: '0 0 16px', display: 'flex', flexDirection: 'column', gap: 14 }}>
               {steps.map(([title, body], i) => (
                 <li key={title} style={{ display: 'flex', gap: 12 }}>
-                  <span style={{ width: 30, height: 30, flexShrink: 0, borderRadius: '50%', background: '#F0FDFA', color: TEAL, fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-heading)' }}>{i + 1}</span>
+                  <span style={{ width: 30, height: 30, flexShrink: 0, borderRadius: '50%', background: '#EAF6FF', color: TEAL, fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-heading)' }}>{i + 1}</span>
                   <div>
                     <div style={{ fontWeight: 700, color: NAVY, fontSize: 15 }}>{title}</div>
                     <div style={{ fontSize: 14, color: 'var(--text-secondary)' }}>{body}</div>
@@ -375,8 +375,8 @@ export default async function DentalImplantsPage() {
             <div style={{ marginTop: 16, display: 'flex', flexWrap: 'wrap', gap: 10 }}>
               {liveAreas.map(a => (
                 <Link key={a.slug} href={`/area/${a.slug}/${SLUG}`} style={{
-                  padding: '9px 16px', background: '#F0FDFA', color: TEAL,
-                  border: '1px solid #99F6E4', borderRadius: 20, fontSize: 13.5, fontWeight: 600,
+                  padding: '9px 16px', background: '#EAF6FF', color: TEAL,
+                  border: '1px solid #B9DDF6', borderRadius: 20, fontSize: 13.5, fontWeight: 600,
                 }}>Implants in {a.name}</Link>
               ))}
             </div>

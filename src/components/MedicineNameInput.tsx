@@ -23,7 +23,7 @@ interface Props {
 
 const INK = '#0F172A'
 const MUTED = '#64748B'
-const TINT = '#CCFBF1'
+const TINT = '#D9EDFB'
 
 export default function MedicineNameInput({ value, onChange, onPick, history, placeholder, style, ariaLabel, autoFocus, onEnter }: Props) {
   const [open, setOpen] = useState(false)

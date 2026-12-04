@@ -132,7 +132,7 @@ export default function ClinicContactButton({ dentistId, clinicName, whatsappUrl
 const triggerStyle: React.CSSProperties = {
   display: 'inline-flex', alignItems: 'center', gap: 8,
   padding: '10px 16px', minHeight: 44,
-  background: '#003F7A', color: '#fff',
+  background: '#095C99', color: '#fff',
   border: 'none', borderRadius: 40,
   fontFamily: 'var(--font-body)',
   cursor: 'pointer',
