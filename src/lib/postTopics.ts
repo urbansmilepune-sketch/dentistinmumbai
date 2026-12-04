@@ -3,8 +3,10 @@
 // and the app's native-app/src/lib/topics.ts.
 export const POST_TOPICS = [
   { slug: 'case', label: 'Case' },
+  { slug: 'digital', label: 'Digital Dentistry' },
+  // Older posts only: the Lab Work topic became Digital Dentistry (4 Dec 2026).
   { slug: 'lab', label: 'Lab Work' },
-  { slug: 'product', label: 'Product' },
+  { slug: 'product', label: 'Materials' },
   { slug: 'practice', label: 'Practice' },
   { slug: 'job', label: 'Job' },
   { slug: 'other', label: 'Other' },

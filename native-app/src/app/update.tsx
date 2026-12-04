@@ -1,5 +1,5 @@
 // New post (App Home v2, 3 Dec 2026, approved mockup app-home-feed/mockup.html):
-// ask or share anything with dentists. Pick a topic (Case, Lab work, Product,
+// ask or share anything with dentists. Pick a topic (Case, Digital Dentistry, Product,
 // Practice, Job, Other), write, add up to 4 photos or a poll. Goes live
 // straight away in the Home feed and on dentistinindia.in. A full case with
 // before / after photos and consent still uses Post a case.
@@ -23,7 +23,7 @@ const MAX_PHOTOS = 4
 
 const PLACEHOLDER: Record<string, string> = {
   case: 'Share a quick case or ask what colleagues would do',
-  lab: 'e.g. Which lab in Pune do you trust for zirconia?',
+  digital: 'e.g. Which intraoral scanner are you using, and is it worth it?',
   product: 'e.g. Which bulk-fill composite do you use for class II?',
   practice: 'e.g. How do you cut no-shows at your clinic?',
   job: 'e.g. Looking for an associate endodontist, 3 days a week, Baner',
