@@ -19,17 +19,50 @@ let cached: { token: string; exp: number } | null = null
 
 function serviceAccount(): ServiceAccount | null {
   if (account !== undefined) return account
-  const raw = (process.env.FCM_SERVICE_ACCOUNT || '').trim()
+  const raw = stripWrappingQuotes((process.env.FCM_SERVICE_ACCOUNT || '').trim())
   if (!raw) return (account = null)
-  try {
-    const json = raw.startsWith('{') ? raw : Buffer.from(raw, 'base64').toString('utf8')
-    const a = JSON.parse(json)
-    account = a?.project_id && a?.client_email && a?.private_key ? a : null
-  } catch {
-    console.error('[fcm] FCM_SERVICE_ACCOUNT is not valid JSON')
-    account = null
+  const json = raw.startsWith('{') ? raw : Buffer.from(raw, 'base64').toString('utf8')
+  const a = parseLenient(json)
+  if (!a) {
+    // Never log the value itself: it holds a private key.
+    console.error('[fcm] FCM_SERVICE_ACCOUNT is not valid JSON', { length: raw.length, startsWithBrace: raw.startsWith('{') })
+    return (account = null)
   }
+  if (typeof a.private_key === 'string') a.private_key = a.private_key.replace(/\\n/g, '\n')
+  account = a?.project_id && a?.client_email && a?.private_key ? a : null
   return account ?? null
+}
+
+function stripWrappingQuotes(s: string): string {
+  if (s.length >= 2 && ((s[0] === '"' && s.endsWith('"')) || (s[0] === "'" && s.endsWith("'")))) {
+    // Pasted with quotes around it, e.g. '{"type": ...}' or "\"{...}\"".
+    const inner = s.slice(1, -1)
+    if (inner.trim().startsWith('{') || /^[A-Za-z0-9+/=\s]+$/.test(inner)) return inner.trim()
+  }
+  return s
+}
+
+// JSON.parse, then a second try that turns real line breaks inside string
+// values (a private key pasted with its newlines expanded) back into \n.
+function parseLenient(json: string): any | null {
+  try { return JSON.parse(json) } catch { /* try the repair below */ }
+  let out = ''
+  let inString = false
+  let escaped = false
+  for (const ch of json) {
+    if (inString) {
+      if (escaped) { escaped = false; out += ch; continue }
+      if (ch === '\\') { escaped = true; out += ch; continue }
+      if (ch === '"') { inString = false; out += ch; continue }
+      if (ch === '\n') { out += '\\n'; continue }
+      if (ch === '\r') continue
+      out += ch
+    } else {
+      if (ch === '"') inString = true
+      out += ch
+    }
+  }
+  try { return JSON.parse(out) } catch { return null }
 }
 
 export function fcmConfigured(): boolean {

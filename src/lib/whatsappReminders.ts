@@ -79,7 +79,7 @@ export async function runWhatsAppReminders(): Promise<WhatsAppReminderResult> {
     .from('appointments')
     .select(`
       id, dentist_id, patient_id, patient_name, patient_phone, appt_date, time_slot,
-      dentists(clinic_name, phone, whatsapp, name),
+      dentists!appointments_dentist_id_fkey(clinic_name, phone, whatsapp, name),
       clinic_locations(clinic_name, phone)
     `)
     .in('appt_date', [istDate(0), istDate(1)])

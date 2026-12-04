@@ -113,7 +113,7 @@ export async function runAppointmentReminders(kind: ReminderKind): Promise<Remin
     .from('appointments')
     .select(`
       id, patient_name, patient_phone, reference_no, appt_date, time_slot, status, location_id,
-      dentists(clinic_name, phone, whatsapp, name),
+      dentists!appointments_dentist_id_fkey(clinic_name, phone, whatsapp, name),
       clinic_locations(clinic_name, phone)
     `)
     .eq('appt_date', targetDate)
