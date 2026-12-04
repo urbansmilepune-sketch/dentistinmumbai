@@ -25,6 +25,8 @@ interface Profile {
   messageNote?: string | null
   hidden?: { cases: boolean; posts: boolean }
   posts?: Array<{ id: string; body: string; topic: string | null; replies: number; createdAt: string }>
+  /** You blocked this dentist: only name and an Unblock button show. */
+  blockedByMe?: boolean
   /** Missing from website builds before 4 Dec 2026. */
   details?: {
     clinic: string | null; area: string | null; experience: number | null; degree: string | null
@@ -63,15 +65,52 @@ export default function DentistProfile() {
     } finally { setBusy(false) }
   }
 
+  // Block / Unblock (4 Dec 2026). Blocking hides their cases, posts and
+  // replies from you, stops messages and following both ways. They aren't told.
+  function block() {
+    if (!data) return
+    Alert.alert(`Block ${data.name}?`, 'You won’t see their cases, posts or replies, and you can’t message each other. They aren’t told. You can unblock them anytime.', [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Block', style: 'destructive', onPress: async () => {
+        try { await send('/api/dentist-blocks', { dentistId: data.id }); patchFollowing(data.id, false); tap(); load() }
+        catch (e) { Alert.alert('Could not block', (e as Error).message) }
+      } },
+    ])
+  }
+  async function unblock() {
+    if (!data) return
+    setBusy(true)
+    try { await send('/api/dentist-blocks', { dentistId: data.id }, 'DELETE'); tap(); await load() }
+    catch (e) { Alert.alert('Could not unblock', (e as Error).message) }
+    finally { setBusy(false) }
+  }
+  function more() {
+    if (!data) return
+    Alert.alert(data.name, undefined, [
+      { text: 'Share Profile', onPress: () => Share.share({ message: `${data.name} on DentistIn: ${data.webUrl}` }).catch(() => {}) },
+      data.blockedByMe ? { text: 'Unblock', onPress: unblock } : { text: 'Block', style: 'destructive', onPress: block },
+      { text: 'Cancel', style: 'cancel' },
+    ])
+  }
+
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }} edges={['top']}>
-      <TopBar title={data?.name || 'Profile'} right={data ? <BarIcon name="share-social-outline" label="Share Profile" onPress={() => Share.share({ message: `${data.name} on DentistIn: ${data.webUrl}` }).catch(() => {})} /> : undefined} />
+      <TopBar title={data?.name || 'Profile'} right={!data ? undefined : data.self
+        ? <BarIcon name="share-social-outline" label="Share Profile" onPress={() => Share.share({ message: `${data.name} on DentistIn: ${data.webUrl}` }).catch(() => {})} />
+        : <BarIcon name="ellipsis-vertical" label="More: Share, Block" onPress={more} />} />
       <ScrollView contentContainerStyle={{ paddingBottom: 28 }}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load() }} colors={[C.tealDark]} />}>
         {error && !data ? (
           <Card style={{ gap: 10, margin: 12 }}><Text style={{ color: C.body }}>{error}</Text><Button label="Try Again" kind="ghost" onPress={load} /></Card>
         ) : !data ? (
           <View style={{ padding: 12, gap: 12 }}><Skeleton style={{ height: 200, borderRadius: R.card }} /><Skeleton style={{ height: 120, borderRadius: R.card }} /></View>
+        ) : data.blockedByMe ? (
+          <View style={st.head}>
+            <Avatar name={data.name} photo={null} size={76} />
+            <Text style={st.name}>{data.name}</Text>
+            <Text style={[st.line, { marginTop: 8 }]}>You blocked this dentist. You don’t see their cases, posts or replies, and you can’t message each other.</Text>
+            <Button label="Unblock" kind="ghost" style={{ marginTop: 14, alignSelf: 'stretch' }} disabled={busy} onPress={unblock} />
+          </View>
         ) : (
           <>
             <View style={st.head}>

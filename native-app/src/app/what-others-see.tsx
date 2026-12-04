@@ -12,6 +12,7 @@ import { api, send } from '../lib/api'
 import { C, R } from '../lib/theme'
 
 type Rule = 'all' | 'follow' | 'none'
+type Blocked = { id: string; name: string; slug: string | null; city: string | null }
 type Privacy = { [k: string]: boolean | Rule; message: Rule }
 
 const GROUPS: Array<{ title: string; clinicOnly?: boolean; rows: Array<[string, string, string?]> }> = [
@@ -38,12 +39,15 @@ export default function WhatOthersSee() {
   const [slug, setSlug] = useState<string | null>(null)
   const [student, setStudent] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [blocked, setBlocked] = useState<Blocked[] | null>(null)
+  const [unblocking, setUnblocking] = useState<string | null>(null)
 
   const load = useCallback(async () => {
     try {
       const r = await api<{ privacy: Privacy; slug: string; student: boolean }>('/api/me/privacy')
       setP(r.privacy); setSlug(r.slug); setStudent(r.student); setError(null)
     } catch (e) { setError((e as Error).message) }
+    api<{ blocked: Blocked[] }>('/api/dentist-blocks').then(r => setBlocked(r.blocked)).catch(() => setBlocked([]))
   }, [])
   useFocusEffect(useCallback(() => { load() }, [load]))
 
@@ -58,6 +62,13 @@ export default function WhatOthersSee() {
   function rule(message: Rule) {
     if (!p || p.message === message) return
     tap(); setP({ ...p, message }); save({ message }, p)
+  }
+
+  async function unblock(b: Blocked) {
+    setUnblocking(b.id)
+    try { await send('/api/dentist-blocks', { dentistId: b.id }, 'DELETE'); tap(); setBlocked(l => (l || []).filter(x => x.id !== b.id)) }
+    catch (e) { Alert.alert('Could not unblock', (e as Error).message) }
+    finally { setUnblocking(null) }
   }
 
   return (
@@ -102,6 +113,21 @@ export default function WhatOthersSee() {
                 ))}
               </View>
               <Text style={st.hint}>For new chats. Chats you already have keep working, and you can block anyone.</Text>
+            </Card>
+            <Card style={{ gap: 4 }}>
+              <Text style={st.h}>Blocked Dentists</Text>
+              <Text style={st.hint}>You don’t see their cases, posts or replies, and you can’t message each other. They aren’t told. To block someone, open their profile and tap ⋮.</Text>
+              {blocked === null ? <Skeleton style={{ height: 44, borderRadius: 10, marginTop: 6 }} />
+                : blocked.length === 0 ? <Text style={[st.label, { fontWeight: '500', color: C.mute, fontSize: 14, paddingVertical: 8 }]}>You haven’t blocked anyone.</Text>
+                : blocked.map(b => (
+                  <View key={b.id} style={st.row}>
+                    <View style={{ flex: 1 }}>
+                      <Text style={st.label}>{b.name}</Text>
+                      {b.city ? <Text style={st.hint}>{b.city}</Text> : null}
+                    </View>
+                    <Button label="Unblock" kind="ghost" disabled={unblocking === b.id} onPress={() => unblock(b)} />
+                  </View>
+                ))}
             </Card>
             <View style={st.note}>
               <Ionicons name="information-circle-outline" size={18} color={C.tealDark} />

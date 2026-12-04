@@ -26,8 +26,19 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   const loaded = await loadExpertProfile(decodeURIComponent(slug).slice(0, 120))
   if (!loaded) return fail('This dentist is not on DentistIn any more.', 404)
   const d = loaded.dentist
+  // Blocking (4 Dec 2026): if they blocked you, their profile is gone for
+  // you. If you blocked them, you get just enough to unblock.
+  const { data: theirBlock } = await db.from('dentist_blocks').select('blocker_id').eq('blocker_id', d.id).eq('blocked_id', me.id).limit(1)
+  if ((theirBlock || []).length) return fail('This profile isn’t available.', 404)
   const blocked = await loadBlockedIds(db, me.id)
-  if (blocked.has(d.id)) return fail('You blocked this dentist.', 404)
+  if (blocked.has(d.id)) {
+    return NextResponse.json({
+      id: d.id, slug: d.slug, name: personName(d.name, d), photo: null, line: '', city: cityNameOf(d.city), student: isStudent(d), verified: false,
+      qualifications: null, bio: null, skills: [], stats: { cases: 0, followers: 0, following: 0, helpful: 0 }, showCounts: false,
+      following: false, self: false, canMessage: false, messageNote: null, blockedByMe: true, hidden: { cases: true, posts: true },
+      cases: [], posts: [], webUrl: `https://dentistinindia.in/professional/${d.slug}`,
+    }, { headers: { 'Cache-Control': 'no-store' } })
+  }
 
   // What Others See (4 Dec 2026): the dentist's own choices. Your own
   // profile shows the same, so it works as a preview.
@@ -89,6 +100,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     following: !!(followRes.data || []).length,
     self,
     canMessage: messagesEnabled() && !self && ruleRes.allowed,
+    blockedByMe: false,
     messageNote: messagesEnabled() && !self && !ruleRes.allowed ? ruleRes.note : null,
     cases: caseRows.map(c => ({
       id: c.id, title: c.title, specialty: getSpecialty(c.specialty)?.label || null,

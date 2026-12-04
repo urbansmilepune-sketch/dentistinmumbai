@@ -15,6 +15,7 @@ import InviteBox from '@/components/national/InviteBox'
 import StudentTag from '@/components/national/StudentTag'
 import { isStudent, isNoClinic, personName, studentLine, shouldNudgeSwitch } from '@/lib/student'
 import OpenToWorkTag from '@/components/national/OpenToWorkTag'
+import BlockButton from '@/components/national/BlockButton'
 import OpenToWorkCard from '@/components/national/OpenToWorkCard'
 import ProfileRecs from '@/components/national/recommend/ProfileRecs'
 import { getOrCreateInviteCode, loadInviteStats, type InviteStats } from '@/lib/invites'
@@ -90,7 +91,15 @@ export default async function ExpertProfilePage({ params }: { params: Promise<{ 
   let isFollowing = false
   let canMessage = false
   let messageNote = ''
+  let iBlocked = false
   if (viewer && !isOwner) {
+    // Blocking (4 Dec 2026): a dentist who blocked you is gone for you.
+    const { data: blocks } = await adminDb().from('dentist_blocks').select('blocker_id')
+      .or(`and(blocker_id.eq.${viewer.id},blocked_id.eq.${d.id}),and(blocker_id.eq.${d.id},blocked_id.eq.${viewer.id})`).limit(2)
+    if ((blocks || []).some((b: { blocker_id: string }) => b.blocker_id === d.id)) notFound()
+    iBlocked = (blocks || []).some((b: { blocker_id: string }) => b.blocker_id === viewer.id)
+  }
+  if (viewer && !isOwner && !iBlocked) {
     const { data: f } = await adminDb().from('dentist_follows').select('id').eq('follower_id', viewer.id).eq('following_id', d.id).maybeSingle()
     isFollowing = !!f
     if (messagesEnabled()) {
@@ -172,9 +181,11 @@ export default async function ExpertProfilePage({ params }: { params: Promise<{ 
             {isOwner && student && <Link href="/professional/me/switch" style={ui.btn}>Switch to Practising</Link>}
             {isOwner && noClinic && <Link href="/professional/me/switch" style={ui.btn}>Add Your Clinic</Link>}
             <ProfileShareButton slug={d.slug} name={d.name} dentistId={d.id} isOwner={isOwner} />
-            {viewer && !isOwner && <FollowButton slug={d.slug} initialFollowing={isFollowing} />}
+            {viewer && !isOwner && !iBlocked && <FollowButton slug={d.slug} initialFollowing={isFollowing} />}
+            {viewer && !isOwner && <BlockButton dentistId={d.id} name={drName(d.name)} initialBlocked={iBlocked} />}
             {viewer && !isOwner && canMessage && <Link href={`/messages/to/${d.slug}`} style={ui.btnGhost}>Message</Link>}
           </div>
+          {iBlocked && <div style={{ fontSize: 12, color: '#475569' }}>You blocked this dentist. You don&apos;t see their cases or posts, and you can&apos;t message each other.</div>}
           {messageNote && !canMessage && <div style={{ fontSize: 12, color: '#475569' }}>{messageNote}</div>}
           {domain && !student && <div style={{ fontSize: 12, color: '#475569' }}>Booking opens on {domain}</div>}
         </section>
