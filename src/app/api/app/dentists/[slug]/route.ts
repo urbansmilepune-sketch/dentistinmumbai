@@ -15,6 +15,7 @@ import { loadBlockedIds } from '@/lib/blocks'
 import { messagesEnabled, messageRuleFor } from '@/lib/dentistMessages'
 import { readPrivacy, timingLines } from '@/lib/networkPrivacy'
 import { topicLabel } from '@/lib/postTopics'
+import { canSeeOpenToWork, otwViewer } from '@/lib/openToWorkPrivacy'
 
 export const dynamic = 'force-dynamic'
 
@@ -63,6 +64,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     for (const p of (data || []) as any[]) if (!photos.has(p.case_id)) photos.set(p.case_id, p.url)
   }
   const student = isStudent(d)
+  const otw = await otwViewer(db, me.id)
   const city = cityNameOf(d.city)
   const line = student ? studentLine(d) : [expertHeadline(d, loaded.topSpecialties), pv.clinic ? d.clinic_name : null].filter(Boolean).join(' · ')
 
@@ -81,7 +83,8 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     specialties: student ? [] : list(d.specialties, 6),
     languages: list(d.languages, 6),
     college: student ? d.college || null : null,
-    openToWork: !student && d.open_to_work ? { roles: list(d.open_to_work_roles, 4), place: d.open_to_work_place || null } : null,
+    // Private since 4 Dec 2026 (src/lib/openToWorkPrivacy.ts): clinic owners only.
+    openToWork: !student && canSeeOpenToWork(d, otw) ? { roles: list(d.open_to_work_roles, 4), place: d.open_to_work_place || null } : null,
     memberSince: d.network_claimed_at || d.created_at || null,
   }
 

@@ -1,0 +1,115 @@
+import type { Metadata } from 'next'
+import Link from 'next/link'
+import { notFound } from 'next/navigation'
+import NationalShell from '@/components/national/NationalShell'
+import JobCard from '@/components/national/jobs/JobCard'
+import { NATIONAL_ORIGIN } from '@/config/cities'
+import { getViewerDentist, isNationalRequest, ui } from '@/lib/national'
+import { JOB_EXPERIENCE, JOB_ROLES, JOB_SPECIALTIES, jobsEnabled, listOpenJobs, openJobCities } from '@/lib/jobs'
+
+export const dynamic = 'force-dynamic'
+
+type SP = { city?: string; role?: string; spec?: string; exp?: string }
+
+// Only the bare /jobs is indexed; a filtered view points back to it.
+export async function generateMetadata({ searchParams }: { searchParams: Promise<SP> }): Promise<Metadata> {
+  const sp = await searchParams
+  const filtered = Object.values(sp).some(v => typeof v === 'string' && v !== '')
+  const on = jobsEnabled()
+  return {
+    title: 'Dentist jobs in India: associate, consultant and locum | DentistIn India',
+    description: 'Jobs for dentists posted by clinics on DentistIn: associate dentist, visiting consultant, locum, teaching and internships, with working hours and salary. Apply free with your profile.',
+    alternates: { canonical: `${NATIONAL_ORIGIN}/jobs` },
+    robots: { index: on && !filtered, follow: true },
+  }
+}
+
+// /jobs: the dentist jobs board (approved by Ashish 4 Dec 2026,
+// job-posts/mockup.html). Anyone can read it (and Google lists the jobs);
+// applying needs a free DentistIn sign-in. Never on the patient city sites.
+export default async function JobsPage({ searchParams }: { searchParams: Promise<SP> }) {
+  if (!(await isNationalRequest())) notFound()
+  const sp = await searchParams
+  const viewer = await getViewerDentist()
+
+  if (!jobsEnabled()) {
+    return (
+      <NationalShell badge="Jobs">
+        <main style={{ ...ui.page, maxWidth: 640 }}>
+          <div style={{ ...ui.card, padding: 24, display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <span style={ui.pill('#EFF6FF', '#1D4ED8')}>Opening Soon</span>
+            <h1 style={{ ...ui.h1, fontSize: 24 }}>Dentist Jobs</h1>
+            <p style={ui.sub}>Clinics will post associate, consultant and locum jobs here, with working hours and salary. Turn on Open to Work on your profile and we&apos;ll tell you when one near you opens.</p>
+          </div>
+        </main>
+      </NationalShell>
+    )
+  }
+
+  const filters = {
+    city: typeof sp.city === 'string' ? sp.city : null,
+    role: JOB_ROLES.some(r => r.slug === sp.role) ? sp.role! : null,
+    specialty: JOB_SPECIALTIES.some(s => s.slug === sp.spec) ? sp.spec! : null,
+    experience: JOB_EXPERIENCE.some(s => s.slug === sp.exp) ? sp.exp! : null,
+  }
+  const [{ jobs }, cities] = await Promise.all([listOpenJobs(filters, viewer?.id || null), openJobCities()])
+  const href = (patch: Partial<SP>) => {
+    const u = new URLSearchParams()
+    const next = { city: filters.city, role: filters.role, spec: filters.specialty, exp: filters.experience, ...patch }
+    for (const [k, v] of Object.entries(next)) if (v) u.set(k, v)
+    const q = u.toString()
+    return q ? `/jobs?${q}` : '/jobs'
+  }
+  const cityName = cities.find(c => c.slug === filters.city)?.name
+
+  return (
+    <NationalShell badge="Jobs">
+      <main style={{ ...ui.page, maxWidth: 820, display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'flex-end', flexWrap: 'wrap' }}>
+          <div>
+            <h1 style={ui.h1}>Dentist Jobs{cityName ? ` in ${cityName}` : ''}</h1>
+            <p style={ui.sub}>Posted by clinics on DentistIn, with working hours and salary. Apply free with your profile.</p>
+          </div>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            {viewer && <Link href="/jobs/mine" style={ui.btnGhost}>My Jobs</Link>}
+            <Link href={viewer ? '/jobs/new' : '/for-dentists/login?next=/jobs/new'} style={ui.btn}>Post a Job</Link>
+          </div>
+        </div>
+
+        <nav aria-label="Filter jobs" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          {cities.length > 0 && (
+            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+              <Link href={href({ city: undefined })} style={ui.chip(!filters.city)}>All Cities</Link>
+              {cities.map(c => <Link key={c.slug} href={href({ city: c.slug })} style={ui.chip(filters.city === c.slug)}>{c.name} · {c.count}</Link>)}
+            </div>
+          )}
+          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+            <Link href={href({ role: undefined })} style={ui.chip(!filters.role)}>All Roles</Link>
+            {JOB_ROLES.map(r => <Link key={r.slug} href={href({ role: r.slug })} style={ui.chip(filters.role === r.slug)}>{r.label}</Link>)}
+          </div>
+          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+            <Link href={href({ spec: undefined })} style={ui.chip(!filters.specialty)}>Any Specialisation</Link>
+            {JOB_SPECIALTIES.map(s => <Link key={s.slug} href={href({ spec: s.slug })} style={ui.chip(filters.specialty === s.slug)}>{s.label}</Link>)}
+          </div>
+          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+            <Link href={href({ exp: undefined })} style={ui.chip(!filters.experience)}>Any Experience</Link>
+            {JOB_EXPERIENCE.filter(e => e.slug !== 'any').map(s => <Link key={s.slug} href={href({ exp: s.slug })} style={ui.chip(filters.experience === s.slug)}>{s.label}</Link>)}
+          </div>
+        </nav>
+
+        <p style={{ margin: 0, fontSize: 13, fontWeight: 600, color: '#64748B' }}>{jobs.length} open job{jobs.length === 1 ? '' : 's'} · newest first</p>
+        {jobs.length === 0 ? (
+          <div style={{ ...ui.card, display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <h2 style={{ ...ui.h2, margin: 0 }}>No jobs here yet</h2>
+            <p style={ui.sub}>Turn on Open to Work on your profile and we&apos;ll tell you when a matching job opens. Hiring? Post your job free.</p>
+          </div>
+        ) : (
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 340px), 1fr))', gap: 10 }}>
+            {jobs.map(j => <JobCard key={j.id} job={j} isNew={j.isNew} />)}
+          </div>
+        )}
+        <p style={{ margin: 0, fontSize: 13, color: '#64748B' }}>DentistIn never charges dentists to apply. If anyone asks you for money for a job, report it.</p>
+      </main>
+    </NationalShell>
+  )
+}

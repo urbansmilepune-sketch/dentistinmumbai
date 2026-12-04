@@ -5,6 +5,7 @@ import { CITY_CONFIGS, type CitySlug, LIVE_CITY_CONFIGS } from '@/config/cities'
 import { cleanName, drName } from '@/lib/dentistName'
 import { OPEN_TO_WORK_TAG_STYLE, STUDENT_CITY, STUDENT_TAG_STYLE, isNoClinic, isStudent, studentLine } from '@/lib/student'
 import { getViewerDentist } from '@/lib/national'
+import { canSeeOpenToWork, otwViewer } from '@/lib/openToWorkPrivacy'
 import CardFollow, { followingIdsOf } from './CardFollow'
 
 // /dentists on dentistinindia.in — "Discover Dentists" national grid.
@@ -73,8 +74,13 @@ export default async function NationalDentistsDiscover({ searchParams }: Props) 
   // ?city=students lists dental students only (3 Dec 2026); every other
   // view leaves them out.
   const studentsOnly = searchParams.city === 'students'
-  // ?work=1: dentists who are Open to Work (3 Dec 2026).
-  const workOnly = searchParams.work === '1'
+  // ?work=1: dentists who are Open to Work (3 Dec 2026). Private since
+  // 4 Dec 2026 (src/lib/openToWorkPrivacy.ts): only signed-in dentists with a
+  // clinic can see the tag or use the filter.
+  const viewerRow = await getViewerDentist()
+  const otw = await otwViewer(createServiceClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!), viewerRow?.id)
+  const canFilterWork = !!otw?.clinicOwner
+  const workOnly = canFilterWork && searchParams.work === '1'
   const cityFilter = typeof searchParams.city === 'string' && Object.prototype.hasOwnProperty.call(CITY_CONFIGS, searchParams.city) ? (searchParams.city as CitySlug) : null
   const specFilter = typeof searchParams.spec === 'string' && SPECIALIZATIONS.includes(searchParams.spec) ? searchParams.spec : null
   const expBand    = EXPERIENCE_BANDS.find(b => b.slug === searchParams.exp) || EXPERIENCE_BANDS[0]
@@ -91,13 +97,13 @@ export default async function NationalDentistsDiscover({ searchParams }: Props) 
   // list fits in one round-trip; once we cross ~1k active dentists
   // we'll add ?page= cursors.
   let q = admin.from('dentists')
-    .select('id, slug, name, city, clinic_name, qualifications, specialties, experience_years, profile_photo, is_verified, created_at, account_type, student_course, student_branch, college, study_year, open_to_work')
+    .select('id, slug, name, city, clinic_name, qualifications, specialties, experience_years, profile_photo, is_verified, created_at, account_type, student_course, student_branch, college, study_year, open_to_work, email, open_to_work_visibility, open_to_work_hide_current')
     .eq('is_active', true)
     .limit(2000)
   if (cityFilter)   q = q.eq('city', cityFilter)
   else if (studentsOnly) q = q.eq('city', STUDENT_CITY)
   else q = q.neq('city', STUDENT_CITY)
-  if (workOnly) q = q.eq('open_to_work', true)
+  if (workOnly) q = q.eq('open_to_work', true).neq('open_to_work_visibility', 'hidden')
   if (specFilter)   q = q.contains('specialties', [specFilter])
   if (expBand.slug !== 'any') q = q.gte('experience_years', expBand.min).lte('experience_years', expBand.max)
   if (keyword) {
@@ -140,7 +146,7 @@ export default async function NationalDentistsDiscover({ searchParams }: Props) 
     follower_count: followerCounts.get(d.id) || 0,
     student: isStudent(d),
     student_line: isStudent(d) ? studentLine(d) : '',
-    open_to_work: !isStudent(d) && !!d.open_to_work,
+    open_to_work: !isStudent(d) && canSeeOpenToWork(d, otw),
     no_clinic: isNoClinic(d),
   }))
 
@@ -163,7 +169,7 @@ export default async function NationalDentistsDiscover({ searchParams }: Props) 
   }
 
   // Follow buttons: who is looking, and whom they already follow.
-  const viewer = await getViewerDentist()
+  const viewer = viewerRow
   const followingIds = await followingIdsOf(admin, viewer?.id ?? null, cards.map(c => c.id))
   const followSlug = typeof searchParams.follow === 'string' ? searchParams.follow : ''
 
@@ -223,10 +229,10 @@ export default async function NationalDentistsDiscover({ searchParams }: Props) 
               ))}
             <Pill href={buildHref({ city: 'students' })} active={studentsOnly}>Students</Pill>
           </FilterRow>
-          <FilterRow label="Jobs">
+          {canFilterWork && <FilterRow label="Jobs">
             <Pill href={buildHref({ work: false })} active={!workOnly}>Everyone</Pill>
             <Pill href={buildHref({ work: true })} active={workOnly}>Open to Work</Pill>
-          </FilterRow>
+          </FilterRow>}
           <FilterRow label="Specialty">
             <Pill href={buildHref({ spec: null })} active={!specFilter}>All</Pill>
             {SPECIALIZATIONS.map(s => (

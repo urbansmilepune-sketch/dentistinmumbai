@@ -50,6 +50,10 @@
       "schedule": "30 13 * * *"
     },
     {
+      "path": "/api/cron/job-alerts",
+      "schedule": "30 13 * * *"
+    },
+    {
       "path": "/api/cron/message-nudge",
       "schedule": "45 2-14 * * *"
     },

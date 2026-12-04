@@ -15,6 +15,7 @@ interface Thread {
   id: string | null; other: Person; status: 'request' | 'accepted' | 'ignored' | 'new'
   requestSide: 'incoming' | 'outgoing' | null; messages: Msg[]; otherReadAt: string | null; muted: boolean
   blockedReason: string | null; invite: { needed: boolean; left: number } | null
+  job?: { title: string; clinic: string; pay: string; href: string; open: boolean } | null
 }
 type Initial = { kind: 'inbox' } | { kind: 'chat'; id: string } | { kind: 'to'; slug: string }
 type Sel = { kind: 'chat'; id: string } | { kind: 'to'; slug: string } | null
@@ -318,6 +319,11 @@ function ChatPane({ meId, sel, wide, claimed, onBack, onOpened, onChanged }: {
       <div style={{ background: '#FEF3C7', color: '#92400E', fontSize: 12.5, padding: '6px 12px', textAlign: 'center' }}>
         Private chat. Don&apos;t share patient names, phone numbers or faces.
       </div>
+      {thread.job && (
+        <Link href={thread.job.href} style={{ display: 'block', margin: '10px 12px 0', background: '#fff', border: '1px solid #E2E8F0', borderRadius: 12, padding: '8px 12px', fontSize: 13.5, color: '#0F1923', textDecoration: 'none' }}>
+          <b>💼 {thread.job.title}</b> · {thread.job.clinic} · {thread.job.pay}{!thread.job.open && <span style={{ color: '#92400E' }}> · Closed</span>}
+        </Link>
+      )}
 
       {/* Messages */}
       <div style={{ flex: 1, overflowY: 'auto', minHeight: 0, padding: '14px 12px', display: 'flex', flexDirection: 'column', gap: 8 }}>

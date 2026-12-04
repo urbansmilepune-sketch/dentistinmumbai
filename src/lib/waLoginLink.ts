@@ -86,3 +86,11 @@ export function waMessagesLink(dentistId: string, conversationId?: string | null
   if (!t) return `${NATIONAL_ORIGIN}/messages${chat ? `/${chat}` : ''}`
   return `${NATIONAL_ORIGIN}/wa/${t}?to=messages${chat ? `&chat=${chat}` : ''}`
 }
+
+/** Link in job WhatsApps (4 Dec 2026): job alerts open /jobs; new-applicant alerts open that job's applicants. */
+export function waJobsLink(dentistId: string, jobId?: string | null): string {
+  const t = waLoginToken(dentistId)
+  const job = jobId && /^[0-9a-f-]{36}$/i.test(jobId) ? jobId : ''
+  if (!t) return `${NATIONAL_ORIGIN}/jobs${job ? `/mine/${job}` : ''}`
+  return `${NATIONAL_ORIGIN}/wa/${t}?to=${job ? `my-jobs&chat=${job}` : 'jobs'}`
+}

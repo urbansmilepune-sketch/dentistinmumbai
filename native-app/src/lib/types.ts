@@ -145,4 +145,6 @@ export interface DmThread {
   id: string | null; other: DmPerson; status: 'request' | 'accepted' | 'ignored' | 'new'
   requestSide: 'incoming' | 'outgoing' | null; messages: DmMessage[]; otherReadAt: string | null; muted: boolean
   blockedReason: string | null; invite: { needed: boolean; left: number } | null
+  /** The job this chat started from (a job application), pinned on top. */
+  job?: { title: string; clinic: string; pay: string; href: string; open: boolean } | null
 }

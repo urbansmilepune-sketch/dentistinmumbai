@@ -12,6 +12,8 @@ const OPTIONS: Array<{ icon: IconName; bg: string; fg: string; title: string; su
   { icon: 'chatbubbles-outline', bg: '#FEF3C7', fg: '#B45309', title: 'Ask Colleagues', sub: 'Get opinions on a tricky case', go: () => router.push({ pathname: '/post', params: { ask: '1' } }) },
   { icon: 'sparkles-outline', bg: '#E0E7FF', fg: '#4338CA', title: 'Ask DentistIn', sub: 'Answers from research, with sources', go: () => router.push('/ask') },
   { icon: 'create-outline', bg: '#FCE7F3', fg: '#BE185D', title: 'Share an Update', sub: 'A question or news for colleagues', go: () => router.push('/update') },
+  // Dentist jobs (4 Dec 2026): the form says so if you have no clinic yet.
+  { icon: 'briefcase-outline', bg: '#DCFCE7', fg: '#15803D', title: 'Post a Job', sub: 'Hire an associate, consultant or locum', go: () => router.push('/job-new') },
 ]
 
 export default function Create() {
