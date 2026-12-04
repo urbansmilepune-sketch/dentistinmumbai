@@ -39,3 +39,15 @@ export async function uploadBranding(kind: 'logo' | 'signature' | 'stamp', uri: 
   form.append('file', { uri, name: `${kind}.jpg`, type: 'image/jpeg' } as unknown as Blob)
   await api(`/api/dentist/upload-${kind}`, { method: 'POST', body: form })
 }
+
+/** A patient X-ray or photo (Phase 2, Dec 2026): uploaded through the same
+ *  route the dashboard's X-Rays & Photos vault uses; the app then saves it
+ *  to the patient's file with /api/app/patients/[id]/images. */
+export async function uploadPatientImage(uri: string): Promise<{ url: string; publicId: string | null }> {
+  const form = new FormData()
+  form.append('file', { uri, name: 'patient.jpg', type: 'image/jpeg' } as unknown as Blob)
+  form.append('type', 'patient_photo')
+  const r = await api<{ url?: string; publicId?: string }>('/api/cloudinary/upload', { method: 'POST', body: form })
+  if (!r.url) throw new Error('The upload did not finish. Please try again.')
+  return { url: r.url, publicId: r.publicId || null }
+}

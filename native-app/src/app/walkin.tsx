@@ -18,7 +18,7 @@ import { C, R } from '../lib/theme'
 interface Treatment { id: string; name: string }
 
 export default function WalkIn() {
-  const p = useLocalSearchParams<{ name?: string; phone?: string }>()
+  const p = useLocalSearchParams<{ name?: string; phone?: string; notes?: string }>()
   const [name, setName] = useState(p.name || '')
   // "+91 98765 43210" → "9876543210"
   const [phone, setPhone] = useState(() => { const d = (p.phone || '').replace(/\D/g, ''); return d.length === 12 && d.startsWith('91') ? d.slice(2) : d })
@@ -28,7 +28,7 @@ export default function WalkIn() {
   const [time, setTime] = useState<string | null>(null)
   const [treatments, setTreatments] = useState<Treatment[]>([])
   const [treatmentId, setTreatmentId] = useState<string | null>(null)
-  const [notes, setNotes] = useState('')
+  const [notes, setNotes] = useState(p.notes || '')
   const [notify, setNotify] = useState(true)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)

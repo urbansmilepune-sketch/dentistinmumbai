@@ -1,6 +1,6 @@
 // Bills: unpaid first with the total owed, Mark paid (cash / UPI / card /
-// bank), and tap a bill to open the patient's file. New bills are still made
-// on the dashboard after a visit.
+// bank). New Bill, and tap a bill to see it, edit it or send its PDF
+// (Phase 2 front desk, Dec 2026).
 import { useCallback, useState } from 'react'
 import { Alert, FlatList, Linking, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
@@ -77,6 +77,7 @@ export default function Bills({ embedded = false }: { embedded?: boolean }) {
                 <Text style={st.totalN}>{inr(data.unpaidTotal)}</Text>
               </View>
             ) : null}
+            <Button label="New Bill" icon={<Ionicons name="add" size={18} color="#fff" />} onPress={() => router.push('/bill')} />
             <View style={{ flexDirection: 'row', gap: 8 }}>
               <Chip label="Unpaid" on={show === 'unpaid'} onPress={() => { setData(null); setShow('unpaid') }} />
               <Chip label="All Bills" on={show === 'all'} onPress={() => { setData(null); setShow('all') }} />
@@ -91,7 +92,7 @@ export default function Bills({ embedded = false }: { embedded?: boolean }) {
           ) : (
             <Card style={{ alignItems: 'center', gap: 8, paddingVertical: 26 }}>
               <Ionicons name="checkmark-done-circle-outline" size={34} color={C.tealDark} />
-              <Text style={{ color: C.body, fontSize: 15, textAlign: 'center' }}>{show === 'unpaid' ? 'All bills are paid.' : 'No bills yet. Start a visit and bill it at the end.'}</Text>
+              <Text style={{ color: C.body, fontSize: 15, textAlign: 'center' }}>{show === 'unpaid' ? 'All bills are paid.' : 'No bills yet. Tap New Bill, or bill at the end of a visit.'}</Text>
             </Card>
           )
         }
@@ -99,7 +100,7 @@ export default function Bills({ embedded = false }: { embedded?: boolean }) {
           const paid = b.status === 'paid'
           return (
             <View style={st.card}>
-              <Pressable onPress={() => { if (b.patientId) { tap(); router.push(`/patient/${b.patientId}`) } }} style={st.top}>
+              <Pressable onPress={() => { tap(); router.push({ pathname: '/bill', params: { id: b.id } }) }} style={st.top}>
                 <View style={{ flex: 1 }}>
                   <Text style={st.name} numberOfLines={1}>{b.patientName}</Text>
                   <Text style={st.sub}>{[b.no, shortDate(b.date), paid && b.method ? b.method.toUpperCase() : null].filter(Boolean).join(' · ')}</Text>

@@ -5,7 +5,7 @@
 import { useCallback, useMemo, useState } from 'react'
 import { Alert, Linking, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { useFocusEffect } from 'expo-router'
+import { useFocusEffect, useLocalSearchParams } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'
 import { Button, Card, Chip, Skeleton, tap } from '../components/ui'
 import { TopBar } from '../components/TopBar'
@@ -21,15 +21,18 @@ interface Pt { id: string; name: string; phone: string | null }
 const LANG: Record<string, string> = { en: 'English', hi: 'हिंदी', mr: 'मराठी' }
 
 export default function Consent() {
+  // Opened from a patient's file (Phase 2, Dec 2026): that patient is filled in.
+  const from = useLocalSearchParams<{ patientId?: string; name?: string; phone?: string }>()
   const [data, setData] = useState<Data | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [refreshing, setRefreshing] = useState(false)
   const [group, setGroup] = useState<string | null>(null)
   const [tpl, setTpl] = useState<Tpl | null>(null)
   const [text, setText] = useState('')
-  const [q, setQ] = useState('')
+  const [q, setQ] = useState(from.name || '')
   const [found, setFound] = useState<Pt[]>([])
-  const [patient, setPatient] = useState<{ id: string | null; name: string; phone: string }>({ id: null, name: '', phone: '' })
+  const fromPatient = { id: from.patientId || null, name: from.name || '', phone: from.phone || '' }
+  const [patient, setPatient] = useState<{ id: string | null; name: string; phone: string }>(fromPatient)
   const [busy, setBusy] = useState(false)
 
   const load = useCallback(async () => {
@@ -73,7 +76,7 @@ export default function Consent() {
     try {
       await send('/api/app/consent', { patientId: patient.id, name: patient.name.trim(), phone: patient.phone.trim(), formType: tpl.type, title: tpl.title, text, status })
       if (status === 'sent') Linking.openURL(`${whatsappUrl(patient.phone)}?text=${encodeURIComponent(waText())}`)
-      tap(); setGroup(null); setTpl(null); setText(''); setQ(''); setPatient({ id: null, name: '', phone: '' }); await load()
+      tap(); setGroup(null); setTpl(null); setText(''); setQ(from.name || ''); setPatient(fromPatient); await load()
     } catch (e) { Alert.alert('Could not save', (e as Error).message) }
     finally { setBusy(false) }
   }

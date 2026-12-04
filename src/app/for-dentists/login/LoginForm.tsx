@@ -84,7 +84,7 @@ export default function LoginForm() {
   const heroSub        = national ? 'Sign in to publish cases and review your colleagues’ work' : 'Manage everything from one place'
   const heroBullets    = national
     ? ['Publish your clinical cases', 'Get peer review from verified colleagues', 'Keep your verified profile current', 'Get listed on your city directory']
-    : ['Manage appointments 24/7', 'Upload clinic photos', 'Track patient enquiries', 'Rank higher on Google']
+    : ['Manage appointments 24/7', 'Upload clinic photos', 'Rank higher on Google']
   const rightSubLine   = national ? 'Sign in to your profile' : 'Sign in to your practice portal'
   const submitLabel    = national ? 'Sign In' : 'Sign In to Dashboard'
   const joinHref       = national ? '/join' : '/for-dentists'
