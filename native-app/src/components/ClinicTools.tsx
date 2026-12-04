@@ -37,20 +37,31 @@ const TOOLS: T[] = [
 export function ClinicTools({ staff }: { staff: Staff | null }) {
   const list = TOOLS.filter(t => can(staff, t[3]))
   if (!list.length) return null
+  // Rows of 3 with flex: 1. A percentage width wrapped to 2 columns on
+  // some Android phones (4 Dec 2026), leaving the right third empty.
+  const rows: T[][] = []
+  for (let i = 0; i < list.length; i += 3) rows.push(list.slice(i, i + 3))
   return (
     <View style={st.tools}>
-      {list.map(([icon, label, path]) => (
-        <Pressable key={path} onPress={() => { tap(); router.push(path as never) }} style={st.tool} android_ripple={{ color: 'rgba(0,0,0,0.06)' }} accessibilityLabel={label}>
-          <Ionicons name={icon} size={22} color={C.tealDark} />
-          <Text style={st.toolText} numberOfLines={2}>{label}</Text>
-        </Pressable>
+      {rows.map((row, r) => (
+        <View key={r} style={st.row}>
+          {row.map(([icon, label, path]) => (
+            <Pressable key={path} onPress={() => { tap(); router.push(path as never) }} style={st.tool} android_ripple={{ color: 'rgba(0,0,0,0.06)' }} accessibilityLabel={label}>
+              <Ionicons name={icon} size={22} color={C.tealDark} />
+              <Text style={st.toolText} numberOfLines={2} maxFontSizeMultiplier={1.3}>{label}</Text>
+            </Pressable>
+          ))}
+          {row.length < 3 ? Array.from({ length: 3 - row.length }, (_, i) => <View key={`pad${i}`} style={st.pad} />) : null}
+        </View>
       ))}
     </View>
   )
 }
 
 const st = StyleSheet.create({
-  tools: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  tool: { width: '31.8%', minHeight: 74, borderRadius: R.card, backgroundColor: '#fff', borderWidth: StyleSheet.hairlineWidth, borderColor: C.line, alignItems: 'center', justifyContent: 'center', gap: 6, overflow: 'hidden' },
+  tools: { gap: 8 },
+  row: { flexDirection: 'row', gap: 8 },
+  pad: { flex: 1 },
+  tool: { flex: 1, minHeight: 74, borderRadius: R.card, backgroundColor: '#fff', borderWidth: StyleSheet.hairlineWidth, borderColor: C.line, alignItems: 'center', justifyContent: 'center', gap: 6, overflow: 'hidden' },
   toolText: { fontSize: 13, fontWeight: '700', color: C.ink, textAlign: 'center', paddingHorizontal: 4 },
 })
