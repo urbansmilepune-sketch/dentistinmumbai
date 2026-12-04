@@ -33,6 +33,7 @@ export default function Articles() {
   const [writing, setWriting] = useState(false)
   const [form, setForm] = useState({ topic: 'treatment_explainer', title: '', body: '', consent: false })
   const [busy, setBusy] = useState(false)
+  const [drafting, setDrafting] = useState(false)
 
   const load = useCallback(async () => {
     try { setData(await api('/api/dentist/articles')); setError(null) }
@@ -56,6 +57,24 @@ export default function Articles() {
     finally { setBusy(false) }
   }
 
+  // Draft with AI (Phase 4, Dec 2026): the website's own AI draft, written
+  // from the title and topic. The dentist reads and edits it before sending.
+  async function draft() {
+    if (form.title.trim().length < 5) return Alert.alert('Add a title first', 'The title guides the draft.')
+    const go = async () => {
+      setDrafting(true)
+      try {
+        const r = await send<{ text?: string }>('/api/dentist/articles/ai-draft', { title: form.title.trim(), topic_type: form.topic }, 'POST', 90_000)
+        const text = String(r.text || '').trim()
+        if (!text) throw new Error('Could not write a draft right now. Please try again or write it yourself.')
+        tap(); setForm(f => ({ ...f, body: text }))
+      } catch (e) { Alert.alert('Could not draft', (e as Error).message) }
+      finally { setDrafting(false) }
+    }
+    if (form.body.trim()) Alert.alert('Replace what you wrote?', 'The AI draft will replace the text below.', [{ text: 'Keep Mine', style: 'cancel' }, { text: 'Replace', onPress: go }])
+    else go()
+  }
+
   if (writing) {
     const t = TOPICS.find(x => x[0] === form.topic)!
     return (
@@ -66,6 +85,8 @@ export default function Articles() {
             <View style={{ gap: 12 }}>
               <View style={st.wrap}>{TOPICS.map(([k, l]) => <Chip key={k} label={l} on={form.topic === k} onPress={() => setForm(f => ({ ...f, topic: k }))} />)}</View>
               <TextInput value={form.title} onChangeText={v => setForm(f => ({ ...f, title: v }))} placeholder={`Title, e.g. ${t[2]}`} placeholderTextColor={C.faint} style={st.input} maxLength={150} />
+              <Button label={drafting ? 'Writing a Draft…' : 'Draft with AI'} kind="ghost" busy={drafting} onPress={draft} />
+              <Text style={st.sub}>AI writes a first draft from your title. Read it and change anything before you send it.</Text>
               <TextInput value={form.body} onChangeText={v => setForm(f => ({ ...f, body: v }))} placeholder="Write in simple words for patients. Leave an empty line between paragraphs." placeholderTextColor={C.faint} multiline style={[st.input, { minHeight: 300, textAlignVertical: 'top', paddingTop: 12 }]} />
               <Text style={st.sub}>{form.body.trim().length} letters</Text>
               {form.topic === 'case_story' ? (

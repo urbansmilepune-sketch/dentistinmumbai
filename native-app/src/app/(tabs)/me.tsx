@@ -87,6 +87,8 @@ export default function Me() {
             {me?.student || me?.noClinic || !data?.clinic.domain ? null : <Row label="My Clinic Website" value={data.clinic.domain} onPress={() => Linking.openURL(`https://${data.clinic.domain}`)} />}
             {me?.student ? null : <Row label="Consultant Profile" value="Fees, areas" onPress={() => router.push('/consultant-profile')} />}
             {me?.student ? null : <Row label="Consultant Requests" onPress={() => router.push('/consultant-requests')} />}
+            <Row label="Your Week" value="Views, follows" onPress={() => router.push('/week')} />
+            <Row label="Products Dentists Recommend" onPress={() => router.push('/products')} />
             <Row label="Saved Cases" onPress={() => router.push('/saved')} />
             <Row label="Invite a Colleague" onPress={() => Share.share({ message: `I share cases and get opinions from dentists across India on DentistIn. Join me: ${webUrl('/claim')}` }).catch(() => {})} last />
           </Card>
