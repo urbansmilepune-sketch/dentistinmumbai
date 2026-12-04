@@ -6,7 +6,7 @@
 //
 // Logo is the city's real brand artwork (city.logoPath) — the city name is
 // baked in, so it must not be swapped for a generic wordmark. Every
-// public/logo-*.webp is 252×168 with the mark inside the same box
+// public/logo-*.webp is 252×168 (stored at 4x) with the mark inside the same box
 // (x 32–222, y 62–108) and empty space around it, so .sh-logo-box crops to
 // that box. Without the crop the mark showed at about 13px tall.
 

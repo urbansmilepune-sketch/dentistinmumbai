@@ -32,18 +32,18 @@ export default function BrandLogo({ height = 28, fontSize, className, style }: P
       <span
         className={className}
         style={{
-          fontFamily: 'var(--font-heading)', fontWeight: 800,
+          fontFamily: 'var(--font-heading)', fontWeight: 400,
           fontSize: fontSize ?? Math.round(height * 0.72),
-          color: '#0F1923', lineHeight: 1, whiteSpace: 'nowrap',
+          color: '#0B6FB8', lineHeight: 1, whiteSpace: 'nowrap',
           ...style,
         }}
       >
-        Dentist<span style={{ color: '#1D4ED8' }}>InIndia</span>.in
+        dent<span style={{ color: '#EF8232' }}>i</span>st<b style={{ fontWeight: 700 }}>IN</b>
       </span>
     )
   }
 
-  // logo-india.webp is 252x168 with the mark only in the box x 32-222,
+  // logo-india.webp is 252x168 (stored at 4x, 1008x672) with the mark only in the box x 32-222,
   // y 62-108 (same as the city logos, see SiteHeader.tsx). Crop to that
   // box so `height` is the visible mark height, not mostly padding.
   const scale = height / 46
@@ -54,7 +54,7 @@ export default function BrandLogo({ height = 28, fontSize, className, style }: P
     >
       <img
         src="/logo-india.webp"
-        alt="Dentist In India"
+        alt="DentistIN"
         onError={() => setFailed(true)}
         style={{ display: 'block', maxWidth: 'none', height: Math.round(168 * scale), width: 'auto', marginLeft: -32 * scale, marginTop: -62 * scale }}
       />
