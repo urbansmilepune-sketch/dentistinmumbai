@@ -16,13 +16,14 @@ import { loadBlockedIds } from '@/lib/blocks'
 import { getSpecialty } from '@/lib/dentalSpecialties'
 import { cityNameOf } from '@/lib/national'
 import { drName } from '@/lib/dentistName'
+import { isStudent, personName, studentLine } from '@/lib/student'
 import { expertHeadline } from '@/lib/expertProfile'
 import { recordCaseView } from '@/lib/weeklyActivity'
 import { NATIONAL_ORIGIN } from '@/config/cities'
 
 export const dynamic = 'force-dynamic'
 
-const SELECT = '*, dentists!dentist_id(id, name, slug, clinic_name, city, profile_photo, is_verified)'
+const SELECT = '*, dentists!dentist_id(id, name, slug, clinic_name, city, profile_photo, is_verified, account_type, student_course, student_branch, college, study_year)'
 
 export async function GET(request: NextRequest, ctx: { params: Promise<{ id: string }> }) {
   const { id } = await ctx.params
@@ -57,12 +58,12 @@ export async function GET(request: NextRequest, ctx: { params: Promise<{ id: str
   const [photosRes, commentsRes, likeRes, saveRes, followRes, viewerRes] = await Promise.all([
     db.from('case_photos').select('id, url, kind, caption, display_order, months_after').eq('case_id', row.id).order('display_order'),
     db.from('case_comments')
-      .select('*, dentist:dentist_id(name, slug, city, specialties, top_skills, clinic_name, profile_photo, is_verified)')
+      .select('*, dentist:dentist_id(name, slug, city, specialties, top_skills, clinic_name, profile_photo, is_verified, account_type, student_course, student_branch, college, study_year)')
       .eq('case_id', row.id).order('created_at', { ascending: true }).limit(200),
     db.from('case_likes').select('id').eq('case_id', row.id).eq('dentist_id', me.id).maybeSingle(),
     db.from('case_saves').select('id').eq('case_id', row.id).eq('dentist_id', me.id).maybeSingle(),
     isAuthor ? Promise.resolve({ data: null }) : db.from('dentist_follows').select('id').eq('follower_id', me.id).eq('following_id', row.dentist_id).maybeSingle(),
-    db.from('dentists').select('is_verified, is_active').eq('id', me.id).maybeSingle(),
+    db.from('dentists').select('is_verified, is_active, account_type').eq('id', me.id).maybeSingle(),
   ])
 
   // Blocked dentists' replies are dropped; answers under them move up.
@@ -92,11 +93,12 @@ export async function GET(request: NextRequest, ctx: { params: Promise<{ id: str
       markedByAuthor: who.includes(row.dentist_id),
       author: {
         id: c.dentist_id as string,
-        name: drName(d?.name),
+        name: personName(d?.name, d),
         slug: (d?.slug as string) || '',
         photo: (d?.profile_photo as string) || null,
-        verified: !!d?.is_verified,
-        line: d ? [expertHeadline(d, []), d.clinic_name, cityNameOf(d.city)].filter(Boolean).join(' · ') : '',
+        verified: !!d?.is_verified && !isStudent(d),
+        student: isStudent(d),
+        line: !d ? '' : isStudent(d) ? `Student · ${studentLine(d)}` : [expertHeadline(d, []), d.clinic_name, cityNameOf(d.city)].filter(Boolean).join(' · '),
       },
     }
   })
@@ -128,19 +130,22 @@ export async function GET(request: NextRequest, ctx: { params: Promise<{ id: str
     createdAt: row.created_at as string,
     author: {
       id: row.dentist_id as string,
-      name: drName(a?.name),
+      name: personName(a?.name, a),
       slug: (a?.slug as string) || '',
       photo: (a?.profile_photo as string) || null,
-      clinic: (a?.clinic_name as string) || null,
+      clinic: isStudent(a) ? `Student · ${studentLine(a)}` : (a?.clinic_name as string) || null,
       city: cityNameOf(a?.city),
-      verified: !!a?.is_verified,
+      verified: !!a?.is_verified && !isStudent(a),
+      student: isStudent(a),
     },
+    guidedBy: (row.guided_by as string) || null,
+    guideDepartment: (row.guide_department as string) || null,
     isAuthor,
     following: !!followRes.data,
     liked: !!likeRes.data,
     saved: !!saveRes.data,
     likes: Number(row.like_count || 0),
-    canComment: !!viewerRes.data?.is_verified && row.discussion_enabled !== false && (row.status === 'approved' || inReview),
+    canComment: !!(viewerRes.data?.is_verified || (viewerRes.data as { account_type?: string } | null)?.account_type === 'student') && row.discussion_enabled !== false && (row.status === 'approved' || inReview),
     discussionOn: row.discussion_enabled !== false,
     // Text sections, in the order the website shows them. Empty ones are left out.
     sections: [

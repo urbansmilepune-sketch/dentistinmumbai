@@ -55,10 +55,20 @@ export async function loadExpertStats(dentist: Row): Promise<Loaded> {
   const commentIds = (myComments || []).map((c: any) => c.id as string)
   let helpfulCount = 0
   if (commentIds.length) {
-    const { count, error } = await db
-      .from('case_comment_helpful').select('comment_id', { count: 'exact', head: true })
-      .in('comment_id', commentIds)
-    if (!error) helpfulCount = count ?? 0
+    // Helpful marks from dental students are not counted towards a
+    // dentist's "trusted by peers" numbers (3 Dec 2026).
+    const { data: marks, error } = await db
+      .from('case_comment_helpful').select('dentist_id')
+      .in('comment_id', commentIds).limit(5000)
+    if (!error) {
+      const markers = Array.from(new Set((marks || []).map((m: any) => m.dentist_id as string).filter(Boolean)))
+      let students = new Set<string>()
+      if (markers.length) {
+        const { data: st, error: stErr } = await db.from('dentists').select('id').in('id', markers).eq('account_type', 'student')
+        if (!stErr) students = new Set((st || []).map((r: any) => r.id as string))
+      }
+      helpfulCount = (marks || []).filter((m: any) => !students.has(m.dentist_id)).length
+    }
   }
 
   const bySpec = new Map<string, number>()

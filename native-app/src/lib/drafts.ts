@@ -19,6 +19,9 @@ export interface Draft {
   consent: boolean
   discussion: boolean
   photos: DraftPhoto[]
+  /** Dental students: the faculty member who guided the case (3 Dec 2026). */
+  guidedBy?: string
+  guideDept?: string
 }
 
 const KEY = 'dentistin.drafts.v1'
@@ -118,6 +121,7 @@ export async function publishDraft(d: Draft, onProgress: (text: string) => void)
       specialty: d.specialty,
       question: d.question.trim() || null,
       description: d.description.trim() || null,
+      ...(d.guidedBy ? { guided_by: d.guidedBy.trim(), guide_department: (d.guideDept || '').trim() } : {}),
       discussion_enabled: d.discussion,
       patient_consent: d.consent,
       complexity: 1,

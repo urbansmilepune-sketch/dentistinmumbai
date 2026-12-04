@@ -66,6 +66,10 @@ export default async function DashboardLayout({ children }: { children: React.Re
     .single()
 
   if (dentist) {
+    // Dental students have no clinic: their home is dentistinindia.in
+    // (3 Dec 2026). The database pins their city to 'student'.
+    // No-clinic dentists ('no-clinic') have no clinic dashboard either.
+    if (dentist.city === 'student' || dentist.city === 'no-clinic') redirect('https://dentistinindia.in/')
     // Demo profile bypass: the demo dentist row keeps is_active = false so
     // it never appears in public listings (which filter by is_active), but
     // we still want the signed-in demo user to reach the dashboard for

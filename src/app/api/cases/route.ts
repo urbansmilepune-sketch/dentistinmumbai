@@ -57,7 +57,7 @@ export async function POST(request: NextRequest) {
 
   const { data: dentist } = await supabase
     .from('dentists')
-    .select('id, is_active, is_verified, name, clinic_name, city')
+    .select('id, is_active, is_verified, name, clinic_name, city, account_type')
     .eq('email', user.email).single()
   if (!dentist) return NextResponse.json({ error: 'Dentist profile not found' }, { status: 404 })
   if (!dentist.is_active) return NextResponse.json({ error: 'Account inactive — contact support' }, { status: 403 })
@@ -160,6 +160,19 @@ export async function POST(request: NextRequest) {
 
   const networkFields = { question, patient_consent: true }
 
+  // Dental students (3 Dec 2026) must name the faculty member who guided
+  // the treatment; it shows on the case as "Guided by".
+  const isStudentPoster = (dentist as { account_type?: string }).account_type === 'student'
+  const guidedBy = cap(payload.guided_by, 120)
+  const guideDept = cap(payload.guide_department, 120)
+  if (isStudentPoster && (!guidedBy || guidedBy.length < 3)) {
+    return NextResponse.json({ error: 'Add the name of the faculty member who guided this treatment' }, { status: 400 })
+  }
+  if (isStudentPoster && !guideDept) {
+    return NextResponse.json({ error: 'Add the department' }, { status: 400 })
+  }
+  const guideFields = guidedBy ? { guided_by: guidedBy, guide_department: guideDept } : {}
+
   const insertCase = (fields: Record<string, unknown>) =>
     supabase
       .from('cases')
@@ -167,7 +180,7 @@ export async function POST(request: NextRequest) {
       .select('id, status')
       .single()
 
-  let { data: caseRow, error: caseErr } = await insertCase({ ...baseFields, ...templateFields, ...networkFields })
+  let { data: caseRow, error: caseErr } = await insertCase({ ...baseFields, ...templateFields, ...networkFields, ...guideFields })
   // Migration window: if the network or template columns aren't on the
   // live DB yet, retry without them so the case still saves (that data is
   // dropped until the ALTER runs — see the SQL handed off separately).

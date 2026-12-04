@@ -207,6 +207,9 @@ export const getDentistProfileData = unstable_cache(
       .single()
 
     if (!dentist) return null
+    // Dental students have no clinic page on any patient site (3 Dec 2026).
+    // Students and no-clinic dentists have no city profile (dentistinindia.in only).
+    if (['student', 'no_clinic'].includes((dentist as { account_type?: string }).account_type || '')) return null
 
     // Reviews + locations + similar dentists share the same cache TTL as the
     // dentist row; all are public and change at roughly the same cadence as

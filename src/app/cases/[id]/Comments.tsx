@@ -11,7 +11,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Avatar from '@/components/national/home/Avatar'
 import { alertWhen } from '@/components/national/AlertLine'
-import { drName } from '@/lib/dentistName'
+import { cleanName, drName } from '@/lib/dentistName'
+import { STUDENT_TAG_STYLE } from '@/lib/student'
 import ContentMenu from '@/components/national/ContentMenu'
 
 export interface CaseComment {
@@ -32,12 +33,16 @@ export interface CaseComment {
     photo: string | null
     /** "Prosthodontist · Smile Studio · Pune" */
     line: string
+    /** Dental student: plain name and a Student tag. */
+    student?: boolean
   } | null
 }
 
 interface Viewer {
   id: string
   is_verified: boolean
+  /** Dental students can reply without a checked registration. */
+  student?: boolean
   name?: string
   slug?: string
   photo?: string | null
@@ -81,7 +86,7 @@ export default function Comments({ caseId, caseAuthorId, caseAuthorName, initial
   const [confirmDel, setConfirmDel] = useState<string | null>(null)
   const replyBox = useRef<HTMLTextAreaElement>(null)
 
-  const canPost = !!currentDentist?.is_verified && discussionEnabled
+  const canPost = !!(currentDentist?.is_verified || currentDentist?.student) && discussionEnabled
   const byId = useMemo(() => new Map(comments.map(c => [c.id, c])), [comments])
   // Top replies, and the answers under each (oldest first). An answer whose
   // parent was deleted shows as a top reply.
@@ -121,7 +126,7 @@ export default function Comments({ caseId, caseAuthorId, caseAuthorName, initial
       setOpen(prev => new Set(prev).add(topId))
       setFlash(target.id)
       if (canPost && target.dentist_id !== currentDentist?.id) {
-        setReplyTo({ topId, id: target.id, name: drName(target.dentist?.name) })
+        setReplyTo({ topId, id: target.id, name: target.dentist?.student ? cleanName(target.dentist?.name) : drName(target.dentist?.name) })
       }
       setTimeout(() => document.getElementById(`reply-${target.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60)
       setTimeout(() => setFlash(null), 4000)
@@ -141,6 +146,7 @@ export default function Comments({ caseId, caseAuthorId, caseAuthorName, initial
       dentist: {
         name: currentDentist?.name || 'You', slug: currentDentist?.slug || '', city: null,
         is_verified: currentDentist?.is_verified ?? null, photo: currentDentist?.photo || null, line: currentDentist?.line || '',
+        student: !!currentDentist?.student,
       },
     }
   }
@@ -236,7 +242,7 @@ export default function Comments({ caseId, caseAuthorId, caseAuthorName, initial
     const isOwn = currentDentist?.id === c.dentist_id
     const isAuthor = c.dentist_id === caseAuthorId
     const n = c.helpful_count || 0
-    const name = c.dentist?.name === 'You' ? 'You' : drName(c.dentist?.name)
+    const name = c.dentist?.name === 'You' ? 'You' : c.dentist?.student ? cleanName(c.dentist?.name) : drName(c.dentist?.name)
     const bubble = c.asker_marked && !isAuthor
       ? { background: '#F0FDF4', border: '1px solid #BBF7D0' }
       : isAuthor ? { background: '#FFFBEB', border: '1px solid #FDE68A' }
@@ -254,7 +260,8 @@ export default function Comments({ caseId, caseAuthorId, caseAuthorName, initial
             {c.dentist?.slug
               ? <a href={`/professional/${c.dentist.slug}`} style={{ fontSize: 14, fontWeight: 800, color: '#0F1923', textDecoration: 'none' }}>{name}</a>
               : <span style={{ fontSize: 14, fontWeight: 800, color: '#0F1923' }}>{name}</span>}
-            {c.dentist?.is_verified && <span title="Registration Checked" aria-label="Verified" style={{ display: 'inline-grid', placeItems: 'center', width: 16, height: 16, borderRadius: '50%', background: '#1D4ED8', color: '#fff', fontSize: 10, fontWeight: 800 }}>✓</span>}
+            {c.dentist?.student && <span style={STUDENT_TAG_STYLE}>Student</span>}
+            {c.dentist?.is_verified && !c.dentist?.student && <span title="Registration Checked" aria-label="Verified" style={{ display: 'inline-grid', placeItems: 'center', width: 16, height: 16, borderRadius: '50%', background: '#1D4ED8', color: '#fff', fontSize: 10, fontWeight: 800 }}>✓</span>}
             {isAuthor && <span style={{ fontSize: 11, fontWeight: 800, padding: '2px 8px', borderRadius: 6, background: '#FEF3C7', color: '#92400E' }}>Case Author</span>}
             {!child && (c.kind || 'comment') !== 'comment' && (
               <span style={{ fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 6, background: k.bg, color: k.color }}>{k.label}</span>
@@ -372,7 +379,7 @@ export default function Comments({ caseId, caseAuthorId, caseAuthorName, initial
         <div style={{ background: '#F8FAFC', border: '1px dashed #E2E8F0', borderRadius: 10, padding: '14px 16px', fontSize: 13, color: '#475569' }}>
           The author has turned off discussion on this case.
         </div>
-      ) : !currentDentist ? null : !currentDentist.is_verified ? (
+      ) : !currentDentist ? null : !(currentDentist.is_verified || currentDentist.student) ? (
         <div style={{ background: '#FEF3C7', border: '1px solid #FDE68A', borderRadius: 10, padding: '14px 16px', fontSize: 13, color: '#92400E' }}>
           Replies are open to dentists whose registration number has been checked. Add your registration number on your city dashboard to get verified.
         </div>

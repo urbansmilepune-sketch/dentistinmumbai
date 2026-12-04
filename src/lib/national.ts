@@ -39,6 +39,10 @@ export interface ViewerDentist {
   city: string | null
   is_active: boolean
   is_verified: boolean
+  /** Dental student (3 Dec 2026): network only, no clinic, can't recommend. */
+  student: boolean
+  /** Registered dentist with no clinic yet: network only, not on patient sites. */
+  noClinic: boolean
 }
 
 // The signed-in dentist on this host, or null. Auth is per domain, so this
@@ -49,7 +53,7 @@ export async function getViewerDentist(): Promise<ViewerDentist | null> {
   if (!user?.email) return null
   const { data: rows } = await supabase
     .from('dentists')
-    .select('id, name, slug, email, city, is_active, is_verified')
+    .select('id, name, slug, email, city, is_active, is_verified, account_type')
     .eq('email', user.email)
     // Branch profiles can share one email: the oldest is the main profile.
     .order('created_at', { ascending: true })
@@ -61,6 +65,8 @@ export async function getViewerDentist(): Promise<ViewerDentist | null> {
   return {
     id: data.id, name: data.name, slug: data.slug, email: data.email, city: data.city,
     is_active: !!data.is_active, is_verified: !!data.is_verified,
+    student: (data as { account_type?: string }).account_type === 'student',
+    noClinic: (data as { account_type?: string }).account_type === 'no_clinic',
   }
 }
 

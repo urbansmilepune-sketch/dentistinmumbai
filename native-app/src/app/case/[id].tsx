@@ -231,6 +231,9 @@ export default function CaseScreen() {
 
               <View style={{ paddingHorizontal: 16 }}>
                 <Text style={st.title}>{data.title}</Text>
+                {data.guidedBy ? (
+                  <Text style={{ fontSize: 14, color: C.body, marginTop: 6 }}>Guided by <Text style={{ fontWeight: '700', color: C.ink }}>{data.guidedBy}</Text>{data.guideDepartment ? `, ${data.guideDepartment}` : ''}</Text>
+                ) : null}
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 10 }}>
                   {data.specialtyLabel && <Text style={[st.pill, { color: data.specialtyColor, backgroundColor: data.specialtyBg }]}>{data.specialtyLabel}</Text>}
                   <Text style={[st.pill, { color: C.body, backgroundColor: '#fff' }]}>{'★'.repeat(data.complexity)} complexity</Text>

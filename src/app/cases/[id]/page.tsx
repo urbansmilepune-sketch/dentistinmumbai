@@ -20,7 +20,9 @@ import LikeButton from './LikeButton'
 import FollowButton from '@/components/national/FollowButton'
 import { messagesEnabled } from '@/lib/dentistMessages'
 import { getViewerDentist, cityNameOf, ui } from '@/lib/national'
-import { drName } from '@/lib/dentistName'
+import { cleanName, drName } from '@/lib/dentistName'
+import { isStudent, personName, studentLine } from '@/lib/student'
+import StudentTag from '@/components/national/StudentTag'
 import { caseSlug, casePath, isCaseUuid, shortIdFromSlug, uuidRangeForShortId } from '@/lib/caseSlug'
 import { summaryText } from '@/lib/caseSummary'
 import { recordCaseView } from '@/lib/weeklyActivity'
@@ -70,6 +72,9 @@ interface CaseRow {
   outcome_summary: string | null
   key_learning: string | null
   patient_satisfaction: string | null
+  /** Students' cases: the faculty member who guided the treatment. */
+  guided_by?: string | null
+  guide_department?: string | null
   dentists: {
     name: string
     slug: string
@@ -77,6 +82,11 @@ interface CaseRow {
     city: string | null
     email: string
     is_verified: boolean | null
+    account_type?: string | null
+    student_course?: string | null
+    student_branch?: string | null
+    college?: string | null
+    study_year?: number | null
   } | null
 }
 
@@ -105,7 +115,7 @@ async function loadCase(id: string): Promise<{ row: CaseRow; photos: PhotoRow[] 
   // the slug by the page) or a readable slug ending in the first 8 hex of
   // the id. Select `*` so the query never 400s on the structured-template
   // columns before their out-of-band migration lands; embed the dentist join.
-  const select = '*, dentists!dentist_id(name, slug, clinic_name, city, email, is_verified)'
+  const select = '*, dentists!dentist_id(name, slug, clinic_name, city, email, is_verified, account_type, student_course, student_branch, college, study_year)'
   let row: CaseRow | null = null
   if (isCaseUuid(id)) {
     const { data } = await admin.from('cases').select(select).eq('id', id).maybeSingle()
@@ -136,7 +146,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
     return { title: 'Case | Dentist In India', robots: { index: false, follow: false } }
   }
   const spec = getSpecialty(data.row.specialty)
-  const dentistName = data.row.dentists?.name ? drName(data.row.dentists.name) : 'a verified dentist'
+  const dentistName = data.row.dentists?.name ? personName(data.row.dentists.name, data.row.dentists) : 'a verified dentist'
   const ogTitle = `${data.row.title} by ${dentistName}`
   // The preview is seen by everyone in a WhatsApp group, not just dentists,
   // so it never carries the case text or a clinical photo. The picture is a
@@ -228,10 +238,10 @@ export default async function CaseDetailPage({ params }: { params: Promise<{ id:
   const { data: me } = await adminClient.from('dentists')
     .select('name, slug, city, specialties, top_skills, clinic_name, profile_photo').eq('id', viewer.id).maybeSingle()
   const currentDentist = {
-    id: viewer.id, is_verified: viewer.is_verified, name: viewer.name,
+    id: viewer.id, is_verified: viewer.is_verified, student: viewer.student, name: viewer.name,
     slug: (me as any)?.slug || viewer.slug, city: (me as any)?.city || viewer.city,
     photo: (me as any)?.profile_photo || null,
-    line: me ? [expertHeadline(me as any, []), (me as any).clinic_name, cityNameOf((me as any).city)].filter(Boolean).join(' · ') : '',
+    line: viewer.student ? 'Student' : me ? [expertHeadline(me as any, []), (me as any).clinic_name, cityNameOf((me as any).city)].filter(Boolean).join(' · ') : '',
   }
 
   // Blocked dentists (store requirement, 1 Dec 2026): a case by someone
@@ -256,7 +266,7 @@ export default async function CaseDetailPage({ params }: { params: Promise<{ id:
 
   const { data: commentsRows } = await adminClient
     .from('case_comments')
-    .select('*, dentist:dentist_id(name, slug, city, specialties, top_skills, clinic_name, profile_photo, is_verified)')
+    .select('*, dentist:dentist_id(name, slug, city, specialties, top_skills, clinic_name, profile_photo, is_verified, account_type, student_course, student_branch, college, study_year)')
     .eq('case_id', data.row.id)
     .order('created_at', { ascending: true })
     .limit(200)
@@ -295,7 +305,8 @@ export default async function CaseDetailPage({ params }: { params: Promise<{ id:
       // "Prosthodontist · Smile Studio · Pune" under each name.
       dentist: d ? {
         name: d.name, slug: d.slug, city: d.city, is_verified: d.is_verified, photo: d.profile_photo || null,
-        line: [expertHeadline(d, []), d.clinic_name, cityNameOf(d.city)].filter(Boolean).join(' · '),
+        student: isStudent(d),
+        line: isStudent(d) ? studentLine(d) : [expertHeadline(d, []), d.clinic_name, cityNameOf(d.city)].filter(Boolean).join(' · '),
       } : null,
       kind: c.kind || 'comment',
       helpful_count: who.length,
@@ -309,7 +320,7 @@ export default async function CaseDetailPage({ params }: { params: Promise<{ id:
   const discussers: Array<{ id: string; name: string; photo: string | null; city: string | null }> = []
   for (const c of comments as any[]) {
     if (c.dentist_id === data.row.dentist_id || !c.dentist || discussers.some(p => p.id === c.dentist_id)) continue
-    discussers.push({ id: c.dentist_id, name: drName(c.dentist.name), photo: c.dentist.photo, city: cityNameOf(c.dentist.city) })
+    discussers.push({ id: c.dentist_id, name: c.dentist.student ? cleanName(c.dentist.name) : drName(c.dentist.name), photo: c.dentist.photo, city: cityNameOf(c.dentist.city) })
   }
   const discussCities = Array.from(new Set(discussers.map(p => p.city).filter(Boolean))) as string[]
 
@@ -403,10 +414,11 @@ export default async function CaseDetailPage({ params }: { params: Promise<{ id:
             <div style={{ fontSize: 14, color: '#475569', marginBottom: 16 }}>
               By{' '}
               <Link href={`/professional/${data.row.dentists.slug}`} style={{ color: '#1D4ED8', textDecoration: 'none', fontWeight: 600 }}>
-                {drName(data.row.dentists.name)}
+                {personName(data.row.dentists.name, data.row.dentists)}
               </Link>
-              {data.row.dentists.clinic_name && <> · {data.row.dentists.clinic_name}</>}
-              {data.row.dentists.is_verified && <span style={{ marginLeft: 8, fontSize: 11, padding: '2px 8px', background: '#DCFCE7', color: '#166534', borderRadius: 999, fontWeight: 700 }}>✓ Verified</span>}
+              {isStudent(data.row.dentists) && <> <StudentTag style={{ marginLeft: 4 }} /> · {studentLine(data.row.dentists)}</>}
+              {!isStudent(data.row.dentists) && data.row.dentists.clinic_name && <> · {data.row.dentists.clinic_name}</>}
+              {data.row.dentists.is_verified && !isStudent(data.row.dentists) && <span style={{ marginLeft: 8, fontSize: 11, padding: '2px 8px', background: '#DCFCE7', color: '#166534', borderRadius: 999, fontWeight: 700 }}>✓ Verified</span>}
               {!isAuthor && data.row.dentists.slug && (
                 <span style={{ marginLeft: 10, verticalAlign: 'middle' }}>
                   <FollowButton slug={data.row.dentists.slug} initialFollowing={!!myFollow} compact />
@@ -415,6 +427,11 @@ export default async function CaseDetailPage({ params }: { params: Promise<{ id:
                   )}
                 </span>
               )}
+            </div>
+          )}
+          {data.row.guided_by && (
+            <div style={{ fontSize: 14, color: '#334155', margin: '-8px 0 16px' }}>
+              Guided by <strong>{data.row.guided_by}</strong>{data.row.guide_department ? `, ${data.row.guide_department}` : ''}
             </div>
           )}
           {/* Like (back in v1 network, dentists only) and Share. Likes also on
@@ -513,7 +530,7 @@ export default async function CaseDetailPage({ params }: { params: Promise<{ id:
           <Comments
             caseId={data.row.id}
             caseAuthorId={data.row.dentist_id}
-            caseAuthorName={drName(data.row.dentists?.name)}
+            caseAuthorName={personName(data.row.dentists?.name, data.row.dentists)}
             initialComments={comments as any}
             currentDentist={currentDentist}
             discussionEnabled={data.row.discussion_enabled}
@@ -696,7 +713,7 @@ function PublicCaseSummary({ row, slug, photoCount }: { row: CaseRow; slug: stri
   const spec = getSpecialty(row.specialty)
   const d = row.dentists
   const cityName = cityNameOf(d?.city)
-  const who = d?.name ? drName(d.name) : 'A verified dentist'
+  const who = d?.name ? personName(d.name, d) : 'A verified dentist'
   const summary = summaryText(row.description, 300)
   const url = `${NATIONAL_ORIGIN}/cases/${slug}`
   const jsonLd = {

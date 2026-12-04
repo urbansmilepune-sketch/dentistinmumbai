@@ -16,7 +16,7 @@ import { TopBar } from '../components/TopBar'
 import { showActions } from '../components/ActionSheet'
 import { ApiError } from '../lib/api'
 import { deleteDraft, getDraft, isEmpty, keepPhoto, newDraft, publishDraft, removePhotoFile, saveDraft, type Draft, type PhotoKind } from '../lib/drafts'
-import { clearHomeMemory } from '../lib/useHome'
+import { clearHomeMemory, homeSnapshot } from '../lib/useHome'
 import { PHOTO_KINDS, SPECIALTIES } from '../lib/specialties'
 import { C, R } from '../lib/theme'
 
@@ -89,11 +89,15 @@ export default function PostCase() {
     })
   }
 
+  // Dental students name the faculty member who guided the case.
+  const student = !!homeSnapshot()?.me?.student
   function problem(x: Draft): string | null {
     if (x.photos.length === 0) return 'Add at least one photo.'
     if (!x.title.trim()) return 'Add a short title.'
     if (!x.specialty) return 'Pick a specialty.'
     if (askMode && !x.question.trim()) return 'Write the question you want colleagues to answer.'
+    if (student && (x.guidedBy || '').trim().length < 3) return 'Add the name of the faculty member who guided this treatment.'
+    if (student && !(x.guideDept || '').trim()) return 'Add the department.'
     if (!x.consent) return 'Please confirm the patient agreed and no face, name or phone number is visible.'
     return null
   }
@@ -191,6 +195,18 @@ export default function PostCase() {
           </View>
 
           {!askMode && question}
+
+          {student && (
+            <View style={st.field}>
+              <Text style={st.label}>Guided By</Text>
+              <TextInput value={d.guidedBy || ''} onChangeText={t => set({ guidedBy: t })} maxLength={120}
+                placeholder="e.g. Dr. Amit Deshmukh" placeholderTextColor={C.faint} style={st.input} />
+              <Text style={st.label}>Department</Text>
+              <TextInput value={d.guideDept || ''} onChangeText={t => set({ guideDept: t })} maxLength={120}
+                placeholder="e.g. Conservative Dentistry and Endodontics" placeholderTextColor={C.faint} style={st.input} />
+              <Text style={st.hint}>Students name the faculty member who supervised the treatment. It shows on the case as &ldquo;Guided by&rdquo;.</Text>
+            </View>
+          )}
 
           <View style={st.field}>
             <Text style={st.label}>What you did (optional)</Text>

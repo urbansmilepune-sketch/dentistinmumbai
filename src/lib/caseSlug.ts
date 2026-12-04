@@ -41,7 +41,8 @@ function cutOnWord(s: string, max: number): string {
 
 export function caseSlug(c: { id: string; title?: string | null; city?: string | null }): string {
   let base = words(c.title || '')
-  const city = words(c.city || '')
+  // Students and no-clinic dentists have no city in their case links.
+  const city = c.city === 'student' || c.city === 'no-clinic' ? '' : words(c.city || '')
   const cityInTitle = !!city && `-${base}-`.includes(`-${city}-`)
   if (city && !cityInTitle) {
     base = cutOnWord(base, Math.max(MAX_WORDS_LEN - city.length - 1, 20))

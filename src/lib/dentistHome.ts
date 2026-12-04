@@ -18,6 +18,7 @@ import { followedIds } from '@/lib/followDigest'
 import { casePath } from '@/lib/caseSlug'
 import { summaryText } from '@/lib/caseSummary'
 import { getSpecialty } from '@/lib/dentalSpecialties'
+import { isStudent, isNoClinic, isOffPatientSites, personName, shouldNudgeSwitch, studentLine } from '@/lib/student'
 import { drName } from '@/lib/dentistName'
 import { topicLabel } from '@/lib/postTopics'
 import { setupPct } from '@/lib/setupSteps'
@@ -72,6 +73,14 @@ export interface DentistHomeData {
   me: {
     id: string; name: string; slug: string; photo: string | null; qualifications: string | null
     cityName: string | null; headline: string; founding: boolean; verified: boolean; skills: string[]
+    /** Dental student (3 Dec 2026): no clinic, Switch to Practising card instead. */
+    student: boolean
+    /** Student whose graduation year has passed: nudge them to switch. */
+    graduated: boolean
+    /** Registered dentist with no clinic yet: Add Your Clinic card instead. */
+    noClinic: boolean
+    /** Open to Work (3 Dec 2026). */
+    openToWork: { open: boolean; roles: string[]; place: string }
     /** The dentist's city slug (e.g. 'pune'), for city filters in the app. */
     citySlug: string | null
     cases: number; followers: number; following: number; helpful: number; setup: number
@@ -93,7 +102,7 @@ export interface DentistHomeData {
 }
 
 function author(d: any): Author {
-  return { id: d?.id ?? '', name: drName(d?.name), slug: d?.slug ?? '', city: d?.city ?? null, photo: d?.profile_photo || null }
+  return { id: d?.id ?? '', name: personName(d?.name, d), slug: d?.slug ?? '', city: d?.city ?? null, photo: d?.profile_photo || null }
 }
 
 function istToday(): string {
@@ -284,9 +293,11 @@ export async function loadDentistHome(dentistId: string): Promise<DentistHomeDat
   const cityName = cityNameOf(dentist.city)
   return {
     me: {
-      id: dentist.id, name: drName(dentist.name), slug: dentist.slug, photo: dentist.profile_photo || null,
-      qualifications: dentist.qualifications || null, cityName, citySlug: dentist.city || null,
-      headline: expertHeadline(dentist, stats.topSpecialties),
+      id: dentist.id, name: personName(dentist.name, dentist), slug: dentist.slug, photo: dentist.profile_photo || null,
+      qualifications: dentist.qualifications || null, cityName, citySlug: isOffPatientSites(dentist) ? null : dentist.city || null,
+      headline: isStudent(dentist) ? studentLine(dentist) : expertHeadline(dentist, stats.topSpecialties),
+      student: isStudent(dentist), graduated: shouldNudgeSwitch(dentist), noClinic: isNoClinic(dentist),
+      openToWork: { open: !!dentist.open_to_work, roles: Array.isArray(dentist.open_to_work_roles) ? dentist.open_to_work_roles : [], place: dentist.open_to_work_place || '' },
       founding: isFoundingDentist(dentist.created_at), verified: !!dentist.is_verified,
       skills: Array.isArray(dentist.top_skills) ? dentist.top_skills.slice(0, 3) : [],
       cases: stats.caseCount, followers: stats.followerCount, following: followingCount.count ?? 0,

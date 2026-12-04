@@ -126,6 +126,7 @@ export async function canRecommend(dentistId: string, db: SupabaseClient = admin
 export async function recommendGate(viewerId: string | null | undefined, db: SupabaseClient = adminDb()): Promise<RecommendGate> {
   if (!viewerId) return { access: 'signin' }
   const v = await loadVerifyInfo(viewerId, db)
+  if (v.student) return { access: 'student' }
   if (v.state === 'verified') return { access: 'yes' }
   if (v.note) return { access: 'rejected', note: v.note, regNumber: v.regNumber }
   if (v.regNumber) return { access: 'pending', regNumber: v.regNumber }

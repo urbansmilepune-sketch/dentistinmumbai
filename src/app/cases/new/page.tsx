@@ -35,7 +35,7 @@ export default async function NewCasePage({ searchParams }: { searchParams: Prom
   // registration so we don't pretend they can post.
   const { data: dentist } = await supabase
     .from('dentists')
-    .select('id, name, slug, is_active, is_verified')
+    .select('id, name, slug, is_active, is_verified, account_type')
     .eq('email', user.email)
     .single()
   if (!dentist) redirect('/for-dentists/register')
@@ -91,7 +91,7 @@ export default async function NewCasePage({ searchParams }: { searchParams: Prom
             {waPhotos.length} photo{waPhotos.length === 1 ? '' : 's'} you sent on WhatsApp {waPhotos.length === 1 ? 'is' : 'are'} added below. Our AI is drafting the title, diagnosis and write-up from your photos{waNote ? ' and message' : ''}. Check each field marked &ldquo;AI draft&rdquo;, fill anything still empty, then tick patient consent. Nothing is posted until you tap Submit.
           </div>
         )}
-        <CaseForm dentistName={dentist.name} isVerified={!!dentist.is_verified} initialPhotos={waPhotos} initialNote={waNote}
+        <CaseForm dentistName={dentist.name} isVerified={!!dentist.is_verified} isStudent={(dentist as { account_type?: string }).account_type === 'student'} initialPhotos={waPhotos} initialNote={waNote}
           whatsappDraftIds={saved ? saved.waIds : waIds} initialDraft={saved?.data} draftId={saved?.id} />
       </main>
     </NationalShell>

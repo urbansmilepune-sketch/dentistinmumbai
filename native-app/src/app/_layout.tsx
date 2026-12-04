@@ -59,6 +59,7 @@ export default function RootLayout() {
           <Stack.Screen name="chat/[id]" />
           <Stack.Screen name="alert-settings" />
           <Stack.Screen name="saved" />
+          <Stack.Screen name="switch-practising" />
           <Stack.Screen name="delete-account" />
           <Stack.Screen name="case-photos/[id]" />
           <Stack.Screen name="ask/index" options={{ animation: 'slide_from_bottom' }} />
