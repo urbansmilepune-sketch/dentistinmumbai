@@ -133,7 +133,7 @@ const st = StyleSheet.create({
   nav: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 6 },
   month: { fontSize: 17, fontWeight: '800', color: C.ink },
   total: { flexDirection: 'row', backgroundColor: C.navy, borderRadius: R.card, padding: 14 },
-  tLabel: { color: '#99F6E4', fontSize: 12.5, fontWeight: '700' },
+  tLabel: { color: '#B9DDF6', fontSize: 12.5, fontWeight: '700' },
   tN: { color: '#fff', fontSize: 18, fontWeight: '800', marginTop: 2 },
   h: { fontSize: 15.5, fontWeight: '800', color: C.ink },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },

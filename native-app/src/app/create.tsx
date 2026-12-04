@@ -8,7 +8,7 @@ import { C } from '../lib/theme'
 
 type IconName = keyof typeof Ionicons.glyphMap
 const OPTIONS: Array<{ icon: IconName; bg: string; fg: string; title: string; sub: string; go: () => void }> = [
-  { icon: 'camera-outline', bg: '#CCFBF1', fg: C.tealDark, title: 'Post a Case', sub: 'Photos from camera or gallery', go: () => router.push('/post') },
+  { icon: 'camera-outline', bg: '#D9EDFB', fg: C.tealDark, title: 'Post a Case', sub: 'Photos from camera or gallery', go: () => router.push('/post') },
   { icon: 'chatbubbles-outline', bg: '#FEF3C7', fg: '#B45309', title: 'Ask Colleagues', sub: 'Get opinions on a tricky case', go: () => router.push({ pathname: '/post', params: { ask: '1' } }) },
   { icon: 'sparkles-outline', bg: '#E0E7FF', fg: '#4338CA', title: 'Ask DentistIn', sub: 'Answers from research, with sources', go: () => router.push('/ask') },
   { icon: 'create-outline', bg: '#FCE7F3', fg: '#BE185D', title: 'Share an Update', sub: 'A question or news for colleagues', go: () => router.push('/update') },

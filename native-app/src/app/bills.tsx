@@ -143,7 +143,7 @@ export default function Bills({ embedded = false }: { embedded?: boolean }) {
 
 const st = StyleSheet.create({
   total: { backgroundColor: C.navy, borderRadius: R.card, padding: 16 },
-  totalLabel: { color: '#99F6E4', fontSize: 13, fontWeight: '700' },
+  totalLabel: { color: '#B9DDF6', fontSize: 13, fontWeight: '700' },
   totalN: { color: '#fff', fontSize: 28, fontWeight: '800', marginTop: 2, letterSpacing: -0.5 },
   card: { backgroundColor: '#fff', borderRadius: R.card, padding: 12, gap: 10, borderWidth: StyleSheet.hairlineWidth, borderColor: C.line },
   top: { flexDirection: 'row', alignItems: 'center', gap: 10 },

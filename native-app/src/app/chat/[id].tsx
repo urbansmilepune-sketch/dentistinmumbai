@@ -188,9 +188,9 @@ export default function Chat() {
                 {!!o.line && <Text style={st.whoLine}>{o.line}</Text>}
               </Pressable>
               {thread.status === 'new' && thread.invite?.needed ? (
-                <Card style={{ backgroundColor: '#F0FDFA', borderColor: '#99F6E4' }}>
-                  <Text style={{ fontWeight: '700', color: '#134E4A', fontSize: 14.5 }}>{o.name} isn’t on DentistIn yet</Text>
-                  <Text style={{ color: '#115E59', fontSize: 13.5, marginTop: 4, lineHeight: 19 }}>
+                <Card style={{ backgroundColor: '#EAF6FF', borderColor: '#B9DDF6' }}>
+                  <Text style={{ fontWeight: '700', color: '#084A7C', fontSize: 14.5 }}>{o.name} isn’t on DentistIn yet</Text>
+                  <Text style={{ color: '#084A7C', fontSize: 13.5, marginTop: 4, lineHeight: 19 }}>
                     We’ll send your message as a WhatsApp invite. They read it after claiming their free profile. {thread.invite.left > 0 ? `You can invite ${thread.invite.left} more today.` : 'You’ve used today’s 3 invites.'}
                   </Text>
                 </Card>

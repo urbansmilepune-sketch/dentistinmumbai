@@ -124,7 +124,7 @@ export default function Reviews() {
 const st = StyleSheet.create({
   total: { flexDirection: 'row', backgroundColor: C.navy, borderRadius: R.card, padding: 14 },
   tN: { color: '#fff', fontSize: 22, fontWeight: '800' },
-  tLabel: { color: '#99F6E4', fontSize: 12, fontWeight: '700' },
+  tLabel: { color: '#B9DDF6', fontSize: 12, fontWeight: '700' },
   h: { fontSize: 15.5, fontWeight: '800', color: C.ink },
   input: { minHeight: 48, borderWidth: 1.5, borderColor: '#CBD5E1', borderRadius: R.button, paddingHorizontal: 12, fontSize: 16, color: C.ink },
   card: { backgroundColor: '#fff', borderRadius: R.card, padding: 12, gap: 8, borderWidth: StyleSheet.hairlineWidth, borderColor: C.line },

@@ -83,7 +83,7 @@ const st = StyleSheet.create({
   topRow: { flexDirection: 'row', gap: 8, marginTop: 10 },
   topBtn: { flex: 1, minHeight: 50, borderRadius: 14, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8 },
   topMain: { backgroundColor: C.tealDark },
-  topOther: { backgroundColor: '#F0FDFA', borderWidth: 1, borderColor: '#99F6E4' },
+  topOther: { backgroundColor: '#EAF6FF', borderWidth: 1, borderColor: '#B9DDF6' },
   topText: { fontSize: 16, fontWeight: '800', color: C.tealDark },
   pairBtn: { minHeight: 44, backgroundColor: C.bg },
   pairText: { fontSize: 15, fontWeight: '700', color: C.body },

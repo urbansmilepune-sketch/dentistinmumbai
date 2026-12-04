@@ -169,7 +169,7 @@ export default function NewPost() {
 const st = StyleSheet.create({
   label: { fontSize: 13.5, fontWeight: '700', color: C.body, marginBottom: -6 },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  caseHint: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#F0FDFA', borderRadius: 12, padding: 12 },
+  caseHint: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#EAF6FF', borderRadius: 12, padding: 12 },
   caseHintText: { flex: 1, fontSize: 13.5, color: C.tealDark, fontWeight: '600' },
   input: { minHeight: 140, borderWidth: 1.5, borderColor: '#CBD5E1', borderRadius: R.button, padding: 14, fontSize: 16.5, color: C.ink, textAlignVertical: 'top' },
   opt: { flex: 1, height: 46, borderWidth: 1.5, borderColor: '#CBD5E1', borderRadius: 23, paddingHorizontal: 16, fontSize: 15.5, color: C.ink },

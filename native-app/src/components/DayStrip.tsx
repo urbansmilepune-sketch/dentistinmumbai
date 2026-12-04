@@ -12,7 +12,7 @@ export function DayStrip({ days, today, value, onChange }: { days: string[]; tod
         const on = d === value
         return (
           <Pressable key={d} onPress={() => { tap(); onChange(d) }} style={[st.day, on && st.dayOn]} accessibilityState={{ selected: on }}>
-            <Text style={[st.dayTop, on && { color: '#99F6E4' }]}>{top}</Text>
+            <Text style={[st.dayTop, on && { color: '#B9DDF6' }]}>{top}</Text>
             <Text style={[st.dayNum, on && { color: '#fff' }]}>{num}</Text>
           </Pressable>
         )

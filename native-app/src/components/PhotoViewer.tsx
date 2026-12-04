@@ -61,6 +61,6 @@ const st = StyleSheet.create({
   count: { color: '#fff', fontSize: 15, fontWeight: '700' },
   close: { width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.15)', alignItems: 'center', justifyContent: 'center' },
   bottom: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 20, paddingTop: 16, backgroundColor: 'rgba(0,0,0,0.55)' },
-  label: { color: '#99F6E4', fontSize: 13, fontWeight: '800', textTransform: 'uppercase', letterSpacing: 0.4 },
+  label: { color: '#B9DDF6', fontSize: 13, fontWeight: '800', textTransform: 'uppercase', letterSpacing: 0.4 },
   caption: { color: '#fff', fontSize: 15, marginTop: 4, lineHeight: 21 },
 })

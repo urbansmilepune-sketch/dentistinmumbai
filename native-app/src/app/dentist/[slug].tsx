@@ -126,7 +126,7 @@ const st = StyleSheet.create({
   sub: { fontSize: 13, color: C.mute },
   body: { fontSize: 14.5, color: C.body, lineHeight: 21 },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  skill: { fontSize: 12.5, fontWeight: '700', color: C.tealDark, backgroundColor: '#F0FDFA', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, overflow: 'hidden' },
+  skill: { fontSize: 12.5, fontWeight: '700', color: C.tealDark, backgroundColor: '#EAF6FF', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, overflow: 'hidden' },
   section: { fontSize: 13, fontWeight: '800', color: C.mute, textTransform: 'uppercase', letterSpacing: 0.4, paddingHorizontal: 4 },
   case: { flexDirection: 'row', gap: 12, alignItems: 'center', backgroundColor: '#fff', borderRadius: R.card, padding: 10, borderWidth: StyleSheet.hairlineWidth, borderColor: C.line },
   thumb: { width: 60, height: 60, borderRadius: 10 },

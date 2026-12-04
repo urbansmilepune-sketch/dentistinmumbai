@@ -248,7 +248,7 @@ const st = StyleSheet.create({
   photo: { width: '100%', height: '100%' },
   kind: { position: 'absolute', left: 6, bottom: 6, backgroundColor: 'rgba(15,23,42,0.78)', color: '#fff', fontSize: 11, fontWeight: '800', paddingHorizontal: 7, paddingVertical: 3, borderRadius: 7, overflow: 'hidden' },
   up: { position: 'absolute', right: 6, top: 6, backgroundColor: C.tealDark, borderRadius: 10, padding: 3 },
-  add: { alignItems: 'center', justifyContent: 'center', gap: 4, borderWidth: 1.5, borderColor: C.tealSoft, borderStyle: 'dashed', backgroundColor: '#F0FDFA' },
+  add: { alignItems: 'center', justifyContent: 'center', gap: 4, borderWidth: 1.5, borderColor: C.tealSoft, borderStyle: 'dashed', backgroundColor: '#EAF6FF' },
   addText: { fontSize: 13, fontWeight: '700', color: C.tealDark },
   switchRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   switchTitle: { fontSize: 15, fontWeight: '700', color: C.ink },

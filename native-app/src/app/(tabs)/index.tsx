@@ -82,7 +82,7 @@ function Tiles({ data }: { data: HomeData }) {
     <View style={st.tiles}>
       {items.map(i => (
         <Pressable key={i.label} style={st.tileWrap} onPress={() => { tap(); i.onPress() }} accessibilityRole="button" accessibilityLabel={i.label}>
-          <View style={[st.tile, i.tone === 'amber' && { backgroundColor: C.amberSoft, borderColor: C.amberSoft }, i.tone === 'teal' && { backgroundColor: '#F0FDFA', borderColor: '#99F6E4' }]}>{i.value}</View>
+          <View style={[st.tile, i.tone === 'amber' && { backgroundColor: C.amberSoft, borderColor: C.amberSoft }, i.tone === 'teal' && { backgroundColor: '#EAF6FF', borderColor: '#B9DDF6' }]}>{i.value}</View>
           <Text style={st.tileLabel}>{i.label}</Text>
         </Pressable>
       ))}
@@ -337,7 +337,7 @@ const st = StyleSheet.create({
   dotText: { color: '#fff', fontSize: 10, fontWeight: '800' },
   stale: { fontSize: 12.5, color: C.mute, textAlign: 'center', paddingTop: 8 },
   today: { backgroundColor: C.navy, borderRadius: R.card, padding: 16 },
-  todayHi: { color: '#99F6E4', fontSize: 13, fontWeight: '600' },
+  todayHi: { color: '#B9DDF6', fontSize: 13, fontWeight: '600' },
   todayBig: { color: '#fff', fontSize: 22, fontWeight: '800', marginTop: 6, letterSpacing: -0.3, lineHeight: 27 },
   todaySub: { color: '#CBD5E1', fontSize: 14, marginTop: 2 },
   tiles: { flexDirection: 'row', gap: 8 },
