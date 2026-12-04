@@ -14,6 +14,7 @@ import { webUrl } from '../../lib/config'
 import { openDentist } from '../../lib/links'
 import { SPECIALTIES } from '../../lib/specialties'
 import { patchFollowing, useHome } from '../../lib/useHome'
+import { MeButton } from '../../components/MeButton'
 import { C } from '../../lib/theme'
 import type { DentistListItem, DentistsResponse } from '../../lib/types'
 
@@ -111,6 +112,7 @@ export default function Dentists() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }} edges={['top']}>
       <View style={st.top}>
+        {staff ? null : <MeButton size={34} />}
         <View style={st.search}>
           <Ionicons name="search" size={17} color={C.mute} />
           <TextInput value={q} onChangeText={setQ} placeholder="Name or clinic" placeholderTextColor={C.faint} style={st.input} returnKeyType="search" autoCorrect={false} />
@@ -152,8 +154,8 @@ export default function Dentists() {
 }
 
 const st = StyleSheet.create({
-  top: { backgroundColor: '#fff', paddingHorizontal: 12, paddingTop: 8, paddingBottom: 8 },
-  search: { height: 42, borderRadius: 10, backgroundColor: C.bg, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12 },
+  top: { backgroundColor: '#fff', paddingHorizontal: 12, paddingTop: 8, paddingBottom: 8, flexDirection: 'row', alignItems: 'center', gap: 10 },
+  search: { flex: 1, height: 42, borderRadius: 10, backgroundColor: C.bg, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12 },
   input: { flex: 1, fontSize: 16, color: C.ink, paddingVertical: 0 },
   chips: { gap: 8, paddingHorizontal: 12, paddingBottom: 10, alignItems: 'center' },
   sep: { width: StyleSheet.hairlineWidth, height: 22, backgroundColor: C.line, marginHorizontal: 2 },

@@ -1,4 +1,7 @@
-// Bottom tabs: Home, Dentists, +, Clinic, Me. The + opens the Create sheet.
+// Bottom tabs: Home, Dentists, +, Clinic, Grow. The + opens the Create sheet.
+// Me left the bar (Ashish, 4 Dec 2026): your photo at the top left of Home,
+// Dentists and Clinic opens it. Grow opens the Grow screen. Students (no
+// clinic, no Grow) keep Me in the bar, and so does the clinic team.
 // Cases (App Home v2, 3 Dec 2026) moved to a topic tab on Home; its screen
 // stays and opens from there.
 import { router } from 'expo-router'
@@ -23,7 +26,7 @@ function TabBar({ state, navigation, staff, student }: BottomTabBarProps & { sta
   // A clinic team member (receptionist / associate) has no Home feed, cases
   // or posting: just Clinic and Me.
   // A dental student (3 Dec 2026) has no clinic: Home, Dentists, + and Me.
-  const routes = state.routes.filter(r => r.name in ICONS && !(staff && (r.name === 'index' || r.name === 'dentists')) && !(student && r.name === 'clinic'))
+  const routes = state.routes.filter(r => r.name in ICONS && !(staff && (r.name === 'index' || r.name === 'dentists')) && !(student && r.name === 'clinic') && !(!staff && !student && r.name === 'me'))
   const tab = (r: (typeof routes)[number]) => {
     const i = state.routes.indexOf(r)
     const focused = state.index === i
@@ -52,7 +55,12 @@ function TabBar({ state, navigation, staff, student }: BottomTabBarProps & { sta
         <View style={st.plus}><Ionicons name="add" size={30} color="#fff" /></View>
       </Pressable>
       {tab(routes[2])}
-      {routes[3] ? tab(routes[3]) : null}
+      {student ? null : (
+        <Pressable accessibilityRole="button" accessibilityLabel="Grow" onPress={() => { tap(); router.push('/grow') }} style={st.tab}>
+          <Ionicons name="rocket-outline" size={24} color={C.mute} />
+          <Text style={st.label}>Grow</Text>
+        </Pressable>
+      )}
     </View>
   )
 }
@@ -63,7 +71,7 @@ export default function TabsLayout() {
   // Students and no-clinic dentists have no clinic: no Clinic tab.
   const student = !staff && !!(home?.me?.student || home?.me?.noClinic)
   return (
-    <Tabs tabBar={props => <TabBar {...props} staff={staff} student={student} />} screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: C.bg } }}>
+    <Tabs tabBar={props => <TabBar {...props} staff={staff} student={student} />} backBehavior="history" screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: C.bg } }}>
       <Tabs.Screen name="index" />
       <Tabs.Screen name="dentists" />
       <Tabs.Screen name="cases" />
