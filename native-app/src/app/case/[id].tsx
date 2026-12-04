@@ -11,6 +11,7 @@ import { router, useLocalSearchParams } from 'expo-router'
 import { Image } from 'expo-image'
 import { Ionicons } from '@expo/vector-icons'
 import { Avatar, Button, Card, Skeleton, tap } from '../../components/ui'
+import { openDentist } from '../../lib/links'
 import { BarIcon, TopBar } from '../../components/TopBar'
 import { PhotoViewer } from '../../components/PhotoViewer'
 import { reportOrBlock } from '../../components/ReportBlock'
@@ -212,11 +213,13 @@ export default function CaseScreen() {
               )}
 
               <View style={st.authorRow}>
-                <Avatar name={data.author.name} photo={data.author.photo} size={44} />
-                <View style={{ flex: 1 }}>
-                  <Text style={st.authorName} numberOfLines={1}>{data.author.name}{data.author.verified ? '  ✓' : ''}</Text>
-                  <Text style={st.meta} numberOfLines={1}>{[data.author.clinic, data.author.city, timeAgo(data.createdAt)].filter(Boolean).join(' · ')}</Text>
-                </View>
+                <Pressable style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10 }} onPress={() => { tap(); openDentist(data.author.slug) }} accessibilityRole="link" accessibilityLabel={`${data.author.name}, open profile`}>
+                  <Avatar name={data.author.name} photo={data.author.photo} size={44} />
+                  <View style={{ flex: 1 }}>
+                    <Text style={st.authorName} numberOfLines={1}>{data.author.name}{data.author.verified ? '  ✓' : ''}</Text>
+                    <Text style={st.meta} numberOfLines={1}>{[data.author.clinic, data.author.city, timeAgo(data.createdAt)].filter(Boolean).join(' · ')}</Text>
+                  </View>
+                </Pressable>
                 {!data.isAuthor && messagesOn && (
                   <Pressable onPress={() => { tap(); router.push({ pathname: '/chat/[id]', params: { id: 'new', to: data.author.slug } }) }} style={[st.follow, st.following]} accessibilityLabel={`Message ${data.author.name}`}>
                     <Ionicons name="chatbubble-ellipses-outline" size={18} color={C.ink} />
@@ -358,9 +361,11 @@ function Comment({ c, onHelpful, onReply, onDelete, onReport, canReply, onMessag
 }) {
   return (
     <View style={{ flexDirection: 'row', gap: 10 }}>
-      <Avatar name={c.author.name} photo={c.author.photo} size={34} />
+      <Pressable onPress={() => { tap(); openDentist(c.author.slug) }} hitSlop={4} accessibilityLabel={`${c.author.name}, open profile`}>
+        <Avatar name={c.author.name} photo={c.author.photo} size={34} />
+      </Pressable>
       <View style={{ flex: 1 }}>
-        <Text style={st.cName} numberOfLines={1}>
+        <Text style={st.cName} numberOfLines={1} onPress={() => { tap(); openDentist(c.author.slug) }}>
           {c.author.name}{c.author.verified ? ' ✓' : ''}{c.byAuthor ? <Text style={st.authorTag}>  Author</Text> : null}
         </Text>
         {!!c.author.line && <Text style={st.cLine} numberOfLines={1}>{c.author.line}</Text>}

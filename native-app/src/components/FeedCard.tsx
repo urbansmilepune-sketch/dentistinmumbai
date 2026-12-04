@@ -8,7 +8,7 @@ import { C, R } from '../lib/theme'
 import { webUrl } from '../lib/config'
 import { send } from '../lib/api'
 import { patchFeedCase } from '../lib/useHome'
-import { openLink } from '../lib/links'
+import { openDentist, openLink } from '../lib/links'
 import type { FeedItem } from '../lib/types'
 import { timeAgo } from '../lib/format'
 import { PostCard } from './PostCard'
@@ -32,11 +32,14 @@ function CaseOrRec({ item, flat }: { item: Exclude<FeedItem, { type: 'post' }>; 
   return (
     <Pressable onPress={open} style={[st.card, flat && st.flat]} android_ripple={{ color: 'rgba(0,0,0,0.04)' }}>
       <View style={st.head}>
-        <Avatar name={a.name} photo={a.photo} size={40} />
-        <View style={{ flex: 1 }}>
-          <Text style={st.name} numberOfLines={1}>{a.name}</Text>
-          <Text style={st.meta} numberOfLines={1}>{[a.city, timeAgo(item.createdAt)].filter(Boolean).join(' · ')}</Text>
-        </View>
+        {/* Name and photo open the dentist's profile; the rest opens the case. */}
+        <Pressable style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10 }} onPress={() => { tap(); openDentist(a.slug) }} hitSlop={4} accessibilityRole="link" accessibilityLabel={`${a.name}, open profile`}>
+          <Avatar name={a.name} photo={a.photo} size={40} />
+          <View style={{ flex: 1 }}>
+            <Text style={st.name} numberOfLines={1}>{a.name}</Text>
+            <Text style={st.meta} numberOfLines={1}>{[a.city, timeAgo(item.createdAt)].filter(Boolean).join(' · ')}</Text>
+          </View>
+        </Pressable>
         {item.type === 'case' && item.inReview && <Text style={[st.badge, { backgroundColor: C.amberSoft, color: C.amberInk }]}>In Review</Text>}
         {item.type === 'rec' && <Text style={[st.badge, { backgroundColor: C.tealSoft, color: C.tealDark }]}>Recommends</Text>}
       </View>
