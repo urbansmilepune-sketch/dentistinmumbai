@@ -66,6 +66,8 @@ export default function Visit() {
   const [error, setError] = useState<string | null>(null)
 
   const [saved, setSaved] = useState<Saved | null>(null)
+  const [reviewQueued, setReviewQueued] = useState(false)
+  const [apptSent, setApptSent] = useState(false)
   const [lines, setLines] = useState<Line[]>([])
   const [discount, setDiscount] = useState('')
   const [method, setMethod] = useState<string | null>(null)
@@ -133,8 +135,9 @@ export default function Visit() {
         next: { mode, date: nextDate, time: nextTime },
       })
       // Same follow-ups as the dashboard, best-effort.
-      if (r.apptId) send(`/api/dentist/appointments/${r.apptId}/notify`).catch(() => {})
-      send('/api/dentist/review-requests/visit', { visit_id: r.visitId }).catch(() => {})
+      setReviewQueued(false); setApptSent(false)
+      if (r.apptId) send<{ sent?: boolean }>(`/api/dentist/appointments/${r.apptId}/notify`).then(n => setApptSent(!!n?.sent)).catch(() => {})
+      send<{ queued?: boolean }>('/api/dentist/review-requests/visit', { visit_id: r.visitId }).then(q => setReviewQueued(!!q?.queued)).catch(() => {})
       clearHomeMemory()
       tap()
       setLines(r.bill.map((b, i) => ({ key: i, name: b.name, amount: b.amount ? String(b.amount) : '' })))
@@ -214,11 +217,13 @@ export default function Visit() {
               <Ionicons name="checkmark-circle" size={24} color="#166534" />
               <Text style={st.okText}>Visit Saved</Text>
             </View>
+            {apptSent ? <Text style={st.note}>Next visit time sent to {p.name} on WhatsApp.</Text> : null}
+            {reviewQueued ? <Text style={st.note}>{p.name} will get a WhatsApp asking them to rate today&apos;s visit.</Text> : null}
             {saved.warnings.map(w => <Text key={w} style={st.warn}>{w}</Text>)}
 
             {!billDone ? (
               <Card style={{ gap: 10 }}>
-                <Text style={st.h}>Today&apos;s bill</Text>
+                <Text style={st.h}>Today&apos;s Bill</Text>
                 {lines.map(l => (
                   <View key={l.key} style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
                     <TextInput value={l.name} onChangeText={v => setLines(ls => ls.map(x => x.key === l.key ? { ...x, name: v } : x))}
@@ -246,7 +251,7 @@ export default function Visit() {
                 <View style={st.wrap}>{PAY.map(([k, label]) => <Chip key={k} label={label} on={method === k} onPress={() => setMethod(k)} />)}</View>
                 {billError ? <Text style={st.err}>{billError}</Text> : null}
                 <Button label="Save Bill" busy={billBusy} onPress={saveBill} />
-                <Pressable onPress={() => { tap(); setBillDone('skipped') }} hitSlop={6}><Text style={st.skip}>Skip, no bill today</Text></Pressable>
+                <Pressable onPress={() => { tap(); setBillDone('skipped') }} hitSlop={6}><Text style={st.skip}>Skip, No Bill Today</Text></Pressable>
               </Card>
             ) : billDone !== 'skipped' ? (
               <Card style={{ gap: 4 }}>
@@ -354,7 +359,7 @@ export default function Visit() {
           <Card style={{ gap: 8 }}>
             <Text style={st.h}>Next Visit</Text>
             <View style={st.wrap}>
-              <Chip label="Not needed" on={mode === 'none'} onPress={() => { setMode('none'); setNextDate(null); setNextTime(null) }} />
+              <Chip label="Not Needed" on={mode === 'none'} onPress={() => { setMode('none'); setNextDate(null); setNextTime(null) }} />
               <Chip label="Book a Time" on={mode === 'book'} onPress={() => { setMode('book'); setNextDate(addDays(setup.today, 7)); setNextTime(null) }} />
               <Chip label="WhatsApp Reminder" on={mode === 'remind'} onPress={() => { setMode('remind'); setNextDate(null); setNextTime(null) }} />
             </View>
@@ -422,6 +427,7 @@ const st = StyleSheet.create({
   err: { color: C.red, fontSize: 14 },
   foot: { padding: 12, backgroundColor: '#fff', borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: C.line },
   okBox: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#DCFCE7', borderRadius: R.card, padding: 14 },
+  note: { fontSize: 13.5, color: C.body, backgroundColor: '#fff', borderRadius: 10, padding: 10, borderWidth: StyleSheet.hairlineWidth, borderColor: C.line, overflow: 'hidden' },
   okText: { fontSize: 16, fontWeight: '800', color: '#166534' },
   link: { fontSize: 14.5, fontWeight: '700', color: C.tealDark },
   totalRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: C.line, paddingTop: 10 },

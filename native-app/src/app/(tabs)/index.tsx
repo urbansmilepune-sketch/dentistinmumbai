@@ -14,7 +14,8 @@ import { Avatar, Button, Card, Skeleton, tap } from '../../components/ui'
 import { FeedCard } from '../../components/FeedCard'
 import { PostCard } from '../../components/PostCard'
 import { FeedSkeleton } from '../../components/FeedSkeleton'
-import { patchFollowing, patchHomeEvent, useHome } from '../../lib/useHome'
+import { EventRow } from '../../components/EventRow'
+import { patchFollowing, useHome } from '../../lib/useHome'
 import { send } from '../../lib/api'
 import { openDentist, openLink } from '../../lib/links'
 import { greeting, rupees, slot } from '../../lib/format'
@@ -58,7 +59,12 @@ function TodayCard({ data }: { data: HomeData }) {
         <Text style={st.todayBig}>{t.total ? 'All of today’s patients are seen' : 'No appointments today'}</Text>
       )}
       <View style={{ flexDirection: 'row', gap: 8, marginTop: 14 }}>
-        <Button label="Today" kind="teal" style={{ flex: 1 }} onPress={() => router.navigate('/clinic')} />
+        {/* The Today tile below already opens the day; this button starts the next patient's visit. */}
+        {next?.patientId ? (
+          <Button label="Start Visit" kind="teal" style={{ flex: 1 }} onPress={() => router.push(`/visit/${next.patientId}`)} />
+        ) : (
+          <Button label="Open Clinic" kind="teal" style={{ flex: 1 }} onPress={() => router.navigate('/clinic')} />
+        )}
         <Button label="Post a Case" kind="onDark" onPress={() => router.push('/post')} />
       </View>
     </View>
@@ -97,7 +103,7 @@ function Composer({ data }: { data: HomeData }) {
       <View style={st.tools}>
         <Pressable style={st.tool} onPress={() => go({ photo: '1' })} hitSlop={6}><Ionicons name="image-outline" size={19} color={C.tealDark} /><Text style={st.toolText}>Photo</Text></Pressable>
         <Pressable style={st.tool} onPress={() => go({ poll: '1' })} hitSlop={6}><Ionicons name="stats-chart-outline" size={18} color="#B45309" /><Text style={st.toolText}>Poll</Text></Pressable>
-        <Pressable style={st.tool} onPress={() => { tap(); router.push('/post') }} hitSlop={6}><Ionicons name="medical-outline" size={19} color="#4338CA" /><Text style={st.toolText}>Case</Text></Pressable>
+        <Pressable style={st.tool} onPress={() => go({ topic: 'lab' })} hitSlop={6}><Ionicons name="flask-outline" size={19} color="#4338CA" /><Text style={st.toolText}>Lab Work</Text></Pressable>
       </View>
     </View>
   )
@@ -158,51 +164,12 @@ function Suggestions({ data }: { data: HomeData }) {
   )
 }
 
-const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC']
-
-function EventRow({ e }: { e: HomeEvent }) {
-  const [on, setOn] = useState(e.interested)
-  useEffect(() => { setOn(e.interested) }, [e.interested])
-  const [, m, d] = e.date.split('-').map(Number)
-  async function interested() {
-    const was = on
-    setOn(!was)
-    try {
-      await send(`/api/events/${e.id}/interest`, { going: false, remind: !was })
-      patchHomeEvent(e.id, !was)
-    } catch (err) {
-      setOn(was)
-      Alert.alert('Could not save', (err as Error).message)
-    }
-  }
-  const going = e.followingGoing.length
-    ? `${e.followingGoing[0]}${e.followingGoing.length > 1 ? ` and ${e.followingGoing.length - 1} more you follow` : ' from people you follow'} interested`
-    : e.interestedCount ? `${e.interestedCount} ${e.interestedCount === 1 ? 'dentist' : 'dentists'} interested` : null
-  return (
-    <Pressable style={st.ev} onPress={() => { tap(); openLink(e.href) }} accessibilityRole="button" accessibilityLabel={e.title}>
-      <View style={st.date}>
-        <Text style={st.dateM}>{MONTHS[(m || 1) - 1]}</Text>
-        <Text style={st.dateD}>{d || ''}</Text>
-      </View>
-      <View style={{ flex: 1 }}>
-        {e.featured && <Text style={st.featured}>Featured</Text>}
-        <Text style={st.evTitle} numberOfLines={2}>{e.title}</Text>
-        <Text style={st.meta} numberOfLines={1}>{[e.kindLabel, e.place, e.fee].filter(Boolean).join(' · ')}</Text>
-        {going && <Text style={[st.meta, { marginTop: 3 }]}>{going}</Text>}
-        <Pressable onPress={() => { tap(); interested() }} style={[st.outline, { alignSelf: 'flex-start', paddingHorizontal: 18, marginTop: 8 }, on && st.outlineOn]} accessibilityRole="button">
-          <Text style={[st.outlineText, on && { color: C.mute }]}>{on ? 'Interested ✓' : 'Interested'}</Text>
-        </Pressable>
-      </View>
-    </Pressable>
-  )
-}
-
 function EventsBlock({ events, full }: { events: HomeEvent[]; full: boolean }) {
   return (
     <View style={st.block}>
       <View style={st.secHead}>
         <Text style={st.secTitle}>{full ? 'Events and Courses' : 'Events Near You'}</Text>
-        <Pressable hitSlop={8} onPress={() => { tap(); openLink('/events') }}><Text style={st.secLink}>All Events</Text></Pressable>
+        <Pressable hitSlop={8} onPress={() => { tap(); router.push('/events') }}><Text style={st.secLink}>All Events</Text></Pressable>
       </View>
       <View style={{ gap: 16 }}>
         {(full ? events : events.slice(0, 2)).map(e => <EventRow key={e.id} e={e} />)}
@@ -292,7 +259,13 @@ export default function Home() {
     <View>
       {stale && <Text style={st.stale}>Showing what was saved {new Date(stale).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })} · updating</Text>}
       {error && !refreshing && (
-        <Card style={{ backgroundColor: C.redSoft, borderColor: C.redSoft, margin: 12, marginBottom: 0 }}><Text style={{ color: '#991B1B', fontSize: 14 }}>{error}</Text></Card>
+        <Card style={{ backgroundColor: C.redSoft, borderColor: C.redSoft, margin: 12, marginBottom: 0, gap: 10 }}>
+          <Text style={{ color: '#991B1B', fontSize: 15, fontWeight: '700' }}>{data ? 'Could not refresh' : 'Could not load Home'}</Text>
+          {/* The code in brackets helps support; keep it, but smaller. */}
+          <Text style={{ color: '#991B1B', fontSize: 13.5 }}>{error.replace(/\s*\([^)]*\)\s*$/, '')}</Text>
+          {/\(([^)]+)\)\s*$/.test(error) ? <Text style={{ color: '#B91C1C', fontSize: 11.5 }}>Code: {error.match(/\(([^)]+)\)\s*$/)![1]}</Text> : null}
+          <Button label="Try Again" kind="ghost" onPress={reload} />
+        </Card>
       )}
       {data ? (
         <>

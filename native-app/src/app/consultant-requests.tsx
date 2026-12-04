@@ -3,7 +3,7 @@
 // asked or offers a new price; a GP accepts the new price, negotiates again
 // (up to 3 rounds) or cancels. Same POST /api/consultants/requests/<id> as
 // the website, so WhatsApp buttons, the website and the app all agree.
-import { useCallback, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { Alert, KeyboardAvoidingView, Linking, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { router, useFocusEffect } from 'expo-router'
@@ -26,8 +26,8 @@ interface Req {
 interface Data { enabled: boolean; maxRounds?: number; isConsultant: boolean; toMe: Req[]; sent: Req[] }
 
 const STATUS: Record<string, [string, string, string]> = {
-  sent: ['Waiting for reply', C.amberSoft, C.amberInk], accepted: ['Confirmed', '#DCFCE7', '#166534'],
-  other_day: ['New day suggested', C.amberSoft, C.amberInk], declined: ['Can’t take it', C.bg, C.mute], cancelled: ['Cancelled', C.bg, C.mute],
+  sent: ['Waiting for Reply', C.amberSoft, C.amberInk], accepted: ['Confirmed', '#DCFCE7', '#166534'],
+  other_day: ['New Day Suggested', C.amberSoft, C.amberInk], declined: ['Can’t Take It', C.bg, C.mute], cancelled: ['Cancelled', C.bg, C.mute],
 }
 const mid = (l: FeeLine, a: number, b: number) => l.type === 'percent' ? Math.round((a + b) / 2) : Math.round((a + b) / 2 / 100) * 100
 const money = (n: number, lines: FeeLine[]) => `${inr(n)}${hasAsk(lines) ? ' + ask' : ''}`
@@ -37,6 +37,7 @@ export default function ConsultantRequests() {
   const [error, setError] = useState<string | null>(null)
   const [refreshing, setRefreshing] = useState(false)
   const [tab, setTab] = useState<'toMe' | 'sent'>('sent')
+  const picked = useRef(false)
   const [busy, setBusy] = useState<string | null>(null)
   const [pricing, setPricing] = useState<{ id: string; vals: Record<string, string>; visit: string; note: string } | null>(null)
   const [askDay, setAskDay] = useState<{ id: string; day: string } | null>(null)
@@ -45,7 +46,12 @@ export default function ConsultantRequests() {
     try {
       const r = await api<Data>('/api/app/consultants/requests')
       setData(r); setError(null)
-      setTab(t => (t === 'sent' && !r.sent.length && r.toMe.length ? 'toMe' : t))
+      // First open: show "To Me" when a GP is waiting for this consultant's answer.
+      if (!picked.current) {
+        picked.current = true
+        const waiting = r.toMe.some(q => q.status === 'sent' || q.fee?.status === 'gp_asked')
+        setTab(waiting || (!r.sent.length && r.toMe.length) ? 'toMe' : 'sent')
+      }
     } catch (e) { setError((e as Error).message) }
     finally { setRefreshing(false) }
   }, [])
@@ -159,7 +165,7 @@ export default function ConsultantRequests() {
           {f?.status === 'gp_asked' && <Button label="Offer New Price" kind="ghost" onPress={() => openPricing(r, 'consultant')} />}
           <View style={{ flexDirection: 'row', gap: 8 }}>
             <Button label="Another Day" kind="ghost" style={{ flex: 1 }} onPress={() => setAskDay({ id: r.id, day: '' })} />
-            <Button label="Can’t this time" kind="ghost" style={{ flex: 1 }} onPress={() => act(r.id, 'decline')} />
+            <Button label="Can’t This Time" kind="ghost" style={{ flex: 1 }} onPress={() => act(r.id, 'decline')} />
           </View>
         </View>
       )
@@ -201,8 +207,8 @@ export default function ConsultantRequests() {
 
   function pill(r: Req, side: 'gp' | 'consultant') {
     let p = STATUS[r.status] || STATUS.sent
-    if (r.status === 'sent' && r.fee?.status === 'gp_asked') p = side === 'consultant' ? ['Fee to answer', C.amberSoft, C.amberInk] : ['Negotiating fee', '#EFF6FF', '#1D4ED8']
-    if (r.status === 'sent' && r.fee?.status === 'consultant_offered') p = side === 'gp' ? ['New price to answer', C.amberSoft, C.amberInk] : ['Negotiating fee', '#EFF6FF', '#1D4ED8']
+    if (r.status === 'sent' && r.fee?.status === 'gp_asked') p = side === 'consultant' ? ['Fee to Answer', C.amberSoft, C.amberInk] : ['Negotiating Fee', '#EFF6FF', '#1D4ED8']
+    if (r.status === 'sent' && r.fee?.status === 'consultant_offered') p = side === 'gp' ? ['New Price to Answer', C.amberSoft, C.amberInk] : ['Negotiating Fee', '#EFF6FF', '#1D4ED8']
     return <Text style={[st.pill, { backgroundColor: p[1], color: p[2] }]}>{p[0]}</Text>
   }
 
@@ -222,8 +228,8 @@ export default function ConsultantRequests() {
               <>
                 {(data.isConsultant || data.toMe.length > 0) && (
                   <View style={{ flexDirection: 'row', gap: 8 }}>
+                    <Chip label={`To Me (${data.toMe.length})`} on={tab === 'toMe'} onPress={() => { setTab('toMe'); setPricing(null) }} />
                     <Chip label={`Sent (${data.sent.length})`} on={tab === 'sent'} onPress={() => { setTab('sent'); setPricing(null) }} />
-                    <Chip label={`To me (${data.toMe.length})`} on={tab === 'toMe'} onPress={() => { setTab('toMe'); setPricing(null) }} />
                   </View>
                 )}
                 {list.length === 0 && (

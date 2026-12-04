@@ -62,7 +62,7 @@ export interface HomeData {
   }
   today: {
     date: string; total: number; done: number; unpaidAmount: number
-    next: { id: string; patientName: string; time: string | null; treatment: string | null; status: string } | null
+    next: { id: string; patientId?: string | null; patientName: string; time: string | null; treatment: string | null; status: string } | null
   }
 }
 

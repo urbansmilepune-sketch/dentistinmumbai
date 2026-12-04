@@ -1,4 +1,4 @@
-// A row of day buttons (Today, Tmrw, Fri 6 ...) that scrolls sideways.
+// A row of day buttons (Today, Tomorrow, Fri 6 ...) that scrolls sideways.
 import { Pressable, ScrollView, StyleSheet, Text } from 'react-native'
 import { tap } from './ui'
 import { dayLabel } from '../lib/clinic'
@@ -22,7 +22,7 @@ export function DayStrip({ days, today, value, onChange }: { days: string[]; tod
 }
 
 const st = StyleSheet.create({
-  day: { width: 54, height: 62, borderRadius: 14, backgroundColor: '#fff', borderWidth: StyleSheet.hairlineWidth, borderColor: C.line, alignItems: 'center', justifyContent: 'center' },
+  day: { minWidth: 54, paddingHorizontal: 6, height: 62, borderRadius: 14, backgroundColor: '#fff', borderWidth: StyleSheet.hairlineWidth, borderColor: C.line, alignItems: 'center', justifyContent: 'center' },
   dayOn: { backgroundColor: C.navy, borderColor: C.navy },
   dayTop: { fontSize: 11.5, fontWeight: '700', color: C.mute },
   dayNum: { fontSize: 19, fontWeight: '800', color: C.ink, marginTop: 2 },

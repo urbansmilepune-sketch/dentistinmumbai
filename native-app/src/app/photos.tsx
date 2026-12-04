@@ -16,7 +16,7 @@ import { C, R } from '../lib/theme'
 
 interface Photo { id: string; url: string; caption: string | null; category: string }
 interface Data { photo: string | null; cover: string | null; limit: number; gallery: Photo[] }
-const SECTIONS: Array<[string, string]> = [['interior', 'Clinic inside'], ['exterior', 'Clinic outside'], ['team', 'Team'], ['equipment', 'Equipment'], ['certifications', 'Certificates & awards'], ['before_after', 'Before & after']]
+const SECTIONS: Array<[string, string]> = [['interior', 'Clinic Inside'], ['exterior', 'Clinic Outside'], ['team', 'Team'], ['equipment', 'Equipment'], ['certifications', 'Certificates & Awards'], ['before_after', 'Before & After']]
 
 export default function Photos() {
   const [data, setData] = useState<Data | null>(null)

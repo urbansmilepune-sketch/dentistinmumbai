@@ -9,7 +9,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { tap } from './ui'
 import { C } from '../lib/theme'
 
-export interface ActionOption { text: string; onPress: () => void; destructive?: boolean }
+/** top: shown as a big button above the list (the 1-2 things done most).
+ *  pair: shown side by side under those (e.g. Call and WhatsApp). */
+export interface ActionOption { text: string; onPress: () => void; destructive?: boolean; top?: boolean; pair?: boolean }
 interface Sheet { title?: string; message?: string; options: ActionOption[] }
 
 let setter: ((s: Sheet | null) => void) | null = null
@@ -23,6 +25,10 @@ export function ActionSheetHost() {
   const insets = useSafeAreaInsets()
   useEffect(() => { setter = setSheet; return () => { setter = null } }, [])
   const close = () => setSheet(null)
+  const run = (o: ActionOption) => { tap(); close(); setTimeout(o.onPress, 250) }
+  const top = sheet?.options.filter(o => o.top).slice(0, 2) ?? []
+  const pair = sheet?.options.filter(o => o.pair && !o.top) ?? []
+  const rest = sheet?.options.filter(o => !top.includes(o) && !pair.includes(o)) ?? []
   return (
     <Modal visible={!!sheet} transparent animationType="slide" onRequestClose={close} statusBarTranslucent>
       <Pressable style={st.backdrop} onPress={close} accessibilityLabel="Close" />
@@ -30,8 +36,26 @@ export function ActionSheetHost() {
         <View style={st.grabber} />
         {sheet?.title ? <Text style={st.title} numberOfLines={2}>{sheet.title}</Text> : null}
         {sheet?.message ? <Text style={st.message} numberOfLines={4}>{sheet.message}</Text> : null}
+        {top.length ? (
+          <View style={st.topRow}>
+            {top.map((o, i) => (
+              <Pressable key={o.text} onPress={() => run(o)} style={({ pressed }) => [st.topBtn, i === 0 ? st.topMain : st.topOther, pressed && { opacity: 0.85 }]} accessibilityRole="button">
+                <Text style={[st.topText, i === 0 && { color: '#fff' }]} numberOfLines={1}>{o.text}</Text>
+              </Pressable>
+            ))}
+          </View>
+        ) : null}
+        {pair.length ? (
+          <View style={[st.topRow, { marginTop: top.length ? 8 : 10 }]}>
+            {pair.map(o => (
+              <Pressable key={o.text} onPress={() => run(o)} style={({ pressed }) => [st.topBtn, st.pairBtn, pressed && { opacity: 0.85 }]} accessibilityRole="button">
+                <Text style={st.pairText} numberOfLines={1}>{o.text}</Text>
+              </Pressable>
+            ))}
+          </View>
+        ) : null}
         <ScrollView style={{ maxHeight: 460 }} bounces={false}>
-          {sheet?.options.map((o, i) => (
+          {rest.map((o, i) => (
             <Pressable
               key={`${o.text}-${i}`}
               onPress={() => { tap(); close(); setTimeout(o.onPress, 250) }}
@@ -56,6 +80,13 @@ const st = StyleSheet.create({
   message: { fontSize: 13.5, color: C.mute, paddingHorizontal: 8, marginTop: 2, lineHeight: 19 },
   opt: { minHeight: 52, justifyContent: 'center', paddingHorizontal: 8, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.line },
   optText: { fontSize: 16.5, fontWeight: '600', color: C.ink },
+  topRow: { flexDirection: 'row', gap: 8, marginTop: 10 },
+  topBtn: { flex: 1, minHeight: 50, borderRadius: 14, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8 },
+  topMain: { backgroundColor: C.tealDark },
+  topOther: { backgroundColor: '#F0FDFA', borderWidth: 1, borderColor: '#99F6E4' },
+  topText: { fontSize: 16, fontWeight: '800', color: C.tealDark },
+  pairBtn: { minHeight: 44, backgroundColor: C.bg },
+  pairText: { fontSize: 15, fontWeight: '700', color: C.body },
   cancel: { minHeight: 50, marginTop: 8, borderRadius: 12, backgroundColor: C.bg, alignItems: 'center', justifyContent: 'center' },
   cancelText: { fontSize: 16, fontWeight: '700', color: C.body },
 })

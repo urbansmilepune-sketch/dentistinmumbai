@@ -47,6 +47,8 @@ export async function GET(request: NextRequest) {
     fees: savedFees.length ? savedFees : presetsFor(specialties),
     feesAreSamples: !savedFees.length,
     days: ((days.data || []) as Array<Record<string, any>>).map(v => ({ day: WEEKDAYS[v.weekday] || '', area: v.area_name, window: fmtWindow(v.start_time, v.end_time) })),
+    // Raw rows so the app can edit visit days itself (4 Dec 2026).
+    dayRows: ((days.data || []) as Array<Record<string, any>>).map(v => ({ weekday: v.weekday, area_name: v.area_name, area_id: v.area_id || null, start_time: String(v.start_time || '').slice(0, 5), end_time: String(v.end_time || '').slice(0, 5) })),
     setupUrl: `${NATIONAL_ORIGIN}/consultants/setup`,
   }, { headers: { 'Cache-Control': 'no-store' } })
 }

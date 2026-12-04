@@ -30,7 +30,7 @@ export async function GET(request: NextRequest) {
   const messagesOn = messagesEnabled() && !me.role
   const [home, apptRes, unpaidRes, alertsRes, messagesUnread] = await Promise.all([
     loadDentistHome(me.id),
-    db.from('appointments').select('id, patient_name, time_slot, status, treatments(name)')
+    db.from('appointments').select('id, patient_id, patient_name, time_slot, status, treatments(name)')
       .eq('dentist_id', me.id).eq('appt_date', today).order('time_slot', { ascending: true }),
     db.from('invoices').select('total').eq('dentist_id', me.id).in('payment_status', ['pending', 'overdue']),
     me.role
@@ -40,7 +40,7 @@ export async function GET(request: NextRequest) {
   ])
   if (!home) return fail('Dentist profile not found.', 404)
 
-  type Appt = { id: string; patient_name: string | null; time_slot: string | null; status: string; treatments: { name: string | null } | { name: string | null }[] | null }
+  type Appt = { id: string; patient_id: string | null; patient_name: string | null; time_slot: string | null; status: string; treatments: { name: string | null } | { name: string | null }[] | null }
   // Times are stored as "14:00" or "2:00 PM": compare them as 24-hour HH:MM.
   const todayList = ((apptRes.data ?? []) as Appt[]).sort((a, b) => normaliseSlot(a.time_slot).localeCompare(normaliseSlot(b.time_slot)))
   const open = todayList.filter(a => !CLOSED.has(a.status))
@@ -102,7 +102,7 @@ export async function GET(request: NextRequest) {
       total: todayList.filter(a => a.status !== 'cancelled').length,
       done: todayList.filter(a => a.status === 'completed').length,
       unpaidAmount,
-      next: next ? { id: next.id, patientName: next.patient_name || 'Patient', time: next.time_slot, treatment: treatmentOf(next), status: next.status } : null,
+      next: next ? { id: next.id, patientId: next.patient_id, patientName: next.patient_name || 'Patient', time: next.time_slot, treatment: treatmentOf(next), status: next.status } : null,
     },
   }, { headers: { 'Cache-Control': 'no-store' } })
 }

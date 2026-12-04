@@ -56,7 +56,7 @@ export default function MoveAppointment() {
       <ScrollView contentContainerStyle={{ padding: 12, gap: 12, paddingBottom: 24 }}>
         <Card style={{ gap: 2 }}>
           <Text style={st.name}>{p.name || 'Patient'}</Text>
-          <Text style={st.sub}>Now: {[p.date ? longDate(p.date) : null, slot(p.time || null)].filter(Boolean).join(', ') || 'no time set'}</Text>
+          <Text style={st.sub}>Current Time: {[p.date ? longDate(p.date) : null, slot(p.time || null)].filter(Boolean).join(', ') || 'no time set'}</Text>
         </Card>
 
         {today && date ? <DayStrip days={days} today={today} value={date} onChange={setDate} /> : <Skeleton style={{ height: 62 }} />}
@@ -80,7 +80,7 @@ export default function MoveAppointment() {
                   style={[st.slot, off && st.slotOff, mine && st.slotMine, on && st.slotOn]}
                   accessibilityLabel={`${slot(s.time)}${off ? ', not free' : ''}`}>
                   <Text style={[st.slotText, off && { color: C.faint, textDecorationLine: 'line-through' }, on && { color: '#fff' }]}>{slot(s.time)}</Text>
-                  {mine ? <Text style={st.slotNote}>Now</Text> : null}
+                  {mine ? <Text style={st.slotNote}>Current</Text> : null}
                 </Pressable>
               )
             })}

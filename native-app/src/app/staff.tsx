@@ -61,7 +61,7 @@ export default function StaffScreen() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }} edges={['top']}>
-      <TopBar title="Team" right={<BarIcon name="person-add-outline" label="Invite someone" onPress={() => setAdding(a => !a)} />} />
+      <TopBar title="Team" right={<BarIcon name="person-add-outline" label="Invite Someone" onPress={() => setAdding(a => !a)} />} />
       <FlatList
         data={list ?? []}
         keyExtractor={s => s.id}
@@ -81,7 +81,7 @@ export default function StaffScreen() {
         ListEmptyComponent={
           error ? <Card style={{ gap: 10 }}><Text style={{ color: C.body }}>{error}</Text><Button label="Try Again" kind="ghost" onPress={load} /></Card>
             : !list ? <View style={{ gap: 8 }}>{[0, 1].map(i => <Skeleton key={i} style={{ height: 64, borderRadius: R.card }} />)}</View>
-            : <Card style={{ alignItems: 'center', gap: 10, paddingVertical: 22 }}><Text style={{ color: C.body, fontSize: 15, textAlign: 'center' }}>Just you for now. Invite your receptionist so they can handle bookings.</Text>{!adding ? <Button label="Invite someone" kind="ghost" onPress={() => setAdding(true)} /> : null}</Card>
+            : <Card style={{ alignItems: 'center', gap: 10, paddingVertical: 22 }}><Text style={{ color: C.body, fontSize: 15, textAlign: 'center' }}>Just you for now. Invite your receptionist so they can handle bookings.</Text>{!adding ? <Button label="Invite Someone" kind="ghost" onPress={() => setAdding(true)} /> : null}</Card>
         }
         renderItem={({ item: s }) => (
           <Pressable style={st.row} onPress={() => more(s)}>

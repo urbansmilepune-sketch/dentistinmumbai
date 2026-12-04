@@ -28,7 +28,7 @@ export default function Me() {
         <View style={st.cover} />
         <View style={st.head}>
           <View style={st.avatarRing}>
-            {me ? <Avatar name={me.name} photo={me.photo} size={84} /> : <Skeleton style={{ width: 84, height: 84, borderRadius: 42 }} />}
+            {me ? <Avatar name={staff ? (staff.name || ROLE_LABEL[staff.role]) : me.name} photo={staff ? null : me.photo} size={84} /> : <Skeleton style={{ width: 84, height: 84, borderRadius: 42 }} />}
           </View>
           {me && staff ? (
             <>
@@ -77,24 +77,23 @@ export default function Me() {
               <Row label="Sign Out" onPress={async () => { await unregisterPush(); clearHomeMemory(); GoogleSignin.signOut().catch(() => {}); await signOut() }} danger last />
             </Card>
           ) : (<>
+          {/* Kept short (4 Dec 2026): Alerts is the bell, Drafts is on the + sheet,
+              consultants and events are on Home's More sheet. */}
           <Card style={{ paddingVertical: 2 }}>
-            <Row label="My Public Profile" onPress={() => me && open(`/professional/${me.slug}`)} />
+            <Row label="My Public Profile" onPress={() => me && router.push({ pathname: '/dentist/[slug]', params: { slug: me.slug } })} />
             {me?.student || me?.noClinic ? null : <Row label="Edit Clinic Profile" onPress={() => router.push('/profile')} />}
+            {me?.student || me?.noClinic || !data?.clinic.domain ? null : <Row label="My Clinic Website" value={data.clinic.domain} onPress={() => Linking.openURL(`https://${data.clinic.domain}`)} />}
             {me?.student ? null : <Row label="Consultant Profile" value="Fees, areas" onPress={() => router.push('/consultant-profile')} />}
-            <Row label="Find a Consultant" onPress={() => router.push('/consultants')} />
-            <Row label="Consultant Requests" onPress={() => router.push('/consultant-requests')} />
-            {data?.clinic.domain ? <Row label="My Clinic Website" value={data.clinic.domain} onPress={() => Linking.openURL(`https://${data.clinic.domain}`)} /> : null}
-            <Row label="Invite a Colleague" onPress={() => Share.share({ message: `I share cases and get opinions from dentists across India on DentistIn. Join me: ${webUrl('/claim')}` }).catch(() => {})} />
+            {me?.student ? null : <Row label="Consultant Requests" onPress={() => router.push('/consultant-requests')} />}
             <Row label="Saved Cases" onPress={() => router.push('/saved')} />
-            <Row label="Products Dentists Use" onPress={() => open('/products')} />
-            <Row label="Events and Courses" onPress={() => open('/events')} />
-            <Row label="Case Drafts" value="On this phone" onPress={() => router.push('/drafts')} />
-            <Row label="Alerts" onPress={() => router.push('/alerts')} />
+            <Row label="Invite a Colleague" onPress={() => Share.share({ message: `I share cases and get opinions from dentists across India on DentistIn. Join me: ${webUrl('/claim')}` }).catch(() => {})} last />
+          </Card>
+          <Card style={{ paddingVertical: 2 }}>
             <Row label="Alert Settings" onPress={() => router.push('/alert-settings')} />
             <Row label="Phone Notifications" value={pushReady ? undefined : 'Next update'} onPress={async () => {
               const r = await registerPush(true)
               Alert.alert(
-                r === 'on' ? 'Notifications are on' : r === 'denied' ? 'Notifications are off' : 'Not available yet',
+                r === 'on' ? 'Notifications Are On' : r === 'denied' ? 'Notifications Are Off' : 'Not Available Yet',
                 r === 'on' ? 'You get an alert when a patient books, and when dentists reply to your cases.'
                   : r === 'denied' ? 'Turn on notifications for DentistIn in your phone settings.'
                     : 'This test build cannot get notifications. They come with the next build.',

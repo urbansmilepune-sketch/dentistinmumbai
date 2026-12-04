@@ -12,10 +12,10 @@ import { C, R } from '../lib/theme'
 
 type Prefs = Record<string, boolean>
 const GROUPS: Array<{ title: string; rows: Array<[string, string, string]> }> = [
-  { title: 'Clinic alerts on this phone', rows: [
-    ['app_booking', 'New bookings', 'When a patient books or asks for a time'],
-    ['app_change', 'Booking changes', 'When a patient moves or cancels'],
-    ['app_review', 'New reviews', 'When a patient leaves a review'],
+  { title: 'Clinic Alerts on This Phone', rows: [
+    ['app_booking', 'New Bookings', 'When a patient books or asks for a time'],
+    ['app_change', 'Booking Changes', 'When a patient moves or cancels'],
+    ['app_review', 'New Reviews', 'When a patient leaves a review'],
   ] },
   { title: 'Dentists on DentistIn', rows: [
     ['push_replies', 'Replies and Comments', 'Right away, at most 1 per case per hour'],
@@ -25,7 +25,7 @@ const GROUPS: Array<{ title: string; rows: Array<[string, string, string]> }> = 
   { title: 'WhatsApp', rows: [
     ['whatsapp_summary', 'Activity Summary', 'At most twice a week, only if you missed something'],
     ['whatsapp_digest', 'Monday Cases Digest', 'New cases from dentists you follow'],
-    ['whatsapp_week', 'Monday "Your week" recap', 'Only after a good week'],
+    ['whatsapp_week', 'Monday "Your Week" Recap', 'Only after a good week'],
     ['whatsapp_messages', 'Unread Messages', 'At most once a day, after 2 hours unread'],
   ] },
   { title: 'Privacy', rows: [

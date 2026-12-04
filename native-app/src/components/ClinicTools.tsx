@@ -27,7 +27,7 @@ const TOOLS: T[] = [
   ['stats-chart-outline', 'Analytics', '/analytics', []],
   ['document-text-outline', 'Rx Templates', '/templates', [A]],
   ['create-outline', 'Consent Forms', '/consent', [A, RC]],
-  ['chatbubbles-outline', 'Messages', '/messages', []],
+  ['megaphone-outline', 'Message Patients', '/messages', []],
   ['people-circle-outline', 'Team', '/staff', []],
   ['business-outline', 'Branches', '/locations', []],
   ['newspaper-outline', 'Articles', '/articles', []],
@@ -42,7 +42,7 @@ export function ClinicTools({ staff }: { staff: Staff | null }) {
       {list.map(([icon, label, path]) => (
         <Pressable key={path} onPress={() => { tap(); router.push(path as never) }} style={st.tool} android_ripple={{ color: 'rgba(0,0,0,0.06)' }} accessibilityLabel={label}>
           <Ionicons name={icon} size={22} color={C.tealDark} />
-          <Text style={st.toolText} numberOfLines={1}>{label}</Text>
+          <Text style={st.toolText} numberOfLines={2}>{label}</Text>
         </Pressable>
       ))}
     </View>
@@ -52,5 +52,5 @@ export function ClinicTools({ staff }: { staff: Staff | null }) {
 const st = StyleSheet.create({
   tools: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   tool: { width: '31.8%', minHeight: 74, borderRadius: R.card, backgroundColor: '#fff', borderWidth: StyleSheet.hairlineWidth, borderColor: C.line, alignItems: 'center', justifyContent: 'center', gap: 6, overflow: 'hidden' },
-  toolText: { fontSize: 13, fontWeight: '700', color: C.ink },
+  toolText: { fontSize: 13, fontWeight: '700', color: C.ink, textAlign: 'center', paddingHorizontal: 4 },
 })

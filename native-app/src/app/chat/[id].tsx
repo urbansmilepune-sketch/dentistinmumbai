@@ -12,7 +12,7 @@ import { Avatar, Button, Card, tap } from '../../components/ui'
 import { TopBar, BarIcon } from '../../components/TopBar'
 import { showActions } from '../../components/ActionSheet'
 import { api, send } from '../../lib/api'
-import { openLink } from '../../lib/links'
+import { openDentist, openLink } from '../../lib/links'
 import { webUrl } from '../../lib/config'
 import { C, R } from '../../lib/theme'
 import type { DmMessage, DmThread } from '../../lib/types'
@@ -133,7 +133,7 @@ export default function Chat() {
     showActions({
       title: thread.other.name,
       options: [
-        { text: 'Profile', onPress: () => openLink(webUrl(`/professional/${thread.other.slug}`)) },
+        { text: 'Profile', onPress: () => openDentist(thread.other.slug) },
         ...(convId ? [{ text: thread.muted ? 'Turn alerts on for this chat' : 'Mute this chat', onPress: () => act(thread.muted ? 'unmute' : 'mute') }] : []),
         ...(convId ? [{ text: `Report ${thread.other.name}`, destructive: true, onPress: report }] : []),
         { text: `Block ${thread.other.name}`, destructive: true, onPress: block },
@@ -182,7 +182,7 @@ export default function Chat() {
           onContentSizeChange={() => list.current?.scrollToEnd({ animated: false })}
           ListHeaderComponent={thread && o ? (
             <View style={{ gap: 10, marginBottom: 6 }}>
-              <Pressable style={st.who} onPress={() => openLink(webUrl(`/professional/${o.slug}`))}>
+              <Pressable style={st.who} onPress={() => openDentist(o.slug)}>
                 <Avatar name={o.name} photo={o.photo} size={56} />
                 <Text style={st.whoName}>{o.name}{o.verified ? '  ✓' : ''}</Text>
                 {!!o.line && <Text style={st.whoLine}>{o.line}</Text>}

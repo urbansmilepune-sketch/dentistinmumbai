@@ -71,7 +71,7 @@ export default function Patients({ embedded = false }: { embedded?: boolean }) {
             <Avatar name={p.name} photo={null} size={42} />
             <View style={{ flex: 1 }}>
               <Text style={st.name} numberOfLines={1}>{p.name}</Text>
-              <Text style={st.sub} numberOfLines={1}>{[p.age != null ? `${p.age} yrs` : null, p.gender, p.phone].filter(Boolean).join(' · ')}</Text>
+              <Text style={st.sub} numberOfLines={1}>{[p.age != null ? `${p.age} yrs` : null, p.gender ? p.gender.charAt(0).toUpperCase() + p.gender.slice(1) : null, p.phone].filter(Boolean).join(' · ')}</Text>
             </View>
             {p.allergy ? <Text style={st.allergy}>Allergy</Text> : null}
             <Ionicons name="chevron-forward" size={18} color={C.faint} />

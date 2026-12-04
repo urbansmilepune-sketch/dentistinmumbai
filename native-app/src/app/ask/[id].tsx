@@ -90,7 +90,7 @@ export default function AnswerScreen() {
               </Card>
             )}
             {data.mine && (
-              <Button label="Ask colleagues too" kind="ghost" icon={<Ionicons name="people-outline" size={18} color={C.ink} />}
+              <Button label="Ask Colleagues Too" kind="ghost" icon={<Ionicons name="people-outline" size={18} color={C.ink} />}
                 onPress={() => router.push({ pathname: '/colleagues', params: { askId: data.id, title: data.question } })} />
             )}
             <Text style={st.foot}>A summary of research to support your judgement, not a replacement for it.</Text>

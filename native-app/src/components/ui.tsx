@@ -8,7 +8,7 @@ export function tap() { Haptics.selectionAsync().catch(() => {}) }
 
 const AVATAR_COLORS = ['#0F766E', '#7C3AED', '#0891B2', '#DB2777', '#B45309', '#1D4ED8']
 export function Avatar({ name, photo, size = 40 }: { name: string; photo: string | null; size?: number }) {
-  const initials = name.replace(/^Dr\.?\s*/i, '').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]?.toUpperCase()).join('') || 'D'
+  const initials = name.replace(/^Dr\.?\s*/i, '').replace(/\(.*?\)/g, '').split(/\s+/).filter(w => /^[A-Za-z\u00C0-\u024F\u0900-\u097F]/.test(w)).slice(0, 2).map(w => w[0]?.toUpperCase()).join('') || 'D'
   const bg = AVATAR_COLORS[(name.charCodeAt(0) + name.length) % AVATAR_COLORS.length]
   const box = { width: size, height: size, borderRadius: size / 2 }
   if (photo) return <Image source={photo} style={[box, { backgroundColor: C.line }]} contentFit="cover" transition={150} />

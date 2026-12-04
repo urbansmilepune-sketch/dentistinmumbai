@@ -119,7 +119,7 @@ export default function Expenses() {
           <Pressable onPress={() => more(e)} style={st.row}>
             <View style={{ flex: 1 }}>
               <Text style={st.name}>{CAT[e.category] || 'Expense'}</Text>
-              <Text style={st.sub} numberOfLines={1}>{[e.description, shortDate(e.expense_date), e.payment_mode?.toUpperCase()].filter(Boolean).join(' · ')}</Text>
+              <Text style={st.sub} numberOfLines={1}>{[e.description, shortDate(e.expense_date), MODES.find(m => m[0] === e.payment_mode)?.[1] || e.payment_mode].filter(Boolean).join(' · ')}</Text>
             </View>
             <Text style={st.amount}>{inr(Number(e.amount))}</Text>
           </Pressable>
