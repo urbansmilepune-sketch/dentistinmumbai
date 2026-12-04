@@ -64,7 +64,7 @@ export default function PatientSheet() {
                 <Avatar name={p.name} photo={null} size={52} />
                 <View style={{ flex: 1 }}>
                   <Text style={st.name}>{p.name}</Text>
-                  <Text style={st.sub}>{[p.age != null ? `${p.age} yrs` : null, p.gender, p.bloodGroup ? `Blood ${p.bloodGroup}` : null].filter(Boolean).join(' · ') || 'No details yet'}</Text>
+                  <Text style={st.sub}>{[p.age != null ? `${p.age} yrs` : null, p.gender ? p.gender.charAt(0).toUpperCase() + p.gender.slice(1) : null, p.bloodGroup ? `Blood ${p.bloodGroup}` : null].filter(Boolean).join(' · ') || 'No details yet'}</Text>
                   <Text style={st.sub}>{[p.phone, p.uhid ? `ID ${p.uhid}` : null].filter(Boolean).join(' · ')}</Text>
                 </View>
               </View>
@@ -78,7 +78,7 @@ export default function PatientSheet() {
 
             <View style={{ flexDirection: 'row', gap: 8 }}>
               <Button label="Start Visit" style={{ flex: 1 }} icon={<Ionicons name="medkit-outline" size={18} color="#fff" />} onPress={() => router.push(`/visit/${p.id}`)} />
-              {can(staff, ['associate_dentist']) ? <Button label="Treatment Plans" kind="light" style={{ flex: 1 }} icon={<Ionicons name="clipboard-outline" size={18} color={C.ink} />} onPress={() => router.push(`/plan/${p.id}`)} /> : null}
+              {can(staff, ['associate_dentist']) ? <Button label="Plans" kind="light" style={{ flex: 1 }} icon={<Ionicons name="clipboard-outline" size={18} color={C.ink} />} onPress={() => router.push(`/plan/${p.id}`)} /> : null}
             </View>
 
             <Card style={{ gap: 10 }}>

@@ -223,7 +223,7 @@ export default function PlansForPatient() {
                       </View>
                     ) : (
                       <View style={{ flexDirection: 'row', gap: 8, paddingTop: 2 }}>
-                        <Button label="Send on WhatsApp" kind="light" style={{ flex: 1 }} icon={<Ionicons name="logo-whatsapp" size={17} color={C.whatsapp} />} onPress={() => sendToPatient(plan)} />
+                        <Button label="WhatsApp" kind="light" style={{ flex: 1 }} icon={<Ionicons name="logo-whatsapp" size={17} color={C.whatsapp} />} onPress={() => sendToPatient(plan)} />
                         {plan.status !== 'completed' && plan.status !== 'declined'
                           ? <Button label="Book Sitting" kind="light" style={{ flex: 1 }} onPress={() => router.push({ pathname: '/walkin', params: { name: d.patient.name, phone: d.patient.phone || '' } })} />
                           : null}

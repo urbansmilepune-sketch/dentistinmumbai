@@ -106,27 +106,29 @@ export default function Clinic() {
     tap()
     setOpenId(null)
     const live = a.status === 'pending' || a.status === 'confirmed'
-    const opts: Array<{ text: string; run: () => void; destructive?: boolean }> = []
-    if (a.status === 'pending') opts.push({ text: 'Accept Booking', run: () => setStatus(a, 'confirmed', 'accept') })
+    type Opt = { text: string; run: () => void; destructive?: boolean; top?: boolean; pair?: boolean }
+    const opts: Opt[] = []
+    // The two things done most go on top as big buttons (4 Dec 2026).
+    if (a.status === 'pending') opts.push({ text: 'Accept Booking', run: () => setStatus(a, 'confirmed', 'accept'), top: true })
+    if (a.patientId && a.status !== 'cancelled' && a.status !== 'pending') opts.push({ text: 'Start Visit', run: () => router.push(`/visit/${a.patientId}`), top: true })
     if (a.status === 'confirmed') opts.push(a.arrived
-      ? { text: 'Not Arrived Yet', run: () => setArrived(a, false) }
-      : { text: 'Mark Arrived', run: () => setArrived(a, true) })
+      ? { text: 'Not Arrived Yet', run: () => setArrived(a, false), top: true }
+      : { text: 'Mark Arrived', run: () => setArrived(a, true), top: true })
+    if (a.phone) {
+      opts.push({ text: 'Call', run: () => Linking.openURL(`tel:${a.phone}`), pair: true })
+      opts.push({ text: 'WhatsApp', run: () => Linking.openURL(whatsappUrl(a.phone!)), pair: true })
+    }
     if (a.status !== 'completed' && a.status !== 'cancelled') opts.push({ text: 'Mark Done', run: () => setStatus(a, 'completed', 'mark done') })
-    if (live) opts.push({ text: 'No-show', run: () => setStatus(a, 'no_show', 'mark no-show') })
     if (live) opts.push({ text: 'Move to Another Time', run: () => moveIt(a) })
-    if (a.patientId && a.status !== 'cancelled') opts.push({ text: 'Start Visit', run: () => router.push(`/visit/${a.patientId}`) })
     if (a.patientId) opts.push({ text: 'Patient File', run: () => router.push(`/patient/${a.patientId}`) })
     // Online bookings may not be linked to a patient yet: look them up by number.
     else if (a.phone) opts.push({ text: 'Find Patient File', run: () => router.push({ pathname: '/patients', params: { q: a.phone!.replace(/\D/g, '').slice(-10) } }) })
-    if (a.phone) {
-      opts.push({ text: 'Call', run: () => Linking.openURL(`tel:${a.phone}`) })
-      opts.push({ text: 'WhatsApp', run: () => Linking.openURL(whatsappUrl(a.phone!)) })
-    }
+    if (live) opts.push({ text: 'No-show', run: () => setStatus(a, 'no_show', 'mark no-show') })
     if (live) opts.push({ text: a.status === 'pending' ? 'Decline Booking' : 'Cancel Appointment', run: () => confirmCancel(a, a.status === 'pending'), destructive: true })
     showActions({
       title: `${a.patientName}${a.time ? ` · ${slot(a.time)}` : ''}`,
       message: [a.treatment, a.notes].filter(Boolean).join(' · ') || undefined,
-      options: opts.map(o => ({ text: o.text, onPress: o.run, destructive: o.destructive })),
+      options: opts.map(o => ({ text: o.text, onPress: o.run, destructive: o.destructive, top: o.top, pair: o.pair })),
     })
   }
 
@@ -260,8 +262,7 @@ function details(a: Appt): string {
   if (a.plan) parts.push(`${a.plan.title} · sitting ${a.plan.sitting} of ${a.plan.of}`)
   else parts.push(a.treatment || 'Consultation')
   if (a.due && a.due > 0) parts.push(`₹${Math.round(a.due).toLocaleString('en-IN')} due`)
-  if (a.lab === 'ready') parts.push('lab work ready')
-  else if (a.lab === 'at_lab') parts.push('lab work at lab')
+  if (a.lab === 'at_lab') parts.push('lab work still at lab')
   return parts.join(' · ')
 }
 
@@ -270,7 +271,9 @@ const PILL: Record<string, { label: string; bg: string; fg: string }> = {
   completed: { label: 'Done', bg: '#DCFCE7', fg: '#166534' },
   no_show: { label: 'No-show', bg: '#F1F5F9', fg: '#475569' },
   cancelled: { label: 'Cancelled', bg: C.redSoft, fg: '#991B1B' },
+  confirmed: { label: 'Booked', bg: '#E0F2FE', fg: '#075985' },
 }
+const LAB_READY = { label: 'Lab Ready', bg: '#EDE9FE', fg: '#5B21B6' }
 
 function ApptCard({ a, busy, onPress }: { a: Appt; busy: boolean; onPress: () => void }) {
   const arrived = a.status === 'confirmed' && !!a.arrived
@@ -280,9 +283,14 @@ function ApptCard({ a, busy, onPress }: { a: Appt; busy: boolean; onPress: () =>
     <Pressable onPress={onPress} style={[st.card, arrived && st.cardArrived, faded && { opacity: 0.65 }]} android_ripple={{ color: 'rgba(0,0,0,0.05)' }}>
       <View style={st.cardTop}>
         <Text style={st.name} numberOfLines={1}>{a.patientName}</Text>
-        {busy ? <Text style={st.busy}>…</Text> : pill ? <Text style={[st.pill, { backgroundColor: pill.bg, color: pill.fg }]}>{pill.label}</Text> : null}
+        {busy ? <Text style={st.busy}>…</Text> : (
+          pill ? <Text style={[st.pill, { backgroundColor: pill.bg, color: pill.fg }]}>{pill.label}</Text> : null
+        )}
       </View>
-      <Text style={st.sub} numberOfLines={2}>{details(a)}{a.status === 'confirmed' && !arrived && !a.plan ? ' · confirmed' : ''}</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 }}>
+        <Text style={[st.sub, { flexShrink: 1, marginTop: 0 }]} numberOfLines={2}>{details(a)}</Text>
+        {a.lab === 'ready' && !faded ? <Text style={[st.pill, { backgroundColor: LAB_READY.bg, color: LAB_READY.fg }]}>{LAB_READY.label}</Text> : null}
+      </View>
     </Pressable>
   )
 }

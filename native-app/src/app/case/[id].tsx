@@ -175,7 +175,7 @@ export default function CaseScreen() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }} edges={['top', 'bottom']}>
       <TopBar
-        title={data?.specialtyLabel || 'Case'}
+        title="Case"
         right={data ? (
           <>
             <BarIcon name={data.saved ? 'bookmark' : 'bookmark-outline'} color={data.saved ? C.tealDark : C.ink} onPress={save} label="Save Case" />

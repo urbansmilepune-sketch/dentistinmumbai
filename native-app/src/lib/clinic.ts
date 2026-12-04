@@ -30,7 +30,7 @@ export function addDays(iso: string, n: number): string {
 }
 export function dayLabel(iso: string, today: string): [string, string] {
   const d = new Date(`${iso}T00:00:00Z`)
-  const top = iso === today ? 'Today' : iso === addDays(today, 1) ? 'Tmrw' : d.toLocaleDateString('en-IN', { weekday: 'short', timeZone: 'UTC' })
+  const top = iso === today ? 'Today' : iso === addDays(today, 1) ? 'Tomorrow' : d.toLocaleDateString('en-IN', { weekday: 'short', timeZone: 'UTC' })
   return [top, String(d.getUTCDate())]
 }
 export function longDate(iso: string): string {

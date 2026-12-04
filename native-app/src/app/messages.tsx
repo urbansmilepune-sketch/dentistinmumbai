@@ -104,7 +104,7 @@ export default function Messages() {
           <Card style={{ gap: 10 }}>
             <Text style={st.h}>To</Text>
             <View style={st.wrap}>
-              <Chip label="Patients I pick" on={to === 'selected'} onPress={() => setTo('selected')} />
+              <Chip label="Patients I Pick" on={to === 'selected'} onPress={() => setTo('selected')} />
               <Chip label="All Patients" on={to === 'all'} onPress={() => setTo('all')} />
             </View>
             {to === 'selected' ? (

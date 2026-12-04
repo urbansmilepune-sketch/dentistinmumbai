@@ -65,7 +65,7 @@ export default function Reviews() {
         ListHeaderComponent={data ? (
           <View style={{ gap: 10, marginBottom: 2 }}>
             <View style={st.total}>
-              {[[data.avg ? data.avg.toFixed(1) : '–', 'your rating'], [String(data.live), 'live'], [String(data.waiting), 'being checked']].map(([v, l]) => (
+              {[[data.avg ? data.avg.toFixed(1) : '–', 'Your Rating'], [String(data.live), 'Live'], [String(data.waiting), 'Being Checked']].map(([v, l]) => (
                 <View key={l} style={{ flex: 1, alignItems: 'center' }}><Text style={st.tN}>{v}</Text><Text style={st.tLabel}>{l}</Text></View>
               ))}
             </View>

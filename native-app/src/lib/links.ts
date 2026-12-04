@@ -23,6 +23,10 @@ export function openLink(href: string) {
   const askMatch = /^\/ask\/([0-9a-f-]{36})/i.exec(path)
   if (askMatch) return router.push({ pathname: '/ask/[id]', params: { id: askMatch[1] } })
   if (/^\/alerts\b/.test(path)) return router.push('/alerts')
+  // Dentist profiles and the events list open in the app (4 Dec 2026).
+  const proMatch = /^\/professional\/([^/?#]+)\/?(?:[?#].*)?$/.exec(path)
+  if (proMatch) return router.push({ pathname: '/dentist/[slug]', params: { slug: decodeURIComponent(proMatch[1]) } })
+  if (/^\/events\/?(?:[?#].*)?$/.test(path)) return router.push('/events')
   // Private messages: /messages, /messages/<chat id>, /messages/to/<slug>.
   const chatMatch = /^\/messages\/([0-9a-f-]{36})/i.exec(path)
   if (chatMatch) return router.push({ pathname: '/chat/[id]', params: { id: chatMatch[1] } })
@@ -32,7 +36,7 @@ export function openLink(href: string) {
   return Linking.openURL(/^https?:/i.test(href) ? href : webUrl(path))
 }
 
-/** A dentist's public profile (the website page for now). */
+/** A dentist's profile, inside the app. */
 export function openDentist(slug: string) {
-  return Linking.openURL(webUrl(`/professional/${encodeURIComponent(slug)}`))
+  return router.push({ pathname: '/dentist/[slug]', params: { slug } })
 }

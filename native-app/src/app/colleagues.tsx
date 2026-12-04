@@ -72,7 +72,7 @@ export default function Colleagues() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: '#fff' }} edges={['top', 'bottom']}>
-      <TopBar title="Ask Colleagues" />
+      <TopBar title="Send to Colleagues" />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={{ padding: 16, gap: 14 }} keyboardShouldPersistTaps="handled">
           {title ? <Text style={st.about} numberOfLines={2}>About: {title}</Text> : null}

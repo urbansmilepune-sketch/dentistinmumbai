@@ -19,7 +19,7 @@ export default function Plans() {
   const [data, setData] = useState<{ plans: Plan[]; clinic: string } | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [refreshing, setRefreshing] = useState(false)
-  const [tab, setTab] = useState<'later' | 'ongoing'>('later')
+  const [tab, setTab] = useState<'later' | 'ongoing'>('ongoing')
 
   const load = useCallback(async () => {
     try { setData(await api('/api/app/plans')); setError(null) }
@@ -58,8 +58,8 @@ export default function Plans() {
               <Text style={st.totalN}>{inr(sum(data.plans))}</Text>
             </View>
             <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
-              <Chip label={`Said later · ${later.length}`} on={tab === 'later'} onPress={() => setTab('later')} />
-              <Chip label={`Not finished · ${ongoing.length}`} on={tab === 'ongoing'} onPress={() => setTab('ongoing')} />
+              <Chip label={`Not Finished · ${ongoing.length}`} on={tab === 'ongoing'} onPress={() => setTab('ongoing')} />
+              <Chip label={`Said Later · ${later.length}`} on={tab === 'later'} onPress={() => setTab('later')} />
             </View>
           </View>
         ) : null}

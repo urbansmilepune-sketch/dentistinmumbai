@@ -61,14 +61,14 @@ export default function ProfileScreen() {
                 <Text style={st.photosText}>Photos: your photo, cover and clinic gallery ›</Text>
               </Pressable>
               <Card style={{ gap: 12 }}>
-                <Text style={st.h}>About you</Text>
+                <Text style={st.h}>About You</Text>
                 {field('Your Name', 'name', { placeholder: 'Dr. ...', max: 120 })}
                 {field('Clinic Name', 'clinicName', { max: 160 })}
                 <Text style={st.label}>Degree</Text>
                 <View style={st.wrap}>{data.options.degrees.map(d => <Chip key={d} label={d} on={p.degree === d} onPress={() => set({ degree: p.degree === d ? '' : d })} />)}</View>
                 {field('Other Qualifications', 'qualifications', { placeholder: 'e.g. Fellowship in Implantology', max: 300 })}
                 {field('Years of Experience', 'experienceYears', { numeric: true, max: 2 })}
-                {field('About you', 'bio', { placeholder: 'Your experience and how you treat patients', multiline: true, max: 3000 })}
+                {field('Short Bio', 'bio', { placeholder: 'Your experience and how you treat patients', multiline: true, max: 3000 })}
                 {field('Registration Number', 'mciNumber', { max: 60 })}
               </Card>
               <Card style={{ gap: 12 }}>
@@ -94,7 +94,7 @@ export default function ProfileScreen() {
                 <View style={st.wrap}>{data.options.specialties.map(s => <Chip key={s} label={s} on={p.specialties.includes(s)} onPress={() => set({ specialties: toggle(p.specialties, s) })} />)}</View>
               </Card>
               <Card style={{ gap: 8 }}>
-                <Text style={st.h}>Why choose us (up to 5)</Text>
+                <Text style={st.h}>Why Choose Us (Up to 5)</Text>
                 {p.whyChooseUs.map((w, i) => (
                   <TextInput key={i} value={w} onChangeText={v => set({ whyChooseUs: p.whyChooseUs.map((x, j) => (j === i ? v : x)) })}
                     placeholder="e.g. Painless root canal in one sitting" placeholderTextColor={C.faint} style={st.input} maxLength={200} />

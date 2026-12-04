@@ -16,26 +16,56 @@ const DAYS: Array<[string, string]> = [['mon', 'Monday'], ['tue', 'Tuesday'], ['
 // 6:00 AM to 10:00 PM, every 30 minutes.
 const TIMES = Array.from({ length: 33 }, (_, i) => { const m = 360 + i * 30; return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}` })
 
+const same = (a: Day, b: Day) => a.open_time === b.open_time && a.close_time === b.close_time && a.has_break === b.has_break
+  && (!a.has_break || (a.break_start === b.break_start && a.break_end === b.break_end))
+
+// One "usual hours" card for every open day, day chips for open or closed,
+// and only the days with different hours listed under it (4 Dec 2026; was
+// seven big cards).
 export default function Hours() {
   const [hours, setHours] = useState<Record<string, Day> | null>(null)
+  const [base, setBase] = useState<Day | null>(null)
+  const [custom, setCustom] = useState<Set<string>>(new Set())
+  const [openDay, setOpenDay] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [dirty, setDirty] = useState(false)
 
-  useEffect(() => { api<{ hours: Record<string, Day> }>('/api/app/hours').then(r => setHours(r.hours)).catch(e => setError((e as Error).message)) }, [])
+  useEffect(() => {
+    api<{ hours: Record<string, Day> }>('/api/app/hours').then(r => {
+      setHours(r.hours)
+      // The usual hours: the times most open days share.
+      const open = DAYS.map(([k]) => r.hours[k]).filter(d => d?.is_open)
+      const usual = open.slice().sort((x, y) => open.filter(o => same(o, y)).length - open.filter(o => same(o, x)).length)[0] || r.hours.mon
+      setBase(usual)
+      setCustom(new Set(DAYS.map(([k]) => k).filter(k => r.hours[k]?.is_open && !same(r.hours[k], usual))))
+    }).catch(e => setError((e as Error).message))
+  }, [])
 
-  const set = (k: string, p: Partial<Day>) => { setDirty(true); setHours(h => (h ? { ...h, [k]: { ...h[k], ...p } } : h)) }
-
-  function pick(k: string, field: keyof Day, label: string) {
-    tap()
-    showActions({ title: `${DAYS.find(d => d[0] === k)![1]}: ${label}`, options: TIMES.map(t => ({ text: slot(t), onPress: () => set(k, { [field]: t } as Partial<Day>) })) })
+  const setDay = (k: string, p: Partial<Day>) => { setDirty(true); setHours(h => (h ? { ...h, [k]: { ...h[k], ...p } } : h)) }
+  function setUsual(p: Partial<Day>) {
+    if (!base || !hours) return
+    const next = { ...base, ...p }
+    setBase(next); setDirty(true)
+    // Every open day that isn't marked different follows the usual hours.
+    setHours(Object.fromEntries(DAYS.map(([k]) => [k, custom.has(k) ? hours[k] : { ...hours[k], ...p }])))
   }
-
-  function copyToAll(k: string) {
-    if (!hours) return
-    const src = hours[k]
-    setDirty(true)
-    setHours(Object.fromEntries(DAYS.map(([d]) => [d, d === k ? src : { ...src, is_open: hours[d].is_open }])))
+  function pick(title: string, onPick: (t: string) => void) {
+    tap()
+    showActions({ title, options: TIMES.map(t => ({ text: slot(t), onPress: () => onPick(t) })) })
+  }
+  function toggleOpen(k: string) {
+    if (!hours || !base) return
+    tap()
+    const open = !hours[k].is_open
+    setDay(k, open ? { ...base, is_open: true } : { is_open: false })
+    if (!open) setCustom(c => { const n = new Set(c); n.delete(k); return n })
+  }
+  function makeDifferent(k: string) { setCustom(c => new Set(c).add(k)); setOpenDay(k) }
+  function makeUsual(k: string) {
+    if (!base) return
+    setDay(k, { ...base, is_open: true })
+    setCustom(c => { const n = new Set(c); n.delete(k); return n }); setOpenDay(null)
   }
 
   async function save() {
@@ -45,46 +75,79 @@ export default function Hours() {
     finally { setBusy(false) }
   }
 
+  const label = (k: string) => DAYS.find(d => d[0] === k)![1]
+  const summary = (d: Day) => `${slot(d.open_time)} – ${slot(d.close_time)}${d.has_break ? ` · Break ${slot(d.break_start)} – ${slot(d.break_end)}` : ''}`
+
+  const editor = (d: Day, onSet: (p: Partial<Day>) => void, name: string) => (
+    <>
+      <View style={st.times}>
+        <Time label="Opens" value={d.open_time} onPress={() => pick(`${name}: Opens`, t => onSet({ open_time: t }))} />
+        <Time label="Closes" value={d.close_time} onPress={() => pick(`${name}: Closes`, t => onSet({ close_time: t }))} />
+      </View>
+      <View style={st.head}>
+        <Text style={[st.sub, { flex: 1 }]}>Lunch Break</Text>
+        <Switch value={d.has_break} onValueChange={v => onSet({ has_break: v })} trackColor={{ true: C.teal, false: '#CBD5E1' }} thumbColor="#fff" />
+      </View>
+      {d.has_break ? (
+        <View style={st.times}>
+          <Time label="From" value={d.break_start} onPress={() => pick(`${name}: Break From`, t => onSet({ break_start: t }))} />
+          <Time label="To" value={d.break_end} onPress={() => pick(`${name}: Break To`, t => onSet({ break_end: t }))} />
+        </View>
+      ) : null}
+    </>
+  )
+
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }} edges={['top', 'bottom']}>
       <TopBar title="Working Hours" />
-      <ScrollView contentContainerStyle={{ padding: 12, gap: 10, paddingBottom: 24 }}>
-        {error ? <Card><Text style={{ color: C.body }}>{error}</Text></Card> : !hours ? (
-          [0, 1, 2, 3].map(i => <Skeleton key={i} style={{ height: 90, borderRadius: R.card }} />)
-        ) : DAYS.map(([k, label]) => {
-          const d = hours[k]
-          return (
-            <Card key={k} style={{ gap: 10 }}>
-              <View style={st.head}>
-                <Text style={st.day}>{label}</Text>
-                <Text style={st.sub}>{d.is_open ? 'Open' : 'Closed'}</Text>
-                <Switch value={d.is_open} onValueChange={v => set(k, { is_open: v })} trackColor={{ true: C.teal, false: '#CBD5E1' }} thumbColor="#fff" />
+      <ScrollView contentContainerStyle={{ padding: 12, gap: 12, paddingBottom: 24 }}>
+        {error ? <Card><Text style={{ color: C.body }}>{error}</Text></Card> : !hours || !base ? (
+          [0, 1, 2].map(i => <Skeleton key={i} style={{ height: 110, borderRadius: R.card }} />)
+        ) : (
+          <>
+            <Card style={{ gap: 10 }}>
+              <Text style={st.day}>Days Open</Text>
+              <View style={st.dayRow}>
+                {DAYS.map(([k, l]) => (
+                  <Pressable key={k} onPress={() => toggleOpen(k)} style={[st.dayChip, hours[k].is_open && st.dayChipOn]} accessibilityRole="checkbox" accessibilityState={{ checked: hours[k].is_open }} accessibilityLabel={l}>
+                    <Text style={[st.dayChipText, hours[k].is_open && { color: '#fff' }]}>{l.slice(0, 3)}</Text>
+                  </Pressable>
+                ))}
               </View>
-              {d.is_open ? (
-                <>
-                  <View style={st.times}>
-                    <Time label="Opens" value={d.open_time} onPress={() => pick(k, 'open_time', 'opens')} />
-                    <Time label="Closes" value={d.close_time} onPress={() => pick(k, 'close_time', 'closes')} />
-                  </View>
-                  <View style={st.head}>
-                    <Text style={[st.sub, { flex: 1 }]}>Lunch Break</Text>
-                    <Switch value={d.has_break} onValueChange={v => set(k, { has_break: v })} trackColor={{ true: C.teal, false: '#CBD5E1' }} thumbColor="#fff" />
-                  </View>
-                  {d.has_break ? (
-                    <View style={st.times}>
-                      <Time label="From" value={d.break_start} onPress={() => pick(k, 'break_start', 'break from')} />
-                      <Time label="To" value={d.break_end} onPress={() => pick(k, 'break_end', 'break to')} />
-                    </View>
-                  ) : null}
-                  <Pressable onPress={() => { tap(); copyToAll(k) }} hitSlop={6}><Text style={st.link}>Use these times for all open days</Text></Pressable>
-                </>
-              ) : null}
             </Card>
-          )
-        })}
+            <Card style={{ gap: 10 }}>
+              <Text style={st.day}>Usual Hours</Text>
+              {editor(base, setUsual, 'Usual hours')}
+            </Card>
+            <Text style={st.section}>Different Hours on Some Days</Text>
+            <Card style={{ paddingVertical: 4 }}>
+            {DAYS.filter(([k]) => hours[k].is_open).map(([k], i) => {
+              const d = hours[k]
+              const diff = custom.has(k)
+              return (
+                <View key={k} style={[{ gap: 10, paddingVertical: 10 }, i > 0 && st.rowLine]}>
+                  <Pressable style={st.head} onPress={() => { tap(); if (diff) setOpenDay(o => (o === k ? null : k)); else makeDifferent(k) }}>
+                    <View style={{ flex: 1 }}>
+                      <Text style={st.dayName}>{label(k)}</Text>
+                      <Text style={st.sub}>{diff ? summary(d) : 'Usual hours'}</Text>
+                    </View>
+                    <Text style={st.link}>{diff ? (openDay === k ? 'Done' : 'Change') : 'Set Different'}</Text>
+                  </Pressable>
+                  {diff && openDay === k ? (
+                    <>
+                      {editor(d, p => setDay(k, p), label(k))}
+                      <Pressable onPress={() => { tap(); makeUsual(k) }} hitSlop={6}><Text style={st.link}>Use Usual Hours</Text></Pressable>
+                    </>
+                  ) : null}
+                </View>
+              )
+            })}
+            </Card>
+          </>
+        )}
         <Text style={st.hint}>Patients can book online only inside these hours.</Text>
       </ScrollView>
-      <View style={st.foot}><Button label={dirty ? 'Save Hours' : 'No changes'} disabled={!dirty || !hours} busy={busy} onPress={save} /></View>
+      <View style={st.foot}><Button label={dirty ? 'Save Hours' : 'No Changes'} disabled={!dirty || !hours} busy={busy} onPress={save} /></View>
     </SafeAreaView>
   )
 }
@@ -107,6 +170,13 @@ const st = StyleSheet.create({
   timeLabel: { fontSize: 12, fontWeight: '700', color: C.mute },
   timeValue: { fontSize: 16, fontWeight: '800', color: C.ink, marginTop: 2 },
   link: { fontSize: 13.5, fontWeight: '700', color: C.tealDark },
+  dayName: { fontSize: 15.5, fontWeight: '800', color: C.ink },
+  dayRow: { flexDirection: 'row', gap: 6 },
+  rowLine: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: C.line },
+  dayChip: { flex: 1, height: 40, borderRadius: 10, borderWidth: 1.5, borderColor: '#CBD5E1', alignItems: 'center', justifyContent: 'center' },
+  dayChipOn: { backgroundColor: C.tealDark, borderColor: C.tealDark },
+  dayChipText: { fontSize: 13, fontWeight: '700', color: C.body },
+  section: { fontSize: 13, fontWeight: '800', color: C.mute, textTransform: 'uppercase', letterSpacing: 0.4, paddingHorizontal: 4, marginTop: 4 },
   hint: { fontSize: 12.5, color: C.mute, paddingHorizontal: 4 },
   foot: { padding: 12, backgroundColor: '#fff', borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: C.line },
 })

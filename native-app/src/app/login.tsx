@@ -142,7 +142,7 @@ export default function Login() {
                 <Pressable onPress={() => { setSentTo(null); setCode(''); setError(null) }} hitSlop={10} style={{ alignSelf: 'flex-start', marginBottom: 8 }}>
                   <Text style={{ color: C.tealDark, fontWeight: '700', fontSize: 15 }}>‹ Change</Text>
                 </Pressable>
-                <Text style={st.h}>Enter the 6-digit code</Text>
+                <Text style={st.h}>Enter the 6-Digit Code</Text>
                 <Text style={st.note}>{note}</Text>
                 <TextInput
                   ref={codeRef} value={code}
@@ -160,7 +160,7 @@ export default function Login() {
             <View style={{ flex: 1 }} />
             <Text style={st.foot}>
               New to DentistIn?{' '}
-              <Text style={{ color: C.tealDark, fontWeight: '700' }} onPress={() => router.push('/register')}>Register Your Clinic</Text>
+              <Text style={{ color: C.tealDark, fontWeight: '700' }} onPress={() => router.push('/register')}>Create Account</Text>
             </Text>
           </View>
         </ScrollView>

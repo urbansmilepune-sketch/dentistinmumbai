@@ -209,7 +209,7 @@ export default function PostCase() {
           )}
 
           <View style={st.field}>
-            <Text style={st.label}>What you did (optional)</Text>
+            <Text style={st.label}>What You Did (Optional)</Text>
             <TextInput value={d.description} onChangeText={t => set({ description: t })} maxLength={5000} multiline
               placeholder="Diagnosis, treatment, materials, outcome" placeholderTextColor={C.faint} style={[st.input, { minHeight: 110 }]} />
           </View>

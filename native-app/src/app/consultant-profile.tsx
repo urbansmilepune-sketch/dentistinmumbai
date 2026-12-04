@@ -1,10 +1,10 @@
 // Consultant profile (3 Dec 2026, mockup approved by Ashish): Me tab →
 // Consultant profile. On/off, specialty, fees per treatment (fixed ₹ or % of
 // the patient fee), optional visit charge, open to negotiation and pause.
-// Visit days and areas are shown here and edited on the website.
-// Saves through POST /api/consultants/profile (keep_days: true).
+// Visit days and areas are edited here too (4 Dec 2026, no website trip).
+// Saves through POST /api/consultants/profile (keep_days: true unless the days changed).
 import { useEffect, useState } from 'react'
-import { Alert, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native'
+import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { router } from 'expo-router'
 import { Button, Card, Chip, Skeleton, tap } from '../components/ui'
@@ -21,7 +21,12 @@ interface Data {
   fees?: Fee[]; feesAreSamples?: boolean
   days?: Array<{ day: string; area: string; window: string }>
   setupUrl?: string
+  dayRows?: DayRow[]
 }
+type DayRow = { weekday: number; area_name: string; area_id: string | null; start_time: string; end_time: string }
+const WEEK = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+const TIMES = Array.from({ length: 29 }, (_, i) => { const m = 7 * 60 + i * 30; return `${String(Math.floor(m / 60)).padStart(2, '0')}:${m % 60 ? '30' : '00'}` })
+const t12 = (t: string) => { const [h, m] = t.split(':').map(Number); return `${((h + 11) % 12) + 1}${m ? `:${String(m).padStart(2, '0')}` : ''} ${h < 12 ? 'AM' : 'PM'}` }
 type Edit = { i: number; name: string; type: Fee['type']; amount: string; unit: string }
 
 export default function ConsultantProfile() {
@@ -33,12 +38,15 @@ export default function ConsultantProfile() {
   const [edit, setEdit] = useState<Edit | null>(null)
   const [busy, setBusy] = useState(false)
   const [dirty, setDirty] = useState(false)
+  const [days, setDays] = useState<DayRow[]>([])
+  const [daysDirty, setDaysDirty] = useState(false)
 
   useEffect(() => {
     api<Data>('/api/app/consultant').then(r => {
       setData(r)
       if (r.profile) { setP(r.profile); setVisit(r.profile.visitCharge ? String(r.profile.visitCharge) : '') }
       setFees(r.fees || [])
+      setDays(r.dayRows || [])
     }).catch(e => setError((e as Error).message))
   }, [])
 
@@ -65,13 +73,17 @@ export default function ConsultantProfile() {
   async function save() {
     if (!p) return
     if (!p.specialties.length) return Alert.alert('Pick at least one specialty.')
+    if (daysDirty) {
+      if (days.some(d => !d.area_name.trim())) return Alert.alert('Add the area for each visit day.')
+      if (days.some(d => d.start_time >= d.end_time)) return Alert.alert('Check the times: the end must be after the start.')
+    }
     setBusy(true)
     try {
       const r = await send<{ verified: boolean; feesSaved: boolean }>('/api/consultants/profile', {
-        keep_days: true, specialties: p.specialties, takes_referrals: p.takesReferrals, paused: p.paused, note: p.note,
+        ...(daysDirty && data?.dayRows ? { days } : { keep_days: true }), specialties: p.specialties, takes_referrals: p.takesReferrals, paused: p.paused, note: p.note,
         active: p.active, open_to_negotiation: p.openToNegotiation, visit_charge: p.visitCharge == null ? null : Number(visit) || null, fees,
       })
-      tap(); setDirty(false)
+      tap(); setDirty(false); setDaysDirty(false)
       Alert.alert('Saved', !p.active ? 'You are off. GPs won’t find you, and your details are kept.' : r.verified ? 'GPs near you can now see your fees and request visits.' : 'GPs see your listing once DentistIn has checked your council number.')
     } catch (e) { Alert.alert('Could not save', (e as Error).message) }
     finally { setBusy(false) }
@@ -94,7 +106,7 @@ export default function ConsultantProfile() {
             : !data.ready || !p ? <Card><Text style={{ color: C.body }}>Consultant profiles open soon.</Text></Card>
             : (
               <>
-                <Card>{sw('I work as a visiting consultant', p.active ? 'GP clinics can find you and request visits.' : 'Off. GPs won’t find you. Your details are kept.', p.active, v => set({ active: v }))}</Card>
+                <Card>{sw('I Work as a Visiting Consultant', p.active ? 'GP clinics can find you and request visits.' : 'Off. GPs won’t find you. Your details are kept.', p.active, v => set({ active: v }))}</Card>
                 {!data.verified && p.active && (
                   <Card style={{ backgroundColor: C.amberSoft, borderColor: C.amberSoft }}><Text style={{ color: C.amberInk, fontSize: 13.5 }}>GPs see you once DentistIn has checked your State Dental Council number. Add it to your clinic profile if you haven’t.</Text></Card>
                 )}
@@ -124,31 +136,59 @@ export default function ConsultantProfile() {
                     {fees.length < MAX_FEES && <Button label="Add a Treatment" kind="ghost" onPress={() => setEdit({ i: -1, name: '', type: 'fixed', amount: '', unit: 'per tooth' })} />}
 
                     <Card style={{ gap: 8 }}>
-                      {sw('Add a visit charge', 'Your choice. Added once per trip, whatever is done.', p.visitCharge != null, v => { set({ visitCharge: v ? (Number(visit) || 500) : null }); if (v && !visit) setVisit('500') })}
+                      {sw('Add a Visit Charge', 'Your choice. Added once per trip, whatever is done.', p.visitCharge != null, v => { set({ visitCharge: v ? (Number(visit) || 500) : null }); if (v && !visit) setVisit('500') })}
                       {p.visitCharge != null && (
                         <TextInput value={visit} onChangeText={v => { setDirty(true); setVisit(v.replace(/[^\d]/g, '').slice(0, 5)) }} placeholder="₹ per trip, e.g. 500" placeholderTextColor={C.faint} keyboardType="number-pad" style={st.input} />
                       )}
                     </Card>
                     <Card style={{ gap: 8 }}>
-                      {sw('Open to negotiation', 'GPs can accept your fee or negotiate. You then accept or offer a new price.', p.openToNegotiation, v => set({ openToNegotiation: v }))}
+                      {sw('Open to Negotiation', 'GPs can accept your fee or negotiate. You then accept or offer a new price.', p.openToNegotiation, v => set({ openToNegotiation: v }))}
                     </Card>
 
                     <Text style={st.section}>Areas and Days</Text>
-                    <Card style={{ gap: 6 }}>
-                      {(data.days || []).length ? (data.days || []).map((d, i) => (
-                        <Text key={i} style={{ color: C.body, fontSize: 14 }}><Text style={{ fontWeight: '700', color: C.ink }}>{d.day}</Text>  {d.area} · {d.window}</Text>
-                      )) : <Text style={st.hint}>No visit days yet.</Text>}
-                      <Pressable onPress={() => data.setupUrl && Linking.openURL(data.setupUrl)} hitSlop={6}><Text style={st.link}>Edit areas and days on the website ›</Text></Pressable>
+                    <Card style={{ gap: 10 }}>
+                      {data.dayRows ? (
+                        <>
+                          {days.length === 0 && <Text style={st.hint}>No visit days yet. Add the days you visit GP clinics.</Text>}
+                          {days.map((d, i) => {
+                            const change = (patch: Partial<DayRow>) => { setDirty(true); setDaysDirty(true); setDays(ds => ds.map((x, j) => (j === i ? { ...x, ...patch } : x))) }
+                            const pickTime = (k: 'start_time' | 'end_time') => showActions({ title: k === 'start_time' ? 'From' : 'To', options: TIMES.map(t => ({ text: t12(t), onPress: () => change({ [k]: t } as Partial<DayRow>) })) })
+                            return (
+                              <View key={i} style={[st.dayRow, i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: C.line, paddingTop: 10 }]}>
+                                <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
+                                  <Pressable style={[st.pick, { flex: 1 }]} onPress={() => showActions({ title: 'Day', options: WEEK.map((w, n) => ({ text: w, onPress: () => change({ weekday: n }) })) })}>
+                                    <Text style={st.pickText}>{WEEK[d.weekday] || 'Day'} ▾</Text>
+                                  </Pressable>
+                                  <Pressable hitSlop={8} accessibilityLabel="Remove this day" onPress={() => { tap(); setDirty(true); setDaysDirty(true); setDays(ds => ds.filter((_, j) => j !== i)) }}>
+                                    <Text style={{ color: C.red, fontWeight: '700', fontSize: 14 }}>Remove</Text>
+                                  </Pressable>
+                                </View>
+                                <TextInput value={d.area_name} onChangeText={v => change({ area_name: v, area_id: null })} placeholder="Area, e.g. Kothrud" placeholderTextColor={C.faint} maxLength={60} style={st.input} />
+                                <View style={{ flexDirection: 'row', gap: 8 }}>
+                                  <Pressable style={[st.pick, { flex: 1 }]} onPress={() => pickTime('start_time')}><Text style={st.pickText}>From {t12(d.start_time)} ▾</Text></Pressable>
+                                  <Pressable style={[st.pick, { flex: 1 }]} onPress={() => pickTime('end_time')}><Text style={st.pickText}>To {t12(d.end_time)} ▾</Text></Pressable>
+                                </View>
+                              </View>
+                            )
+                          })}
+                          {days.length < 21 && <Button label="Add a Visit Day" kind="ghost" onPress={() => { tap(); setDirty(true); setDaysDirty(true); setDays(ds => [...ds, { weekday: 2, area_name: '', area_id: null, start_time: '14:00', end_time: '18:00' }]) }} />}
+                        </>
+                      ) : (
+                        // Older website build without dayRows: show the days read-only.
+                        (data.days || []).length ? (data.days || []).map((d, i) => (
+                          <Text key={i} style={{ color: C.body, fontSize: 14 }}><Text style={{ fontWeight: '700', color: C.ink }}>{d.day}</Text>  {d.area} · {d.window}</Text>
+                        )) : <Text style={st.hint}>No visit days yet.</Text>
+                      )}
                     </Card>
 
                     <Card style={{ gap: 8 }}>
-                      {sw('Also see referred patients at my clinic', 'GPs can send patients to you.', p.takesReferrals, v => set({ takesReferrals: v }))}
-                      {sw('Pause new requests', 'On leave or full this week', p.paused, v => set({ paused: v }))}
+                      {sw('Also See Referred Patients at My Clinic', 'GPs can send patients to you.', p.takesReferrals, v => set({ takesReferrals: v }))}
+                      {sw('Pause New Requests', 'On leave or full this week', p.paused, v => set({ paused: v }))}
                     </Card>
                     <Pressable onPress={() => { tap(); router.push('/consultant-requests') }} style={st.rowLink}><Text style={st.link}>My Consultant Requests ›</Text></Pressable>
                   </>
                 )}
-                <Button label={dirty ? 'Save' : 'Saved'} busy={busy} disabled={!dirty} onPress={save} />
+                <Button label={dirty ? 'Save Changes' : 'Saved'} busy={busy} disabled={!dirty} onPress={save} />
               </>
             )}
         </ScrollView>
@@ -190,6 +230,9 @@ export default function ConsultantProfile() {
 }
 
 const st = StyleSheet.create({
+  dayRow: { gap: 8 },
+  pick: { minHeight: 44, borderRadius: 12, borderWidth: 1, borderColor: C.line, justifyContent: 'center', paddingHorizontal: 12, backgroundColor: '#fff' },
+  pickText: { fontSize: 15, fontWeight: '600', color: C.ink },
   section: { fontSize: 13, fontWeight: '700', color: C.mute, marginTop: 4, paddingHorizontal: 4, textTransform: 'uppercase', letterSpacing: 0.4 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   hint: { fontSize: 12.5, color: C.mute, lineHeight: 17 },
