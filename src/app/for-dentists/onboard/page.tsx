@@ -22,7 +22,7 @@ import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { getCityBySlug, type CitySlug } from '@/config/cities'
 import {
-  setupSteps, setupPct, isSetupLive, firstMissingLiveStep, draftBio,
+  setupSteps, setupPct, isSetupLive, firstMissingLiveStep, draftBio, SETUP_TREATMENTS,
   DEFAULT_SETUP_HOURS, SETUP_LATER_COOKIE, SETUP_LATER_SECONDS, BIO_MIN,
 } from '@/lib/setupSteps'
 
@@ -41,20 +41,8 @@ const DONE = 7
 const QUALIFICATIONS = ['BDS', 'MDS', 'BDS + MDS', 'BDS + Fellowship', 'BDS + PG Diploma', 'Other']
 const FEE_CHIPS = [300, 500, 700]
 
-// Quick-pick treatments, keyed by their `treatments` table UUID.
-// dentist_treatments links by treatment_id, so the id is inserted directly.
-const TREATMENTS: { id: string; name: string }[] = [
-  { id: '3e5cba66-a58e-468d-8525-3a59677ce879', name: 'Root Canal' },
-  { id: '83d2b3b3-9d9f-46a7-b741-fb77336ddbf8', name: 'Dental Implants' },
-  { id: '2a098ef9-da42-419e-8228-57ffd1770098', name: 'Braces & Aligners' },
-  { id: '0650a275-7c18-4ad7-95fc-35a3162c5007', name: 'Teeth Whitening' },
-  { id: '8a339148-50ad-4ac8-983d-0827a1afa23f', name: 'Tooth Extraction' },
-  { id: '02c840e3-bbcd-4878-8bda-ed3f2f1dc48f', name: 'Dental Crowns' },
-  { id: 'e8bdce57-d23f-4eb2-b64d-75f7929b5bf3', name: 'Teeth Cleaning' },
-  { id: '02c6ff54-7acd-4cd1-9438-93738bf69589', name: 'Veneers' },
-  { id: '08030963-8975-487a-9002-27599a6c1467', name: 'Smile Makeover' },
-  { id: 'be059965-88d5-4f62-b0dd-15709aa23f44', name: 'Kids Dentistry' },
-]
+// Quick-pick treatments: shared with the app's setup (src/lib/setupSteps.ts).
+const TREATMENTS = SETUP_TREATMENTS
 
 function initials(name: string): string {
   const clean = name.replace(/^dr\.?\s*/i, '').trim()

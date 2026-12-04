@@ -130,6 +130,9 @@ export default function Register() {
         city: city ? city.slug : 'other', town: city ? '' : placeText,
       })
       await setSession(r.session)
+      // A new clinic goes straight to Finish Your Profile (4 Dec 2026), like
+      // the website's setup wizard. Wait for the signed-in screens to mount.
+      if (!student && !noClinic) setTimeout(() => router.push('/setup'), 400)
     } catch (e) {
       setError((e as Error).message)
       setCode('')

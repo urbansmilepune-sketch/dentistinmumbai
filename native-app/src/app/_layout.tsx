@@ -59,6 +59,7 @@ export default function RootLayout() {
           <Stack.Screen name="chat/[id]" />
           <Stack.Screen name="alert-settings" />
           <Stack.Screen name="what-others-see" />
+          <Stack.Screen name="setup" />
           <Stack.Screen name="saved" />
           <Stack.Screen name="switch-practising" />
           <Stack.Screen name="delete-account" />

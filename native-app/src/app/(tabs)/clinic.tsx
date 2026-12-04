@@ -188,6 +188,16 @@ export default function Clinic() {
             <View style={{ gap: 12 }}>{[0, 1, 2, 3].map(i => <Skeleton key={i} style={{ height: 84, borderRadius: 18, marginLeft: 66 }} />)}</View>
           ) : (
             <>
+              {!staff && typeof data.setupPct === 'number' && data.setupPct < 100 ? (
+                <Pressable onPress={() => { tap(); router.push('/setup') }} style={st.setupCard} accessibilityRole="button" accessibilityLabel={`Profile ${data.setupPct}% done. Finish your profile`}>
+                  <Text style={st.setupPct}>{data.setupPct}%</Text>
+                  <View style={{ flex: 1 }}>
+                    <Text style={st.setupTitle}>Finish Your Profile</Text>
+                    <Text style={st.setupSub}>{data.setupPct >= 80 ? 'You’re live. One step to 100%' : 'Steps 1 to 4 put you live for patients'}</Text>
+                  </View>
+                  <Ionicons name="chevron-forward" size={18} color={C.faint} />
+                </Pressable>
+              ) : null}
               {otherRequests.length > 0 && (
                 <View style={{ marginBottom: 14 }}>
                   <Pressable onPress={() => { tap(); setShowRequests(v => !v) }} style={st.reqBanner} accessibilityState={{ expanded: showRequests }}>
@@ -365,6 +375,10 @@ function SwipeCard({ id, enabled, openId, setOpenId, onDone, onMove, children }:
 }
 
 const st = StyleSheet.create({
+  setupCard: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#fff', borderRadius: 16, padding: 14, marginBottom: 14, borderWidth: 1.5, borderColor: '#9CC8EC' },
+  setupPct: { fontSize: 22, fontWeight: '800', color: C.teal },
+  setupTitle: { fontSize: 15.5, fontWeight: '800', color: C.ink },
+  setupSub: { fontSize: 13, color: C.mute, marginTop: 1 },
   bar: { paddingTop: 8, paddingBottom: 12, paddingHorizontal: 16, backgroundColor: '#fff', borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.line, gap: 12 },
   titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   title: { fontSize: 28, fontWeight: '800', color: C.ink, letterSpacing: -0.6 },
