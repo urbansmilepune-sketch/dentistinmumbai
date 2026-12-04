@@ -29,8 +29,8 @@ export default function TransitLineGuide({ areaName, zone, lineAreas }: { areaNa
         {lineAreas.map(a => (
           <Link key={a.slug} href={`/area/${a.slug}`} style={{
             display: 'inline-flex', alignItems: 'center', gap: 6,
-            padding: '8px 14px', background: '#F0FDFA', color: TEAL,
-            border: '1px solid #99F6E4', borderRadius: 20, fontSize: 13, fontWeight: 600,
+            padding: '8px 14px', background: '#EAF6FF', color: TEAL,
+            border: '1px solid #B9DDF6', borderRadius: 20, fontSize: 13, fontWeight: 600,
           }}>
             📍 {a.name}
             <span style={{ color: 'var(--muted)', fontWeight: 500 }}>· {dentistCountLabel(a.count)}</span>

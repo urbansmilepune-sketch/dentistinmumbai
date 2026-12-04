@@ -164,7 +164,7 @@ export default async function ForDentistsPage() {
       </header>
 
       {/* HERO */}
-      <section style={{ background: 'linear-gradient(135deg, #003F7A 0%, #0057A8 50%, #1A6FC4 100%)', padding: '72px 20px 80px', position: 'relative', overflow: 'hidden' }}>
+      <section style={{ background: 'linear-gradient(135deg, #095C99 0%, #0B6FB8 50%, #2B86CF 100%)', padding: '72px 20px 80px', position: 'relative', overflow: 'hidden' }}>
         <div aria-hidden="true" style={{ position: 'absolute', top: -100, right: -100, width: 500, height: 500, background: 'rgba(255,255,255,0.03)', borderRadius: '50%' }} />
         <div aria-hidden="true" style={{ position: 'absolute', bottom: -80, left: '5%', width: 300, height: 300, background: 'rgba(255,255,255,0.03)', borderRadius: '50%' }} />
 
@@ -227,7 +227,7 @@ export default async function ForDentistsPage() {
       </section>
 
       {/* FOUNDING PERKS */}
-      <section style={{ padding: '80px 20px', background: 'linear-gradient(135deg, #0A1628 0%, #003F7A 100%)' }}>
+      <section style={{ padding: '80px 20px', background: 'linear-gradient(135deg, #0A1628 0%, #095C99 100%)' }}>
         <div className="container">
           <div style={{ textAlign: 'center', marginBottom: 52 }}>
             <p style={{ color: '#FBBF24', fontWeight: 600, fontSize: 13, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 10 }}>Founding Member Exclusive</p>
@@ -428,7 +428,7 @@ export default async function ForDentistsPage() {
       </section>
 
       {/* BOTTOM CTA */}
-      <section style={{ padding: '80px 20px', background: 'linear-gradient(135deg, #003F7A, #0057A8)', textAlign: 'center' }}>
+      <section style={{ padding: '80px 20px', background: 'linear-gradient(135deg, #095C99, #0B6FB8)', textAlign: 'center' }}>
         <div className="container" style={{ maxWidth: 600 }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, marginBottom: 20 }}>
             <div style={{ width: 10, height: 10, borderRadius: '50%', background: '#FBBF24', animation: 'pulse 2s infinite' }} />

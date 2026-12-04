@@ -16,7 +16,7 @@ const admin = createServiceClient(
 )
 
 const NAVY = '#0F172A'
-const TEAL = '#14B8A6'
+const TEAL = '#0B6FB8'
 const SLATE = '#94A3B8'
 const WHITE = '#FFFFFF'
 

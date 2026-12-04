@@ -80,9 +80,9 @@ export default function CityOpeningHome({ city, areas, dentistCount, waitingCoun
         .op{overflow-x:hidden;background:#fff}
         .op-wrap{max-width:640px;margin:0 auto;padding:0 16px}
         .op-hero{background:linear-gradient(160deg,${NAVY} 0%,#13253A 100%);color:#fff;padding:28px 0 26px}
-        .op-tag{display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:${TEAL};background:rgba(20,184,166,.12);border:1px solid rgba(20,184,166,.35);border-radius:99px;padding:4px 10px}
+        .op-tag{display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#7CC4F2;background:rgba(56,182,255,.12);border:1px solid rgba(56,182,255,.35);border-radius:99px;padding:4px 10px}
         .op-hero h1{font-size:28px;line-height:1.12;margin:12px 0 8px;letter-spacing:-.025em;text-wrap:balance;color:#fff}
-        .op-hero h1 em{font-style:normal;color:${TEAL}}
+        .op-hero h1 em{font-style:normal;color:#38B6FF}
         .op-lead{font-size:14px;color:#CBD5E1;margin:0 0 16px;max-width:52ch}
         .op-form{display:grid;gap:10px;max-width:440px}
         .op-field{display:grid;gap:4px;font-size:12px;font-weight:600;color:#CBD5E1}
@@ -95,7 +95,7 @@ export default function CityOpeningHome({ city, areas, dentistCount, waitingCoun
         .op-fine{font-size:12px;color:#94A3B8;margin:10px 0 0}
         .op-sec{padding:24px 0}
         .op-sec-tight{padding-top:0}
-        .op-dentist{border:1.5px solid ${TEAL};background:#E6FAF7;border-radius:16px;padding:18px;display:grid;gap:12px}
+        .op-dentist{border:1.5px solid ${TEAL};background:#EAF6FF;border-radius:16px;padding:18px;display:grid;gap:12px}
         .op-dentist h2,.op-h2{font-size:19px;font-weight:800;color:${NAVY};margin:0;letter-spacing:-.01em}
         .op-ticks{list-style:none;margin:0;padding:0;display:grid;gap:7px;font-size:14px;color:#334155}
         .op-ticks li{display:flex;gap:8px}

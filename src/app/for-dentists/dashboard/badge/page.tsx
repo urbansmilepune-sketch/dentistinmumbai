@@ -5,7 +5,7 @@ import { createClient } from '@/lib/supabase/client'
 import { getCityBySlug, cityOrigin, cityBrandName, cityBrandTld } from '@/config/cities'
 
 const NAVY = '#0F172A'
-const TEAL = '#14B8A6'
+const TEAL = '#0B6FB8'
 
 type DentistRow = { slug: string; name: string | null; is_verified: boolean | null; city: string | null }
 

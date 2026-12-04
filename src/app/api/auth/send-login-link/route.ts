@@ -93,7 +93,7 @@ export async function POST(request: NextRequest) {
     subject: `Access your ${city.domain} dashboard — ${dentist.name}`,
     html: `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-        <div style="background: linear-gradient(135deg, #003F7A, #0057A8); padding: 28px; border-radius: 10px 10px 0 0; text-align: center;">
+        <div style="background: linear-gradient(135deg, #095C99, #0B6FB8); padding: 28px; border-radius: 10px 10px 0 0; text-align: center;">
           <h1 style="color: white; margin: 0; font-size: 22px;">${city.domain}</h1>
           <p style="color: rgba(255,255,255,0.8); margin: 6px 0 0; font-size: 14px;">Your Dashboard Access</p>
         </div>
@@ -101,7 +101,7 @@ export async function POST(request: NextRequest) {
           <h2 style="color: #0F1923; margin-bottom: 8px;">Hello, ${dentist.name}!</h2>
           <p style="color: #374151; font-size: 15px; margin-bottom: 24px;">Click the button below to access your dentist dashboard. The link expires in 1 hour.</p>
           <div style="text-align: center; margin: 24px 0;">
-            <a href="${(authData as any)?.properties?.action_link}" style="background: #0057A8; color: white; padding: 14px 28px; border-radius: 8px; text-decoration: none; font-weight: bold; font-size: 15px;">Access My Dashboard →</a>
+            <a href="${(authData as any)?.properties?.action_link}" style="background: #0B6FB8; color: white; padding: 14px 28px; border-radius: 8px; text-decoration: none; font-weight: bold; font-size: 15px;">Access My Dashboard →</a>
           </div>
           <p style="color: #64748b; font-size: 13px;">Once inside, you can set a permanent password from your profile settings.</p>
           <p style="color: #94a3b8; font-size: 12px; margin-top: 20px; text-align: center;">© ${new Date().getFullYear()} DentistIn. All rights reserved.</p>

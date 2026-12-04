@@ -1,5 +1,5 @@
 // Round dentist photo, or initials on a colour when there is no photo.
-const COLOURS = ['#1D4ED8', '#7C3AED', '#0891B2', '#166534', '#C2410C', '#BE185D', '#0F766E', '#9F1239']
+const COLOURS = ['#1D4ED8', '#7C3AED', '#0891B2', '#166534', '#C2410C', '#BE185D', '#095C99', '#9F1239']
 
 function initials(name: string): string {
   return name.replace(/^Dr\.?\s+/i, '').split(/\s+/).map(p => p[0]).filter(Boolean).slice(0, 2).join('').toUpperCase() || 'D'

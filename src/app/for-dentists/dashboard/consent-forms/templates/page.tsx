@@ -363,7 +363,7 @@ export default function ConsentTemplatesPage() {
                   <div style={{ fontSize: 13, display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
                     {t.form_title}
                     <LangBadge language={t.language} />
-                    <span style={{ fontSize: 10, padding: '1px 6px', borderRadius: 20, background: '#CCFBF1', color: '#0F766E', fontWeight: 700 }}>Custom</span>
+                    <span style={{ fontSize: 10, padding: '1px 6px', borderRadius: 20, background: '#D9EDFB', color: '#095C99', fontWeight: 700 }}>Custom</span>
                   </div>
                   <div style={{ fontSize: 11, color: 'var(--muted)', marginTop: 2 }}>{t.form_type}</div>
                 </button>
@@ -388,7 +388,7 @@ export default function ConsentTemplatesPage() {
                   {selected.is_system ? (
                     <span style={{ fontSize: 11, padding: '2px 8px', borderRadius: 20, background: '#F1F5F9', color: '#64748B', fontWeight: 600 }}>System</span>
                   ) : (
-                    <span style={{ fontSize: 11, padding: '2px 8px', borderRadius: 20, background: '#CCFBF1', color: '#0F766E', fontWeight: 600 }}>Custom</span>
+                    <span style={{ fontSize: 11, padding: '2px 8px', borderRadius: 20, background: '#D9EDFB', color: '#095C99', fontWeight: 600 }}>Custom</span>
                   )}
                 </div>
                 <p style={{ fontSize: 12, color: 'var(--muted)', margin: 0 }}>Type: {selected.form_type}</p>

@@ -123,7 +123,7 @@ export default async function WeekPage({ searchParams }: { searchParams: Promise
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 4, flex: 'none' }}>
                 {iFollow.has(p.id)
-                  ? <span style={{ fontSize: 12, fontWeight: 700, padding: '4px 10px', borderRadius: 999, background: '#ECFDF5', color: '#0F766E' }}>Following</span>
+                  ? <span style={{ fontSize: 12, fontWeight: 700, padding: '4px 10px', borderRadius: 999, background: '#EAF6FF', color: '#095C99' }}>Following</span>
                   : <FollowButton slug={p.slug} initialFollowing={false} compact />}
                 {followsMe.has(p.id) && tab !== 'followed' && <span style={{ fontSize: 11.5, color: '#64748B' }}>Follows You</span>}
               </div>

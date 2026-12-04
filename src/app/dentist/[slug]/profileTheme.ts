@@ -4,9 +4,11 @@
 
 export const NAVY = '#0F172A'
 export const NAVY_SOFT = '#1E293B'
-export const TEAL = '#14B8A6'
-export const TEAL_DARK = '#0D9488'
-export const TEAL_SOFT = '#F0FDFA'
+// Names kept as TEAL* so nothing else changes; the values are now the
+// DentistIN brand blue (Dec 2026 rebrand). Deep Blue passes WCAG AA on white.
+export const TEAL = '#0B6FB8'
+export const TEAL_DARK = '#095C99'
+export const TEAL_SOFT = '#EAF6FF'
 export const WHATSAPP = '#25D366'
 export const WHATSAPP_DARK = '#1FB855'
 

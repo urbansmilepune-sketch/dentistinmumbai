@@ -135,7 +135,7 @@ export async function registerStudent(payload: Record<string, unknown>, admin: S
   if (RESEND_KEY) {
     const html = `
       <div style="font-family: 'Helvetica Neue', Arial, sans-serif; max-width: 560px; margin: 0 auto; color: #0F1923;">
-        <div style="padding: 28px 32px; background: linear-gradient(135deg, #003F7A, #1D4ED8); color: #fff; border-radius: 14px 14px 0 0;">
+        <div style="padding: 28px 32px; background: linear-gradient(135deg, #095C99, #1D4ED8); color: #fff; border-radius: 14px 14px 0 0;">
           <h1 style="font-size: 22px; margin: 0;">Welcome to ${NATIONAL_HOST}</h1>
           <p style="margin: 8px 0 0; font-size: 14px; opacity: 0.85;">India's professional network for dentists</p>
         </div>

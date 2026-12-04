@@ -14,9 +14,9 @@ import InstallAppBanner from '@/components/InstallAppBanner'
 import { getCityBySlug } from '@/config/cities'
 
 const NAVY = '#0F172A'
-const TEAL = '#14B8A6'
-const TEAL_DARK = '#0F766E'
-const TEAL_LIGHT = '#CCFBF1'
+const TEAL = '#0B6FB8'
+const TEAL_DARK = '#095C99'
+const TEAL_LIGHT = '#D9EDFB'
 const MUTED = '#64748B'
 const BORDER = '#E2E8F0'
 const AMBER_BG = '#FEF3C7'
@@ -352,7 +352,7 @@ export default function PatientAppPage() {
             <div style={{ fontWeight: 800, fontSize: 16 }}>{tab === 'home' ? `Hi ${firstName(patient.name)}` : TAB_TITLES[tab]}</div>
             {clinics.length > 1 ? (
               <button onClick={() => setSheet({ kind: 'profile' })}
-                style={{ background: 'none', border: 'none', padding: 0, color: '#5EEAD4', fontSize: 12, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', maxWidth: '100%', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', display: 'block' }}>
+                style={{ background: 'none', border: 'none', padding: 0, color: '#7CC4F2', fontSize: 12, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', maxWidth: '100%', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', display: 'block' }}>
                 {clinicLabel} · {clinics.length} clinics ▾
               </button>
             ) : (
@@ -529,7 +529,7 @@ function NextVisitCard({ appt, clinic, onReschedule }: { appt: any; clinic: any;
   const wa = waUrl(clinic.whatsapp || clinic.phone, `Hi, about my appointment on ${fmtDate(appt.appt_date)} at ${slotLabel(appt.time_slot)}${appt.reference_no ? ` (ref ${appt.reference_no})` : ''}.`)
   return (
     <div style={{ ...card, background: NAVY, color: '#fff', border: 'none', padding: 16 }}>
-      <div style={{ fontSize: 13, color: '#5EEAD4', fontWeight: 700, marginBottom: 10 }}>{whenText(appt.appt_date)}</div>
+      <div style={{ fontSize: 13, color: '#7CC4F2', fontWeight: 700, marginBottom: 10 }}>{whenText(appt.appt_date)}</div>
       <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
         <DateTile iso={appt.appt_date} dark />
         <div style={{ flex: 1, minWidth: 0 }}>

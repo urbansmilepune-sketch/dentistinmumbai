@@ -17,7 +17,7 @@ export default function WhyChoose({ items }: { items: string[] }) {
         }}>
           <span aria-hidden style={{
             flexShrink: 0, width: 20, height: 20, borderRadius: '50%',
-            background: '#CCFBF1', display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+            background: '#D9EDFB', display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
           }}>
             <CheckIcon size={13} color={TEAL} strokeWidth={3} />
           </span>

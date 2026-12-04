@@ -357,7 +357,7 @@ export default async function DashboardPage() {
       </div>
       {nextAppt ? (
         <div style={{ background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.14)', borderRadius: 12, padding: '10px 12px', display: 'flex', gap: 12, alignItems: 'center' }}>
-          <div style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 17, color: TEAL, whiteSpace: 'nowrap' }}>{formatTimeLabel(nextAppt.time_slot)}</div>
+          <div style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 17, color: '#38B6FF', whiteSpace: 'nowrap' }}>{formatTimeLabel(nextAppt.time_slot)}</div>
           <div style={{ fontSize: 13, minWidth: 0 }}>
             <div style={{ fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>Next: {nextAppt.patient_name || 'Patient'}</div>
             {nextAppt.treatments?.name && <div style={{ opacity: 0.7, fontSize: 12 }}>{nextAppt.treatments.name}</div>}
@@ -481,7 +481,7 @@ export default async function DashboardPage() {
   )
   const publishCard = dentist.__staffRole !== 'reception' && (
     <section style={{ background: '#fff', border: '1.5px solid #99E6DA', borderRadius: 16, overflow: 'hidden' }}>
-      <div style={{ background: 'linear-gradient(160deg, #F0FDFA 0%, #FFFFFF 70%)', padding: '14px 16px 12px', display: 'grid', gap: 8 }}>
+      <div style={{ background: 'linear-gradient(160deg, #EAF6FF 0%, #FFFFFF 70%)', padding: '14px 16px 12px', display: 'grid', gap: 8 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, fontWeight: 800, letterSpacing: '0.06em', textTransform: 'uppercase', color: TEAL_DARK }}>
           <SearchIcon size={14} /> {hasPosts ? 'Your Pages on Google' : 'Get Found on Google'}
         </div>
@@ -549,7 +549,7 @@ export default async function DashboardPage() {
   const gbpAdded = (gbpAddedCount ?? 0) > 0
   const googleCard = !gbpAdded && dentist.slug && (
     <section style={{ background: '#fff', border: `1.5px solid ${TEAL}`, borderRadius: 16, padding: 16, display: 'grid', gap: 10 }}>
-      <span style={{ justifySelf: 'start', background: '#CCFBF1', color: TEAL_DARK, fontWeight: 800, fontSize: 11, letterSpacing: '0.05em', textTransform: 'uppercase', padding: '3px 8px', borderRadius: 6 }}>New</span>
+      <span style={{ justifySelf: 'start', background: '#D9EDFB', color: TEAL_DARK, fontWeight: 800, fontSize: 11, letterSpacing: '0.05em', textTransform: 'uppercase', padding: '3px 8px', borderRadius: 6 }}>New</span>
       <h3 style={{ margin: 0, fontFamily: 'var(--font-heading)', fontSize: 17, lineHeight: 1.25, fontWeight: 800 }}>Get Bookings From Google Maps</h3>
       <p style={{ margin: 0, fontSize: 13, lineHeight: 1.5, color: '#334155' }}>
         Add a <b>Book</b> button to your clinic on Google. Patients who find you on Maps can book you straight away.
@@ -573,7 +573,7 @@ export default async function DashboardPage() {
       {freshReview && (
         <div style={{ padding: '14px 16px 4px', display: 'grid', gap: 8 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-            <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.06em', textTransform: 'uppercase', color: '#5EEAD4' }}>Latest Review</span>
+            <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.06em', textTransform: 'uppercase', color: '#7CC4F2' }}>Latest Review</span>
             <span style={{ fontSize: 12, color: '#CBD5E1' }}>{formatDateLabel(freshReview.created_at.slice(0, 10))}</span>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>

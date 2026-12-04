@@ -29,7 +29,7 @@ export default function MedicalReviewBadge({ name, credentials, registration, pr
       style={{
         display: 'flex', alignItems: 'flex-start', gap: 10,
         padding: '10px 14px', background: TEAL_SOFT,
-        border: '1px solid #99F6E4', borderRadius: 10,
+        border: '1px solid #B9DDF6', borderRadius: 10,
         fontSize: 13.5, lineHeight: 1.5, color: NAVY,
       }}
     >

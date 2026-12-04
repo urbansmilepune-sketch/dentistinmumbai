@@ -62,7 +62,7 @@ export default function OtherAreas({ areas, cityName, currentAreaSlug, limit = 8
         }
         .profile-area-chip:hover {
           border-color: ${TEAL};
-          box-shadow: 0 2px 8px rgba(20,184,166,0.12);
+          box-shadow: 0 2px 8px rgba(11,111,184,0.12);
           transform: translateY(-1px);
         }
         .profile-area-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

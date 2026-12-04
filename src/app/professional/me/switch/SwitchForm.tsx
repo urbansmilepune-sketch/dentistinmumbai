@@ -41,7 +41,7 @@ export default function SwitchForm({ councils, cities, slug, mds, placeHint, add
   const input: React.CSSProperties = { width: '100%', minHeight: 46, padding: '10px 12px', fontSize: 16, borderRadius: 10, border: '1.5px solid #CBD5E1', background: '#fff', color: '#0F1923', boxSizing: 'border-box', fontFamily: 'var(--font-body)' }
   const step = (n: number, title: string) => (
     <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: n > 1 ? 22 : 0 }}>
-      <span style={{ width: 26, height: 26, borderRadius: '50%', background: '#14B8A6', color: '#fff', fontWeight: 800, fontSize: 13, display: 'grid', placeItems: 'center' }}>{n}</span>
+      <span style={{ width: 26, height: 26, borderRadius: '50%', background: '#0B6FB8', color: '#fff', fontWeight: 800, fontSize: 13, display: 'grid', placeItems: 'center' }}>{n}</span>
       <span style={{ fontWeight: 800, fontSize: 16, color: '#0F1923' }}>{title}</span>
     </div>
   )
@@ -90,7 +90,7 @@ export default function SwitchForm({ councils, cities, slug, mds, placeHint, add
         <div role="radiogroup" aria-label="Do you have a clinic?" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginTop: 12 }}>
           {([[true, 'I Have a Clinic'], [false, 'No Clinic Yet']] as const).map(([v, t]) => (
             <button key={t} type="button" role="radio" aria-checked={hasClinic === v} onClick={() => setHasClinic(v)}
-              style={{ minHeight: 46, borderRadius: 10, border: `1.5px solid ${hasClinic === v ? '#0F766E' : '#CBD5E1'}`, background: hasClinic === v ? '#F0FDFA' : '#fff', color: '#0F1923', fontWeight: 700, fontSize: 15, cursor: 'pointer', fontFamily: 'var(--font-body)' }}>{t}</button>
+              style={{ minHeight: 46, borderRadius: 10, border: `1.5px solid ${hasClinic === v ? '#095C99' : '#CBD5E1'}`, background: hasClinic === v ? '#EAF6FF' : '#fff', color: '#0F1923', fontWeight: 700, fontSize: 15, cursor: 'pointer', fontFamily: 'var(--font-body)' }}>{t}</button>
           ))}
         </div>
       </>)}
@@ -121,7 +121,7 @@ export default function SwitchForm({ councils, cities, slug, mds, placeHint, add
         <label style={label} htmlFor="sw-town">Town or District</label>
         <input id="sw-town" required maxLength={80} value={f.town} onChange={e => set('town')(e.target.value)} placeholder={placeHint ? `e.g. ${placeHint}` : 'e.g. Baramati, Satara, Hajipur'} style={input} />
       </>)}
-      <div style={{ fontSize: 13, color: '#0F766E', background: '#F0FDFA', borderRadius: 8, padding: '8px 10px', marginTop: 10, lineHeight: 1.5 }}>
+      <div style={{ fontSize: 13, color: '#095C99', background: '#EAF6FF', borderRadius: 8, padding: '8px 10px', marginTop: 10, lineHeight: 1.5 }}>
         {f.city === 'other'
           ? `Your clinic will be listed on dentistin.in${f.town ? ` under ${f.town}` : ''}, and moves to a city site if one opens.`
           : f.city ? `Your clinic will be listed on the DentistIn site for ${cities.find(c => c.slug === f.city)?.name}.` : 'Patients find your clinic on your city site.'}
@@ -139,7 +139,7 @@ export default function SwitchForm({ councils, cities, slug, mds, placeHint, add
       </>)}
 
       {err && <div style={{ color: '#DC2626', fontWeight: 600, fontSize: 14, marginTop: 14 }}>{err}</div>}
-      <button type="submit" disabled={busy} style={{ width: '100%', minHeight: 50, marginTop: 18, borderRadius: 12, border: 'none', background: busy ? '#99F6E4' : '#0F766E', color: '#fff', fontWeight: 800, fontSize: 16, cursor: busy ? 'wait' : 'pointer', fontFamily: 'var(--font-body)' }}>
+      <button type="submit" disabled={busy} style={{ width: '100%', minHeight: 50, marginTop: 18, borderRadius: 12, border: 'none', background: busy ? '#B9DDF6' : '#095C99', color: '#fff', fontWeight: 800, fontSize: 16, cursor: busy ? 'wait' : 'pointer', fontFamily: 'var(--font-body)' }}>
         {busy ? 'Saving…' : addClinicOnly ? 'Add My Clinic' : withClinic ? 'Switch to Practising' : 'Switch to Registered Dentist'}
       </button>
       {!addClinicOnly && <p style={{ fontSize: 12, color: '#64748B', textAlign: 'center', marginTop: 10 }}>Our team checks your number on the council register, usually within a day.</p>}

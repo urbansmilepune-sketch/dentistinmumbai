@@ -66,7 +66,7 @@ export default function VerifyTab() {
         <div key={d.id} style={card}>
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
             <div style={{ minWidth: 0 }}>
-              <div style={{ fontWeight: 800, fontSize: 15 }}>{d.name}{d.is_verified && <span style={{ marginLeft: 8, fontSize: 11, fontWeight: 700, color: '#0F766E', background: '#CCFBF1', borderRadius: 999, padding: '2px 8px' }}>Listed</span>}</div>
+              <div style={{ fontWeight: 800, fontSize: 15 }}>{d.name}{d.is_verified && <span style={{ marginLeft: 8, fontSize: 11, fontWeight: 700, color: '#095C99', background: '#D9EDFB', borderRadius: 999, padding: '2px 8px' }}>Listed</span>}</div>
               <div style={{ fontSize: 12.5, color: '#475569' }}>{[d.qualifications, d.clinic_name, d.city].filter(Boolean).join(' · ')}</div>
             </div>
             <div style={{ fontSize: 12, color: '#64748B', textAlign: 'right' }}>

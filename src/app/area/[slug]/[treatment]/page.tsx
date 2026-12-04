@@ -482,8 +482,8 @@ export default async function AreaTreatmentPage({ params, searchParams }: { para
                       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, justifyContent: 'center', marginBottom: 22 }}>
                         {nearbyAreas.map(a => (
                           <Link key={a.slug} href={`/area/${a.slug}/${treatmentSlug}`} style={{
-                            padding: '8px 16px', background: '#F0FDFA', color: TEAL,
-                            border: '1px solid #99F6E4', borderRadius: 20, fontSize: 13, fontWeight: 600,
+                            padding: '8px 16px', background: '#EAF6FF', color: TEAL,
+                            border: '1px solid #B9DDF6', borderRadius: 20, fontSize: 13, fontWeight: 600,
                           }}>📍 {a.name}</Link>
                         ))}
                       </div>
@@ -526,8 +526,8 @@ export default async function AreaTreatmentPage({ params, searchParams }: { para
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
                     {sameTreatmentNearby.map(a => (
                       <Link key={a.slug} href={`/area/${a.slug}/${treatmentSlug}`} style={{
-                        padding: '9px 16px', background: '#F0FDFA', color: TEAL,
-                        border: '1px solid #99F6E4', borderRadius: 20, fontSize: 13.5, fontWeight: 600,
+                        padding: '9px 16px', background: '#EAF6FF', color: TEAL,
+                        border: '1px solid #B9DDF6', borderRadius: 20, fontSize: 13.5, fontWeight: 600,
                         textDecoration: 'none',
                       }}>{treatment.name} in {a.name}</Link>
                     ))}
@@ -546,8 +546,8 @@ export default async function AreaTreatmentPage({ params, searchParams }: { para
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
                     {indexedNearbyAreas.map(a => (
                       <Link key={a.slug} href={`/area/${a.slug}`} style={{
-                        padding: '9px 16px', background: '#F0FDFA', color: TEAL,
-                        border: '1px solid #99F6E4', borderRadius: 20, fontSize: 13.5, fontWeight: 600,
+                        padding: '9px 16px', background: '#EAF6FF', color: TEAL,
+                        border: '1px solid #B9DDF6', borderRadius: 20, fontSize: 13.5, fontWeight: 600,
                         textDecoration: 'none',
                       }}>📍 Dentists in {a.name}</Link>
                     ))}
@@ -572,7 +572,7 @@ export default async function AreaTreatmentPage({ params, searchParams }: { para
 
                 {/* Quick Facts Table */}
                 <div style={{ background: 'var(--bg)', borderRadius: 12, overflow: 'hidden', border: '1px solid var(--border)' }}>
-                  <div style={{ padding: '12px 20px', background: '#F0FDFA', fontWeight: 700, fontSize: 14, fontFamily: 'var(--font-heading)', color: NAVY }}>
+                  <div style={{ padding: '12px 20px', background: '#EAF6FF', fontWeight: 700, fontSize: 14, fontFamily: 'var(--font-heading)', color: NAVY }}>
                     Quick Facts: {treatment.name} in {area.name}
                   </div>
                   {[
@@ -620,7 +620,7 @@ export default async function AreaTreatmentPage({ params, searchParams }: { para
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                     {topRated.map(d => (
                       <Link key={d.id} href={`/dentist/${d.slug}`} style={{ display: 'flex', gap: 10, alignItems: 'center', textDecoration: 'none' }}>
-                        <div style={{ width: 40, height: 40, borderRadius: 8, background: '#F0FDFA', flexShrink: 0, overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16, color: TEAL, fontWeight: 800 }}>
+                        <div style={{ width: 40, height: 40, borderRadius: 8, background: '#EAF6FF', flexShrink: 0, overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16, color: TEAL, fontWeight: 800 }}>
                           {d.profile_photo ? <img src={d.profile_photo} alt={d.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : '🦷'}
                         </div>
                         <div style={{ flex: 1, minWidth: 0 }}>

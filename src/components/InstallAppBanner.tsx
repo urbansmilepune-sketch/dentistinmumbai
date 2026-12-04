@@ -62,17 +62,17 @@ function readyToShow(prefix: string): boolean {
   }
 }
 
-const TEAL = '#14B8A6'
+const TEAL = '#0B6FB8'
 const NAVY = '#0F172A'
 
 function AppIcon() {
   return (
-    <span aria-hidden="true" style={{ width: 42, height: 42, flexShrink: 0, borderRadius: 10, background: 'linear-gradient(150deg,#13233F 0%,#0F172A 55%,#0B3B3E 100%)', display: 'grid', placeItems: 'center', boxShadow: 'inset 0 0 0 1px rgba(255,255,255,.08)' }}>
+    <span aria-hidden="true" style={{ width: 42, height: 42, flexShrink: 0, borderRadius: 10, background: 'linear-gradient(150deg,#13233F 0%,#0F172A 55%,#0B2A4A 100%)', display: 'grid', placeItems: 'center', boxShadow: 'inset 0 0 0 1px rgba(255,255,255,.08)' }}>
       <svg width="26" height="26" viewBox="0 0 48 48">
-        <path d="M24 9c-3.4-2.6-8.6-3-11.8.2-3.4 3.4-2.6 9.4-.8 14.2 1.4 3.8 2.2 8 2.8 12 .4 2.6 1.4 4.6 3.2 4.6 2.6 0 2.8-4 3.4-7.4.4-2.2 1.4-3.6 3.2-3.6s2.8 1.4 3.2 3.6c.6 3.4.8 7.4 3.4 7.4 1.8 0 2.8-2 3.2-4.6.6-4 1.4-8.2 2.8-12 1.8-4.8 2.6-10.8-.8-14.2C32.6 6 27.4 6.4 24 9z" fill={TEAL} />
+        <path d="M24 9c-3.4-2.6-8.6-3-11.8.2-3.4 3.4-2.6 9.4-.8 14.2 1.4 3.8 2.2 8 2.8 12 .4 2.6 1.4 4.6 3.2 4.6 2.6 0 2.8-4 3.4-7.4.4-2.2 1.4-3.6 3.2-3.6s2.8 1.4 3.2 3.6c.6 3.4.8 7.4 3.4 7.4 1.8 0 2.8-2 3.2-4.6.6-4 1.4-8.2 2.8-12 1.8-4.8 2.6-10.8-.8-14.2C32.6 6 27.4 6.4 24 9z" fill="#38B6FF" />
         <path d="M19 17.5c1.6-1.3 3.4-1.6 5 0" stroke={NAVY} strokeWidth="2.4" strokeLinecap="round" fill="none" />
         <circle cx="35.5" cy="12.5" r="5" fill="#fff" />
-        <path d="M33.3 12.6l1.5 1.5 2.9-3" stroke="#0D9488" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+        <path d="M33.3 12.6l1.5 1.5 2.9-3" stroke="#095C99" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" fill="none" />
       </svg>
     </span>
   )

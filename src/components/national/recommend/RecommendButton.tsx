@@ -48,7 +48,7 @@ export default function RecommendButton({ itemType, itemId, itemTitle, noun, gat
   const btn: React.CSSProperties = {
     display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: compact ? 38 : 44, padding: '0 14px',
     borderRadius: 10, fontSize: 14, fontWeight: 700, cursor: 'pointer', fontFamily: 'var(--font-body)', textDecoration: 'none',
-    border: mine ? '1px solid #0F766E' : '1px solid #CBD5E1', background: mine ? '#ECFDF5' : '#fff', color: mine ? '#0F766E' : '#0F1923',
+    border: mine ? '1px solid #095C99' : '1px solid #CBD5E1', background: mine ? '#EAF6FF' : '#fff', color: mine ? '#095C99' : '#0F1923',
   }
 
   if (access === 'signin') return <a href={`/for-dentists/login?next=${encodeURIComponent(next)}`} style={btn}>Recommend</a>
@@ -85,7 +85,7 @@ export default function RecommendButton({ itemType, itemId, itemTitle, noun, gat
 
   const chip = (on: boolean): React.CSSProperties => ({
     minHeight: 38, padding: '6px 12px', borderRadius: 999, fontSize: 13.5, fontWeight: on ? 700 : 500, cursor: 'pointer', textAlign: 'left',
-    border: on ? '1px solid #0F766E' : '1px solid #CBD5E1', background: on ? '#ECFDF5' : '#fff', color: on ? '#0F766E' : '#0F1923', fontFamily: 'var(--font-body)',
+    border: on ? '1px solid #095C99' : '1px solid #CBD5E1', background: on ? '#EAF6FF' : '#fff', color: on ? '#095C99' : '#0F1923', fontFamily: 'var(--font-body)',
   })
   const label: React.CSSProperties = { fontSize: 13.5, fontWeight: 700, color: '#0F1923', margin: '0 0 6px', display: 'block' }
   const left = reason.trim().length
@@ -95,7 +95,7 @@ export default function RecommendButton({ itemType, itemId, itemTitle, noun, gat
       <button type="button" onClick={() => { setOpen(true); setDone(null) }} style={btn}>
         {mine ? 'Recommended ✓' : 'Recommend'}
       </button>
-      {done === 'saved' && !open && <span style={{ fontSize: 12.5, color: '#0F766E', fontWeight: 600 }}>Thanks. Your recommendation is live.</span>}
+      {done === 'saved' && !open && <span style={{ fontSize: 12.5, color: '#095C99', fontWeight: 600 }}>Thanks. Your recommendation is live.</span>}
       {done === 'withdrawn' && !open && <span style={{ fontSize: 12.5, color: '#475569', fontWeight: 600 }}>Withdrawn.</span>}
 
       {open && (
@@ -138,7 +138,7 @@ export default function RecommendButton({ itemType, itemId, itemTitle, noun, gat
             {err && <div role="alert" style={{ fontSize: 13.5, color: '#991B1B' }}>{err}</div>}
 
             <button type="button" onClick={save} disabled={busy}
-              style={{ minHeight: 48, borderRadius: 10, border: 'none', background: '#0F766E', color: '#fff', fontWeight: 700, fontSize: 15.5, cursor: busy ? 'wait' : 'pointer', fontFamily: 'var(--font-body)', opacity: busy ? 0.7 : 1 }}>
+              style={{ minHeight: 48, borderRadius: 10, border: 'none', background: '#095C99', color: '#fff', fontWeight: 700, fontSize: 15.5, cursor: busy ? 'wait' : 'pointer', fontFamily: 'var(--font-body)', opacity: busy ? 0.7 : 1 }}>
               {busy ? 'Saving…' : mine ? 'Save Changes' : 'Post Recommendation'}
             </button>
             {mine && (
@@ -171,7 +171,7 @@ function BlockedRecommend({ reason, next, btn }: { reason: NonNullable<ReturnTyp
             </div>
             <p style={{ margin: 0, fontSize: 14.5, color: '#334155', lineHeight: 1.55, overflowWrap: 'anywhere' }}>{reason.body}</p>
             <a href={`${reason.href}?next=${encodeURIComponent(next)}`}
-              style={{ minHeight: 48, borderRadius: 10, background: '#0F766E', color: '#fff', fontWeight: 700, fontSize: 15.5, display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none' }}>
+              style={{ minHeight: 48, borderRadius: 10, background: '#095C99', color: '#fff', fontWeight: 700, fontSize: 15.5, display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none' }}>
               {reason.cta}
             </a>
             <button type="button" onClick={() => setOpen(false)}

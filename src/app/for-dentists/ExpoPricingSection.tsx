@@ -40,7 +40,7 @@ export default function ExpoPricingSection() {
   )
 
   return (
-    <section style={{ padding: '64px 20px', background: 'linear-gradient(135deg, #0A1628, #003F7A)' }}>
+    <section style={{ padding: '64px 20px', background: 'linear-gradient(135deg, #0A1628, #095C99)' }}>
       <div className="container" style={{ maxWidth: 900 }}>
         {/* Expo badge */}
         <div style={{ textAlign: 'center', marginBottom: 32 }}>

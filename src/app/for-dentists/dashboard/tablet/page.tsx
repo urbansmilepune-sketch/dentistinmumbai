@@ -13,7 +13,7 @@ import { resolveCurrentDentist } from '@/lib/currentDentist'
 import { NAVY, TEAL, TEAL_DARK, BRAND_GRADIENT } from '@/app/dentist/[slug]/profileTheme'
 import { ALLERGIES, AREAS, CONCERNS, CONDITIONS, SINCE, TRIGGERS, type Lang } from '@/lib/visitFlow'
 
-const TEAL_TINT = '#CCFBF1'
+const TEAL_TINT = '#D9EDFB'
 const LINE = '#E2E8F0'
 const MUTED = '#64748B'
 

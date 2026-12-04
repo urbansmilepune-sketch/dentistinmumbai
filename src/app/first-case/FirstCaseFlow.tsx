@@ -244,8 +244,8 @@ export default function FirstCaseFlow({ first, cityName, inviteLink, whatsappAle
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
         <section style={{ background: '#ECFDF5', border: '1px solid #A7F3D0', borderRadius: 14, padding: 18, display: 'flex', flexDirection: 'column', gap: 6 }}>
-          <h1 style={{ margin: 0, fontFamily: 'var(--font-heading)', fontSize: 22, color: '#0F766E' }}>{first ? 'Your first case is live' : 'Your case is live'}</h1>
-          <p style={{ margin: 0, fontSize: 14.5, color: '#115E59', lineHeight: 1.55 }}>
+          <h1 style={{ margin: 0, fontFamily: 'var(--font-heading)', fontSize: 22, color: '#095C99' }}>{first ? 'Your first case is live' : 'Your case is live'}</h1>
+          <p style={{ margin: 0, fontSize: 14.5, color: '#084A7C', lineHeight: 1.55 }}>
             {live
               ? 'Dentists can see it now, and it shows on your public profile.'
               : 'Dentists can see it now. It shows on your public profile and on Google once our team checks it, usually the same day.'}
@@ -255,7 +255,7 @@ export default function FirstCaseFlow({ first, cityName, inviteLink, whatsappAle
           <div style={{ fontWeight: 800, fontSize: 15 }}>Who Sees It First</div>
           {cityName && (
             <div style={{ display: 'flex', gap: 10, alignItems: 'center', fontSize: 14, color: '#334155' }}>
-              <span style={{ fontSize: 12, fontWeight: 700, padding: '3px 9px', borderRadius: 999, background: '#ECFDF5', color: '#0F766E' }}>{cityName}</span>
+              <span style={{ fontSize: 12, fontWeight: 700, padding: '3px 9px', borderRadius: 999, background: '#EAF6FF', color: '#095C99' }}>{cityName}</span>
               {first ? 'Dentists in your city, top of their feed for 2 days' : 'Dentists in your city'}
             </div>
           )}

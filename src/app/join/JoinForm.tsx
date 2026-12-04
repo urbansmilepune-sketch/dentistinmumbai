@@ -235,7 +235,7 @@ export default function JoinForm({ initialType = 'dentist' }: { initialType?: Ac
               {GRAD_YEARS.map(y => <option key={y} value={y}>{y}</option>)}
             </select>
           </div>
-          <div style={{ gridColumn: '1 / -1', fontSize: 13, color: '#0F766E', background: '#F0FDFA', borderRadius: 8, padding: '10px 12px', lineHeight: 1.5 }}>
+          <div style={{ gridColumn: '1 / -1', fontSize: 13, color: '#095C99', background: '#EAF6FF', borderRadius: 8, padding: '10px 12px', lineHeight: 1.5 }}>
             No clinic or registration number needed. Your profile is only on DentistIn India, not on patient sites. When you graduate, switch to practising in one step.
           </div>
         </>) : noClinic ? (<>
@@ -277,7 +277,7 @@ export default function JoinForm({ initialType = 'dentist' }: { initialType?: Ac
               </div>
             )}
           </div>
-          <div style={{ gridColumn: '1 / -1', fontSize: 13, color: '#0F766E', background: '#F0FDFA', borderRadius: 8, padding: '10px 12px', lineHeight: 1.5 }}>
+          <div style={{ gridColumn: '1 / -1', fontSize: 13, color: '#095C99', background: '#EAF6FF', borderRadius: 8, padding: '10px 12px', lineHeight: 1.5 }}>
             No clinic needed. Post cases, join discussions and follow colleagues. Your profile is only on DentistIn India, not on patient sites, until you add a clinic.
           </div>
         </>) : (<>

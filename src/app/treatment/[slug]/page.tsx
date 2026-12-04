@@ -306,8 +306,8 @@ export default async function TreatmentPage({ params, searchParams }: Props) {
                       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, justifyContent: 'center', marginBottom: 22 }}>
                         {otherTreatments.slice(0, 6).map(t => (
                           <Link key={t.slug} href={`/treatment/${t.slug}`} style={{
-                            padding: '8px 16px', background: '#F0FDFA', color: TEAL,
-                            border: '1px solid #99F6E4', borderRadius: 20, fontSize: 13, fontWeight: 600,
+                            padding: '8px 16px', background: '#EAF6FF', color: TEAL,
+                            border: '1px solid #B9DDF6', borderRadius: 20, fontSize: 13, fontWeight: 600,
                           }}>{t.icon || '🦷'} {t.name}</Link>
                         ))}
                       </div>
@@ -363,7 +363,7 @@ export default async function TreatmentPage({ params, searchParams }: Props) {
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                     {topRated.map(d => (
                       <Link key={d.id} href={`/dentist/${d.slug}`} style={{ display: 'flex', gap: 10, alignItems: 'center', textDecoration: 'none' }}>
-                        <div style={{ width: 40, height: 40, borderRadius: 8, background: '#F0FDFA', flexShrink: 0, overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16, color: TEAL, fontWeight: 800 }}>
+                        <div style={{ width: 40, height: 40, borderRadius: 8, background: '#EAF6FF', flexShrink: 0, overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16, color: TEAL, fontWeight: 800 }}>
                           {d.profile_photo ? <img src={d.profile_photo} alt={d.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : '🦷'}
                         </div>
                         <div style={{ flex: 1, minWidth: 0 }}>

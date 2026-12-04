@@ -152,7 +152,7 @@ export function NeedHero({ needs, areas, cityName, dentistCount }: HeroProps) {
       </div>
 
       <style jsx>{`
-        .nh { background: #F3F8F8; border-bottom: 1px solid #E2E8F0; padding: 52px 20px 44px; }
+        .nh { background: #F3F7FB; border-bottom: 1px solid #E2E8F0; padding: 52px 20px 44px; }
         .nh-in { max-width: 820px; margin: 0 auto; text-align: center; }
         .nh-h1 {
           font-family: var(--font-heading); font-weight: 700; color: ${NAVY};
@@ -160,7 +160,7 @@ export function NeedHero({ needs, areas, cityName, dentistCount }: HeroProps) {
           margin: 0; text-wrap: balance;
         }
         .nh-sub { margin: 8px 0 26px; font-size: clamp(1rem, 2vw, 1.2rem); font-weight: 600; color: ${TEAL_DARK}; }
-        .nh-sub span { background: linear-gradient(transparent 62%, rgba(20,184,166,0.18) 62%); padding: 0 2px; }
+        .nh-sub span { background: linear-gradient(transparent 62%, rgba(11,111,184,0.18) 62%); padding: 0 2px; }
         .nh-flow {
           text-align: left; background: #fff; border: 1px solid #E2E8F0; border-radius: 16px;
           padding: 20px 22px; display: grid; grid-template-columns: minmax(0, 1fr) auto;
@@ -172,7 +172,7 @@ export function NeedHero({ needs, areas, cityName, dentistCount }: HeroProps) {
         .nh-label { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 14px; font-weight: 700; color: ${NAVY}; }
         .nh-n {
           width: 20px; height: 20px; border-radius: 50%; flex-shrink: 0;
-          background: #E6FAF7; color: ${TEAL_DARK}; font-size: 11.5px; font-weight: 700;
+          background: #EAF6FF; color: ${TEAL_DARK}; font-size: 11.5px; font-weight: 700;
           display: inline-flex; align-items: center; justify-content: center;
         }
         .nh-chips { display: flex; flex-wrap: wrap; gap: 7px; }
@@ -183,7 +183,7 @@ export function NeedHero({ needs, areas, cityName, dentistCount }: HeroProps) {
           transition: border-color .15s, background .15s;
         }
         .nh-chip:hover { border-color: ${TEAL}; }
-        .nh-chip.on { background: #E6FAF7; border-color: ${TEAL}; color: ${NAVY}; }
+        .nh-chip.on { background: #EAF6FF; border-color: ${TEAL}; color: ${NAVY}; }
         .nh-chip:focus-visible, .nh-go:focus-visible, .nh-near:focus-visible, .nh-other button:focus-visible { outline: 2px solid ${TEAL}; outline-offset: 2px; }
         .nh-other { margin: 0; font-size: 13px; color: #64748B; }
         .nh-other button { background: none; border: 0; padding: 0; font: inherit; font-weight: 600; color: ${TEAL_DARK}; cursor: pointer; }
@@ -205,7 +205,7 @@ export function NeedHero({ needs, areas, cityName, dentistCount }: HeroProps) {
         .nh-near {
           display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0;
           font-family: var(--font-body); font-size: 13px; font-weight: 700; color: ${TEAL_DARK};
-          background: #E6FAF7; border: 1px solid transparent; border-radius: 999px; padding: 6px 11px; cursor: pointer; white-space: nowrap;
+          background: #EAF6FF; border: 1px solid transparent; border-radius: 999px; padding: 6px 11px; cursor: pointer; white-space: nowrap;
         }
         .nh-near.on { border-color: ${TEAL}; }
         .nh-near:disabled { cursor: wait; opacity: .8; }
