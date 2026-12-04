@@ -141,7 +141,7 @@ export default function Colleagues() {
 const st = StyleSheet.create({
   about: { fontSize: 14, color: C.body, backgroundColor: C.bg, padding: 12, borderRadius: 12 },
   label: { fontSize: 14, fontWeight: '800', color: C.ink },
-  picked: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#F0FDFA', borderRadius: 12, padding: 10 },
+  picked: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#EAF6FF', borderRadius: 12, padding: 10 },
   name: { fontSize: 15, fontWeight: '700', color: C.ink },
   sub: { fontSize: 12.5, color: C.mute, marginTop: 1 },
   search: { flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1.5, borderColor: '#CBD5E1', borderRadius: R.button, paddingHorizontal: 12, height: 50 },

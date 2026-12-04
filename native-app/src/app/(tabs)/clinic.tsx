@@ -164,7 +164,7 @@ export default function Clinic() {
               return (
                 <Pressable key={d} onPress={() => { tap(); setDate(d) }} style={[st.day, on && st.dayOn]} accessibilityState={{ selected: on }}
                   accessibilityLabel={longDate(d)}>
-                  <Text style={[st.dayTop, on && { color: '#CCFBF1' }, d === data.today && !on && { color: C.tealDark }]}>{dt.toLocaleDateString('en-IN', { weekday: 'short', timeZone: 'UTC' })}</Text>
+                  <Text style={[st.dayTop, on && { color: '#D9EDFB' }, d === data.today && !on && { color: C.tealDark }]}>{dt.toLocaleDateString('en-IN', { weekday: 'short', timeZone: 'UTC' })}</Text>
                   <Text style={[st.dayNum, on && { color: '#fff' }, i === 6 && !on && { color: C.faint }]}>{dt.getUTCDate()}</Text>
                 </Pressable>
               )

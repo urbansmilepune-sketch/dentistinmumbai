@@ -9,7 +9,7 @@ import { C } from '../lib/theme'
 
 type IconName = keyof typeof Ionicons.glyphMap
 const ITEMS: Array<{ icon: IconName; bg: string; fg: string; label: string; go: () => void }> = [
-  { icon: 'calendar-outline', bg: '#CCFBF1', fg: C.tealDark, label: 'Clinic Dashboard', go: () => router.navigate('/clinic') },
+  { icon: 'calendar-outline', bg: '#D9EDFB', fg: C.tealDark, label: 'Clinic Dashboard', go: () => router.navigate('/clinic') },
   { icon: 'sparkles-outline', bg: '#E0E7FF', fg: '#4338CA', label: 'Ask DentistIn', go: () => router.push('/ask') },
   { icon: 'school-outline', bg: '#FEF3C7', fg: '#B45309', label: 'Events & Courses', go: () => router.push('/events') },
   { icon: 'medkit-outline', bg: '#CFFAFE', fg: '#0E7490', label: 'Consultants', go: () => router.push('/consultants') },

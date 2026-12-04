@@ -1,9 +1,10 @@
-// DentistIn design tokens (same as the website: navy + teal).
+// DentistIn design tokens (same as the website: navy + DentistIN blue).
+// Names say "teal" for history; the values are the blue from PR #125.
 export const C = {
   navy: '#0F172A',
-  teal: '#14B8A6',
-  tealDark: '#0F766E',
-  tealSoft: '#CCFBF1',
+  teal: '#0B6FB8',
+  tealDark: '#095C99',
+  tealSoft: '#D9EDFB',
   bg: '#F1F5F9',
   card: '#FFFFFF',
   line: '#E2E8F0',

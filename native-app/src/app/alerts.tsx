@@ -16,11 +16,11 @@ import type { AlertItem } from '../lib/types'
 const ICON: Record<AlertItem['kind'], { name: keyof typeof Ionicons.glyphMap; color: string }> = {
   follow: { name: 'person-add', color: '#1D4ED8' },
   case_like: { name: 'heart', color: '#DC2626' },
-  case_comment: { name: 'chatbubble', color: '#0F766E' },
-  post_reply: { name: 'chatbubbles', color: '#0F766E' },
+  case_comment: { name: 'chatbubble', color: '#095C99' },
+  post_reply: { name: 'chatbubbles', color: '#095C99' },
   helpful: { name: 'thumbs-up', color: '#166534' },
   opinion_request: { name: 'people', color: '#B45309' },
-  recommended: { name: 'checkmark-circle', color: '#0F766E' },
+  recommended: { name: 'checkmark-circle', color: '#095C99' },
 }
 
 export default function Alerts() {
@@ -89,7 +89,7 @@ export default function Alerts() {
 
 const st = StyleSheet.create({
   row: { flexDirection: 'row', gap: 12, alignItems: 'flex-start', backgroundColor: '#fff', borderRadius: R.card, padding: 12, borderWidth: StyleSheet.hairlineWidth, borderColor: C.line, overflow: 'hidden' },
-  unseen: { backgroundColor: '#F0FDFA', borderColor: C.tealSoft },
+  unseen: { backgroundColor: '#EAF6FF', borderColor: C.tealSoft },
   badge: { position: 'absolute', right: -3, bottom: -3, width: 20, height: 20, borderRadius: 10, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#fff' },
   text: { fontSize: 14.5, color: C.ink, lineHeight: 20 },
   snippet: { fontSize: 13.5, color: C.body, marginTop: 3, lineHeight: 18 },

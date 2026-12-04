@@ -104,7 +104,7 @@ export default function WalkIn() {
                 return (
                   <Pressable key={s.time} onPress={() => { tap(); pickTime(s.time) }} style={[st.slot, s.taken && st.slotTaken, on && st.slotOn]}>
                     <Text style={[st.slotText, on && { color: '#fff' }]}>{slot(s.time)}</Text>
-                    {s.taken ? <Text style={[st.slotNote, on && { color: '#CCFBF1' }]}>Has booking</Text> : null}
+                    {s.taken ? <Text style={[st.slotNote, on && { color: '#D9EDFB' }]}>Has booking</Text> : null}
                   </Pressable>
                 )
               })}

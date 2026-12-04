@@ -104,7 +104,7 @@ export default function AnswerScreen() {
 const st = StyleSheet.create({
   q: { fontSize: 20, fontWeight: '800', color: C.ink, letterSpacing: -0.2, lineHeight: 26 },
   short: { backgroundColor: C.navy, borderRadius: R.card, padding: 16 },
-  shortLabel: { color: '#99F6E4', fontSize: 12, fontWeight: '800', textTransform: 'uppercase', letterSpacing: 0.4 },
+  shortLabel: { color: '#B9DDF6', fontSize: 12, fontWeight: '800', textTransform: 'uppercase', letterSpacing: 0.4 },
   shortText: { color: '#fff', fontSize: 16.5, lineHeight: 24, marginTop: 6, fontWeight: '600' },
   body: { fontSize: 15, color: C.body, lineHeight: 22 },
   bullet: { fontSize: 15, color: C.tealDark, fontWeight: '800', lineHeight: 22 },

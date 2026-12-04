@@ -67,7 +67,7 @@ export default function Analytics() {
 
 const st = StyleSheet.create({
   total: { flexDirection: 'row', backgroundColor: C.navy, borderRadius: R.card, padding: 16 },
-  tLabel: { color: '#99F6E4', fontSize: 12.5, fontWeight: '700' },
+  tLabel: { color: '#B9DDF6', fontSize: 12.5, fontWeight: '700' },
   tN: { color: '#fff', fontSize: 26, fontWeight: '800', marginTop: 2 },
   h: { fontSize: 15.5, fontWeight: '800', color: C.ink },
   sub: { fontSize: 12.5, color: C.mute, marginTop: 2 },
