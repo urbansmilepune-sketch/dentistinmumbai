@@ -1,7 +1,8 @@
 // Me: profile, links and account. Delete account stays one tap away (store rule).
 import { useState } from 'react'
-import { Alert, Linking, ScrollView, Share, StyleSheet, Switch, Text, View } from 'react-native'
+import { Alert, Linking, Pressable, ScrollView, Share, StyleSheet, Switch, Text, View } from 'react-native'
 import { router } from 'expo-router'
+import { Ionicons } from '@expo/vector-icons'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import Constants from 'expo-constants'
 import { Avatar, Button, Card, Row, Skeleton } from '../../components/ui'
@@ -25,7 +26,14 @@ export default function Me() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }} edges={['top']}>
       <ScrollView contentContainerStyle={{ paddingBottom: 32 }}>
-        <View style={st.cover} />
+        <View style={st.cover}>
+          {/* Me is no longer in the bottom bar for clinic owners (4 Dec 2026), so it gets a back arrow. */}
+          {me && !staff && !me.student ? (
+            <Pressable onPress={() => { if (router.canGoBack()) router.back(); else router.navigate('/') }} hitSlop={10} style={st.back} accessibilityLabel="Back">
+              <Ionicons name="arrow-back" size={24} color="#fff" />
+            </Pressable>
+          ) : null}
+        </View>
         <View style={st.head}>
           <View style={st.topRow}>
             <View style={st.avatarRing}>
@@ -157,6 +165,7 @@ function OpenToWork({ initial }: { initial?: { open: boolean; roles: string[]; p
 
 const st = StyleSheet.create({
   cover: { height: 96, backgroundColor: C.navy },
+  back: { position: 'absolute', top: 10, left: 12, width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.12)' },
   head: { backgroundColor: '#fff', paddingHorizontal: 16, paddingBottom: 16, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.line },
   topRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' },
   otw: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingBottom: 4 },

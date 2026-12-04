@@ -55,7 +55,7 @@ export function Button({ label, onPress, kind = 'primary', busy, disabled, style
 }
 const BTN: Record<BtnKind, { bg: string; fg: string; border?: string }> = {
   primary: { bg: C.tealDark, fg: '#fff' },
-  teal: { bg: C.teal, fg: '#042F2E' },
+  teal: { bg: C.teal, fg: '#fff' },
   ghost: { bg: '#fff', fg: C.ink, border: '#CBD5E1' },
   light: { bg: C.bg, fg: C.ink },
   onDark: { bg: 'rgba(255,255,255,0.12)', fg: '#fff' },

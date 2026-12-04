@@ -21,6 +21,7 @@ import { useHome } from '../../lib/useHome'
 import { can } from '../../lib/role'
 import { slot } from '../../lib/format'
 import { C, R } from '../../lib/theme'
+import { MeButton } from '../../components/MeButton'
 import { addDays, longDate, weekStart, whatsappUrl, type Appt, type ClinicDay } from '../../lib/clinic'
 import Patients from '../patients'
 import Bills from '../bills'
@@ -141,7 +142,8 @@ export default function Clinic() {
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }} edges={['top']}>
       <View style={st.bar}>
         <View style={st.titleRow}>
-          <Text style={st.title}>Clinic</Text>
+          {staff ? null : <MeButton size={34} />}
+          <Text style={[st.title, { flex: 1 }]}>Clinic</Text>
           <Pressable onPress={() => { tap(); setView('patients') }} hitSlop={10} style={st.icon} accessibilityLabel="Search Patients">
             <Ionicons name="search" size={24} color={C.ink} />
           </Pressable>
@@ -399,7 +401,7 @@ const st = StyleSheet.create({
   setupTitle: { fontSize: 15.5, fontWeight: '800', color: C.ink },
   setupSub: { fontSize: 13, color: C.mute, marginTop: 1 },
   bar: { paddingTop: 8, paddingBottom: 12, paddingHorizontal: 16, backgroundColor: '#fff', borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.line, gap: 12 },
-  titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  titleRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   title: { fontSize: 28, fontWeight: '800', color: C.ink, letterSpacing: -0.6 },
   icon: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
   seg: { flexDirection: 'row', backgroundColor: C.bg, borderRadius: 14, padding: 4 },
