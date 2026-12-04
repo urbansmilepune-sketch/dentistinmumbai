@@ -2,6 +2,7 @@ import { brandCard, cardFormat, profileCard, safePhoto } from '@/lib/shareCards'
 import { loadExpertProfile, expertHeadline } from '@/lib/expertProfile'
 import { cityNameOf, isFoundingDentist } from '@/lib/national'
 import { drName } from '@/lib/dentistName'
+import { readPrivacy, shownPhoto } from '@/lib/networkPrivacy'
 
 // Share card picture for an expert profile: /api/og/profile/<slug>.
 // ?format=story gives the tall Instagram story version. Uses the same
@@ -21,8 +22,9 @@ export async function GET(req: Request, { params }: { params: Promise<{ slug: st
       name: drName(d.name),
       headline: expertHeadline(d, data.topSpecialties),
       city: cityNameOf(d.city),
-      photo: await safePhoto(d.profile_photo),
-      stats: [
+      photo: await safePhoto(shownPhoto(d)),
+      // What Others See: Follower Counts off leaves the numbers off the card.
+      stats: !readPrivacy(d.network_privacy).counts ? [] : [
         { n: data.caseCount, label: 'cases shared' },
         { n: data.followupCount, label: 'checked later' },
         { n: data.helpfulCount, label: 'helpful replies' },

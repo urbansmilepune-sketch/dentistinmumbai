@@ -20,10 +20,11 @@ import { isStudent, personName, studentLine } from '@/lib/student'
 import { expertHeadline } from '@/lib/expertProfile'
 import { recordCaseView } from '@/lib/weeklyActivity'
 import { NATIONAL_ORIGIN } from '@/config/cities'
+import { shownPhoto } from '@/lib/networkPrivacy'
 
 export const dynamic = 'force-dynamic'
 
-const SELECT = '*, dentists!dentist_id(id, name, slug, clinic_name, city, profile_photo, is_verified, account_type, student_course, student_branch, college, study_year)'
+const SELECT = '*, dentists!dentist_id(id, name, slug, clinic_name, city, profile_photo, network_privacy, is_verified, account_type, student_course, student_branch, college, study_year)'
 
 export async function GET(request: NextRequest, ctx: { params: Promise<{ id: string }> }) {
   const { id } = await ctx.params
@@ -58,7 +59,7 @@ export async function GET(request: NextRequest, ctx: { params: Promise<{ id: str
   const [photosRes, commentsRes, likeRes, saveRes, followRes, viewerRes] = await Promise.all([
     db.from('case_photos').select('id, url, kind, caption, display_order, months_after').eq('case_id', row.id).order('display_order'),
     db.from('case_comments')
-      .select('*, dentist:dentist_id(name, slug, city, specialties, top_skills, clinic_name, profile_photo, is_verified, account_type, student_course, student_branch, college, study_year)')
+      .select('*, dentist:dentist_id(name, slug, city, specialties, top_skills, clinic_name, profile_photo, network_privacy, is_verified, account_type, student_course, student_branch, college, study_year)')
       .eq('case_id', row.id).order('created_at', { ascending: true }).limit(200),
     db.from('case_likes').select('id').eq('case_id', row.id).eq('dentist_id', me.id).maybeSingle(),
     db.from('case_saves').select('id').eq('case_id', row.id).eq('dentist_id', me.id).maybeSingle(),
@@ -95,7 +96,7 @@ export async function GET(request: NextRequest, ctx: { params: Promise<{ id: str
         id: c.dentist_id as string,
         name: personName(d?.name, d),
         slug: (d?.slug as string) || '',
-        photo: (d?.profile_photo as string) || null,
+        photo: shownPhoto(d),
         verified: !!d?.is_verified && !isStudent(d),
         student: isStudent(d),
         line: !d ? '' : isStudent(d) ? `Student · ${studentLine(d)}` : [expertHeadline(d, []), d.clinic_name, cityNameOf(d.city)].filter(Boolean).join(' · '),
@@ -132,7 +133,7 @@ export async function GET(request: NextRequest, ctx: { params: Promise<{ id: str
       id: row.dentist_id as string,
       name: personName(a?.name, a),
       slug: (a?.slug as string) || '',
-      photo: (a?.profile_photo as string) || null,
+      photo: shownPhoto(a),
       clinic: isStudent(a) ? `Student · ${studentLine(a)}` : (a?.clinic_name as string) || null,
       city: cityNameOf(a?.city),
       verified: !!a?.is_verified && !isStudent(a),

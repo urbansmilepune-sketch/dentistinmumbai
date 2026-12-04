@@ -10,14 +10,15 @@ import { drName } from '@/lib/dentistName'
 import { topicLabel } from '@/lib/postTopics'
 import { pollCounts, viewerPostState } from '@/lib/postExtras'
 import { categoryLabel } from '@/lib/products'
+import { shownPhoto } from '@/lib/networkPrivacy'
 
 export const dynamic = 'force-dynamic'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
-const AUTHOR = 'dentists(id, name, slug, city, profile_photo, is_verified)'
+const AUTHOR = 'dentists(id, name, slug, city, profile_photo, network_privacy, is_verified)'
 
 function author(d: any) {
-  return { id: d?.id ?? '', name: drName(d?.name), slug: d?.slug ?? '', city: d?.city ?? null, photo: d?.profile_photo || null, verified: !!d?.is_verified }
+  return { id: d?.id ?? '', name: drName(d?.name), slug: d?.slug ?? '', city: d?.city ?? null, photo: shownPhoto(d), verified: !!d?.is_verified }
 }
 
 export async function GET(request: NextRequest, ctx: { params: Promise<{ id: string }> }) {

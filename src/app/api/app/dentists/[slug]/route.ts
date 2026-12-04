@@ -3,7 +3,8 @@
 // A dentist's profile inside the app, so tapping a name no longer opens the
 // website: name, line, numbers, follow state and their latest cases.
 // Same numbers as the public profile (loadExpertProfile). Never returns
-// phone numbers or emails.
+// emails, and returns the phone only when the dentist turned it on in
+// What Others See (src/lib/networkPrivacy.ts).
 import { NextRequest, NextResponse } from 'next/server'
 import { appDentist, fail, serviceDb } from '@/lib/appApi'
 import { loadExpertProfile, expertHeadline } from '@/lib/expertProfile'
@@ -11,7 +12,9 @@ import { cityNameOf } from '@/lib/national'
 import { isStudent, personName, studentLine } from '@/lib/student'
 import { getSpecialty } from '@/lib/dentalSpecialties'
 import { loadBlockedIds } from '@/lib/blocks'
-import { messagesEnabled } from '@/lib/dentistMessages'
+import { messagesEnabled, messageRuleFor } from '@/lib/dentistMessages'
+import { readPrivacy, timingLines } from '@/lib/networkPrivacy'
+import { topicLabel } from '@/lib/postTopics'
 
 export const dynamic = 'force-dynamic'
 
@@ -26,12 +29,20 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   const blocked = await loadBlockedIds(db, me.id)
   if (blocked.has(d.id)) return fail('You blocked this dentist.', 404)
 
-  const [followRes, casesRes, followingCountRes, areaRes] = await Promise.all([
+  // What Others See (4 Dec 2026): the dentist's own choices. Your own
+  // profile shows the same, so it works as a preview.
+  const pv = readPrivacy(d.network_privacy)
+  const self = d.id === me.id
+  const [followRes, casesRes, followingCountRes, areaRes, ruleRes, postsRes] = await Promise.all([
     db.from('dentist_follows').select('id').eq('follower_id', me.id).eq('following_id', d.id).limit(1),
-    db.from('cases').select('id, title, specialty, comment_count, like_count, created_at')
+    !pv.cases ? Promise.resolve({ data: [] }) : db.from('cases').select('id, title, specialty, comment_count, like_count, created_at')
       .eq('dentist_id', d.id).eq('status', 'approved').order('created_at', { ascending: false }).limit(20),
     db.from('dentist_follows').select('id', { count: 'exact', head: true }).eq('follower_id', d.id),
     d.area_id ? db.from('areas').select('name').eq('id', d.area_id).maybeSingle() : Promise.resolve({ data: null }),
+    self || !messagesEnabled() ? Promise.resolve({ allowed: true, note: '' }) : messageRuleFor(db, d.id, me.id),
+    !pv.posts ? Promise.resolve({ data: [] }) : db.from('network_posts').select('id, body, topic, reply_count, created_at')
+      .eq('dentist_id', d.id).eq('status', 'live').order('created_at', { ascending: false }).limit(10)
+      .then(r => r.error ? { data: [] } : r),
   ])
   const caseRows = (casesRes.data || []) as any[]
   const photos = new Map<string, string>()
@@ -42,17 +53,20 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   }
   const student = isStudent(d)
   const city = cityNameOf(d.city)
-  const line = student ? studentLine(d) : [expertHeadline(d, loaded.topSpecialties), d.clinic_name].filter(Boolean).join(' · ')
+  const line = student ? studentLine(d) : [expertHeadline(d, loaded.topSpecialties), pv.clinic ? d.clinic_name : null].filter(Boolean).join(' · ')
 
   // Profile details (4 Dec 2026): before this only the bio and skills showed,
   // and most dentists have neither, so the screen looked like just a feed.
   const list = (v: unknown, n: number) => Array.isArray(v) ? [...new Set(v.filter((x): x is string => typeof x === 'string' && !!x.trim()).map(x => x.trim()))].slice(0, n) : []
   const area = (areaRes.data as { name?: string } | null)?.name || (typeof d.sub_area === 'string' && d.sub_area.trim()) || null
   const details = {
-    clinic: student || !d.clinic_name ? null : d.clinic_name,
-    area: student ? null : area,
-    experience: !student && typeof d.experience_years === 'number' && d.experience_years > 0 ? d.experience_years : null,
-    degree: student ? null : (typeof d.degree === 'string' && d.degree.trim()) || null,
+    clinic: student || !d.clinic_name || !pv.clinic ? null : d.clinic_name,
+    area: student || !pv.clinic ? null : area,
+    experience: !student && pv.experience && typeof d.experience_years === 'number' && d.experience_years > 0 ? d.experience_years : null,
+    degree: student || !pv.experience ? null : (typeof d.degree === 'string' && d.degree.trim()) || null,
+    timings: student || !pv.timings ? [] : timingLines(d.working_hours),
+    fee: !student && pv.fees && typeof d.consultation_fee === 'number' && d.consultation_fee > 0 ? d.consultation_fee : null,
+    phone: !student && pv.phone ? (String(d.whatsapp || d.phone || '').replace(/[^\d+]/g, '') || null) : null,
     specialties: student ? [] : list(d.specialties, 6),
     languages: list(d.languages, 6),
     college: student ? d.college || null : null,
@@ -62,18 +76,27 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
 
   return NextResponse.json({
     details,
-    id: d.id, slug: d.slug, name: personName(d.name, d), photo: d.profile_photo || null,
+    id: d.id, slug: d.slug, name: personName(d.name, d), photo: pv.photo ? d.profile_photo || null : null,
     line, city, student, verified: !!d.is_verified && !student,
-    qualifications: student ? null : d.qualifications || null,
+    qualifications: student || !pv.experience ? null : d.qualifications || null,
     bio: typeof d.bio === 'string' ? d.bio.slice(0, 600) : null,
     skills: Array.isArray(d.top_skills) ? d.top_skills.slice(0, 5) : [],
-    stats: { cases: loaded.caseCount, followers: loaded.followerCount, following: followingCountRes.count ?? 0, helpful: loaded.helpfulCount },
+    // Counts off: zeros, so app builds from before 4 Dec 2026 don't break;
+    // newer builds hide the row when showCounts is false.
+    stats: pv.counts ? { cases: loaded.caseCount, followers: loaded.followerCount, following: followingCountRes.count ?? 0, helpful: loaded.helpfulCount } : { cases: 0, followers: 0, following: 0, helpful: 0 },
+    showCounts: pv.counts,
+    hidden: { cases: !pv.cases, posts: !pv.posts },
     following: !!(followRes.data || []).length,
-    self: d.id === me.id,
-    canMessage: messagesEnabled() && d.id !== me.id,
+    self,
+    canMessage: messagesEnabled() && !self && ruleRes.allowed,
+    messageNote: messagesEnabled() && !self && !ruleRes.allowed ? ruleRes.note : null,
     cases: caseRows.map(c => ({
       id: c.id, title: c.title, specialty: getSpecialty(c.specialty)?.label || null,
       replies: c.comment_count || 0, likes: c.like_count || 0, createdAt: c.created_at, photo: photos.get(c.id) || null,
+    })),
+    posts: ((postsRes.data || []) as any[]).map(p => ({
+      id: p.id, body: typeof p.body === 'string' ? p.body.slice(0, 160) : '', topic: topicLabel(p.topic) || null,
+      replies: p.reply_count || 0, createdAt: p.created_at,
     })),
     webUrl: `https://dentistinindia.in/professional/${d.slug}`,
   }, { headers: { 'Cache-Control': 'no-store' } })

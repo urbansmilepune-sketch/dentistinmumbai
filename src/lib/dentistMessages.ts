@@ -24,6 +24,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { adminDb, cityNameOf } from '@/lib/national'
 import { drName, cleanName } from '@/lib/dentistName'
 import { loadBlockedIds } from '@/lib/blocks'
+import { MESSAGE_RULE_NOTE, messageAllowed, readPrivacy } from '@/lib/networkPrivacy'
 import { inQuietHours, readPrefs } from '@/lib/networkAlerts'
 import { notifyNetwork } from '@/lib/push'
 import { sendWhatsAppTemplate, whatsAppEnabled } from '@/lib/whatsapp'
@@ -266,6 +267,7 @@ export async function threadWith(meId: string, slug: string, db: SupabaseClient 
   const { iBlocked, theyBlocked } = await blockedEitherWay(db, meId, (od as any).id)
   if (iBlocked) return { thread: null, error: 'You blocked this dentist. Unblock them under Account to message.' }
   const other = toPerson(od)
+  const rule = theyBlocked ? { allowed: true, note: '' } : await messageRuleFor(db, (od as any).id, meId)
   let invite: DmThread['invite'] = null
   if (!other.onNetwork) {
     const used = await invitesToday(db, meId)
@@ -274,7 +276,7 @@ export async function threadWith(meId: string, slug: string, db: SupabaseClient 
   return {
     thread: {
       id: existing?.id || null, other, status: 'new', requestSide: null, messages: [], otherReadAt: null, muted: false,
-      blockedReason: theyBlocked ? 'This dentist isn’t taking messages right now.' : null, invite,
+      blockedReason: theyBlocked ? 'This dentist isn’t taking messages right now.' : rule.allowed ? null : rule.note, invite,
     },
   }
 }
@@ -296,6 +298,20 @@ async function senderPaused(db: SupabaseClient, meId: string): Promise<boolean> 
   for (const r of (rep.data || []) as any[]) if (r.reporter_id) who.add(r.reporter_id)
   for (const r of (ign.data || []) as any[]) who.add(r.dentist_a === meId ? r.dentist_b : r.dentist_a)
   return who.size >= PAUSE_STRIKES
+}
+
+// Who Can Message Me (What Others See, src/lib/networkPrivacy.ts): can
+// `senderId` start a new chat with `recipientId`?
+export async function messageRuleFor(db: SupabaseClient, recipientId: string, senderId: string): Promise<{ allowed: boolean; note: string }> {
+  const { data } = await db.from('dentists').select('network_privacy').eq('id', recipientId).maybeSingle()
+  const rule = readPrivacy((data as any)?.network_privacy).message
+  if (rule === 'all') return { allowed: true, note: '' }
+  let follows = false
+  if (rule === 'follow') {
+    const { data: f } = await db.from('dentist_follows').select('id').eq('follower_id', recipientId).eq('following_id', senderId).limit(1)
+    follows = !!(f || []).length
+  }
+  return { allowed: messageAllowed(rule, follows), note: MESSAGE_RULE_NOTE[rule] }
 }
 
 // ── Sending ──────────────────────────────────────────────────────────
@@ -349,6 +365,13 @@ export async function sendMessage(
   const { iBlocked, theyBlocked } = await blockedEitherWay(db, me.id, otherId)
   if (iBlocked) return { ok: false, error: 'You blocked this dentist. Unblock them under Account to message.', status: 403 }
   if (theyBlocked) return { ok: false, error: 'This dentist isn’t taking messages right now.', status: 403 }
+
+  // What Others See › Who Can Message Me (4 Dec 2026): applies to new chats
+  // only, so a chat that already started keeps working (blocking still ends it).
+  if (!conv) {
+    const rule = await messageRuleFor(db, otherId, me.id)
+    if (!rule.allowed) return { ok: false, error: rule.note, status: 403 }
+  }
 
   // Rate limit across all chats.
   const { count: lastHour } = await db.from('dm_messages').select('id', { count: 'exact', head: true })

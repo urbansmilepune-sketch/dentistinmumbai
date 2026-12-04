@@ -1,7 +1,7 @@
 // A dentist's profile inside the app (4 Dec 2026). Before this, tapping a
 // name opened the website. GET /api/app/dentists/<slug>.
 import { useCallback, useState } from 'react'
-import { Alert, Pressable, RefreshControl, ScrollView, Share, StyleSheet, Text, View } from 'react-native'
+import { Alert, Linking, Pressable, RefreshControl, ScrollView, Share, StyleSheet, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
 import { Image } from 'expo-image'
@@ -20,11 +20,17 @@ interface Profile {
   following: boolean; self: boolean; canMessage: boolean
   cases: Array<{ id: string; title: string; specialty: string | null; replies: number; likes: number; createdAt: string; photo: string | null }>
   webUrl: string
+  /** What Others See (4 Dec 2026). Missing from older website builds. */
+  showCounts?: boolean
+  messageNote?: string | null
+  hidden?: { cases: boolean; posts: boolean }
+  posts?: Array<{ id: string; body: string; topic: string | null; replies: number; createdAt: string }>
   /** Missing from website builds before 4 Dec 2026. */
   details?: {
     clinic: string | null; area: string | null; experience: number | null; degree: string | null
     specialties: string[]; languages: string[]; college: string | null
     openToWork: { roles: string[]; place: string | null } | null; memberSince: string | null
+    timings?: string[]; fee?: number | null; phone?: string | null
   }
 }
 
@@ -73,28 +79,48 @@ export default function DentistProfile() {
               <Text style={st.name}>{data.name}</Text>
               <Text style={st.line}>{[data.line, data.city].filter(Boolean).join(' · ')}</Text>
               {data.student ? <Text style={st.student}>Student</Text> : data.verified ? <Text style={st.verified}>Registration Checked ✓</Text> : null}
-              <View style={st.stats}>
-                <Stat n={data.stats.cases} l="Cases" />
-                <Stat n={data.stats.followers} l="Followers" />
-                <Stat n={data.stats.following} l="Following" />
-                <Stat n={data.stats.helpful} l="Helpful" />
-              </View>
-              {data.self ? null : (
-                <View style={{ flexDirection: 'row', gap: 8, marginTop: 14, alignSelf: 'stretch' }}>
-                  <Button label={data.following ? 'Following' : 'Follow'} kind={data.following ? 'ghost' : 'primary'} style={{ flex: 1 }} disabled={busy} onPress={follow} />
-                  {data.canMessage ? <Button label="Message" kind="ghost" style={{ flex: 1 }} onPress={() => router.push({ pathname: '/chat/[id]', params: { id: 'new', to: data.slug } })} /> : null}
+              {data.showCounts === false ? null : (
+                <View style={st.stats}>
+                  <Stat n={data.stats.cases} l="Cases" />
+                  <Stat n={data.stats.followers} l="Followers" />
+                  <Stat n={data.stats.following} l="Following" />
+                  <Stat n={data.stats.helpful} l="Helpful" />
                 </View>
+              )}
+              {data.self ? (
+                <Pressable style={st.selfNote} onPress={() => { tap(); router.push('/what-others-see') }} accessibilityRole="button">
+                  <Ionicons name="eye-outline" size={16} color={C.tealDark} />
+                  <Text style={st.selfNoteText}>This is how colleagues see you. Change it in What Others See.</Text>
+                </Pressable>
+              ) : (
+                <>
+                  <View style={{ flexDirection: 'row', gap: 8, marginTop: 14, alignSelf: 'stretch' }}>
+                    <Button label={data.following ? 'Following' : 'Follow'} kind={data.following ? 'ghost' : 'primary'} style={{ flex: 1 }} disabled={busy} onPress={follow} />
+                    {data.canMessage ? <Button label="Message" kind="ghost" style={{ flex: 1 }} onPress={() => router.push({ pathname: '/chat/[id]', params: { id: 'new', to: data.slug } })} /> : null}
+                    {data.details?.phone ? <Button label="Call" kind="ghost" style={{ flex: 1 }} onPress={() => Linking.openURL(`tel:${data.details?.phone}`).catch(() => {})} /> : null}
+                  </View>
+                  {data.messageNote ? <Text style={[st.sub, { marginTop: 8 }]}>{data.messageNote}</Text> : null}
+                </>
               )}
             </View>
             <View style={{ padding: 12, gap: 12 }}>
               <About data={data} />
               <Text style={st.section}>Cases</Text>
-              {data.cases.length === 0 ? <Card><Text style={{ color: C.body }}>No cases shared yet.</Text></Card> : data.cases.map(c => (
+              {data.cases.length === 0 ? <Card><Text style={{ color: C.body }}>{data.hidden?.cases ? 'Cases are hidden.' : 'No cases shared yet.'}</Text></Card> : data.cases.map(c => (
                 <Pressable key={c.id} style={st.case} onPress={() => { tap(); router.push({ pathname: '/case/[id]', params: { id: c.id } }) }}>
                   {c.photo ? <Image source={{ uri: c.photo }} style={st.thumb} contentFit="cover" /> : <View style={[st.thumb, { backgroundColor: C.bg }]} />}
                   <View style={{ flex: 1 }}>
                     <Text style={st.caseTitle} numberOfLines={2}>{c.title}</Text>
                     <Text style={st.sub} numberOfLines={1}>{[c.specialty, timeAgo(c.createdAt), c.replies ? `${c.replies} ${c.replies === 1 ? 'reply' : 'replies'}` : null].filter(Boolean).join(' · ')}</Text>
+                  </View>
+                </Pressable>
+              ))}
+              {data.posts ? <Text style={st.section}>Posts</Text> : null}
+              {!data.posts ? null : data.posts.length === 0 ? <Card><Text style={{ color: C.body }}>{data.hidden?.posts ? 'Posts are hidden.' : 'No posts yet.'}</Text></Card> : data.posts.map(p => (
+                <Pressable key={p.id} style={st.case} onPress={() => { tap(); router.push({ pathname: '/post-view/[id]', params: { id: p.id } }) }}>
+                  <View style={{ flex: 1 }}>
+                    <Text style={st.caseTitle} numberOfLines={2}>{p.body}</Text>
+                    <Text style={st.sub} numberOfLines={1}>{[p.topic, timeAgo(p.createdAt), p.replies ? `${p.replies} ${p.replies === 1 ? 'reply' : 'replies'}` : null].filter(Boolean).join(' · ')}</Text>
                   </View>
                 </Pressable>
               ))}
@@ -125,6 +151,9 @@ function About({ data }: { data: Profile }) {
     d?.college ? <Info key="col" icon="school-outline">{d.college}</Info> : null,
     d?.experience ? <Info key="e" icon="briefcase-outline">{d.experience} {d.experience === 1 ? 'year' : 'years'} in practice</Info> : null,
     qual ? <Info key="q" icon="ribbon-outline">{qual}</Info> : null,
+    d?.timings?.length ? <Info key="t" icon="time-outline">{d.timings.join('\n')}</Info> : null,
+    d?.fee ? <Info key="f" icon="cash-outline">Consultation ₹{d.fee.toLocaleString('en-IN')}</Info> : null,
+    d?.phone ? <Info key="p" icon="call-outline">{prettyPhone(d.phone)}</Info> : null,
     d?.languages.length ? <Info key="l" icon="chatbubbles-outline">Speaks {d.languages.join(', ')}</Info> : null,
     d?.openToWork ? <Info key="w" icon="hand-right-outline">Open to work{d.openToWork.roles.length ? `: ${d.openToWork.roles.join(', ')}` : ''}{d.openToWork.place ? ` · ${d.openToWork.place}` : ''}</Info> : null,
     since ? <Info key="s" icon="calendar-outline">On DentistIn since {since}</Info> : null,
@@ -139,6 +168,12 @@ function About({ data }: { data: Profile }) {
       {!data.bio && !rows.length && !chips.length ? <Text style={st.sub}>{data.self ? 'Add your details in Edit Profile so colleagues know you.' : 'No details added yet.'}</Text> : null}
     </Card>
   )
+}
+
+/** "+919822012345" → "98220 12345". */
+function prettyPhone(p: string): string {
+  const d = p.replace(/\D/g, '').replace(/^91(?=\d{10}$)/, '')
+  return d.length === 10 ? `${d.slice(0, 5)} ${d.slice(5)}` : p
 }
 
 function Stat({ n, l }: { n: number; l: string }) {
@@ -166,4 +201,6 @@ const st = StyleSheet.create({
   case: { flexDirection: 'row', gap: 12, alignItems: 'center', backgroundColor: '#fff', borderRadius: R.card, padding: 10, borderWidth: StyleSheet.hairlineWidth, borderColor: C.line },
   thumb: { width: 60, height: 60, borderRadius: 10 },
   caseTitle: { fontSize: 15, fontWeight: '700', color: C.ink },
+  selfNote: { flexDirection: 'row', gap: 8, alignItems: 'center', marginTop: 14, alignSelf: 'stretch', backgroundColor: '#EAF6FF', borderRadius: 10, padding: 10 },
+  selfNoteText: { flex: 1, fontSize: 13, color: C.tealDark, fontWeight: '600' },
 })
