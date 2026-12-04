@@ -14,7 +14,6 @@ const RC = 'reception' as const
 
 type T = [keyof typeof Ionicons.glyphMap, string, string, Array<typeof A | typeof RC>]
 const TOOLS: T[] = [
-  ['chatbubbles-outline', 'Enquiries', '/enquiries', []],
   ['tablet-portrait-outline', 'Tablet Check-In', '/checkin', [A, RC]],
   ['calendar-outline', 'Week', '/calendar', [A, RC]],
   ['clipboard-outline', 'Pending Plans', '/plans', [A]],

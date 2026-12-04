@@ -36,8 +36,8 @@ const PRIMARY: NavItem[] = [
 ]
 
 // Everything else, grouped so a dentist can find a page by what it is for.
-// The Enquiries page still exists at its URL but is not linked: nothing in
-// the app writes to the enquiries table, so it always showed 0.
+// The Enquiries page was removed (Ashish, 4 Dec 2026): patients book or
+// message on WhatsApp directly, and nothing writes to the enquiries table.
 const GROUPS: NavGroup[] = [
   { label: 'My Clinic Profile', items: [
     { href: `${D}/profile`,    label: 'Edit Profile', hint: 'Name, bio, fees, phone', staffRoles: ['owner'] },
