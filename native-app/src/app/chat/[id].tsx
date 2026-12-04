@@ -173,6 +173,16 @@ export default function Chat() {
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }} edges={['top', 'bottom']}>
       <TopBar title={o?.name || 'Messages'} right={o ? <BarIcon name="ellipsis-vertical" label="Chat Options" onPress={menu} /> : undefined} />
       <View style={st.privacy}><Text style={st.privacyText}>Private chat. Don’t share patient names, phone numbers or faces.</Text></View>
+      {thread?.job ? (
+        <Pressable style={st.job} onPress={() => openLink(thread.job!.href)} accessibilityLabel={`Job: ${thread.job.title}`}>
+          <Ionicons name="briefcase-outline" size={18} color="#15803D" />
+          <View style={{ flex: 1 }}>
+            <Text style={st.jobTitle} numberOfLines={1}>{thread.job.title} · {thread.job.clinic}</Text>
+            <Text style={st.jobSub} numberOfLines={1}>{thread.job.open ? thread.job.pay : 'Position closed'}</Text>
+          </View>
+          <Ionicons name="chevron-forward" size={16} color={C.faint} />
+        </Pressable>
+      ) : null}
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={Platform.OS === 'ios' ? 60 : 0}>
         <FlatList
           ref={list}
@@ -265,6 +275,9 @@ export default function Chat() {
 }
 
 const st = StyleSheet.create({
+  job: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#F0FDF4', paddingHorizontal: 14, paddingVertical: 8, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#BBF7D0' },
+  jobTitle: { fontSize: 14, fontWeight: '700', color: C.ink },
+  jobSub: { fontSize: 12.5, color: '#15803D', fontWeight: '600' },
   privacy: { backgroundColor: C.amberSoft, paddingVertical: 6, paddingHorizontal: 12 },
   privacyText: { color: C.amberInk, fontSize: 12.5, textAlign: 'center' },
   who: { alignItems: 'center', gap: 4, paddingVertical: 8 },

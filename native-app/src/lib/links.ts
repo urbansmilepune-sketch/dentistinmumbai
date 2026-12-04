@@ -33,6 +33,14 @@ export function openLink(href: string) {
   if (/^\/products\/?(?:[?#].*)?$/.test(path)) return router.push('/products')
   if (/^\/week\/?(?:[?#].*)?$/.test(path)) return router.push('/week')
   if (/^\/events\/new\/?(?:[?#].*)?$/.test(path)) return router.push('/event-new')
+  // Dentist jobs (4 Dec 2026): /jobs, /jobs/new, /jobs/mine, /jobs/mine/<id>, /jobs/<slug>.
+  if (/^\/jobs\/?(?:[?#].*)?$/.test(path)) return router.push('/jobs')
+  if (/^\/jobs\/new\/?(?:[?#].*)?$/.test(path)) return router.push('/job-new')
+  const myJobMatch = /^\/jobs\/mine\/([0-9a-f-]{36})/i.exec(path)
+  if (myJobMatch) return router.push({ pathname: '/job-applicants/[id]', params: { id: myJobMatch[1] } })
+  if (/^\/jobs\/mine\/?(?:[?#].*)?$/.test(path)) return router.push('/my-jobs')
+  const jobMatch = /^\/jobs\/([^/?#]+)\/?(?:[?#].*)?$/.exec(path)
+  if (jobMatch) return router.push({ pathname: '/job/[id]', params: { id: decodeURIComponent(jobMatch[1]) } })
   // Private messages: /messages, /messages/<chat id>, /messages/to/<slug>.
   const chatMatch = /^\/messages\/([0-9a-f-]{36})/i.exec(path)
   if (chatMatch) return router.push({ pathname: '/chat/[id]', params: { id: chatMatch[1] } })

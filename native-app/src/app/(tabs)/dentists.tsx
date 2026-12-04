@@ -118,6 +118,13 @@ export default function Dentists() {
           <TextInput value={q} onChangeText={setQ} placeholder="Name or clinic" placeholderTextColor={C.faint} style={st.input} returnKeyType="search" autoCorrect={false} />
           {!!q && <Pressable hitSlop={8} onPress={() => setQ('')} accessibilityLabel="Clear search"><Ionicons name="close-circle" size={18} color={C.faint} /></Pressable>}
         </View>
+        {/* Dentist jobs (4 Dec 2026, job-posts/mockup.html screen 4). */}
+        {staff ? null : (
+          <Pressable onPress={() => { tap(); router.push('/jobs') }} style={st.jobsBtn} accessibilityLabel="Jobs" hitSlop={4}>
+            <Ionicons name="briefcase-outline" size={18} color={C.tealDark} />
+            <Text style={st.jobsText}>Jobs</Text>
+          </Pressable>
+        )}
       </View>
       <View style={{ backgroundColor: '#fff' }}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={st.chips}>
@@ -154,6 +161,8 @@ export default function Dentists() {
 }
 
 const st = StyleSheet.create({
+  jobsBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, minHeight: 40, borderRadius: 999, backgroundColor: '#EAF6FF' },
+  jobsText: { fontSize: 14, fontWeight: '700', color: C.tealDark },
   top: { backgroundColor: '#fff', paddingHorizontal: 12, paddingTop: 8, paddingBottom: 8, flexDirection: 'row', alignItems: 'center', gap: 10 },
   search: { flex: 1, height: 42, borderRadius: 10, backgroundColor: C.bg, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12 },
   input: { flex: 1, fontSize: 16, color: C.ink, paddingVertical: 0 },

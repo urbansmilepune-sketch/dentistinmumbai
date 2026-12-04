@@ -208,7 +208,8 @@ export default async function DentistHome({ data }: { data: DentistHomeData }) {
           Add Your Clinic
         </Link>
       </section>
-      <OpenToWorkCard initialOpen={me.openToWork.open} initialRoles={me.openToWork.roles} initialPlace={me.openToWork.place} />
+      <OpenToWorkCard initialOpen={me.openToWork.open} initialRoles={me.openToWork.roles} initialPlace={me.openToWork.place}
+        initialVisibility={me.openToWork.visibility} initialHideCurrent={me.openToWork.hideCurrent} initialAlerts={me.openToWork.alerts} />
       </>
       ) : (
       <section style={{ ...card, background: 'linear-gradient(160deg, #095C99 0%, #084A7C 100%)', border: 'none', color: '#fff' }}>

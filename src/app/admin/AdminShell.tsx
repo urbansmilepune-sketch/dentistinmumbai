@@ -26,6 +26,7 @@ const NAV_GROUPS: { title: string; items: { id: string; label: string; icon: str
     { id: 'verify',         label: 'Verify',         icon: '✅' },
     { id: 'events',         label: 'Events',         icon: '🎟️' },
     { id: 'products',       label: 'Products',       icon: '🧪' },
+    { id: 'jobs',           label: 'Jobs',           icon: '💼' },
     { id: 'appointments',   label: 'Appointments',   icon: '📅' },
     { id: 'enquiries',      label: 'Enquiries',      icon: '💬' },
   ] },

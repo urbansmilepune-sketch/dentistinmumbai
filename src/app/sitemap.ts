@@ -61,7 +61,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: 'monthly' as const,
       priority: 0.6,
     }))
-    return [...nationalPages, ...profilePages, ...casePages]
+    // Dentist jobs board (4 Dec 2026): /jobs and each open job (closed jobs drop out).
+    let jobPages: MetadataRoute.Sitemap = []
+    if (process.env.JOBS_ENABLED === 'true') {
+      const { data: openJobs } = await adminDb().from('jobs').select('slug, updated_at')
+        .eq('status', 'open').gt('expires_at', now.toISOString()).order('created_at', { ascending: false }).limit(1000)
+      jobPages = [
+        { url: `${NATIONAL_ORIGIN}/jobs`, lastModified: now, changeFrequency: 'daily', priority: 0.85 },
+        ...((openJobs || []) as Array<{ slug: string; updated_at: string }>).map(j => ({
+          url: `${NATIONAL_ORIGIN}/jobs/${j.slug}`, lastModified: new Date(j.updated_at), changeFrequency: 'daily' as const, priority: 0.7,
+        })),
+      ]
+    }
+    return [...nationalPages, ...profilePages, ...casePages, ...jobPages]
   }
 
   const city = getCityByDomain(host)

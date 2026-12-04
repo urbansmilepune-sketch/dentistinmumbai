@@ -17,6 +17,7 @@ import { isStudent, isNoClinic, personName, studentLine, shouldNudgeSwitch } fro
 import OpenToWorkTag from '@/components/national/OpenToWorkTag'
 import BlockButton from '@/components/national/BlockButton'
 import OpenToWorkCard from '@/components/national/OpenToWorkCard'
+import { canSeeOpenToWork, otwViewer } from '@/lib/openToWorkPrivacy'
 import ProfileRecs from '@/components/national/recommend/ProfileRecs'
 import { getOrCreateInviteCode, loadInviteStats, type InviteStats } from '@/lib/invites'
 import {
@@ -80,10 +81,12 @@ export default async function ExpertProfilePage({ params }: { params: Promise<{ 
   const student = isStudent(d)
   const noClinic = isNoClinic(d)
   const name = personName(d.name, d)
-  const openToWork = !student && !!d.open_to_work
   const otwRoles: string[] = Array.isArray(d.open_to_work_roles) ? d.open_to_work_roles : []
 
   const viewer = await getViewerDentist()
+  // Open to Work is private (4 Dec 2026, src/lib/openToWorkPrivacy.ts): only
+  // signed-in dentists with a clinic see it, never patients or Google.
+  const openToWork = !student && canSeeOpenToWork(d, await otwViewer(adminDb(), viewer?.id))
   const isOwner = !!viewer && viewer.id === d.id
   // What Others See (4 Dec 2026, src/lib/networkPrivacy.ts). The owner sees
   // the same page, so it works as a preview.
@@ -199,7 +202,8 @@ export default async function ExpertProfilePage({ params }: { params: Promise<{ 
         )}
 
         {isOwner && !student && (
-          <OpenToWorkCard initialOpen={!!d.open_to_work} initialRoles={otwRoles} initialPlace={d.open_to_work_place || ''} />
+          <OpenToWorkCard initialOpen={!!d.open_to_work} initialRoles={otwRoles} initialPlace={d.open_to_work_place || ''}
+            initialVisibility={d.open_to_work_visibility === 'hidden' ? 'hidden' : 'clinics'} initialHideCurrent={d.open_to_work_hide_current !== false} initialAlerts={d.open_to_work_alerts !== false} />
         )}
 
         {pv.counts && <section>

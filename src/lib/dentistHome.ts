@@ -81,7 +81,7 @@ export interface DentistHomeData {
     /** Registered dentist with no clinic yet: Add Your Clinic card instead. */
     noClinic: boolean
     /** Open to Work (3 Dec 2026). */
-    openToWork: { open: boolean; roles: string[]; place: string }
+    openToWork: { open: boolean; roles: string[]; place: string; visibility: 'clinics' | 'hidden'; hideCurrent: boolean; alerts: boolean }
     /** The dentist's city slug (e.g. 'pune'), for city filters in the app. */
     citySlug: string | null
     cases: number; followers: number; following: number; helpful: number; setup: number
@@ -298,7 +298,7 @@ export async function loadDentistHome(dentistId: string): Promise<DentistHomeDat
       qualifications: dentist.qualifications || null, cityName, citySlug: isOffPatientSites(dentist) ? null : dentist.city || null,
       headline: isStudent(dentist) ? studentLine(dentist) : expertHeadline(dentist, stats.topSpecialties),
       student: isStudent(dentist), graduated: shouldNudgeSwitch(dentist), noClinic: isNoClinic(dentist),
-      openToWork: { open: !!dentist.open_to_work, roles: Array.isArray(dentist.open_to_work_roles) ? dentist.open_to_work_roles : [], place: dentist.open_to_work_place || '' },
+      openToWork: { open: !!dentist.open_to_work, roles: Array.isArray(dentist.open_to_work_roles) ? dentist.open_to_work_roles : [], place: dentist.open_to_work_place || '', visibility: dentist.open_to_work_visibility === 'hidden' ? 'hidden' : 'clinics', hideCurrent: dentist.open_to_work_hide_current !== false, alerts: dentist.open_to_work_alerts !== false },
       founding: isFoundingDentist(dentist.created_at), verified: !!dentist.is_verified,
       skills: Array.isArray(dentist.top_skills) ? dentist.top_skills.slice(0, 3) : [],
       cases: stats.caseCount, followers: stats.followerCount, following: followingCount.count ?? 0,

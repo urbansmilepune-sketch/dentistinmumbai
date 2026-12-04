@@ -21,7 +21,10 @@ export async function POST(request: NextRequest) {
   const chat = /^[0-9a-f-]{36}$/i.test(chatRaw) ? chatRaw : ''
   const to = toRaw === 'alerts' || toRaw === 'week' || toRaw === 'first-case' ? toRaw
     : toRaw === 'consultants' ? 'consultants/requests'
-    : toRaw === 'messages' ? (chat ? `messages/${chat}` : 'messages') : null
+    : toRaw === 'messages' ? (chat ? `messages/${chat}` : 'messages')
+    // to=jobs: job alerts open /jobs; to=my-jobs (+ chat=<job id>): new-applicant WhatsApps open the applicants (4 Dec 2026).
+    : toRaw === 'jobs' ? 'jobs'
+    : toRaw === 'my-jobs' ? (chat ? `jobs/mine/${chat}` : 'jobs/mine') : null
   const back = (err: boolean) => NextResponse.redirect(new URL(
     err ? `/wa/${encodeURIComponent(token)}?error=1${to ? `&to=${toRaw}${chat ? `&chat=${chat}` : ''}` : ''}` : (to ? `/${to}` : '/cases/new'),
     request.url,

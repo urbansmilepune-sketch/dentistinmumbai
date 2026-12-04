@@ -227,6 +227,8 @@ export interface DmThread {
   blockedReason: string | null
   /** Recipient hasn't claimed; first message goes out as a WhatsApp invite. */
   invite: { needed: boolean; left: number } | null
+  /** The job this chat started from (an application, src/lib/jobs.ts), pinned on top. */
+  job?: { title: string; clinic: string; pay: string; href: string; open: boolean } | null
 }
 
 /** Open a chat by id. Marks it read unless it's a request waiting for me. */
@@ -241,7 +243,11 @@ export async function loadThread(meId: string, convId: string, db: SupabaseClien
   const incoming = c.status !== 'accepted' && c.started_by !== meId
   const { iBlocked, theyBlocked } = await blockedEitherWay(db, meId, s.other)
   if (iBlocked) return null
-  const messages = await loadMessages(db, c.id, meId)
+  const [messages, job] = await Promise.all([
+    loadMessages(db, c.id, meId),
+    // Jobs board (4 Dec 2026): the job pinned at the top of an application chat.
+    import('@/lib/jobs').then(m => m.jobForChat(c.id, db)).catch(() => null),
+  ])
   if (!incoming) await db.from('dm_conversations').update({ [s.readCol]: new Date().toISOString() }).eq('id', c.id)
   return {
     id: c.id, other: toPerson(od), status: incoming ? 'request' : c.status,
@@ -251,6 +257,7 @@ export async function loadThread(meId: string, convId: string, db: SupabaseClien
     muted: s.muted,
     blockedReason: theyBlocked ? 'This dentist isn’t taking messages right now.' : null,
     invite: null,
+    job,
   }
 }
 

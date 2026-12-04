@@ -36,29 +36,32 @@ export default async function WaCaseLinkPage({ params, searchParams }: {
   const consultants = sp.to === 'consultants'
   // ?to=messages (&chat=<id>): private messages from another dentist (3 Dec 2026).
   const messages = sp.to === 'messages'
+  // ?to=jobs / ?to=my-jobs (&chat=<job id>): job alerts and new applicants (4 Dec 2026).
+  const jobs = sp.to === 'jobs' || sp.to === 'my-jobs'
+  const myJobs = sp.to === 'my-jobs'
   const chat = typeof sp.chat === 'string' && /^[0-9a-f-]{36}$/i.test(sp.chat) ? sp.chat : ''
-  const alerts = sp.to === 'alerts' || week || firstCase || consultants || messages
-  const dest = week ? 'week' : firstCase ? 'first-case' : consultants ? 'consultants' : messages ? 'messages' : 'alerts'
-  const loginDest = consultants ? 'consultants/requests' : messages ? (chat ? `messages/${chat}` : 'messages') : dest
+  const alerts = sp.to === 'alerts' || week || firstCase || consultants || messages || jobs
+  const dest = week ? 'week' : firstCase ? 'first-case' : consultants ? 'consultants' : messages ? 'messages' : myJobs ? 'my-jobs' : jobs ? 'jobs' : 'alerts'
+  const loginDest = consultants ? 'consultants/requests' : messages ? (chat ? `messages/${chat}` : 'messages') : myJobs ? (chat ? `jobs/mine/${chat}` : 'jobs/mine') : dest
 
   const card: React.CSSProperties = { maxWidth: 440, margin: '48px auto', padding: '28px 24px', background: '#fff', border: '1px solid #E2E8F0', borderRadius: 16, textAlign: 'center' }
   const btn: React.CSSProperties = { display: 'block', width: '100%', padding: '14px 18px', borderRadius: 12, border: 0, background: '#095C99', color: '#fff', fontSize: 16, fontWeight: 700, cursor: 'pointer', textDecoration: 'none' }
 
   return (
-    <NationalShell badge={messages ? 'Messages' : consultants ? 'Consultants' : week ? 'Your Week' : firstCase ? 'Post a Case' : alerts ? 'Alerts' : 'Post a Case'}>
+    <NationalShell badge={jobs ? 'Jobs' : messages ? 'Messages' : consultants ? 'Consultants' : week ? 'Your Week' : firstCase ? 'Post a Case' : alerts ? 'Alerts' : 'Post a Case'}>
       <main style={{ padding: '0 16px' }}>
         <div style={card}>
           {name && !failed ? (
             <>
-              <h1 style={{ fontSize: 22, fontWeight: 800, color: '#0F1923', marginBottom: 8 }}>{messages ? 'Read Your Message' : consultants ? 'Your Consultant Requests' : week ? 'Your Week on DentistIn India' : firstCase ? 'Post Your First Case' : alerts ? 'Your DentistIn India Alerts' : 'Your WhatsApp photos are ready'}</h1>
+              <h1 style={{ fontSize: 22, fontWeight: 800, color: '#0F1923', marginBottom: 8 }}>{myJobs ? 'See Your Applicants' : jobs ? 'New Jobs for You' : messages ? 'Read Your Message' : consultants ? 'Your Consultant Requests' : week ? 'Your Week on DentistIn India' : firstCase ? 'Post Your First Case' : alerts ? 'Your DentistIn India Alerts' : 'Your WhatsApp photos are ready'}</h1>
               <p style={{ fontSize: 14, color: '#475569', lineHeight: 1.6, marginBottom: 20 }}>
-                {messages ? `Continue as ${name} to read the private message from a colleague and reply.` : consultants ? `Continue as ${name} to see the request, X-rays and replies.` : week ? `Continue as ${name} to see who viewed your cases, followed you and replied this week.` : firstCase ? `Continue as ${name}. Add 1 to 4 photos and one line, and we fill in the rest.` : alerts ? `Continue as ${name} to see who followed you, liked your cases and replied.` : `Continue as ${name} to add the case details and patient consent.`}
+                {myJobs ? `Continue as ${name} to see who applied and reply to them.` : jobs ? `Continue as ${name} to see the new jobs near you and apply.` : messages ? `Continue as ${name} to read the private message from a colleague and reply.` : consultants ? `Continue as ${name} to see the request, X-rays and replies.` : week ? `Continue as ${name} to see who viewed your cases, followed you and replied this week.` : firstCase ? `Continue as ${name}. Add 1 to 4 photos and one line, and we fill in the rest.` : alerts ? `Continue as ${name} to see who followed you, liked your cases and replied.` : `Continue as ${name} to add the case details and patient consent.`}
               </p>
               <form method="post" action="/api/auth/whatsapp-link">
                 <input type="hidden" name="token" value={token} />
                 {alerts && <input type="hidden" name="to" value={dest} />}
-                {messages && chat && <input type="hidden" name="chat" value={chat} />}
-                <button type="submit" style={btn}>{messages ? 'Read Message' : consultants ? 'My Requests' : week ? 'My Week' : firstCase ? 'Post My First Case' : alerts ? 'My Alerts' : 'Continue to My Case'}</button>
+                {(messages || myJobs) && chat && <input type="hidden" name="chat" value={chat} />}
+                <button type="submit" style={btn}>{myJobs ? 'My Applicants' : jobs ? 'See Jobs' : messages ? 'Read Message' : consultants ? 'My Requests' : week ? 'My Week' : firstCase ? 'Post My First Case' : alerts ? 'My Alerts' : 'Continue to My Case'}</button>
               </form>
             </>
           ) : (
@@ -67,9 +70,9 @@ export default async function WaCaseLinkPage({ params, searchParams }: {
                 {failed ? 'We could not sign you in' : check.ok || (!check.ok && check.reason === 'expired') ? 'This link has expired' : 'This link is not valid'}
               </h1>
               <p style={{ fontSize: 14, color: '#475569', lineHeight: 1.6, marginBottom: 20 }}>
-                {messages ? 'Sign in with the same email you use on your city site to read your messages.' : consultants ? 'Sign in with the same email you use on your city site to see your consultant requests.' : week ? 'Sign in with the same email you use on your city site to see your week.' : firstCase ? 'Sign in with the same email you use on your city site to post your first case.' : alerts ? 'Sign in with the same email you use on your city site to see your alerts.' : 'Your photos are still saved. Sign in with the same email you use on your city site and they will be waiting for you.'}
+                {jobs ? 'Sign in with the same email you use on your city site to see jobs and applicants.' : messages ? 'Sign in with the same email you use on your city site to read your messages.' : consultants ? 'Sign in with the same email you use on your city site to see your consultant requests.' : week ? 'Sign in with the same email you use on your city site to see your week.' : firstCase ? 'Sign in with the same email you use on your city site to post your first case.' : alerts ? 'Sign in with the same email you use on your city site to see your alerts.' : 'Your photos are still saved. Sign in with the same email you use on your city site and they will be waiting for you.'}
               </p>
-              <Link href={alerts ? `/for-dentists/login?next=/${loginDest}` : '/for-dentists/login?next=/cases/new'} style={btn}>{messages ? 'Sign In and Read Messages' : consultants ? 'Sign In and See My Requests' : week ? 'Sign In and See My Week' : firstCase ? 'Sign In and Post My Case' : alerts ? 'Sign In and See My Alerts' : 'Sign In and Finish My Case'}</Link>
+              <Link href={alerts ? `/for-dentists/login?next=/${loginDest}` : '/for-dentists/login?next=/cases/new'} style={btn}>{jobs ? 'Sign In and See Jobs' : messages ? 'Sign In and Read Messages' : consultants ? 'Sign In and See My Requests' : week ? 'Sign In and See My Week' : firstCase ? 'Sign In and Post My Case' : alerts ? 'Sign In and See My Alerts' : 'Sign In and Finish My Case'}</Link>
             </>
           )}
         </div>
