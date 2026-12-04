@@ -2,8 +2,8 @@
 // 1. the clinic card in full (today, Open today, Post a case) and the Today,
 //    Requests, Unpaid and More boxes: it stays on top (Ashish, 3 Dec 2026)
 // 2. "Ask or share something" box
-// 3. topic tabs: For You, Following, Cases, Digital Dentistry, Products,
-//    Trending, Events (4 Dec 2026: Lab Work and Practice tabs replaced).
+// 3. topic tabs: For You, Following, Cases, Digital Dentistry, Materials,
+//    Trending Topics, Events (4 Dec 2026: Lab Work and Practice tabs replaced).
 //    Every tab but For You opens with its own "add yours" prompt.
 // 4. one calm feed: posts on any topic, cases, recommendations, dentists to
 //    follow and events and courses near you.
@@ -30,8 +30,8 @@ const TABS: Array<{ key: Tab; label: string }> = [
   { key: 'following', label: 'Following' },
   { key: 'cases', label: 'Cases' },
   { key: 'digital', label: 'Digital Dentistry' },
-  { key: 'product', label: 'Products' },
-  { key: 'trending', label: 'Trending' },
+  { key: 'product', label: 'Materials' },
+  { key: 'trending', label: 'Trending Topics' },
   { key: 'events', label: 'Events' },
 ]
 
@@ -44,11 +44,11 @@ type Row =
   | { kind: 'empty'; key: string }
 
 // The "add your own" prompt at the top of each tab (4 Dec 2026, Ashish).
-const PROMPT: Partial<Record<Tab, { text: string; button: string; go: () => void }>> = {
+const PROMPT: Partial<Record<Tab, { title?: string; text: string; button: string; go: () => void }>> = {
   following: { text: 'See more from colleagues you trust.', button: 'Find Dentists to Follow', go: () => router.navigate('/dentists') },
   cases: { text: 'Share a case and get opinions from colleagues.', button: 'Post a Case', go: () => router.push('/post') },
   digital: { text: 'Scanners, CAD/CAM, 3D printing, digital workflows: ask or share.', button: 'Share on Digital Dentistry', go: () => router.push({ pathname: '/update', params: { topic: 'digital' } }) },
-  product: { text: 'Which product do you trust? Ask or recommend one.', button: 'Ask About a Product', go: () => router.push({ pathname: '/update', params: { topic: 'product' } }) },
+  product: { title: 'Dental Material and Equipment', text: 'Which material or equipment do you trust? Ask or recommend one.', button: 'Ask or Recommend', go: () => router.push({ pathname: '/update', params: { topic: 'product' } }) },
   trending: { text: 'Posts dentists are liking and replying to this week.', button: 'Start a Discussion', go: () => router.push('/update') },
   events: { text: 'Running a course or event? Dentists here can find it.', button: 'List Your Course or Event', go: () => openLink('/events/new') },
 }
@@ -268,6 +268,7 @@ export default function Home() {
       const p = PROMPT[tab]!
       return (
         <View style={[st.block, { gap: 10 }]}>
+          {p.title ? <Text style={{ fontSize: 16, fontWeight: '800', color: C.ink }}>{p.title}</Text> : null}
           <Text style={{ fontSize: 14.5, color: C.body }}>{p.text}</Text>
           <Button label={p.button} kind={tab === 'following' || tab === 'events' ? 'ghost' : 'primary'} onPress={() => { tap(); p.go() }} />
         </View>
