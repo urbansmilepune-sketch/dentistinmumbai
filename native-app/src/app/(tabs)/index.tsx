@@ -19,7 +19,7 @@ import { FeedSkeleton } from '../../components/FeedSkeleton'
 import { EventRow } from '../../components/EventRow'
 import { patchFollowing, useHome } from '../../lib/useHome'
 import { send } from '../../lib/api'
-import { openDentist, openLink } from '../../lib/links'
+import { openDentist } from '../../lib/links'
 import { greeting, rupees, slot } from '../../lib/format'
 import { C, R } from '../../lib/theme'
 import type { FeedItem, HomeData, HomeEvent } from '../../lib/types'
@@ -44,13 +44,14 @@ type Row =
   | { kind: 'empty'; key: string }
 
 // The "add your own" prompt at the top of each tab (4 Dec 2026, Ashish).
-const PROMPT: Partial<Record<Tab, { title?: string; text: string; button: string; go: () => void }>> = {
+const PROMPT: Partial<Record<Tab, { title?: string; text: string; button: string; go: () => void; more?: { button: string; go: () => void } }>> = {
   following: { text: 'See more from colleagues you trust.', button: 'Find Dentists to Follow', go: () => router.navigate('/dentists') },
   cases: { text: 'Share a case and get opinions from colleagues.', button: 'Post a Case', go: () => router.push('/post') },
   digital: { text: 'Scanners, CAD/CAM, 3D printing, digital workflows: ask or share.', button: 'Share on Digital Dentistry', go: () => router.push({ pathname: '/update', params: { topic: 'digital' } }) },
-  product: { title: 'Dental Material and Equipment', text: 'Which material or equipment do you trust? Ask or recommend one.', button: 'Ask or Recommend', go: () => router.push({ pathname: '/update', params: { topic: 'product' } }) },
+  product: { title: 'Dental Material and Equipment', text: 'Which material or equipment do you trust? Ask or recommend one.', button: 'Ask or Recommend', go: () => router.push({ pathname: '/update', params: { topic: 'product' } }),
+    more: { button: 'Products Dentists Recommend', go: () => router.push('/products') } },
   trending: { text: 'Posts dentists are liking and replying to this week.', button: 'Start a Discussion', go: () => router.push('/update') },
-  events: { text: 'Running a course or event? Dentists here can find it.', button: 'List Your Course or Event', go: () => openLink('/events/new') },
+  events: { text: 'Running a course or event? Dentists here can find it.', button: 'List Your Course or Event', go: () => router.push('/event-new') },
 }
 
 const EMPTY: Partial<Record<Tab, string>> = {
@@ -271,6 +272,7 @@ export default function Home() {
           {p.title ? <Text style={{ fontSize: 16, fontWeight: '800', color: C.ink }}>{p.title}</Text> : null}
           <Text style={{ fontSize: 14.5, color: C.body }}>{p.text}</Text>
           <Button label={p.button} kind={tab === 'following' || tab === 'events' ? 'ghost' : 'primary'} onPress={() => { tap(); p.go() }} />
+          {p.more ? <Button label={p.more.button} kind="ghost" onPress={() => { tap(); p.more!.go() }} /> : null}
         </View>
       )
     }

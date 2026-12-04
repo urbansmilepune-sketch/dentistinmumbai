@@ -65,7 +65,8 @@ async function callOnce<T>(path: string, init: RequestInit, token: string | unde
     clearTimeout(timer)
   }
   let body: unknown = {}
-  try { body = raw ? JSON.parse(raw) : {} } catch { body = {} }
+  // A plain-text answer (the article AI draft) comes back as { text }.
+  try { body = raw ? JSON.parse(raw) : {} } catch { body = res.status < 400 ? { text: raw } : {} }
   if (res.status >= 400) body = { ...(body as object), error: readable(body, res.status, res.headers.get('x-vercel-mitigated')) }
   return { status: res.status, body: body as T & { error?: string } }
 }

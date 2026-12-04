@@ -1,12 +1,12 @@
 // Events & Courses inside the app (4 Dec 2026): the same list as Home's
 // Events tab, with Interested. Opened from More and "All Events".
-// Listing your own event (payment) still happens on the website.
+// List Your Event opens the app's own form (Phase 4); Featured stays on the website.
 import { FlatList, Pressable, RefreshControl, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Card, Skeleton, tap } from '../components/ui'
-import { TopBar } from '../components/TopBar'
+import { TopBar, BarIcon } from '../components/TopBar'
 import { EventRow } from '../components/EventRow'
-import { openLink } from '../lib/links'
+import { router } from 'expo-router'
 import { useHome } from '../lib/useHome'
 import { C, R } from '../lib/theme'
 
@@ -15,7 +15,7 @@ export default function Events() {
   const events = data?.events ?? []
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }} edges={['top']}>
-      <TopBar title="Events & Courses" />
+      <TopBar title="Events & Courses" right={<BarIcon name="add" label="List Your Event" onPress={() => router.push('/event-new')} />} />
       <FlatList
         data={events}
         keyExtractor={e => e.id}
@@ -27,8 +27,8 @@ export default function Events() {
             : <Card><Text style={{ color: C.body, fontSize: 15 }}>No upcoming events or courses yet.</Text></Card>
         }
         ListFooterComponent={
-          <Pressable onPress={() => { tap(); openLink('/events/new') }} style={{ paddingVertical: 16, alignItems: 'center' }}>
-            <Text style={{ fontSize: 14, fontWeight: '700', color: C.tealDark }}>Running a Course or Event? List It on the Website</Text>
+          <Pressable onPress={() => { tap(); router.push('/event-new') }} style={{ paddingVertical: 16, alignItems: 'center' }}>
+            <Text style={{ fontSize: 14, fontWeight: '700', color: C.tealDark }}>Running a Course or Event? List It Free</Text>
           </Pressable>
         }
       />

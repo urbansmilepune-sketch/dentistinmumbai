@@ -93,6 +93,11 @@ export default function RootLayout() {
           <Stack.Screen name="photos" />
           <Stack.Screen name="analytics" />
           <Stack.Screen name="reports" />
+          <Stack.Screen name="products" />
+          <Stack.Screen name="product/[id]" />
+          <Stack.Screen name="product-new" options={{ animation: 'slide_from_bottom' }} />
+          <Stack.Screen name="week" />
+          <Stack.Screen name="event-new" options={{ animation: 'slide_from_bottom' }} />
           <Stack.Screen name="staff" />
           <Stack.Screen name="templates" />
           <Stack.Screen name="consent" />

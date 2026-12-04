@@ -27,6 +27,12 @@ export function openLink(href: string) {
   const proMatch = /^\/professional\/([^/?#]+)\/?(?:[?#].*)?$/.exec(path)
   if (proMatch) return router.push({ pathname: '/dentist/[slug]', params: { slug: decodeURIComponent(proMatch[1]) } })
   if (/^\/events\/?(?:[?#].*)?$/.test(path)) return router.push('/events')
+  // Products, Your Week and listing an event open in the app (Phase 4, Dec 2026).
+  const prodMatch = /^\/products\/([0-9a-f-]{36})/i.exec(path)
+  if (prodMatch) return router.push({ pathname: '/product/[id]', params: { id: prodMatch[1] } })
+  if (/^\/products\/?(?:[?#].*)?$/.test(path)) return router.push('/products')
+  if (/^\/week\/?(?:[?#].*)?$/.test(path)) return router.push('/week')
+  if (/^\/events\/new\/?(?:[?#].*)?$/.test(path)) return router.push('/event-new')
   // Private messages: /messages, /messages/<chat id>, /messages/to/<slug>.
   const chatMatch = /^\/messages\/([0-9a-f-]{36})/i.exec(path)
   if (chatMatch) return router.push({ pathname: '/chat/[id]', params: { id: chatMatch[1] } })
