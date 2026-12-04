@@ -1,4 +1,4 @@
-// DentistIn for Dentists: the React Native app (Dec 2026).
+// DentistIN: the React Native dentist app (Dec 2026). Store + home-screen name chosen by Ashish 4 Dec 2026.
 // Same package id as the Capacitor app in mobile/, so when this one is ready
 // it ships as an update to the same Play Store listing.
 import type { ExpoConfig } from 'expo/config'
@@ -10,7 +10,7 @@ const versionCode = Number(process.env.APP_VERSION_CODE || 1)
 const googleServicesFile = process.env.GOOGLE_SERVICES_FILE || undefined
 
 const config: ExpoConfig = {
-  name: 'DentistIn',
+  name: 'DentistIN',
   slug: 'dentistin',
   scheme: 'dentistin',
   version: process.env.APP_VERSION_NAME || '2.0.0',
