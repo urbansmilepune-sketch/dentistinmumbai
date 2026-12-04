@@ -5,6 +5,7 @@ import { Alert, Pressable, RefreshControl, ScrollView, Share, StyleSheet, Text, 
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
 import { Image } from 'expo-image'
+import { Ionicons } from '@expo/vector-icons'
 import { Avatar, Button, Card, Skeleton, tap } from '../../components/ui'
 import { TopBar, BarIcon } from '../../components/TopBar'
 import { timeAgo } from '../../components/FeedCard'
@@ -19,6 +20,12 @@ interface Profile {
   following: boolean; self: boolean; canMessage: boolean
   cases: Array<{ id: string; title: string; specialty: string | null; replies: number; likes: number; createdAt: string; photo: string | null }>
   webUrl: string
+  /** Missing from website builds before 4 Dec 2026. */
+  details?: {
+    clinic: string | null; area: string | null; experience: number | null; degree: string | null
+    specialties: string[]; languages: string[]; college: string | null
+    openToWork: { roles: string[]; place: string | null } | null; memberSince: string | null
+  }
 }
 
 export default function DentistProfile() {
@@ -80,14 +87,7 @@ export default function DentistProfile() {
               )}
             </View>
             <View style={{ padding: 12, gap: 12 }}>
-              {data.bio || data.skills.length || data.qualifications ? (
-                <Card style={{ gap: 8 }}>
-                  <Text style={st.h}>About</Text>
-                  {data.qualifications ? <Text style={st.sub}>{data.qualifications}</Text> : null}
-                  {data.bio ? <Text style={st.body}>{data.bio}</Text> : null}
-                  {data.skills.length ? <View style={st.wrap}>{data.skills.map(s => <Text key={s} style={st.skill}>{s}</Text>)}</View> : null}
-                </Card>
-              ) : null}
+              <About data={data} />
               <Text style={st.section}>Cases</Text>
               {data.cases.length === 0 ? <Card><Text style={{ color: C.body }}>No cases shared yet.</Text></Card> : data.cases.map(c => (
                 <Pressable key={c.id} style={st.case} onPress={() => { tap(); router.push({ pathname: '/case/[id]', params: { id: c.id } }) }}>
@@ -103,6 +103,41 @@ export default function DentistProfile() {
         )}
       </ScrollView>
     </SafeAreaView>
+  )
+}
+
+function Info({ icon, children }: { icon: keyof typeof Ionicons.glyphMap; children: React.ReactNode }) {
+  return (
+    <View style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}>
+      <Ionicons name={icon} size={18} color={C.mute} style={{ marginTop: 1 }} />
+      <Text style={[st.body, { flex: 1 }]}>{children}</Text>
+    </View>
+  )
+}
+
+/** Clinic, experience, qualifications, specialties, languages, bio and skills. */
+function About({ data }: { data: Profile }) {
+  const d = data.details
+  const since = d?.memberSince ? new Date(d.memberSince).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' }) : null
+  const qual = d?.degree || data.qualifications
+  const rows = [
+    d?.clinic ? <Info key="c" icon="business-outline">{[d.clinic, d.area].filter(Boolean).join(', ')}</Info> : null,
+    d?.college ? <Info key="col" icon="school-outline">{d.college}</Info> : null,
+    d?.experience ? <Info key="e" icon="briefcase-outline">{d.experience} {d.experience === 1 ? 'year' : 'years'} in practice</Info> : null,
+    qual ? <Info key="q" icon="ribbon-outline">{qual}</Info> : null,
+    d?.languages.length ? <Info key="l" icon="chatbubbles-outline">Speaks {d.languages.join(', ')}</Info> : null,
+    d?.openToWork ? <Info key="w" icon="hand-right-outline">Open to work{d.openToWork.roles.length ? `: ${d.openToWork.roles.join(', ')}` : ''}{d.openToWork.place ? ` · ${d.openToWork.place}` : ''}</Info> : null,
+    since ? <Info key="s" icon="calendar-outline">On DentistIn since {since}</Info> : null,
+  ].filter(Boolean)
+  const chips = [...(d?.specialties ?? []), ...data.skills.filter(s => !(d?.specialties ?? []).includes(s))].slice(0, 8)
+  return (
+    <Card style={{ gap: 10 }}>
+      <Text style={st.h}>About</Text>
+      {data.bio ? <Text style={st.body}>{data.bio}</Text> : null}
+      {rows}
+      {chips.length ? <View style={st.wrap}>{chips.map(s => <Text key={s} style={st.skill}>{s}</Text>)}</View> : null}
+      {!data.bio && !rows.length && !chips.length ? <Text style={st.sub}>{data.self ? 'Add your details in Edit Profile so colleagues know you.' : 'No details added yet.'}</Text> : null}
+    </Card>
   )
 }
 
