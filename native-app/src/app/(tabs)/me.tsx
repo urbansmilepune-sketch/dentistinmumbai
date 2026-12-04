@@ -1,6 +1,6 @@
 // Me: profile, links and account. Delete account stays one tap away (store rule).
 import { useState } from 'react'
-import { Alert, Linking, ScrollView, Share, StyleSheet, Text, View } from 'react-native'
+import { Alert, Linking, ScrollView, Share, StyleSheet, Switch, Text, View } from 'react-native'
 import { router } from 'expo-router'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import Constants from 'expo-constants'
@@ -27,8 +27,11 @@ export default function Me() {
       <ScrollView contentContainerStyle={{ paddingBottom: 32 }}>
         <View style={st.cover} />
         <View style={st.head}>
-          <View style={st.avatarRing}>
-            {me ? <Avatar name={staff ? (staff.name || ROLE_LABEL[staff.role]) : me.name} photo={staff ? null : me.photo} size={84} /> : <Skeleton style={{ width: 84, height: 84, borderRadius: 42 }} />}
+          <View style={st.topRow}>
+            <View style={st.avatarRing}>
+              {me ? <Avatar name={staff ? (staff.name || ROLE_LABEL[staff.role]) : me.name} photo={staff ? null : me.photo} size={84} /> : <Skeleton style={{ width: 84, height: 84, borderRadius: 42 }} />}
+            </View>
+            {me && !me.student && !staff ? <OpenToWork initial={me.openToWork} /> : null}
           </View>
           {me && staff ? (
             <>
@@ -40,7 +43,6 @@ export default function Me() {
               <Text style={st.name}>{me.name}</Text>
               <Text style={st.line}>{[me.headline, me.cityName].filter(Boolean).join(' · ')}</Text>
               {me.student ? <Text style={st.student}>Student</Text> : me.verified ? <Text style={st.verified}>Registration Checked ✓</Text> : null}
-              {!me.student && me.openToWork?.open ? <Text style={st.verified}>Open to Work</Text> : null}
               <View style={st.stats}>
                 <Stat n={me.followers} l="Followers" />
                 <Stat n={me.cases} l="Cases" />
@@ -67,7 +69,6 @@ export default function Me() {
               <Button label="Add Your Clinic" onPress={() => router.push('/switch-practising')} />
             </Card>
           ) : null}
-          {me && !me.student && !staff ? <OpenToWork initial={me.openToWork} /> : null}
           {me && !me.student && !me.noClinic ? <Text style={st.section}>Clinic Tools</Text> : null}
           {me && !me.student && !me.noClinic ? <ClinicTools staff={staff} /> : null}
           {staff ? (
@@ -124,36 +125,39 @@ function Stat({ n, l }: { n: number; l: string }) {
 }
 
 // Open to Work (3 Dec 2026): one tap on or off. Roles and place are edited
-// on the website profile; the app keeps whatever is saved there.
+// on the website profile; the app keeps whatever is saved there. Since
+// 4 Dec 2026 a small switch beside the photo instead of a full card.
 function OpenToWork({ initial }: { initial?: { open: boolean; roles: string[]; place: string } }) {
   const [open, setOpen] = useState(!!initial?.open)
   const [busy, setBusy] = useState(false)
-  async function toggle() {
+  async function toggle(next: boolean) {
     setBusy(true)
+    setOpen(next)
     try {
-      await api('/api/me/open-to-work', { method: 'POST', body: JSON.stringify({ open: !open, roles: initial?.roles || [], place: initial?.place || '' }) })
-      setOpen(!open)
+      await api('/api/me/open-to-work', { method: 'POST', body: JSON.stringify({ open: next, roles: initial?.roles || [], place: initial?.place || '' }) })
+      clearHomeMemory()
     } catch (e) {
+      setOpen(!next)
       Alert.alert('Could not save', (e as Error).message)
     } finally {
       setBusy(false)
     }
   }
-  const what = [initial?.roles?.join(', '), initial?.place].filter(Boolean).join(' · ')
   return (
-    <Card style={{ gap: 10 }}>
-      <Text style={{ fontSize: 16, fontWeight: '800', color: C.ink }}>Open to Work{open ? ' ✓' : ''}</Text>
-      <Text style={{ fontSize: 14, color: C.body, lineHeight: 20 }}>{open
-        ? `Clinics can see you're looking for a job${what ? `: ${what}` : ''}.`
-        : 'Show clinics you\'re looking for an associate, consultant or locum job.'}</Text>
-      <Button label={open ? 'Turn Off' : 'Turn On'} onPress={toggle} busy={busy} />
-    </Card>
+    <View style={st.otw}>
+      <Text style={[st.otwText, open && { color: C.tealDark }]}>Open to Work</Text>
+      <Switch value={open} disabled={busy} onValueChange={toggle} trackColor={{ true: C.teal, false: C.line }} thumbColor="#fff"
+        accessibilityLabel="Open to Work" accessibilityHint="Shows clinics you are looking for an associate, consultant or locum job" />
+    </View>
   )
 }
 
 const st = StyleSheet.create({
   cover: { height: 96, backgroundColor: C.navy },
   head: { backgroundColor: '#fff', paddingHorizontal: 16, paddingBottom: 16, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.line },
+  topRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' },
+  otw: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingBottom: 4 },
+  otwText: { fontSize: 13.5, fontWeight: '700', color: C.mute },
   avatarRing: { marginTop: -46, alignSelf: 'flex-start', borderRadius: 46, borderWidth: 4, borderColor: '#fff', backgroundColor: '#fff' },
   name: { fontSize: 21, fontWeight: '800', color: C.ink, marginTop: 8, letterSpacing: -0.3 },
   line: { fontSize: 14, color: C.mute, marginTop: 2 },
