@@ -11,6 +11,8 @@ export interface Appt {
   lab?: 'ready' | 'at_lab' | null
 }
 export interface ClinicDay {
+  /** Finish Your Profile score (owner only; null for students, no clinic, or older website builds). */
+  setupPct?: number | null
   date: string; today: string; closed: boolean; slots: Array<{ time: string; taken: boolean }>
   appointments: Appt[]; requests: Appt[]; counts: { total: number; done: number; waiting: number; arrived?: number }
 }

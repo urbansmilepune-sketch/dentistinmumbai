@@ -15,6 +15,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { appClinicClient, appMember, fail, serviceDb } from '@/lib/appApi'
 import { normaliseSlot, slotsForDate, type WorkingHours } from '@/lib/clinicSlots'
+import { setupPct, type SetupFields } from '@/lib/setupSteps'
 
 export const dynamic = 'force-dynamic'
 
@@ -96,7 +97,7 @@ export async function GET(request: NextRequest) {
     dayQuery(`${cols}, arrived_at`),
     db.from('appointments').select(cols).eq('dentist_id', me.id).eq('status', 'pending').gte('appt_date', today)
       .order('appt_date', { ascending: true }).order('time_slot', { ascending: true }).limit(50),
-    db.from('dentists').select('working_hours').eq('id', me.id).maybeSingle(),
+    db.from('dentists').select('working_hours, profile_photo, mci_number, maps_embed, consultation_fee, bio, account_type').eq('id', me.id).maybeSingle(),
   ])
   // Before the clinic-tab SQL is run there is no arrived_at column.
   const dayRes = dayFirst.error ? await dayQuery(cols) : dayFirst
@@ -112,7 +113,11 @@ export async function GET(request: NextRequest) {
   const hours = (hoursRes.data as { working_hours?: WorkingHours } | null)?.working_hours ?? null
   const taken = new Set(day.filter(a => a.status !== 'cancelled').map(a => normaliseSlot(a.time)))
   const open = slotsForDate(hours, date)
+  // Finish Your Profile card (4 Dec 2026): the same score as the website.
+  const prof = hoursRes.data as (SetupFields & { account_type?: string }) | null
+  const setupScore = prof && prof.account_type !== 'student' && prof.account_type !== 'no_clinic' ? setupPct(prof) : null
   return NextResponse.json({
+    setupPct: setupScore,
     date,
     today,
     closed: open === null,

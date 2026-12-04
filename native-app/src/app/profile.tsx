@@ -1,20 +1,27 @@
 // Your clinic profile: what patients see on your public page. Name, clinic,
 // degree, experience, about you, phone and WhatsApp, address, fee, languages,
 // specialties and "why choose us". Photos are on their own screen.
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Alert, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { router } from 'expo-router'
+import { router, useFocusEffect } from 'expo-router'
+import { Image } from 'expo-image'
+import { Ionicons } from '@expo/vector-icons'
 import { Button, Card, Chip, Skeleton, tap } from '../components/ui'
 import { TopBar, BarIcon } from '../components/TopBar'
 import { api, send } from '../lib/api'
+import { pickPhoto, uploadBranding } from '../lib/photo'
 import { C, R } from '../lib/theme'
 
 interface Profile {
   name: string; clinicName: string; degree: string; qualifications: string; experienceYears: string; bio: string; phone: string; whatsapp: string
   website: string; address: string; consultationFee: string; mciNumber: string; emi: boolean; languages: string[]; specialties: string[]; whyChooseUs: string[]
+  /** Missing from website builds before 4 Dec 2026. */
+  gender?: string
 }
-interface Data { profile: Profile; publicUrl: string | null; options: { languages: string[]; specialties: string[]; degrees: string[] } }
+interface Extra { location?: { mapsSaved: boolean; area: string | null }; branding?: { logo: string | null; signature: string | null; stampAt: string | null } }
+interface Data extends Extra { profile: Profile; publicUrl: string | null; options: { languages: string[]; specialties: string[]; degrees: string[]; genders?: string[] } }
+const GENDER_LABEL: Record<string, string> = { male: 'Male', female: 'Female', other: 'Other', 'prefer not to say': 'Prefer Not to Say' }
 const toggle = (l: string[], v: string) => (l.includes(v) ? l.filter(x => x !== v) : [...l, v])
 
 export default function ProfileScreen() {
@@ -27,6 +34,38 @@ export default function ProfileScreen() {
   useEffect(() => {
     api<Data>('/api/app/profile').then(r => { setData(r); setP({ ...r.profile, whyChooseUs: r.profile.whyChooseUs.length ? r.profile.whyChooseUs : [''] }) }).catch(e => setError((e as Error).message))
   }, [])
+
+  // Location and branding change on other screens / uploads: refresh just
+  // those on focus, so unsaved edits in the form are kept.
+  const [extra, setExtra] = useState<Extra>({})
+  const [brandBusy, setBrandBusy] = useState<string | null>(null)
+  const refreshExtra = useCallback(() => { api<Data>('/api/app/profile').then(r => setExtra({ location: r.location, branding: r.branding })).catch(() => {}) }, [])
+  useFocusEffect(refreshExtra)
+
+  function brand(kind: 'logo' | 'signature' | 'stamp', has: boolean) {
+    const label = { logo: 'Clinic Logo', signature: 'Digital Signature', stamp: 'Clinic Stamp' }[kind]
+    const up = async (from: 'camera' | 'library') => {
+      try {
+        const uri = await pickPhoto(from, kind === 'logo', kind === 'signature' ? 700 : 900)
+        if (!uri) return
+        setBrandBusy(kind)
+        await uploadBranding(kind, uri); tap(); refreshExtra()
+      } catch (e) { Alert.alert('Could not upload', (e as Error).message) }
+      finally { setBrandBusy(null) }
+    }
+    const remove = async () => {
+      setBrandBusy(kind)
+      try { await api(kind === 'stamp' ? '/api/dentist/upload-stamp' : `/api/app/branding?kind=${kind}`, { method: 'DELETE' }); tap(); refreshExtra() }
+      catch (e) { Alert.alert('Could not remove', (e as Error).message) }
+      finally { setBrandBusy(null) }
+    }
+    Alert.alert(label, kind === 'stamp' ? 'Stamp it on plain white paper and take a clear photo from above.' : kind === 'signature' ? 'Sign on plain white paper and take a clear photo.' : 'A square logo works best.', [
+      { text: 'Take Photo', onPress: () => up('camera') },
+      { text: 'From Gallery', onPress: () => up('library') },
+      ...(has ? [{ text: 'Remove', style: 'destructive' as const, onPress: remove }] : []),
+      { text: 'Cancel', style: 'cancel' as const },
+    ])
+  }
 
   const set = (patch: Partial<Profile>) => { setDirty(true); setP(x => (x ? { ...x, ...patch } : x)) }
 
@@ -70,7 +109,42 @@ export default function ProfileScreen() {
                 {field('Years of Experience', 'experienceYears', { numeric: true, max: 2 })}
                 {field('Short Bio', 'bio', { placeholder: 'Your experience and how you treat patients', multiline: true, max: 3000 })}
                 {field('Registration Number', 'mciNumber', { max: 60 })}
+                {data.options.genders ? (
+                  <>
+                    <Text style={st.label}>Gender</Text>
+                    <View style={st.wrap}>{data.options.genders.map(g => <Chip key={g} label={GENDER_LABEL[g] || g} on={p.gender === g} onPress={() => set({ gender: p.gender === g ? '' : g })} />)}</View>
+                  </>
+                ) : null}
               </Card>
+              {extra.location ? (
+                <Card style={{ gap: 10 }}>
+                  <Text style={st.h}>Location</Text>
+                  <Pressable onPress={() => { tap(); router.push({ pathname: '/setup', params: { step: '3' } }) }} style={st.navRow} accessibilityRole="button">
+                    <Ionicons name="location-outline" size={20} color={C.mute} />
+                    <View style={{ flex: 1 }}>
+                      <Text style={st.navLabel}>Clinic on Google Maps and Area</Text>
+                      <Text style={st.navSub}>{extra.location.mapsSaved ? `On the map${extra.location.area ? ` · ${extra.location.area}` : ''}` : 'Not set. Patients can’t get directions yet'}</Text>
+                    </View>
+                    <Text style={st.link}>{extra.location.mapsSaved ? 'Change' : 'Set'}</Text>
+                  </Pressable>
+                </Card>
+              ) : null}
+              {extra.branding ? (
+                <Card style={{ gap: 10 }}>
+                  <Text style={st.h}>Clinic Branding</Text>
+                  <Text style={st.navSub}>Printed on prescriptions, bills and treatment plans.</Text>
+                  <View style={{ flexDirection: 'row', gap: 8 }}>
+                    {([['logo', 'Logo', extra.branding.logo], ['signature', 'Signature', extra.branding.signature], ['stamp', 'Stamp', extra.branding.stampAt]] as const).map(([k, l, v]) => (
+                      <Pressable key={k} onPress={() => { tap(); brand(k, !!v) }} style={st.brandTile} disabled={brandBusy === k} accessibilityRole="button" accessibilityLabel={`${l}${v ? ', added' : ', not added'}`}>
+                        {k !== 'stamp' && v ? <Image source={{ uri: v }} style={st.brandImg} contentFit="contain" />
+                          : <View style={[st.brandImg, { alignItems: 'center', justifyContent: 'center' }]}><Ionicons name={v ? 'checkmark-circle' : 'add-circle-outline'} size={26} color={v ? '#15803D' : C.faint} /></View>}
+                        <Text style={st.brandLabel}>{brandBusy === k ? 'Uploading…' : l}</Text>
+                        <Text style={st.navSub}>{v ? 'Change' : 'Add'}</Text>
+                      </Pressable>
+                    ))}
+                  </View>
+                </Card>
+              ) : null}
               <Card style={{ gap: 12 }}>
                 <Text style={st.h}>Contact</Text>
                 {field('Phone', 'phone', { phone: true, max: 20 })}
@@ -111,6 +185,12 @@ export default function ProfileScreen() {
 }
 
 const st = StyleSheet.create({
+  navRow: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48 },
+  navLabel: { fontSize: 15, fontWeight: '700', color: C.ink },
+  navSub: { fontSize: 12.5, color: C.mute },
+  brandTile: { flex: 1, alignItems: 'center', gap: 4, borderWidth: 1, borderColor: C.line, borderRadius: 12, paddingVertical: 10 },
+  brandImg: { width: 64, height: 48, borderRadius: 6, backgroundColor: C.bg },
+  brandLabel: { fontSize: 13.5, fontWeight: '700', color: C.ink },
   h: { fontSize: 15.5, fontWeight: '800', color: C.ink },
   label: { fontSize: 13, fontWeight: '700', color: C.mute },
   input: { minHeight: 48, borderWidth: 1.5, borderColor: '#CBD5E1', borderRadius: R.button, paddingHorizontal: 12, fontSize: 16, color: C.ink, backgroundColor: '#fff' },
