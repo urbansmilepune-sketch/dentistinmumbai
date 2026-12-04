@@ -74,7 +74,7 @@ async function handler(request: NextRequest) {
     .select(`
       id, patient_id, patient_name, patient_phone, appt_date, status, dentist_id,
       treatments(name),
-      dentists(clinic_name, name, phone, whatsapp),
+      dentists!appointments_dentist_id_fkey(clinic_name, name, phone, whatsapp),
       clinic_locations(clinic_name, phone),
       patients(opt_out_communications)
     `)

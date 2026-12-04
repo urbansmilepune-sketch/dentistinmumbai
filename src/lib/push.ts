@@ -54,14 +54,24 @@ export type SubRow = {
 
 let configured: boolean | null = null
 
+// web-push only accepts URL-safe base64 without "=" padding. Keys copied
+// from some generators (or pasted with quotes/spaces) use + / and "=", which
+// made every push fail with "bad VAPID keys" since 19 Nov 2026. Same bytes,
+// so existing browser subscriptions keep working.
+function urlSafeKey(v: string | undefined): string | undefined {
+  if (!v) return v
+  return v.trim().replace(/^["']|["']$/g, '').replace(/\s+/g, '')
+    .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+}
+
 export function vapidPublicKey(): string | null {
-  return process.env.VAPID_PUBLIC_KEY || null
+  return urlSafeKey(process.env.VAPID_PUBLIC_KEY) || null
 }
 
 function configure(): boolean {
   if (configured !== null) return configured
-  const pub = process.env.VAPID_PUBLIC_KEY
-  const priv = process.env.VAPID_PRIVATE_KEY
+  const pub = urlSafeKey(process.env.VAPID_PUBLIC_KEY)
+  const priv = urlSafeKey(process.env.VAPID_PRIVATE_KEY)
   if (!pub || !priv) {
     configured = false
     return false

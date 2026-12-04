@@ -85,13 +85,13 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Staff member not found' }, { status: 404 })
     }
 
-    const net_payable = basic_pay + allowances + bonus - deductions
+    // net_payable is a generated column in the live database; don't send it.
     const { data, error } = await db
       .from('staff_salaries')
       .insert({
         dentist_id: owner.id,
         staff_id, month, year,
-        basic_pay, allowances, bonus, deductions, net_payable,
+        basic_pay, allowances, bonus, deductions,
         notes,
       })
       .select('id, staff_id, month, year, basic_pay, allowances, bonus, deductions, net_payable, status, payment_mode, paid_date, notes, created_at, updated_at')
