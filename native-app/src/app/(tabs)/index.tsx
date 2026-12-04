@@ -2,7 +2,9 @@
 // 1. the clinic card in full (today, Open today, Post a case) and the Today,
 //    Requests, Unpaid and More boxes: it stays on top (Ashish, 3 Dec 2026)
 // 2. "Ask or share something" box
-// 3. topic tabs: For you, Following, Cases, Lab work, Products, Practice, Events
+// 3. topic tabs: For You, Following, Cases, Digital Dentistry, Products,
+//    Trending, Events (4 Dec 2026: Lab Work and Practice tabs replaced).
+//    Every tab but For You opens with its own "add yours" prompt.
 // 4. one calm feed: posts on any topic, cases, recommendations, dentists to
 //    follow and events and courses near you.
 import { useCallback, useEffect, useMemo, useState } from 'react'
@@ -22,14 +24,14 @@ import { greeting, rupees, slot } from '../../lib/format'
 import { C, R } from '../../lib/theme'
 import type { FeedItem, HomeData, HomeEvent } from '../../lib/types'
 
-type Tab = 'for-you' | 'following' | 'cases' | 'lab' | 'product' | 'practice' | 'events'
+type Tab = 'for-you' | 'following' | 'cases' | 'digital' | 'product' | 'trending' | 'events'
 const TABS: Array<{ key: Tab; label: string }> = [
   { key: 'for-you', label: 'For You' },
   { key: 'following', label: 'Following' },
   { key: 'cases', label: 'Cases' },
-  { key: 'lab', label: 'Lab Work' },
+  { key: 'digital', label: 'Digital Dentistry' },
   { key: 'product', label: 'Products' },
-  { key: 'practice', label: 'Practice' },
+  { key: 'trending', label: 'Trending' },
   { key: 'events', label: 'Events' },
 ]
 
@@ -38,6 +40,31 @@ type Row =
   | { kind: 'suggest'; key: string }
   | { kind: 'events'; key: string; events: HomeEvent[]; full: boolean }
   | { kind: 'cases-link'; key: string }
+  | { kind: 'prompt'; key: string }
+  | { kind: 'empty'; key: string }
+
+// The "add your own" prompt at the top of each tab (4 Dec 2026, Ashish).
+const PROMPT: Partial<Record<Tab, { text: string; button: string; go: () => void }>> = {
+  following: { text: 'See more from colleagues you trust.', button: 'Find Dentists to Follow', go: () => router.navigate('/dentists') },
+  cases: { text: 'Share a case and get opinions from colleagues.', button: 'Post a Case', go: () => router.push('/post') },
+  digital: { text: 'Scanners, CAD/CAM, 3D printing, digital workflows: ask or share.', button: 'Share on Digital Dentistry', go: () => router.push({ pathname: '/update', params: { topic: 'digital' } }) },
+  product: { text: 'Which product do you trust? Ask or recommend one.', button: 'Ask About a Product', go: () => router.push({ pathname: '/update', params: { topic: 'product' } }) },
+  trending: { text: 'Posts dentists are liking and replying to this week.', button: 'Start a Discussion', go: () => router.push('/update') },
+  events: { text: 'Running a course or event? Dentists here can find it.', button: 'List Your Course or Event', go: () => openLink('/events/new') },
+}
+
+const EMPTY: Partial<Record<Tab, string>> = {
+  following: 'Follow dentists to see their posts and cases here.',
+  events: 'No upcoming events or courses yet.',
+  trending: 'Nothing trending yet this week.',
+}
+
+/** Liked and replied to in the last 14 days, most first. */
+function trending(feed: FeedItem[]): FeedItem[] {
+  const since = Date.now() - 14 * 86400e3
+  const score = (it: FeedItem) => it.type === 'case' ? it.likes + it.replies * 2 : it.type === 'post' ? (it.likes ?? 0) + it.replyCount * 2 : 0
+  return feed.filter(it => new Date(it.createdAt).getTime() >= since && score(it) > 0).sort((a, b) => score(b) - score(a)).slice(0, 20)
+}
 
 function firstName(name: string): string {
   const parts = name.replace(/^Dr\.?\s*/i, '').split(/\s+/)
@@ -103,7 +130,7 @@ function Composer({ data }: { data: HomeData }) {
       <View style={st.tools}>
         <Pressable style={st.tool} onPress={() => go({ photo: '1' })} hitSlop={6}><Ionicons name="image-outline" size={19} color={C.tealDark} /><Text style={st.toolText}>Photo</Text></Pressable>
         <Pressable style={st.tool} onPress={() => go({ poll: '1' })} hitSlop={6}><Ionicons name="stats-chart-outline" size={18} color="#B45309" /><Text style={st.toolText}>Poll</Text></Pressable>
-        <Pressable style={st.tool} onPress={() => go({ topic: 'lab' })} hitSlop={6}><Ionicons name="flask-outline" size={19} color="#4338CA" /><Text style={st.toolText}>Lab Work</Text></Pressable>
+        <Pressable style={st.tool} onPress={() => go({ topic: 'digital' })} hitSlop={6}><Ionicons name="hardware-chip-outline" size={19} color="#4338CA" /><Text style={st.toolText}>Digital</Text></Pressable>
       </View>
     </View>
   )
@@ -174,11 +201,6 @@ function EventsBlock({ events, full }: { events: HomeEvent[]; full: boolean }) {
       <View style={{ gap: 16 }}>
         {(full ? events : events.slice(0, 2)).map(e => <EventRow key={e.id} e={e} />)}
       </View>
-      {full && (
-        <Pressable onPress={() => { tap(); openLink('/events/new') }} style={{ marginTop: 16 }}>
-          <Text style={st.secLink}>Running a course or event? List it</Text>
-        </Pressable>
-      )}
     </View>
   )
 }
@@ -200,7 +222,7 @@ function matches(it: FeedItem, tab: Tab, following: Set<string>): boolean {
   if (tab === 'following') return following.has(it.author.id) || (it.type === 'case' && it.pinned)
   if (tab === 'cases') return it.type === 'case' || (it.type === 'post' && it.topic === 'case')
   if (tab === 'product') return (it.type === 'post' && (it.topic === 'product' || !!it.productCategoryLabel)) || (it.type === 'rec' && it.itemKind === 'product')
-  if (tab === 'events') return false
+  if (tab === 'events' || tab === 'trending') return false
   return it.type === 'post' && it.topic === tab
 }
 
@@ -226,19 +248,34 @@ export default function Home() {
   const rows = useMemo<Row[]>(() => {
     if (!data) return []
     const events = data.events ?? []
-    if (tab === 'events') return events.length ? [{ kind: 'events', key: 'events-full', events, full: true }] : []
-    const items: Row[] = data.feed.filter(it => matches(it, tab, following)).map(it => ({ kind: 'item', key: `${it.type}-${it.id}`, item: it }))
+    const top: Row[] = PROMPT[tab] ? [{ kind: 'prompt', key: `prompt-${tab}` }] : []
+    if (tab === 'events') return [...top, events.length ? { kind: 'events', key: 'events-full', events, full: true } : { kind: 'empty', key: 'empty' }]
+    const list = tab === 'trending' ? trending(data.feed) : data.feed.filter(it => matches(it, tab, following))
+    const items: Row[] = list.map(it => ({ kind: 'item', key: `${it.type}-${it.id}`, item: it }))
     if (tab === 'for-you') {
       if (data.suggestions.length) items.splice(Math.min(1, items.length), 0, { kind: 'suggest', key: 'suggest' })
       if (events.length) items.splice(Math.min(4, items.length), 0, { kind: 'events', key: 'events', events, full: false })
     }
     if (tab === 'cases') items.push({ kind: 'cases-link', key: 'cases-link' })
-    return items
+    if (!list.length && tab !== 'for-you') items.unshift({ kind: 'empty', key: 'empty' })
+    return [...top, ...items]
   }, [data, tab, following])
 
   const renderRow = useCallback(({ item: row }: { item: Row }) => {
     if (!data) return null
     if (row.kind === 'suggest') return <Suggestions data={data} />
+    if (row.kind === 'prompt') {
+      const p = PROMPT[tab]!
+      return (
+        <View style={[st.block, { gap: 10 }]}>
+          <Text style={{ fontSize: 14.5, color: C.body }}>{p.text}</Text>
+          <Button label={p.button} kind={tab === 'following' || tab === 'events' ? 'ghost' : 'primary'} onPress={() => { tap(); p.go() }} />
+        </View>
+      )
+    }
+    if (row.kind === 'empty') return (
+      <Text style={st.emptyNote}>{EMPTY[tab] ?? 'Nothing here yet. Be the first to share something.'}</Text>
+    )
     if (row.kind === 'events') return <EventsBlock events={row.events} full={row.full} />
     if (row.kind === 'cases-link') return (
       <Pressable style={[st.block, { alignItems: 'center' }]} onPress={() => { tap(); router.navigate('/cases') }}>
@@ -248,12 +285,9 @@ export default function Home() {
     const it = row.item
     if (it.type === 'post') return <PostCard item={it} following={following.has(it.author.id)} onFollow={followAuthor} />
     return <FeedCard item={it} flat />
-  }, [data, following, followAuthor])
+  }, [data, following, followAuthor, tab])
 
-  const empty = tab === 'following' ? 'Follow dentists to see their posts and cases here.'
-    : tab === 'events' ? 'No upcoming events or courses yet.'
-    : tab === 'for-you' ? 'No posts yet. Be the first to ask or share something.'
-    : 'Nothing here yet. Ask or share something on this topic.'
+  const empty = 'No posts yet. Be the first to ask or share something.'
 
   const header = (
     <View>
@@ -313,7 +347,6 @@ export default function Home() {
         ListEmptyComponent={data ? (
           <View style={[st.block, { alignItems: 'center', gap: 10, paddingVertical: 24 }]}>
             <Text style={{ fontSize: 15, color: C.body, textAlign: 'center' }}>{empty}</Text>
-            {tab === 'following' && <Button label="Find Dentists to Follow" kind="ghost" onPress={() => router.navigate('/dentists')} />}
           </View>
         ) : null}
         ListFooterComponent={data && rows.length ? <Text style={st.end}>You're all caught up</Text> : null}
@@ -328,6 +361,7 @@ export default function Home() {
 }
 
 const st = StyleSheet.create({
+  emptyNote: { fontSize: 14, color: C.mute, textAlign: 'center', paddingVertical: 14, paddingHorizontal: 16 },
   bar: { height: 56, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, backgroundColor: '#fff', borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.line },
   logo: { width: 32, height: 32, borderRadius: 9, backgroundColor: C.tealDark, alignItems: 'center', justifyContent: 'center' },
   search: { flex: 1, height: 38, borderRadius: 10, backgroundColor: C.bg, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12 },

@@ -53,6 +53,12 @@ export async function POST(request: NextRequest) {
     delete row.topic
     ;({ data, error } = await db.from('network_posts').insert(row).select('id').single())
   }
+  // A topic the database does not allow yet (e.g. 'digital' before its SQL
+  // runs, 4 Dec 2026): post it without the topic rather than fail.
+  if (error && row.topic && (error as { code?: string }).code === '23514') {
+    delete row.topic
+    ;({ data, error } = await db.from('network_posts').insert(row).select('id').single())
+  }
   if (error || !data) return NextResponse.json({ error: 'Could not post. Please try again.' }, { status: 500 })
   return NextResponse.json({ ok: true, id: data.id })
 }
