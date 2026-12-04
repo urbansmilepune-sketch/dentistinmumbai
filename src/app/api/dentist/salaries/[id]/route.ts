@@ -40,22 +40,16 @@ export async function PATCH(request: NextRequest, ctx: { params: Promise<{ id: s
     const body = await request.json().catch(() => ({} as Record<string, unknown>))
     const update: Record<string, any> = {}
 
-    let breakdownTouched = false
     for (const k of ['basic_pay', 'allowances', 'bonus', 'deductions'] as const) {
       if (body[k] !== undefined) {
         const v = Number(body[k])
         if (!Number.isFinite(v) || v < 0) return NextResponse.json({ error: `${k} must be a non-negative number` }, { status: 400 })
         update[k] = v
-        breakdownTouched = true
       }
     }
-    if (breakdownTouched) {
-      const basic = update.basic_pay ?? Number(existing.basic_pay)
-      const allow = update.allowances ?? Number(existing.allowances)
-      const bonus = update.bonus ?? Number(existing.bonus)
-      const ded = update.deductions ?? Number(existing.deductions)
-      update.net_payable = basic + allow + bonus - ded
-    }
+    // net_payable is a generated column in the live database
+    // (basic_pay + allowances + bonus - deductions), so it updates itself.
+    // Writing it fails with "cannot insert a non-DEFAULT value".
 
     if (body.status !== undefined) {
       const s = String(body.status).toLowerCase()
