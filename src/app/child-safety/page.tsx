@@ -78,7 +78,7 @@ const SECTIONS: Section[] = [
   {
     title: '7. Contact for Child Safety Concerns',
     paragraphs: [
-      `To raise a child safety concern, or to ask about these standards, email ${CHILD_SAFETY_EMAIL}. If a child is in immediate danger, please contact your local police first.`,
+      `To raise a child safety concern, or to ask about these standards, email ${CHILD_SAFETY_EMAIL}.`,
     ],
   },
 ]
