@@ -5,7 +5,7 @@ import { router } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import Constants from 'expo-constants'
-import { Avatar, Button, Card, Row, Skeleton } from '../../components/ui'
+import { Avatar, Button, Card, Row, Skeleton, tap } from '../../components/ui'
 import { useHome, clearHomeMemory } from '../../lib/useHome'
 import { signOut } from '../../lib/auth'
 import { webUrl } from '../../lib/config'
@@ -61,6 +61,18 @@ export default function Me() {
         </View>
         <View style={{ padding: 12, gap: 12 }}>
           {/* Clinic tools moved here from the Clinic tab (v2, 3 Dec 2026). */}
+          {/* DentistIn Contests (5 Dec 2026): students and no-clinic dentists have no
+              Contests button in the bar, so the card sits at the top of Me. */}
+          {data?.contestsOn && !staff && (me?.student || me?.noClinic) ? (
+            <Pressable onPress={() => { tap(); router.push('/contests') }} style={st.contestCard} accessibilityRole="button" accessibilityLabel="Contests">
+              <Ionicons name="trophy-outline" size={24} color="#9A6700" />
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontSize: 16, fontWeight: '800', color: C.ink }}>Contests</Text>
+                <Text style={{ fontSize: 13.5, color: C.body }}>Case and Photo of the Month. Student winners too.</Text>
+              </View>
+              <Ionicons name="chevron-forward" size={18} color={C.faint} />
+            </Pressable>
+          ) : null}
           {me?.student ? (
             <Card style={{ gap: 10 }}>
               <Text style={{ fontSize: 16, fontWeight: '800', color: C.ink }}>{me.graduated ? 'Graduated? Switch to Practising' : 'Student Profile'}</Text>
@@ -164,6 +176,7 @@ function OpenToWork({ initial }: { initial?: { open: boolean; roles: string[]; p
 }
 
 const st = StyleSheet.create({
+  contestCard: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#FFF8E6', borderRadius: 16, padding: 14, borderWidth: 1, borderColor: '#F1C76B' },
   cover: { height: 96, backgroundColor: C.navy },
   back: { position: 'absolute', top: 10, left: 12, width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.12)' },
   head: { backgroundColor: '#fff', paddingHorizontal: 16, paddingBottom: 16, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.line },
