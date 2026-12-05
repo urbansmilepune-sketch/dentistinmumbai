@@ -200,20 +200,6 @@ export default function Clinic() {
                   <Ionicons name="chevron-forward" size={18} color={C.faint} />
                 </Pressable>
               ) : null}
-              {data.waiting?.length ? (
-                <View style={st.waitCard}>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                    <Ionicons name="tablet-portrait-outline" size={18} color="#166534" />
-                    <Text style={st.waitTitle}>Checked In and Waiting</Text>
-                  </View>
-                  {data.waiting.map(w => (
-                    <Pressable key={w.id} onPress={() => { tap(); router.push(`/visit/${w.patientId}`) }} style={st.waitRow} accessibilityLabel={`Start visit for ${w.name}`}>
-                      <Text style={st.waitName} numberOfLines={1}>{w.name}</Text>
-                      <Text style={st.waitGo}>Start Visit ›</Text>
-                    </Pressable>
-                  ))}
-                </View>
-              ) : null}
               {otherRequests.length > 0 && (
                 <View style={{ marginBottom: 14 }}>
                   <Pressable onPress={() => { tap(); setShowRequests(v => !v) }} style={st.reqBanner} accessibilityState={{ expanded: showRequests }}>
@@ -391,11 +377,6 @@ function SwipeCard({ id, enabled, openId, setOpenId, onDone, onMove, children }:
 }
 
 const st = StyleSheet.create({
-  waitCard: { backgroundColor: '#F0FDF4', borderRadius: 16, padding: 12, marginBottom: 14, borderWidth: 1, borderColor: '#BBF7D0', gap: 4 },
-  waitTitle: { fontSize: 14, fontWeight: '800', color: '#166534' },
-  waitRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: '#BBF7D0' },
-  waitName: { flex: 1, fontSize: 15.5, fontWeight: '700', color: C.ink },
-  waitGo: { fontSize: 14, fontWeight: '700', color: '#166534' },
   setupCard: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#fff', borderRadius: 16, padding: 14, marginBottom: 14, borderWidth: 1.5, borderColor: '#9CC8EC' },
   setupPct: { fontSize: 22, fontWeight: '800', color: C.teal },
   setupTitle: { fontSize: 15.5, fontWeight: '800', color: C.ink },
