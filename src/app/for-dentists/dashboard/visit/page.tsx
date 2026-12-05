@@ -1,29 +1,23 @@
 'use client'
 
-// "Waiting now": patients who checked in today (patient self check-in form), plus
-// today's booked appointments. One tap opens the one-screen visit.
+// Today's booked appointments. One tap opens the one-screen visit.
+// (Tablet check-in and its "Waiting now" list were removed 5 Dec 2026.)
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { resolveCurrentDentist } from '@/lib/currentDentist'
-import { NAVY, TEAL_DARK, WHATSAPP } from '@/app/dentist/[slug]/profileTheme'
-import { complaintSummary, istTodayIso } from '@/lib/visitFlow'
+import { NAVY, TEAL_DARK } from '@/app/dentist/[slug]/profileTheme'
+import { istTodayIso } from '@/lib/visitFlow'
 
 const LINE = '#E2E8F0'
 const MUTED = '#64748B'
 
-function timeOf(iso: string): string {
-  return new Date(iso).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' })
-}
-
 export default function WaitingPage() {
   const router = useRouter()
   const [loading, setLoading] = useState(true)
-  const [intakes, setIntakes] = useState<any[]>([])
   const [appts, setAppts] = useState<any[]>([])
-  const [setupMissing, setSetupMissing] = useState(false)
 
   useEffect(() => {
     let cancelled = false
@@ -35,29 +29,20 @@ export default function WaitingPage() {
         const d = await resolveCurrentDentist(supabase, 'id')
         if (!d) return
         const today = istTodayIso()
-        const startOfDayIst = new Date(`${today}T00:00:00+05:30`).toISOString()
-        const [ins, ap] = await Promise.all([
-          supabase.from('patient_intakes').select('id, patient_id, complaint, status, created_at, patients(name, age, gender, allergies)').eq('dentist_id', d.id).gte('created_at', startOfDayIst).order('created_at', { ascending: true }),
-          supabase.from('appointments').select('id, patient_id, patient_name, time_slot, status, notes, treatments(name)').eq('dentist_id', d.id).eq('appt_date', today).not('status', 'in', '(cancelled,no_show)').order('time_slot', { ascending: true }),
-        ])
+        const ap = await supabase.from('appointments').select('id, patient_id, patient_name, time_slot, status, notes, treatments(name)').eq('dentist_id', d.id).eq('appt_date', today).not('status', 'in', '(cancelled,no_show)').order('time_slot', { ascending: true })
         if (cancelled) return
-        if (ins.error) setSetupMissing(true)
-        setIntakes(ins.data || [])
         setAppts(ap.data || [])
       } finally {
         if (!cancelled) setLoading(false)
       }
     }
     load()
-    // Refresh every 30 seconds so new tablet check-ins show up on their own.
+    // Refresh every 30 seconds so new bookings show up on their own.
     const timer = setInterval(load, 30000)
     return () => { cancelled = true; clearInterval(timer) }
   }, [router])
 
-  const waiting = intakes.filter(i => i.status === 'waiting')
-  const seen = intakes.filter(i => i.status === 'seen')
-  const checkedIn = new Set(intakes.map(i => i.patient_id))
-  const booked = appts.filter(a => !a.patient_id || !checkedIn.has(a.patient_id))
+  const booked = appts
 
   const row = (href: string | null, title: string, sub: string, dot: string | null, right?: string) => {
     const inner = (
@@ -88,23 +73,13 @@ export default function WaitingPage() {
           <Link href="/for-dentists/dashboard/patients" style={{ border: `1px solid ${LINE}`, background: '#fff', color: NAVY, borderRadius: 12, padding: '10px 14px', fontWeight: 700, fontSize: 14, textDecoration: 'none' }}>Find Patient</Link>
         </div>
       </div>
-      <p style={{ margin: 0, color: MUTED, fontSize: 14 }}>Patients waiting and booked for today. Tap a name to start the visit.</p>
-
-      {setupMissing && (
-        <div role="alert" style={{ background: '#FFFBEB', border: '1px solid #FCD34D', color: '#92400E', borderRadius: 12, padding: '10px 14px', fontSize: 14 }}>
-          The check-in list is not switched on yet. The DentistIn team needs to run one database update. Visits from the patient file still work.
-        </div>
-      )}
+      <p style={{ margin: 0, color: MUTED, fontSize: 14 }}>Patients booked for today. Tap a name to start the visit.</p>
 
       {loading ? <div style={{ color: MUTED }}>Loading…</div> : (
         <>
-          {section(`Waiting now · ${waiting.length}`, waiting.length === 0
-            ? <div style={{ padding: 16, color: MUTED, fontSize: 14 }}>Nobody waiting right now.</div>
-            : waiting.map(i => row(`/for-dentists/dashboard/visit/${i.patient_id}`, i.patients?.name || 'Patient',
-              [complaintSummary(i.complaint), i.patients?.allergies ? `Allergic: ${i.patients.allergies}` : ''].filter(Boolean).join(' · ') || 'Checked in', WHATSAPP, timeOf(i.created_at))))}
+          {booked.length === 0 && section('Booked today · 0', <div style={{ padding: 16, color: MUTED, fontSize: 14 }}>No bookings for today.</div>)}
           {booked.length > 0 && section(`Booked today · ${booked.length}`, booked.map(a => row(a.patient_id ? `/for-dentists/dashboard/visit/${a.patient_id}` : null,
             a.patient_name || 'Patient', a.treatments?.name || a.notes || a.status, null, a.time_slot)))}
-          {seen.length > 0 && section(`Seen today · ${seen.length}`, seen.map(i => row(`/for-dentists/dashboard/patients/${i.patient_id}`, i.patients?.name || 'Patient', complaintSummary(i.complaint) || 'Visit Saved', '#CBD5E1', timeOf(i.created_at))))}
         </>
       )}
     </div>

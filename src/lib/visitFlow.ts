@@ -1,5 +1,5 @@
 // Shared vocabulary for the fast visit workflow:
-//   tablet check-in (dashboard/tablet) → dentist visit screen (dashboard/visit)
+//   dentist visit screen (dashboard/visit); tablet check-in removed 5 Dec 2026
 //   → pending plans (dashboard/pending-plans).
 //
 // Everything here is plain data + small pure helpers so both screens agree on
