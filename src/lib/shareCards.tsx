@@ -402,3 +402,52 @@ export function askCard(c: ShareAsk, format: CardFormat): Promise<ImageResponse>
     format,
   )
 }
+
+// ── Contest rank card (5 Dec 2026) ───────────────────────────────────
+// "Ranked #3 in Endo, All India" for WhatsApp status and Instagram stories.
+// Same privacy rule as the case card: the dentist's own profile photo and
+// the entry title only, never a case photo or the contest photo.
+
+export interface ShareContestRank {
+  typeName: string; monthLabel: string; trackLabel: string
+  rank: number; total: number; likes: number
+  stage: 'entered' | 'ranked' | 'winner' | 'final'
+  title: string; name: string; cityName: string | null; photo: string | null; verified: boolean
+}
+
+export function contestRankCard(c: ShareContestRank, format: CardFormat): Promise<ImageResponse> {
+  const story = format === 'story'
+  const k = story ? 1.5 : 1
+  const GOLD = '#E5C36A'
+  const kicker = c.stage === 'winner' ? 'POPULAR WINNER' : c.stage === 'entered' ? 'I HAVE ENTERED' : c.stage === 'final' ? 'FINISHED' : 'RANKED'
+  const big = c.stage === 'entered' ? c.typeName : `#${c.rank}`
+  const line = c.stage === 'entered' ? c.trackLabel : `in ${c.trackLabel}`
+  const foot = c.stage === 'entered'
+    ? 'Verified dentists: like it on DentistIn'
+    : `${c.likes} verified ${c.likes === 1 ? 'like' : 'likes'} · ${c.total} ${c.total === 1 ? 'entry' : 'entries'}`
+  return respond(
+    <div style={{ display: 'flex', flexDirection: 'column', width: '100%', height: '100%', background: '#0B3B63', color: '#fff', padding: story ? 96 : 60 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Brand size={34 * k} />
+        <div style={{ display: 'flex', fontSize: 22 * k, color: SOFT }}>{`${c.typeName} · ${c.monthLabel}`}</div>
+      </div>
+      <div style={{ display: 'flex', fontSize: 30 * k, color: GOLD, fontWeight: 800, marginTop: story ? 240 : 40, letterSpacing: 2 }}>{kicker}</div>
+      <div style={{ display: 'flex', fontSize: (c.stage === 'entered' ? 72 : 150) * k, fontWeight: 800, lineHeight: 1.05, marginTop: 8 }}>{clip(big, 30)}</div>
+      <div style={{ display: 'flex', fontSize: 46 * k, fontWeight: 800, marginTop: 6 }}>{clip(line, 40)}</div>
+      <div style={{ display: 'flex', fontSize: 28 * k, color: '#DCEBFA', marginTop: 20 }}>{clip(`“${c.title}”`, story ? 110 : 80)}</div>
+      <div style={{ display: 'flex', flexGrow: 1 }} />
+      <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
+        <Avatar photo={c.photo} initials={initialsOf(c.name)} size={84 * k} />
+        <div style={{ display: 'flex', flexDirection: 'column' }}>
+          <div style={{ display: 'flex', fontSize: 32 * k, fontWeight: 800 }}>{clip(c.name, 40)}</div>
+          <div style={{ display: 'flex', fontSize: 22 * k, color: SOFT, marginTop: 4 }}>{[c.cityName, c.verified ? 'Verified Dentist' : null].filter(Boolean).join(' · ') || 'dentistinindia.in'}</div>
+        </div>
+      </div>
+      <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '2px solid rgba(255,255,255,0.25)', paddingTop: 18 * k, marginTop: 28 * k, fontSize: 22 * k, color: '#DCEBFA' }}>
+        <span>{foot}</span>
+        <span>dentistinindia.in/contests</span>
+      </div>
+    </div>,
+    format,
+  )
+}

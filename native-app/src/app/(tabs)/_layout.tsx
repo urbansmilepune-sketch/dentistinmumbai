@@ -1,9 +1,12 @@
-// Bottom tabs: Home, Dentists, +, Clinic, Grow. The + opens the Create sheet.
+// Bottom tabs: Home, Dentists, +, Clinic, Grow (or Contests). The + opens the Create sheet.
 // Me left the bar (Ashish, 4 Dec 2026): your photo at the top left of Home,
 // Dentists and Clinic opens it. Grow opens the Grow screen. Students (no
 // clinic, no Grow) keep Me in the bar, and so does the clinic team.
 // Cases (App Home v2, 3 Dec 2026) moved to a topic tab on Home; its screen
 // stays and opens from there.
+// DentistIn Contests (Ashish, 5 Dec 2026): when the website sends
+// contestsOn, Contests takes Grow's place. Grow's tools stay in Clinic
+// (Grow Your Practice) and on Me. Students get a Contests card on Me.
 import { router } from 'expo-router'
 import { Tabs, type BottomTabBarProps } from 'expo-router/tabs'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
@@ -21,7 +24,7 @@ const ICONS: Record<string, [IconName, IconName, string]> = {
   me: ['person-circle', 'person-circle-outline', 'Me'],
 }
 
-function TabBar({ state, navigation, staff, student }: BottomTabBarProps & { staff: boolean; student: boolean }) {
+function TabBar({ state, navigation, staff, student, contests }: BottomTabBarProps & { staff: boolean; student: boolean; contests: boolean }) {
   const insets = useSafeAreaInsets()
   // A clinic team member (receptionist / associate) has no Home feed, cases
   // or posting: just Clinic and Me.
@@ -55,7 +58,12 @@ function TabBar({ state, navigation, staff, student }: BottomTabBarProps & { sta
         <View style={st.plus}><Ionicons name="add" size={30} color="#fff" /></View>
       </Pressable>
       {tab(routes[2])}
-      {student ? null : (
+      {student ? null : contests ? (
+        <Pressable accessibilityRole="button" accessibilityLabel="Contests" onPress={() => { tap(); router.push('/contests') }} style={st.tab}>
+          <Ionicons name="trophy-outline" size={24} color={C.mute} />
+          <Text style={st.label}>Contests</Text>
+        </Pressable>
+      ) : (
         <Pressable accessibilityRole="button" accessibilityLabel="Grow" onPress={() => { tap(); router.push('/grow') }} style={st.tab}>
           <Ionicons name="rocket-outline" size={24} color={C.mute} />
           <Text style={st.label}>Grow</Text>
@@ -70,8 +78,9 @@ export default function TabsLayout() {
   const staff = !!home?.staff
   // Students and no-clinic dentists have no clinic: no Clinic tab.
   const student = !staff && !!(home?.me?.student || home?.me?.noClinic)
+  const contests = !staff && !!home?.contestsOn
   return (
-    <Tabs tabBar={props => <TabBar {...props} staff={staff} student={student} />} backBehavior="history" screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: C.bg } }}>
+    <Tabs tabBar={props => <TabBar {...props} staff={staff} student={student} contests={contests} />} backBehavior="history" screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: C.bg } }}>
       <Tabs.Screen name="index" />
       <Tabs.Screen name="dentists" />
       <Tabs.Screen name="cases" />

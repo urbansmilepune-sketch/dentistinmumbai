@@ -21,6 +21,7 @@ const ICON: Record<AlertItem['kind'], { name: keyof typeof Ionicons.glyphMap; co
   helpful: { name: 'thumbs-up', color: '#166534' },
   opinion_request: { name: 'people', color: '#B45309' },
   recommended: { name: 'checkmark-circle', color: '#095C99' },
+  contest_ask: { name: 'trophy', color: '#9A6700' },
 }
 
 export default function Alerts() {
