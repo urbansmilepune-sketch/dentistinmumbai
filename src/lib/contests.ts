@@ -13,8 +13,10 @@
 //     practising and non-practising dentists all count). No upper limit.
 //   - To like: the verification badge, follower or not. One like per
 //     dentist per entry, none on your own. Unverified dentists can't like.
-//   - Ask for likes: up to 5 times per entry per month, from the dentist's
-//     own WhatsApp (a wa.me link, no template, no MSG91 cost).
+//   - Ask for likes (Ashish, 5 Dec 2026): sharing on the dentist's own
+//     WhatsApp (a wa.me link, no template, no MSG91 cost) is NOT limited or
+//     counted, since it's their own number. Asks sent inside DentistIn (an
+//     alert to a colleague) are limited to 5 per entry per month.
 //   - Tracks: national, city, Endo, Prostho, Ortho, Implant, female, male,
 //     student. A track is awarded only once it has MIN_TRACK_ENTRIES.
 //   - Others see only name, city, entry and like count. Who liked, follower
@@ -28,6 +30,7 @@ import { adminDb, cityNameOf } from '@/lib/national'
 import { NATIONAL_ORIGIN } from '@/config/cities'
 import { casePath } from '@/lib/caseSlug'
 import { drName } from '@/lib/dentistName'
+import { addAlert } from '@/lib/networkAlerts'
 
 export function contestsEnabled(): boolean {
   return process.env.CONTESTS_ENABLED === 'true'
@@ -52,7 +55,8 @@ const DEPARTMENT_OF: Record<string, 'endo' | 'prostho' | 'ortho' | 'implant'> = 
 export const GENDERS = [
   { slug: 'female', label: 'Female' },
   { slug: 'male', label: 'Male' },
-  { slug: 'prefer_not', label: 'Prefer not to say' },
+  { slug: 'other', label: 'Other' },
+  { slug: 'prefer not to say', label: 'Prefer not to say' },
 ] as const
 
 export interface ContestType {
@@ -436,21 +440,62 @@ export async function toggleLike(entryId: string, viewerId: string, db: Supabase
   return { ok: true, liked: !liked, caseId, ownerId: (e as any).dentist_id }
 }
 
-export type AskResult = { ok: true; url: string; text: string; asksLeft: number } | { ok: false; status: number; error: string }
-
-/** Counts one "ask for likes" and returns the WhatsApp share link. */
-export async function askForLikes(entryId: string, viewerId: string, db: SupabaseClient = adminDb()): Promise<AskResult> {
+async function ownEntryOpen(entryId: string, viewerId: string, db: SupabaseClient) {
   const entry = await loadEntry(entryId, viewerId, db)
-  if (!entry || !entry.mine) return { ok: false, status: 404, error: 'Entry not found.' }
-  if (!entry.likesOpen) return { ok: false, status: 400, error: 'Likes for this month are closed.' }
-  const { count } = await db.from('contest_asks').select('id', { count: 'exact', head: true }).eq('entry_id', entryId)
-  const used = count ?? 0
-  if (used >= MAX_ASKS) return { ok: false, status: 400, error: `You have used all ${MAX_ASKS} asks for this entry this month.` }
-  const ins = await db.from('contest_asks').insert({ entry_id: entryId, dentist_id: viewerId })
-  if (ins.error) return { ok: false, status: 500, error: 'Could not save. Please try again.' }
+  if (!entry || !entry.mine) return { entry: null, error: { ok: false as const, status: 404, error: 'Entry not found.' } }
+  if (!entry.likesOpen) return { entry: null, error: { ok: false as const, status: 400, error: 'Likes for this month are closed.' } }
+  return { entry, error: null }
+}
+
+export type ShareResult = { ok: true; url: string; text: string } | { ok: false; status: number; error: string }
+
+/** WhatsApp share link for my own entry. Not limited: it's my own number. */
+export async function whatsAppShare(entryId: string, viewerId: string, db: SupabaseClient = adminDb()): Promise<ShareResult> {
+  const { entry, error } = await ownEntryOpen(entryId, viewerId, db)
+  if (!entry) return error!
   const { types } = await contestTypes(db)
   const typeName = types.find(t => t.slug === entry.typeSlug)?.name || 'DentistIn Contests'
   const link = `${NATIONAL_ORIGIN}/contests/e/${entryId}?ref=CONTEST-WA`
   const text = `Hi! My entry "${entry.title}" is in DentistIn's ${typeName}. If you like it, please tap Like (verified dentists only): ${link}`
-  return { ok: true, url: `https://wa.me/?text=${encodeURIComponent(text)}`, text, asksLeft: MAX_ASKS - used - 1 }
+  return { ok: true, url: `https://wa.me/?text=${encodeURIComponent(text)}`, text }
+}
+
+export interface AskCandidate { id: string; name: string; cityName: string | null; photo: string | null }
+
+/** In-app asks used on this entry, and colleagues I could still ask:
+ *  verified dentists who follow me or whom I follow, not asked yet. */
+export async function askCandidates(entryId: string, viewerId: string, db: SupabaseClient = adminDb()): Promise<{ asksLeft: number; candidates: AskCandidate[] }> {
+  const [{ data: asked }, { data: f1 }, { data: f2 }] = await Promise.all([
+    db.from('contest_asks').select('recipient_id').eq('entry_id', entryId),
+    db.from('dentist_follows').select('follower_id').eq('following_id', viewerId).limit(500),
+    db.from('dentist_follows').select('following_id').eq('follower_id', viewerId).limit(500),
+  ])
+  const askedIds = new Set(((asked || []) as any[]).map(a => a.recipient_id))
+  const asksLeft = Math.max(0, MAX_ASKS - askedIds.size)
+  const ids = [...new Set([...((f1 || []) as any[]).map(r => r.follower_id), ...((f2 || []) as any[]).map(r => r.following_id)])]
+    .filter(id => id !== viewerId && !askedIds.has(id)).slice(0, 300)
+  if (!ids.length) return { asksLeft, candidates: [] }
+  const { data: people } = await db.from('dentists').select('id, name, city, profile_photo').in('id', ids).not('verified_at', 'is', null).order('name').limit(60)
+  return {
+    asksLeft,
+    candidates: ((people || []) as any[]).map(p => ({ id: p.id, name: drName(p.name, 'Dentist'), cityName: cityNameOf(p.city), photo: p.profile_photo || null })),
+  }
+}
+
+export type AskResult = { ok: true; sent: number; asksLeft: number } | { ok: false; status: number; error: string }
+
+/** Ask colleagues inside DentistIn: an alert each, max 5 per entry per month. */
+export async function askInApp(entryId: string, viewerId: string, recipientIds: string[], db: SupabaseClient = adminDb()): Promise<AskResult> {
+  const { entry, error } = await ownEntryOpen(entryId, viewerId, db)
+  if (!entry) return error!
+  const { asksLeft, candidates } = await askCandidates(entryId, viewerId, db)
+  const allowed = new Set(candidates.map(c => c.id))
+  const pick = [...new Set(recipientIds)].filter(id => allowed.has(id))
+  if (!pick.length) return { ok: false, status: 400, error: 'Pick at least one colleague.' }
+  if (pick.length > asksLeft) return { ok: false, status: 400, error: asksLeft ? `You can ask ${asksLeft} more ${asksLeft === 1 ? 'colleague' : 'colleagues'} in the app for this entry. WhatsApp sharing has no limit.` : `You have asked ${MAX_ASKS} colleagues in the app for this entry. You can still share it on WhatsApp.` }
+  const ins = await db.from('contest_asks').insert(pick.map(id => ({ entry_id: entryId, dentist_id: viewerId, recipient_id: id })))
+  if (ins.error) return { ok: false, status: ins.error.code === '23505' ? 400 : 500, error: ins.error.code === '23505' ? 'You already asked one of them.' : 'Could not send. Please try again.' }
+  // The entry id rides in snippet (not shown for this kind) so the alert can link to it.
+  await Promise.all(pick.map(id => addAlert({ recipientId: id, actorId: viewerId, kind: 'contest_ask', caseId: entry.caseId, snippet: entryId }, db)))
+  return { ok: true, sent: pick.length, asksLeft: asksLeft - pick.length }
 }

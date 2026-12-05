@@ -138,7 +138,7 @@ export default async function ContestsPage({ searchParams }: { searchParams: Pro
           <span>To enter: the verification badge and at least {MIN_FOLLOWERS} followers.</span>
           <span>One like per dentist per entry. You can&apos;t like your own. A tie goes to the entry that got there first.</span>
           <span>Only entries posted this month can win. Like spikes and accounts that only like each other are checked before results.</span>
-          <span>Ask for likes from your own WhatsApp up to {MAX_ASKS} times per entry each month.</span>
+          <span>Share your entry on your own WhatsApp as often as you like. Inside DentistIn you can ask up to {MAX_ASKS} colleagues per entry each month.</span>
           {board.type.reward_text && <span><b>Rewards.</b> {board.type.reward_text}</span>}
         </section>
 

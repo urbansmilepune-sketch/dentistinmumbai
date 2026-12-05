@@ -32,6 +32,7 @@ interface Data {
 }
 
 const GREEN = '#16A34A'
+interface Candidate { id: string; name: string; cityName: string | null }
 
 export default function Contests() {
   const [type, setType] = useState<string | null>(null)
@@ -41,6 +42,7 @@ export default function Contests() {
   const [refreshing, setRefreshing] = useState(false)
   const [asking, setAsking] = useState(false)
   const [liking, setLiking] = useState<string | null>(null)
+  const [picker, setPicker] = useState<{ people: Candidate[] | null; picked: string[] } | null>(null)
 
   const load = useCallback(async (ty: string | null, tr: string | null) => {
     try {
@@ -53,14 +55,39 @@ export default function Contests() {
   }, [])
   useFocusEffect(useCallback(() => { load(type, track) }, [load, type, track]))
 
-  const ask = async () => {
+  // WhatsApp: the dentist's own number, so no limit (Ashish, 5 Dec 2026).
+  const share = async () => {
     if (!data?.me) return
+    try {
+      const r = await send<{ url: string }>(`/api/contests/entries/${data.me.entryId}/share`)
+      await Linking.openURL(r.url)
+    } catch (e) { Alert.alert('Share on WhatsApp', (e as Error).message) }
+  }
+
+  // Inside DentistIn: pick up to 5 colleagues per entry; each gets an alert.
+  const openPicker = async () => {
+    if (!data?.me) return
+    setPicker({ people: null, picked: [] })
+    try {
+      const r = await api<{ asksLeft: number; candidates: Candidate[] }>(`/api/contests/entries/${data.me.entryId}/ask`)
+      setPicker({ people: r.candidates, picked: [] })
+      setData(d => d && d.me ? { ...d, me: { ...d.me, asksLeft: r.asksLeft } } : d)
+    } catch (e) { setPicker(null); Alert.alert('Ask colleagues', (e as Error).message) }
+  }
+  const togglePick = (id: string) => setPicker(p => {
+    if (!p) return p
+    const left = data?.me?.asksLeft ?? 0
+    return { ...p, picked: p.picked.includes(id) ? p.picked.filter(x => x !== id) : p.picked.length >= left ? p.picked : [...p.picked, id] }
+  })
+  const sendAsks = async () => {
+    if (!data?.me || !picker?.picked.length) return
     setAsking(true)
     try {
-      const r = await send<{ url: string; asksLeft: number }>(`/api/contests/entries/${data.me.entryId}/ask`)
+      const r = await send<{ sent: number; asksLeft: number }>(`/api/contests/entries/${data.me.entryId}/ask`, { dentistIds: picker.picked })
       setData(d => d && d.me ? { ...d, me: { ...d.me, asksLeft: r.asksLeft } } : d)
-      await Linking.openURL(r.url)
-    } catch (e) { Alert.alert('Ask for likes', (e as Error).message) } finally { setAsking(false) }
+      setPicker(null)
+      Alert.alert('Ask colleagues', `Asked ${r.sent} ${r.sent === 1 ? 'colleague' : 'colleagues'} in DentistIn.`)
+    } catch (e) { Alert.alert('Ask colleagues', (e as Error).message) } finally { setAsking(false) }
   }
 
   const like = async (r: Row) => {
@@ -93,10 +120,34 @@ export default function Contests() {
             </View>
             <Text style={st.gap}>{data.me.behind === null ? 'You are leading. Keep sharing.' : `${data.me.behind} ${data.me.behind === 1 ? 'like' : 'likes'} behind #${data.me.rank - 1}.`}</Text>
             {c.likesOpen && (
-              <Pressable onPress={() => { tap(); ask() }} disabled={asking || data.me.asksLeft <= 0} style={[st.ask, data.me.asksLeft <= 0 && { backgroundColor: C.faint }]} accessibilityRole="button">
-                <Ionicons name="logo-whatsapp" size={18} color="#fff" />
-                <Text style={st.askText}>{data.me.asksLeft > 0 ? `Ask For Likes On WhatsApp · ${data.me.asksLeft} Left` : `All ${data.rules.maxAsks} Asks Used`}</Text>
-              </Pressable>
+              <>
+                <Pressable onPress={() => { tap(); share() }} style={st.ask} accessibilityRole="button">
+                  <Ionicons name="logo-whatsapp" size={18} color="#fff" />
+                  <Text style={st.askText}>Share On WhatsApp</Text>
+                </Pressable>
+                <Button kind="ghost" label={data.me.asksLeft > 0 ? `Ask Colleagues In DentistIn · ${data.me.asksLeft} Left` : 'All 5 In-App Asks Used'} disabled={data.me.asksLeft <= 0} onPress={() => (picker ? setPicker(null) : openPicker())} />
+                {picker ? (
+                  <View style={{ gap: 6 }}>
+                    {picker.people === null ? <Skeleton style={{ height: 44, borderRadius: 10 }} />
+                      : picker.people.length === 0 ? <Text style={st.hint}>No verified colleagues to ask yet. Follow colleagues, or share on WhatsApp.</Text>
+                      : (
+                        <>
+                          <Text style={st.hint}>Pick up to {data.me.asksLeft}. They get a DentistIn alert.</Text>
+                          {picker.people.slice(0, 30).map(p => {
+                            const on = picker.picked.includes(p.id)
+                            return (
+                              <Pressable key={p.id} onPress={() => { tap(); togglePick(p.id) }} style={st.pick} accessibilityRole="checkbox" accessibilityState={{ checked: on }}>
+                                <Ionicons name={on ? 'checkbox' : 'square-outline'} size={22} color={on ? C.tealDark : C.faint} />
+                                <Text style={{ flex: 1, fontSize: 14.5, color: C.ink }} numberOfLines={1}>{p.name}{p.cityName ? ` · ${p.cityName}` : ''}</Text>
+                              </Pressable>
+                            )
+                          })}
+                          <Button label={picker.picked.length ? `Send To ${picker.picked.length} ${picker.picked.length === 1 ? 'Colleague' : 'Colleagues'}` : 'Pick Colleagues'} busy={asking} disabled={!picker.picked.length} onPress={sendAsks} />
+                        </>
+                      )}
+                  </View>
+                ) : null}
+              </>
             )}
           </View>
         ) : c.entriesOpen ? (
@@ -126,6 +177,7 @@ export default function Contests() {
         <Text style={st.rulesTitle}>How Winners Are Picked</Text>
         <Text style={st.rule}>No judges. Most likes from dentists with the verification badge wins. Students count too.</Text>
         <Text style={st.rule}>To enter: the verification badge and {data.rules.minFollowers} followers.</Text>
+        <Text style={st.rule}>Share your entry on WhatsApp as often as you like. Inside DentistIn you can ask up to {data.rules.maxAsks} colleagues per entry each month.</Text>
         <Text style={st.rule}>One like per dentist per entry, none on your own. A tie goes to the entry that got there first.</Text>
         {data.type?.reward_text ? <Text style={st.rule}>{data.type.reward_text}</Text> : null}
       </Card>
@@ -196,6 +248,7 @@ const st = StyleSheet.create({
   thumb: { width: 48, height: 48, borderRadius: 8, backgroundColor: C.line },
   rowTitle: { fontSize: 14.5, fontWeight: '700', color: C.ink },
   rowLikes: { fontSize: 16, fontWeight: '800', color: C.ink },
+  pick: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44 },
   likeBtn: { width: 40, height: 44, alignItems: 'center', justifyContent: 'center' },
   rulesTitle: { fontSize: 15, fontWeight: '800', color: C.ink },
   rule: { fontSize: 13.5, color: C.body, lineHeight: 19 },

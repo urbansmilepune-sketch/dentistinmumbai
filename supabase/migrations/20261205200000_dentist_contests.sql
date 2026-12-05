@@ -10,17 +10,20 @@
 --   - One like per dentist per entry, none on your own entry. Case entries
 --     count the normal case likes (case_likes); photo entries use
 --     contest_likes.
---   - Up to 5 "ask for likes" per entry per month, sent from the dentist's
---     own WhatsApp (wa.me link); only the count is kept here.
+--   - Ask for likes: sharing on the dentist's own WhatsApp is not limited
+--     or counted (we can't, and shouldn't, limit their own number). Asks
+--     sent INSIDE DentistIn (an in-app alert to a colleague) are limited to
+--     5 per entry per month, one per colleague (Ashish, 5 Dec 2026).
 -- Everything is read and written through the service role (website + app
 -- API routes), so RLS is on with no policies.
 
 -- 1. Dentist fields the tracks need. verified_at also comes from the
 --    verified-opinions SQL; adding it here again is harmless.
 alter table public.dentists add column if not exists verified_at timestamptz;
+-- gender already exists (profile: male, female, other, prefer not to say);
+-- no check is added so those keep saving.
 alter table public.dentists add column if not exists gender text;
 alter table public.dentists drop constraint if exists dentists_gender_check;
-alter table public.dentists add constraint dentists_gender_check check (gender is null or gender in ('female', 'male', 'prefer_not'));
 
 -- 2. Contest types. Each type has its own submission form and tracks; the
 --    rules are shared. More types can be added as rows later.
@@ -92,15 +95,25 @@ create table if not exists public.contest_likes (
 create index if not exists contest_likes_entry_idx on public.contest_likes (entry_id);
 alter table public.contest_likes enable row level security;
 
--- 6. "Ask for likes" taps (max 5 per entry, checked by the API).
+-- 6. In-app "ask for likes": one row per colleague asked (max 5 per entry,
+--    checked by the API). WhatsApp shares are not stored.
 create table if not exists public.contest_asks (
-  id         uuid primary key default gen_random_uuid(),
-  entry_id   uuid not null references public.contest_entries(id) on delete cascade,
-  dentist_id uuid not null references public.dentists(id) on delete cascade,
-  created_at timestamptz not null default now()
+  id           uuid primary key default gen_random_uuid(),
+  entry_id     uuid not null references public.contest_entries(id) on delete cascade,
+  dentist_id   uuid not null references public.dentists(id) on delete cascade,
+  recipient_id uuid references public.dentists(id) on delete cascade,
+  created_at   timestamptz not null default now()
 );
+-- First run of this file (5 Dec) made contest_asks without recipient_id.
+alter table public.contest_asks add column if not exists recipient_id uuid references public.dentists(id) on delete cascade;
+create unique index if not exists contest_asks_entry_recipient_idx on public.contest_asks (entry_id, recipient_id);
 create index if not exists contest_asks_entry_idx on public.contest_asks (entry_id);
 alter table public.contest_asks enable row level security;
+
+-- The colleague gets a DentistIn alert ("asked you to like their entry").
+alter table public.network_alerts drop constraint if exists network_alerts_kind_check;
+alter table public.network_alerts add constraint network_alerts_kind_check
+  check (kind in ('follow', 'case_like', 'case_comment', 'post_reply', 'helpful', 'opinion_request', 'recommended', 'contest_ask'));
 
 -- 7. Counted likes per entry: only verified dentists, never the entrant,
 --    only inside the contest month. reached_at = when the last counted like
