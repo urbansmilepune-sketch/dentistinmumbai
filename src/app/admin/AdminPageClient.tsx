@@ -12,6 +12,7 @@ import EventsTab from './EventsTab'
 import VerifyTab from './VerifyTab'
 import ProductsTab from './ProductsTab'
 import JobsTab from './JobsTab'
+import ContestsTab from './ContestsTab'
 import CommandCentre from './CommandCentre'
 import CoverEyesModal, { type CoverPhoto } from './CoverEyesModal'
 import SendBackModal from './SendBackModal'
@@ -2093,6 +2094,10 @@ export default function AdminPageClient({ stats, dentists, registrations, appoin
         {/* PRODUCTS — products dentists recommend: merge duplicates, hide (3 Dec 2026). */}
         {section === 'jobs' && (
           <JobsTab />
+        )}
+        {/* CONTESTS — Clinical Excellence pick per list (5 Dec 2026). */}
+        {section === 'contests' && (
+          <ContestsTab />
         )}
         {section === 'products' && (
           <ProductsTab />

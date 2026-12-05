@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation'
 import NationalShell from '@/components/national/NationalShell'
 import AskButton from '@/components/national/contests/AskButton'
 import LikeButton from '@/components/national/contests/LikeButton'
+import RankCardShare from '@/components/national/contests/RankCardShare'
 import { adminDb, getViewerDentist, isNationalRequest, ui } from '@/lib/national'
 import { contestsEnabled, contestTypes, eligibilityOf, loadEntry, MAX_ASKS } from '@/lib/contests'
 
@@ -44,7 +45,10 @@ export default async function EntryPage({ params }: { params: Promise<{ id: stri
             {entry.caseHref && <Link href={entry.caseHref} style={ui.btnGhost}>See The Full Case</Link>}
 
             {entry.mine ? (
-              entry.likesOpen && <AskButton entryId={entry.id} left={Math.max(0, MAX_ASKS - (asks.count ?? 0))} />
+              <>
+                <RankCardShare entryId={entry.id} track="national" trackLabel="All India" />
+                {entry.likesOpen && <AskButton entryId={entry.id} left={Math.max(0, MAX_ASKS - (asks.count ?? 0))} />}
+              </>
             ) : !entry.likesOpen ? (
               <p style={ui.sub}>Likes for this month are closed.</p>
             ) : !viewer ? (

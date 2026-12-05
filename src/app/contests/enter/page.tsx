@@ -44,7 +44,7 @@ export default async function EnterPage({ searchParams }: { searchParams: Promis
         </nav>
         <ul style={{ ...ui.card, listStyle: 'none', margin: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
           {check(el.verified, el.verified ? 'Verification badge' : 'Verification badge: not yet')}
-          {check(el.followers >= 100, `${el.followers} of 100 followers`)}
+          {check(el.prizeReady, el.prizeReady ? `${el.followers} followers: prize-ready` : `Race to 100: ${el.followers} of 100 followers (needed to win a prize, not to enter)`)}
         </ul>
         {!el.verified && <Link href="/verify?next=/contests/enter" style={ui.btn}>Get Verified</Link>}
         {el.verified && !el.canEnter && <p style={ui.sub}>{el.missing}</p>}

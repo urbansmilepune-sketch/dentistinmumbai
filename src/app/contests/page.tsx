@@ -3,9 +3,11 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import NationalShell from '@/components/national/NationalShell'
 import AskButton from '@/components/national/contests/AskButton'
+import Countdown from '@/components/national/contests/Countdown'
+import RankCardShare from '@/components/national/contests/RankCardShare'
 import { NATIONAL_ORIGIN } from '@/config/cities'
 import { adminDb, getViewerDentist, isNationalRequest, ui } from '@/lib/national'
-import { contestBoard, contestsEnabled, eligibilityOf, MAX_ASKS, MIN_FOLLOWERS, MIN_TRACK_ENTRIES } from '@/lib/contests'
+import { ANNOUNCE_DAY, contestBoard, contestsEnabled, eligibilityOf, MAX_ASKS, MIN_FOLLOWERS, MIN_TRACK_ENTRIES } from '@/lib/contests'
 
 export const dynamic = 'force-dynamic'
 
@@ -79,6 +81,8 @@ export default async function ContestsPage({ searchParams }: { searchParams: Pro
           )}
         </div>
 
+ {board.countdown && <Countdown label={board.countdown.label} at={board.countdown.at} />}
+
         <nav aria-label="Contest" style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           {board.types.map(t => <Link key={t.slug} href={`/contests?type=${t.slug}`} style={ui.chip(t.slug === board.type!.slug)}>{t.name}</Link>)}
         </nav>
@@ -95,6 +99,7 @@ export default async function ContestsPage({ searchParams }: { searchParams: Pro
             <span style={{ fontSize: 14, fontWeight: 700, color: '#15803D' }}>
               {board.me.behind === null ? 'You are leading. Keep sharing.' : `${board.me.behind} ${board.me.behind === 1 ? 'like' : 'likes'} behind #${board.me.rank - 1}.`}
             </span>
+            <RankCardShare entryId={board.me.entryId} track={board.track} rank={board.me.rank} trackLabel={trackName} />
             {c.likesOpen && <AskButton entryId={board.me.entryId} left={board.me.asksLeft} />}
           </section>
         )}
@@ -102,10 +107,29 @@ export default async function ContestsPage({ searchParams }: { searchParams: Pro
         {viewer && el && !el.canEnter && (
           <div style={{ ...ui.card, background: '#FFF8E6', borderColor: '#F1C76B', fontSize: 14, color: '#5B4300', lineHeight: 1.5 }}>{el.missing}</div>
         )}
+        {viewer && el && el.canEnter && !el.prizeReady && (
+          <section aria-label={`Race to ${MIN_FOLLOWERS}`} style={{ ...ui.card, display: 'flex', flexDirection: 'column', gap: 8, background: '#F0F7FD', borderColor: '#D9EDFB' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14, fontWeight: 700 }}>
+              <span>Race to {MIN_FOLLOWERS} Followers</span><span>{el.followers} / {MIN_FOLLOWERS}</span>
+            </div>
+            <div style={{ height: 8, background: '#E2E8F0', borderRadius: 4, overflow: 'hidden' }}>
+              <div style={{ width: `${Math.min(100, Math.round(el.followers / MIN_FOLLOWERS * 100))}%`, height: '100%', background: '#0B6FB8' }} />
+            </div>
+            <span style={{ fontSize: 14, color: '#334155', lineHeight: 1.5 }}>Enter now and collect likes. Reach {MIN_FOLLOWERS} followers before the month ends and your entry can win a prize.</span>
+          </section>
+        )}
 
         <nav aria-label="Lists" style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 4 }}>
           {board.tracks.map(t => <Link key={t.key} href={href({ track: t.key })} style={{ ...ui.chip(t.key === board.track), flex: 'none' }}>{t.label}</Link>)}
         </nav>
+
+        {board.excellence && (
+          <Link href={`/contests/e/${board.excellence.entryId}`} style={{ ...ui.card, display: 'flex', flexDirection: 'column', gap: 4, textDecoration: 'none', color: '#0F1923', borderColor: '#C9A44C', background: '#FFFBEB' }}>
+            <span style={{ fontSize: 13, fontWeight: 700, color: '#9A6700' }}>Clinical Excellence · picked by DentistIn</span>
+            <span style={{ fontSize: 16, fontWeight: 800 }}>{board.excellence.title}</span>
+            <span style={{ fontSize: 13, color: '#475569' }}>{board.excellence.name}{board.excellence.reason ? ` · ${board.excellence.reason}` : ''}</span>
+          </Link>
+        )}
 
         <section aria-label="Leaderboard" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           {board.rows.length === 0 && <div style={ui.card}><p style={ui.sub}>No entries in this list yet. Be the first.</p></div>}
@@ -118,7 +142,7 @@ export default async function ContestsPage({ searchParams }: { searchParams: Pro
                 : <span style={{ width: 56, height: 56, borderRadius: 8, background: '#E2E8F0' }} />}
               <span style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
                 <span style={{ fontSize: 15, fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{r.title}</span>
-                <span style={{ fontSize: 13, color: '#475569', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{r.mine ? 'You' : r.name}{r.cityName ? ` · ${r.cityName}` : ''}</span>
+                <span style={{ fontSize: 13, color: '#475569', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{r.mine ? 'You' : r.name}{r.cityName ? ` · ${r.cityName}` : ''}{r.qualified ? '' : ` · Race to ${MIN_FOLLOWERS}`}</span>
               </span>
               <span style={{ textAlign: 'right' }}>
                 <span style={{ display: 'block', fontSize: 16, fontWeight: 800 }}>{r.likes}</span>
@@ -134,9 +158,11 @@ export default async function ContestsPage({ searchParams }: { searchParams: Pro
 
         <section style={{ ...ui.card, background: '#F0F7FD', borderColor: '#D9EDFB', display: 'flex', flexDirection: 'column', gap: 6, fontSize: 14, lineHeight: 1.5, color: '#1E293B' }}>
           <h2 style={{ ...ui.h2, margin: 0 }}>How Winners Are Picked</h2>
-          <span>No judges. Most likes from dentists with the verification badge wins. Students count too.</span>
-          <span>To enter: the verification badge and at least {MIN_FOLLOWERS} followers.</span>
+          <span><b>Popular Winner:</b> no judges. Most likes from dentists with the verification badge wins. Students count too.</span>
+          <span><b>Clinical Excellence:</b> picked by DentistIn for clinical result, clear records, clear write-up, teaching value and rules kept. Later a jury of dentists with 25+ cases and 500+ followers takes over; nobody judges their own entry.</span>
+          <span>To enter: the verification badge. To win a prize: at least {MIN_FOLLOWERS} followers by the time likes close (Race to {MIN_FOLLOWERS}). The top entry that has reached {MIN_FOLLOWERS} wins.</span>
           <span>One like per dentist per entry. You can&apos;t like your own. A tie goes to the entry that got there first.</span>
+          <span>Winners are announced on the {ANNOUNCE_DAY}nd of the next month at 8 PM India time, in the app and here.</span>
           <span>Only entries posted this month can win. Like spikes and accounts that only like each other are checked before results.</span>
           <span>Share your entry on your own WhatsApp as often as you like. Inside DentistIn you can ask up to {MAX_ASKS} colleagues per entry each month.</span>
           {board.type.reward_text && <span><b>Rewards.</b> {board.type.reward_text}</span>}

@@ -115,6 +115,21 @@ alter table public.network_alerts drop constraint if exists network_alerts_kind_
 alter table public.network_alerts add constraint network_alerts_kind_check
   check (kind in ('follow', 'case_like', 'case_comment', 'post_reply', 'helpful', 'opinion_request', 'recommended', 'contest_ask'));
 
+-- Clinical Excellence (Ashish, 5 Dec 2026): picked by DentistIn (the
+-- company) in Admin > Contests, per track, with a short public reason.
+create table if not exists public.contest_awards (
+  id              uuid primary key default gen_random_uuid(),
+  contest_id      uuid not null references public.contests(id) on delete cascade,
+  track           text not null default 'national',
+  title           text not null check (title in ('excellence')),
+  entry_id        uuid not null references public.contest_entries(id) on delete cascade,
+  reason          text check (char_length(reason) <= 300),
+  picked_by_email text,
+  created_at      timestamptz not null default now(),
+  unique (contest_id, track, title)
+);
+alter table public.contest_awards enable row level security;
+
 -- 7. Counted likes per entry: only verified dentists, never the entrant,
 --    only inside the contest month. reached_at = when the last counted like
 --    came in (the earlier one wins a tie).

@@ -3,7 +3,7 @@
 // WhatsApp) and the leaderboard with list chips (All India, my city, Endo,
 // Prostho, Ortho, Implant, Female, Male, Students). Replaces Grow in the
 // bottom bar when CONTESTS_ENABLED is on. Same data as dentistinindia.in/contests.
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Alert, FlatList, Image, Linking, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { router, useFocusEffect } from 'expo-router'
@@ -16,22 +16,61 @@ import { webUrl } from '../lib/config'
 
 interface Row {
   rank: number; entryId: string; title: string; name: string; cityName: string | null
-  likes: number; gap: number | null; mine: boolean; liked: boolean; photo: string | null; caseId: string | null
+  likes: number; gap: number | null; mine: boolean; qualified?: boolean; liked: boolean; photo: string | null; caseId: string | null
 }
 interface Data {
   enabled: boolean
   types: Array<{ slug: string; name: string }>
   type: { slug: string; name: string; reward_text: string | null } | null
   contest: { label: string; daysLeft: number; entriesOpen: boolean; likesOpen: boolean } | null
+  excellence?: { entryId: string; title: string; name: string; reason: string | null } | null
+  countdown?: { kind: 'likes' | 'winners'; label: string; at: string } | null
   tracks: Array<{ key: string; label: string }>
   track: string
   rows: Row[]; total: number; awarded: boolean
-  me: { entryId: string; rank: number; likes: number; behind: number | null; asksLeft: number } | null
-  eligibility: { verified: boolean; followers: number; canEnter: boolean; canLike: boolean; missing: string | null } | null
+  me: { entryId: string; rank: number; likes: number; behind: number | null; asksLeft: number; followers?: number; prizeReady?: boolean } | null
+  eligibility: { verified: boolean; followers: number; canEnter: boolean; canLike: boolean; prizeReady?: boolean; missing: string | null } | null
   rules: { minFollowers: number; maxAsks: number; minTrackEntries: number }
 }
 
 const GREEN = '#16A34A'
+
+// Ticking countdown: likes close, or (1st-2nd) last month's winners at 8 PM IST.
+function Countdown({ label, at }: { label: string; at: string }) {
+  const [now, setNow] = useState(() => Date.now())
+  useEffect(() => { const id = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(id) }, [])
+  const s = Math.max(0, Math.floor((new Date(at).getTime() - now) / 1000))
+  const parts = [[Math.floor(s / 86400), 'days'], [Math.floor((s % 86400) / 3600), 'hrs'], [Math.floor((s % 3600) / 60), 'min'], [s % 60, 'sec']] as const
+  return (
+    <View style={{ gap: 8 }} accessibilityLabel={label}>
+      <Text style={{ color: '#E5C36A', fontSize: 13, fontWeight: '700' }}>{label}</Text>
+      <View style={{ flexDirection: 'row', gap: 8 }}>
+        {parts.map(([n, l]) => (
+          <View key={l} style={st.cdBox}>
+            <Text style={st.cdNum}>{l === 'days' ? n : String(n).padStart(2, '0')}</Text>
+            <Text style={st.hint}>{l}</Text>
+          </View>
+        ))}
+      </View>
+    </View>
+  )
+}
+
+// Race to 100: enter now, reach 100 followers by month end to win a prize.
+function Race({ followers, min }: { followers: number; min: number }) {
+  return (
+    <View style={{ gap: 6 }}>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+        <Text style={{ fontSize: 14, fontWeight: '700', color: C.ink }}>Race to {min} Followers</Text>
+        <Text style={{ fontSize: 14, fontWeight: '700', color: C.ink }}>{followers} / {min}</Text>
+      </View>
+      <View style={{ height: 8, backgroundColor: C.line, borderRadius: 4, overflow: 'hidden' }}>
+        <View style={{ width: `${Math.min(100, Math.round(followers / min * 100))}%`, height: '100%', backgroundColor: C.tealDark }} />
+      </View>
+      <Text style={st.hint}>Reach {min} followers before the month ends and your entry can win a prize.</Text>
+    </View>
+  )
+}
 interface Candidate { id: string; name: string; cityName: string | null }
 
 export default function Contests() {
@@ -106,8 +145,8 @@ export default function Contests() {
       <View style={st.hero}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
           <Text style={st.heroTitle}>{data.type?.name} · {c.label}</Text>
-          <Text style={st.heroPill}>{c.likesOpen ? `${c.daysLeft} ${c.daysLeft === 1 ? 'day' : 'days'} left` : 'Checking results'}</Text>
         </View>
+        {data.countdown ? <Countdown label={data.countdown.label} at={data.countdown.at} /> : null}
         {data.me ? (
           <View style={st.meCard}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
@@ -119,6 +158,11 @@ export default function Contests() {
               <Text style={{ fontSize: 14, color: C.body }}>of {data.total} entries</Text>
             </View>
             <Text style={st.gap}>{data.me.behind === null ? 'You are leading. Keep sharing.' : `${data.me.behind} ${data.me.behind === 1 ? 'like' : 'likes'} behind #${data.me.rank - 1}.`}</Text>
+            {data.me.prizeReady === false ? <Race followers={data.me.followers ?? 0} min={data.rules.minFollowers} /> : null}
+            <Button kind="ghost" label="Share My Rank Card" onPress={() => {
+              const q = data.track && data.track !== 'national' ? `track=${encodeURIComponent(data.track)}&` : ''
+              Linking.openURL(webUrl(`/api/og/contest/${data.me!.entryId}?${q}format=story`)).catch(() => {})
+            }} />
             {c.likesOpen && (
               <>
                 <Pressable onPress={() => { tap(); share() }} style={st.ask} accessibilityRole="button">
@@ -157,10 +201,18 @@ export default function Contests() {
             ) : (
               <Text style={{ fontSize: 14, color: C.body, lineHeight: 20 }}>Enter one of this month’s cases or photos. Most likes from verified dentists wins.</Text>
             )}
+            {data.eligibility?.canEnter && data.eligibility.prizeReady === false ? <Race followers={data.eligibility.followers} min={data.rules.minFollowers} /> : null}
             <Button label={data.eligibility?.verified === false ? 'Get Verified' : 'Enter This Month'} onPress={() => { if (data.eligibility?.verified === false) Linking.openURL(webUrl('/verify?next=/contests')).catch(() => {}); else router.push({ pathname: '/contest-enter', params: { type: data.type?.slug || '' } }) }} />
           </View>
         ) : null}
       </View>
+      {data.excellence ? (
+        <Card style={{ gap: 4, borderColor: '#C9A44C', backgroundColor: '#FFFBEB' }}>
+          <Text style={{ fontSize: 13, fontWeight: '700', color: '#9A6700' }}>Clinical Excellence · picked by DentistIn</Text>
+          <Text style={st.rowTitle}>{data.excellence.title}</Text>
+          <Text style={st.hint}>{data.excellence.name}{data.excellence.reason ? ` · ${data.excellence.reason}` : ''}</Text>
+        </Card>
+      ) : null}
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={st.chips}>
         {data.types.map(t => <Chip key={t.slug} label={t.name} on={t.slug === data.type?.slug} onPress={() => { setType(t.slug); setTrack(null) }} />)}
       </ScrollView>
@@ -175,8 +227,10 @@ export default function Contests() {
       <Text style={st.hint}>Verified likes only · {data.total} {data.total === 1 ? 'entry' : 'entries'}{data.awarded ? '' : ` · Awarded once this list has ${data.rules.minTrackEntries} entries`}</Text>
       <Card style={{ gap: 6, backgroundColor: '#F0F7FD' }}>
         <Text style={st.rulesTitle}>How Winners Are Picked</Text>
-        <Text style={st.rule}>No judges. Most likes from dentists with the verification badge wins. Students count too.</Text>
-        <Text style={st.rule}>To enter: the verification badge and {data.rules.minFollowers} followers.</Text>
+        <Text style={st.rule}>Popular Winner: no judges. Most likes from dentists with the verification badge wins. Students count too.</Text>
+        <Text style={st.rule}>Clinical Excellence: picked by DentistIn for result, records, write-up and teaching value. Later a jury of dentists with 25+ cases and 500+ followers takes over.</Text>
+        <Text style={st.rule}>To enter: the verification badge. To win a prize: {data.rules.minFollowers} followers by the time likes close (Race to {data.rules.minFollowers}).</Text>
+        <Text style={st.rule}>Winners are announced on the 2nd of the next month at 8 PM India time.</Text>
         <Text style={st.rule}>Share your entry on WhatsApp as often as you like. Inside DentistIn you can ask up to {data.rules.maxAsks} colleagues per entry each month.</Text>
         <Text style={st.rule}>One like per dentist per entry, none on your own. A tie goes to the entry that got there first.</Text>
         {data.type?.reward_text ? <Text style={st.rule}>{data.type.reward_text}</Text> : null}
@@ -212,7 +266,7 @@ export default function Contests() {
               {r.photo ? <Image source={{ uri: r.photo }} style={st.thumb} /> : <View style={st.thumb} />}
               <View style={{ flex: 1, minWidth: 0 }}>
                 <Text style={st.rowTitle} numberOfLines={1}>{r.title}</Text>
-                <Text style={st.hint} numberOfLines={1}>{r.mine ? 'You' : r.name}{r.cityName ? ` · ${r.cityName}` : ''}</Text>
+                <Text style={st.hint} numberOfLines={1}>{r.mine ? 'You' : r.name}{r.cityName ? ` · ${r.cityName}` : ''}{r.qualified === false ? ` · Race to ${data.rules.minFollowers}` : ''}</Text>
               </View>
               <View style={{ alignItems: 'flex-end', minWidth: 52 }}>
                 <Text style={st.rowLikes}>{r.likes}</Text>
@@ -234,6 +288,8 @@ export default function Contests() {
 const st = StyleSheet.create({
   hero: { backgroundColor: C.teal, borderRadius: 16, padding: 14, gap: 10 },
   heroTitle: { color: '#fff', fontSize: 16, fontWeight: '800', flex: 1 },
+  cdBox: { flex: 1, backgroundColor: '#fff', borderRadius: 10, paddingVertical: 6, alignItems: 'center' },
+  cdNum: { fontSize: 22, fontWeight: '800', color: C.ink },
   heroPill: { color: '#fff', fontSize: 13, backgroundColor: 'rgba(255,255,255,0.16)', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, overflow: 'hidden' },
   meCard: { backgroundColor: '#fff', borderRadius: 14, padding: 14, gap: 8 },
   rank: { fontSize: 40, fontWeight: '800', color: C.ink, letterSpacing: -0.5 },

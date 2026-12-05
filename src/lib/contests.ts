@@ -17,6 +17,9 @@
 //     WhatsApp (a wa.me link, no template, no MSG91 cost) is NOT limited or
 //     counted, since it's their own number. Asks sent inside DentistIn (an
 //     alert to a colleague) are limited to 5 per entry per month.
+//   - Award titles: Popular Winner = most verified likes (automatic).
+//     Clinical Excellence = picked by DentistIn in Admin > Contests, per
+//     track, with a short public reason (Ashish, 5 Dec 2026).
 //   - Tracks: national, city, Endo, Prostho, Ortho, Implant, female, male,
 //     student. A track is awarded only once it has MIN_TRACK_ENTRIES.
 //   - Others see only name, city, entry and like count. Who liked, follower
@@ -43,6 +46,9 @@ export const MIN_TRACK_ENTRIES = 5
 /** Entries close on this day of the month (India time); likes count to month end. */
 export const ENTRIES_CLOSE_DAY = 25
 export const CAPTION_MAX = 200
+/** Winners go live at a fixed time each month: the 2nd, 8 PM India time. */
+export const ANNOUNCE_DAY = 2
+export const ANNOUNCE_HOUR_IST = 20
 
 export type TrackKey = 'national' | 'city' | 'endo' | 'prostho' | 'ortho' | 'implant' | 'female' | 'male' | 'student'
 export const TRACK_LABELS: Record<TrackKey, string> = {
@@ -100,6 +106,32 @@ export function monthLabel(month: string): string {
   const [y, m] = month.split('-').map(Number)
   return new Date(Date.UTC(y, m - 1, 1)).toLocaleDateString('en-IN', { month: 'long', year: 'numeric', timeZone: 'UTC' })
 }
+/** When the winners of a contest month ("2027-01-01") are announced. */
+export function announceAt(month: string): string {
+  const [y, m] = month.split('-').map(Number)
+  return new Date(istMidnight(y, m, ANNOUNCE_DAY).getTime() + ANNOUNCE_HOUR_IST * 3_600_000).toISOString()
+}
+
+export interface Countdown {
+  /** likes = this month's likes are open; winners = last month's results are due. */
+  kind: 'likes' | 'winners'
+  label: string
+  at: string
+}
+
+/**
+ * The one countdown to show. From month end until the announcement on the
+ * 2nd it counts down to last month's winners; otherwise to this month's
+ * likes closing.
+ */
+export function contestCountdown(likesCloseAt: string, now = Date.now()): Countdown {
+  const { y, m } = istParts(now)
+  const last = `${m === 0 ? y - 1 : y}-${String(m === 0 ? 12 : m).padStart(2, '0')}-01`
+  const lastAt = announceAt(last)
+  if (now < new Date(lastAt).getTime()) return { kind: 'winners', label: `${monthLabel(last)} winners announced in`, at: lastAt }
+  return { kind: 'likes', label: 'Likes close in', at: likesCloseAt }
+}
+
 function daysLeft(until: string, now = Date.now()): number {
   return Math.max(0, Math.ceil((new Date(until).getTime() - now) / 86_400_000))
 }
@@ -129,6 +161,10 @@ export async function currentContest(typeSlug: string, db: SupabaseClient = admi
 // ── Who may enter / like ──────────────────────────────────────────────────
 export interface Eligibility {
   verified: boolean; followers: number; canEnter: boolean; canLike: boolean
+  /** Race to 100: entries count for prizes only once the dentist has MIN_FOLLOWERS followers at month end. */
+  prizeReady: boolean
+  /** Plain sentence about the follower race, or null once at 100. */
+  race: string | null
   gender: string | null; city: string | null; student: boolean
   /** Plain sentence for the first thing still missing, or null. */
   missing: string | null
@@ -142,13 +178,17 @@ export async function eligibilityOf(dentistId: string, db: SupabaseClient = admi
   const row = me.data as any
   const verified = !!row?.verified_at
   const followers = fol.count ?? 0
+  // Race to 100 (Ashish, 5 Dec 2026: "build up and contest goes hand in
+  // hand"): any verified dentist enters now and collects likes; the entry
+  // counts for prizes once they have 100 followers by the time likes close.
   const missing = !verified
     ? 'Get your verification badge first: open Get Verified (dentistinindia.in/verify) and send your dental council registration.'
-    : followers < MIN_FOLLOWERS
-      ? `You need ${MIN_FOLLOWERS} followers to enter. You have ${followers}. Post good cases and invite colleagues to follow you.`
-      : null
+    : null
+  const prizeReady = followers >= MIN_FOLLOWERS
+  const race = prizeReady ? null
+    : `Race to ${MIN_FOLLOWERS}: you have ${followers} followers. Reach ${MIN_FOLLOWERS} before the month ends and your entry can win a prize. Ask colleagues to follow you.`
   return {
-    verified, followers, canEnter: verified && followers >= MIN_FOLLOWERS, canLike: verified,
+    verified, followers, canEnter: verified, canLike: verified, prizeReady, race,
     gender: row?.gender ?? null, city: row?.city ?? null, student: row?.account_type === 'student', missing,
   }
 }
@@ -156,20 +196,27 @@ export async function eligibilityOf(dentistId: string, db: SupabaseClient = admi
 // ── Leaderboard ───────────────────────────────────────────────────────────
 export interface BoardRow {
   rank: number; entryId: string; title: string; name: string; cityName: string | null
-  likes: number; gap: number | null; mine: boolean; photo: string | null; caseId: string | null; liked: boolean; href: string
+  likes: number; gap: number | null; mine: boolean
+  /** Owner has 100 followers, so this entry can win a prize. */
+  qualified: boolean; photo: string | null; caseId: string | null; liked: boolean; href: string
 }
 export interface Board {
   ready: boolean
   types: Array<{ slug: string; name: string }>
   type: ContestType | null
-  contest: (Contest & { label: string; daysLeft: number; entriesOpen: boolean; likesOpen: boolean }) | null
+  contest: (Contest & { label: string; daysLeft: number; entriesOpen: boolean; likesOpen: boolean; announceAt: string }) | null
+  countdown: Countdown | null
   tracks: Array<{ key: TrackKey; label: string }>
   track: TrackKey
   cityName: string | null
   rows: BoardRow[]
   total: number
   awarded: boolean
-  me: { entryId: string; rank: number; likes: number; behind: number | null; asksLeft: number } | null
+  me: { entryId: string; rank: number; likes: number; behind: number | null; asksLeft: number; followers: number; prizeReady: boolean } | null
+  /** Top entry that can win a prize in this track (owner at 100 followers). */
+  prizeLeaderId: string | null
+  /** Clinical Excellence pick for this track, once DentistIn has made it. */
+  excellence: { entryId: string; title: string; name: string; reason: string | null } | null
 }
 
 interface EntryRow {
@@ -198,7 +245,17 @@ async function rankedEntries(contestId: string, db: SupabaseClient) {
   ])
   const by = new Map<string, { likes: number; reached_at: string | null }>()
   for (const c of (counts || []) as any[]) by.set(c.entry_id, { likes: c.likes ?? 0, reached_at: c.reached_at })
-  const list = ((entries || []) as EntryRow[]).map(e => ({ ...e, likes: by.get(e.id)?.likes ?? 0, reached: by.get(e.id)?.reached_at ?? null }))
+  // Follower counts of every entrant, for the Race to 100.
+  const owners = [...new Set(((entries || []) as EntryRow[]).map(e => e.dentist_id))]
+  const fol = new Map<string, number>()
+  if (owners.length) {
+    const { data: f } = await db.from('dentist_follows').select('following_id').in('following_id', owners)
+    for (const r of (f || []) as any[]) fol.set(r.following_id, (fol.get(r.following_id) ?? 0) + 1)
+  }
+  const list = ((entries || []) as EntryRow[]).map(e => ({
+    ...e, likes: by.get(e.id)?.likes ?? 0, reached: by.get(e.id)?.reached_at ?? null,
+    followers: fol.get(e.dentist_id) ?? 0, qualified: (fol.get(e.dentist_id) ?? 0) >= MIN_FOLLOWERS,
+  }))
   list.sort((a, b) =>
     b.likes - a.likes
     || (a.reached && b.reached ? a.reached.localeCompare(b.reached) : 0)
@@ -209,7 +266,7 @@ async function rankedEntries(contestId: string, db: SupabaseClient) {
 export async function contestBoard(opts: {
   type?: string | null; track?: string | null; city?: string | null; viewerId?: string | null; limit?: number
 }, db: SupabaseClient = adminDb()): Promise<Board> {
-  const empty: Board = { ready: false, types: [], type: null, contest: null, tracks: [], track: 'national', cityName: null, rows: [], total: 0, awarded: false, me: null }
+  const empty: Board = { ready: false, types: [], type: null, contest: null, tracks: [], track: 'national', cityName: null, rows: [], total: 0, awarded: false, me: null, excellence: null, countdown: null, prizeLeaderId: null }
   const { ready, types } = await contestTypes(db)
   if (!ready || types.length === 0) return empty
   const type = types.find(t => t.slug === opts.type) || types[0]
@@ -272,6 +329,7 @@ export async function contestBoard(opts: {
       cityName: cityNameOf(e.city),
       likes: e.likes, gap: prev ? prev.likes - e.likes : null,
       mine: e.dentist_id === opts.viewerId,
+      qualified: e.qualified,
       photo: e.case_id ? (afterPhoto.get(e.case_id) || firstPhoto.get(e.case_id) || null) : e.photo_url,
       caseId: e.case_id,
       liked: iLiked.has(e.case_id ? `c:${e.case_id}` : `e:${e.id}`),
@@ -287,7 +345,16 @@ export async function contestBoard(opts: {
       entryId: mine.id, rank: myIdx + 1, likes: mine.likes,
       behind: myIdx > 0 ? inThis[myIdx - 1].likes - mine.likes : null,
       asksLeft: Math.max(0, MAX_ASKS - (count ?? 0)),
+      followers: mine.followers, prizeReady: mine.qualified,
     }
+  }
+
+  // Clinical Excellence for this track (missing table = SQL not run yet).
+  let excellence: Board['excellence'] = null
+  const aw = await db.from('contest_awards').select('entry_id, reason').eq('contest_id', contest.id).eq('track', track === 'city' ? `city:${city}` : track).eq('title', 'excellence').maybeSingle()
+  if (aw.data) {
+    const e = await loadEntry((aw.data as any).entry_id, null, db)
+    if (e) excellence = { entryId: e.id, title: e.title, name: e.name, reason: (aw.data as any).reason ?? null }
   }
 
   const now = Date.now()
@@ -299,7 +366,9 @@ export async function contestBoard(opts: {
       ...contest, label: monthLabel(contest.month), daysLeft: daysLeft(contest.likes_close_at, now),
       entriesOpen: now <= new Date(contest.entries_close_at).getTime(),
       likesOpen: now <= new Date(contest.likes_close_at).getTime(),
+      announceAt: announceAt(contest.month),
     },
+    countdown: contestCountdown(contest.likes_close_at, now),
     tracks: tracks.map(k => ({ key: k, label: k === 'city' ? (cityNameOf(city) || 'City') : TRACK_LABELS[k] })),
     track,
     cityName: cityNameOf(city),
@@ -307,6 +376,8 @@ export async function contestBoard(opts: {
     total: inThis.length,
     awarded: inThis.length >= MIN_TRACK_ENTRIES,
     me,
+    excellence,
+    prizeLeaderId: inThis.find(e => e.qualified)?.id ?? null,
   }
 }
 
@@ -498,4 +569,111 @@ export async function askInApp(entryId: string, viewerId: string, recipientIds: 
   // The entry id rides in snippet (not shown for this kind) so the alert can link to it.
   await Promise.all(pick.map(id => addAlert({ recipientId: id, actorId: viewerId, kind: 'contest_ask', caseId: entry.caseId, snippet: entryId }, db)))
   return { ok: true, sent: pick.length, asksLeft: asksLeft - pick.length }
+}
+
+// ── Admin: Clinical Excellence pick ───────────────────────────────────────
+export const EXCELLENCE_CRITERIA = [
+  'Clinical result: the outcome is good and shown, ideally with a follow-up.',
+  'Clear records: before and after photos or X-rays that show what was done.',
+  'Clear write-up: diagnosis, plan and steps another dentist can follow.',
+  'Teaching value: a useful lesson or tip for colleagues.',
+  'Rules kept: consent ticked, no patient names or faces.',
+]
+
+/** This month's contests with their entries (all tracks' data) for Admin > Contests. */
+export async function adminContestOverview(db: SupabaseClient = adminDb()) {
+  const { ready, types } = await contestTypes(db)
+  if (!ready) return { ready: false, contests: [] as any[] }
+  const out: any[] = []
+  for (const t of types) {
+    const c = await currentContest(t.slug, db)
+    if (!c) continue
+    const [ranked, { data: awards }] = await Promise.all([
+      rankedEntries(c.id, db),
+      db.from('contest_awards').select('track, entry_id, reason').eq('contest_id', c.id).eq('title', 'excellence'),
+    ])
+    const top = ranked.slice(0, 60)
+    const ids = [...new Set(top.map(e => e.dentist_id))]
+    const caseIds = top.map(e => e.case_id).filter(Boolean) as string[]
+    const [{ data: ds }, { data: cs }] = await Promise.all([
+      ids.length ? db.from('dentists').select('id, name').in('id', ids) : Promise.resolve({ data: [] as any[] }),
+      caseIds.length ? db.from('cases').select('id, title').in('id', caseIds) : Promise.resolve({ data: [] as any[] }),
+    ])
+    const dn = new Map(((ds || []) as any[]).map(d => [d.id, d.name]))
+    const ct = new Map(((cs || []) as any[]).map(x => [x.id, x.title]))
+    out.push({
+      id: c.id, type: t.name, month: monthLabel(c.month),
+      tracks: t.tracks,
+      awards: awards || [],
+      entries: top.map((e, i) => ({
+        id: e.id, rank: i + 1, likes: e.likes, title: (e.case_id && ct.get(e.case_id)) || e.caption || 'Dental photo',
+        name: drName(dn.get(e.dentist_id), 'Dentist'), city: e.city, department: e.department, gender: e.gender, student: e.student, followers: e.followers,
+        href: `/contests/e/${e.id}`,
+      })),
+    })
+  }
+  return { ready: true, contests: out }
+}
+
+export async function setExcellence(input: { contestId: string; entryId: string; track: string; reason: string | null; by: string }, db: SupabaseClient = adminDb()): Promise<{ ok: boolean; error?: string }> {
+  const { data: e } = await db.from('contest_entries').select('id, contest_id, status').eq('id', input.entryId).maybeSingle()
+  if (!e || (e as any).contest_id !== input.contestId || (e as any).status !== 'active') return { ok: false, error: 'Entry not found in this contest.' }
+  const { error } = await db.from('contest_awards').upsert({
+    contest_id: input.contestId, track: input.track.slice(0, 80), title: 'excellence', entry_id: input.entryId,
+    reason: (input.reason || '').trim().slice(0, 300) || null, picked_by_email: input.by, created_at: new Date().toISOString(),
+  }, { onConflict: 'contest_id,track,title' })
+  return error ? { ok: false, error: 'Could not save. Has contests/2-run-in-supabase.sql been run?' } : { ok: true }
+}
+
+export async function clearExcellence(contestId: string, track: string, db: SupabaseClient = adminDb()): Promise<void> {
+  await db.from('contest_awards').delete().eq('contest_id', contestId).eq('track', track).eq('title', 'excellence')
+}
+
+// ── Rank share card (5 Dec 2026) ──────────────────────────────────────────
+// "Ranked #3 in Endo, All India, on DentistIn" for WhatsApp status and
+// Instagram stories. The card uses the dentist's own profile photo and the
+// entry title only: never a case photo or the contest photo, so no patient
+// face can reach a status update.
+export interface RankCard {
+  typeName: string; monthLabel: string; trackLabel: string
+  rank: number; total: number; likes: number
+  /** entered = no likes yet; ranked = in progress; winner = #1 after announcement. */
+  stage: 'entered' | 'ranked' | 'winner' | 'final'
+  title: string; dentistId: string; cityName: string | null
+}
+
+export async function rankCardFor(entryId: string, trackIn: string | null, db: SupabaseClient = adminDb()): Promise<RankCard | null> {
+  if (!/^[0-9a-f-]{36}$/i.test(entryId)) return null
+  const { data: e } = await db.from('contest_entries')
+    .select('id, dentist_id, case_id, caption, city, status, contests(id, type_slug, month, likes_close_at)')
+    .eq('id', entryId).maybeSingle()
+  if (!e || (e as any).status !== 'active') return null
+  const contest = (e as any).contests as { id: string; type_slug: string; month: string; likes_close_at: string }
+  const [{ types }, all, caseRow] = await Promise.all([
+    contestTypes(db),
+    rankedEntries(contest.id, db),
+    (e as any).case_id ? db.from('cases').select('title').eq('id', (e as any).case_id).maybeSingle() : Promise.resolve({ data: null }),
+  ])
+  const type = types.find(t => t.slug === contest.type_slug)
+  if (!type) return null
+  const city = (e as any).city as string | null
+  const tracks = type.tracks.filter(k => k in TRACK_LABELS && (k !== 'city' || !!cityNameOf(city)))
+  const track = (tracks.includes(trackIn as TrackKey) ? trackIn : 'national') as TrackKey
+  const inThis = all.filter(x => inTrack(x, track, city))
+  const idx = inThis.findIndex(x => x.id === entryId)
+  if (idx < 0) return null
+  const me = inThis[idx]
+  const announced = Date.now() >= new Date(announceAt(contest.month)).getTime()
+  const stage: RankCard['stage'] = announced
+    ? (inThis.find(x => x.qualified)?.id === entryId && inThis.length >= MIN_TRACK_ENTRIES ? 'winner' : 'final')
+    : me.likes === 0 ? 'entered' : 'ranked'
+  const trackLabel = track === 'national' ? 'All India'
+    : track === 'city' ? (cityNameOf(city) || 'City')
+    : `${TRACK_LABELS[track]}, All India`
+  return {
+    typeName: type.name, monthLabel: monthLabel(contest.month), trackLabel,
+    rank: idx + 1, total: inThis.length, likes: me.likes, stage,
+    title: (caseRow.data as any)?.title || (e as any).caption || 'Dental photo',
+    dentistId: (e as any).dentist_id, cityName: cityNameOf(city),
+  }
 }
