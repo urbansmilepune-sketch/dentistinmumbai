@@ -514,6 +514,7 @@ export default async function HomePage() {
             <div style={{ display: 'flex', gap: 20 }}>
               <Link href="/privacy" style={{ fontSize: 13, color: 'rgba(255,255,255,0.5)' }}>Privacy Policy</Link>
               <Link href="/terms" style={{ fontSize: 13, color: 'rgba(255,255,255,0.5)' }}>Terms of Use</Link>
+              <Link href="/child-safety" style={{ fontSize: 13, color: 'rgba(255,255,255,0.5)' }}>Child Safety</Link>
             </div>
           </div>
         </div>

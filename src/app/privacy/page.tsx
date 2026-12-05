@@ -107,8 +107,9 @@ export default async function PrivacyPage() {
       </main>
 
       <footer style={{ background: '#0A1628', padding: '32px 20px', color: 'rgba(255,255,255,0.6)', textAlign: 'center' }}>
-        <div style={{ display: 'flex', justifyContent: 'center', gap: 24, marginBottom: 8 }}>
+        <div style={{ display: 'flex', justifyContent: 'center', gap: 24, marginBottom: 8, flexWrap: 'wrap' }}>
           <Link href="/terms" style={{ fontSize: 13, color: 'rgba(255,255,255,0.5)' }}>Terms of Use</Link>
+          <Link href="/child-safety" style={{ fontSize: 13, color: 'rgba(255,255,255,0.5)' }}>Child Safety</Link>
           <Link href="/contact" style={{ fontSize: 13, color: 'rgba(255,255,255,0.5)' }}>Contact</Link>
         </div>
         <p style={{ fontSize: 13 }}>© {new Date().getFullYear()} DentistIn. All rights reserved.</p>

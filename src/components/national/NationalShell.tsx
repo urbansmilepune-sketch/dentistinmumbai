@@ -46,6 +46,7 @@ const FOOTER_LINKS = [
   { href: '/contact', label: 'Contact' },
   { href: '/privacy', label: 'Privacy' },
   { href: '/terms', label: 'Terms' },
+  { href: '/child-safety', label: 'Child Safety' },
 ]
 
 export default function NationalShell({ badge, right, hideNav, children }: Props) {
