@@ -77,7 +77,6 @@ export default function RootLayout() {
           <Stack.Screen name="patient-history" />
           <Stack.Screen name="patient-images" />
           <Stack.Screen name="patient-edit" />
-          <Stack.Screen name="checkin" options={{ gestureEnabled: false, animation: 'fade' }} />
           <Stack.Screen name="visit/[patientId]" />
           <Stack.Screen name="plan/[patientId]" />
           <Stack.Screen name="plans" />
