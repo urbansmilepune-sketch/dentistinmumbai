@@ -26,7 +26,7 @@ export function failedAttemptsFor(row: { id: string; failed_attempts?: number | 
  */
 export async function recordFailedAttempt(
   db: SupabaseClient,
-  table: 'email_otps' | 'patient_portal_otps',
+  table: 'email_otps' | 'patient_portal_otps' | 'dentist_phone_otps',
   row: { id: string; failed_attempts?: number | null },
 ): Promise<number> {
   const next = failedAttemptsFor(row) + 1
@@ -35,6 +35,15 @@ export async function recordFailedAttempt(
   const { error } = await db.from(table).update({ failed_attempts: next }).eq('id', row.id)
   if (error) console.warn(`[otpAttempts] ${table}.failed_attempts not saved (column missing?)`, error.message)
   return next
+}
+
+/**
+ * Forget the in-memory count for a code row. Call when a re-send reuses the
+ * same row (patient and dentist phone codes upsert one row per person), or
+ * the old failures would lock out the fresh code on this instance.
+ */
+export function resetFailedAttempts(rowId: string | null | undefined): void {
+  if (rowId) memoryFails.delete(rowId)
 }
 
 /** True when a PostgREST error means "this column doesn't exist yet". */

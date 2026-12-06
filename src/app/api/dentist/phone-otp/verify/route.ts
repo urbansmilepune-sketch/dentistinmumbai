@@ -6,8 +6,17 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient as createServiceClient } from '@supabase/supabase-js'
 import { createClient as createCookieClient } from '@/lib/supabase/server'
+import { guardRequest } from '@/lib/apiGuards'
+import { MAX_OTP_ATTEMPTS, failedAttemptsFor, recordFailedAttempt } from '@/lib/otpAttempts'
 
 export async function POST(request: NextRequest) {
+  // Per-IP cap on guesses, on top of the per-code lockout below (5 Dec 2026).
+  const limited = guardRequest(request, 'dentist-phone-otp-verify', {
+    max: 20, windowMs: 10 * 60 * 1000, retryAfterSeconds: 300,
+    message: 'Too many attempts. Please wait a few minutes and try again.',
+  })
+  if (limited) return limited
+
   const cookieSupabase = await createCookieClient()
   const { data: { user } } = await cookieSupabase.auth.getUser()
   if (!user?.email) {
@@ -40,7 +49,7 @@ export async function POST(request: NextRequest) {
 
   const { data: row } = await admin
     .from('dentist_phone_otps')
-    .select('id, phone, otp, expires_at, used')
+    .select('*')
     .eq('dentist_id', dentist.id)
     .maybeSingle()
 
@@ -60,7 +69,17 @@ export async function POST(request: NextRequest) {
   if (row.phone !== currentDigits) {
     return NextResponse.json({ error: 'Phone number changed since the code was sent — request a new one.' }, { status: 400 })
   }
+  if (failedAttemptsFor(row) >= MAX_OTP_ATTEMPTS) {
+    return NextResponse.json({ error: 'Too many wrong codes. Please request a new one.' }, { status: 429 })
+  }
   if (row.otp !== otp) {
+    // failed_attempts column: security-check-dec5/1-run-in-supabase.sql.
+    // Until it is run, the in-memory fallback in otpAttempts still counts.
+    const fails = await recordFailedAttempt(admin, 'dentist_phone_otps', row)
+    if (fails >= MAX_OTP_ATTEMPTS) {
+      await admin.from('dentist_phone_otps').update({ used: true }).eq('id', row.id)
+      return NextResponse.json({ error: 'Too many wrong codes. Please request a new one.' }, { status: 429 })
+    }
     return NextResponse.json({ error: 'Incorrect code. Check the SMS and try again.' }, { status: 400 })
   }
 
