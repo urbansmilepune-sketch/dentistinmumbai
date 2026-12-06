@@ -9,7 +9,7 @@
     "lint": "eslint"
   },
   "dependencies": {
-    "@sentry/nextjs": "^10.78.0",
+    "@sentry/nextjs": "~10.76.2",
     "@supabase/ssr": "^0.10.3",
     "@supabase/supabase-js": "^2.105.3",
     "@tiptap/extension-image": "^3.35.1",
