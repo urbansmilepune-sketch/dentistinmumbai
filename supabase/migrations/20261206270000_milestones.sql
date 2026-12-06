@@ -55,7 +55,7 @@ begin
   select pg_get_constraintdef(oid) into def from pg_constraint where conname = 'network_alerts_kind_check';
   if def is null or def like '%milestone_congrats%' then return; end if;
   select array_agg(m[1]) into kinds from regexp_matches(def, '''([a-z_]+)''', 'g') as m;
-  kinds := kinds || 'milestone_congrats';
+  kinds := array_append(kinds, 'milestone_congrats'::text);
   execute 'alter table public.network_alerts drop constraint network_alerts_kind_check';
   execute format('alter table public.network_alerts add constraint network_alerts_kind_check check (kind = any (%L::text[]))', kinds);
 end $$;
