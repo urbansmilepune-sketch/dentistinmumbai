@@ -62,6 +62,7 @@ export default async function MilestonePage({ params }: { params: Promise<{ id: 
               <div style={{ fontSize: 13, color: '#CFE4F6' }}>{[d.clinic_name, city].filter(Boolean).join(' · ')}</div>
             </div>
           </div>
+          {m.note && <p style={{ margin: '4px 0 0', fontSize: 15, lineHeight: 1.55, color: '#fff', whiteSpace: 'pre-line', maxWidth: 440 }}>&ldquo;{m.note}&rdquo;</p>}
           {count > 0 && <div style={{ fontSize: 13, color: '#E3EFFA' }}>{count} colleague{count === 1 ? '' : 's'} {m.kind === 'birthday' ? 'wished' : 'congratulated'}</div>}
         </section>
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', justifyContent: 'center' }}>

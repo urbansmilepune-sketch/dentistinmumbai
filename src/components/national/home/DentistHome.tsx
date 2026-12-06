@@ -203,6 +203,12 @@ export default async function DentistHome({ data }: { data: DentistHomeData }) {
           card={{ ...myMilestone.due, sharedId: myMilestone.sharedId, congrats: myMilestone.congrats }} />
       )}
       {milestones && <CelebratingCard items={milestones.celebrating} />}
+      {me.graduated && !myMilestone && (
+        <Link href="/milestones?first=internship#first" style={{ display: 'flex', alignItems: 'center', gap: 12, background: '#fff', border: '1px dashed #B9CDE3', borderRadius: 14, padding: '14px 16px', textDecoration: 'none', color: '#0F1923' }}>
+          <span style={{ flex: 1, minWidth: 0, fontSize: 13.5, lineHeight: 1.45, color: '#475569' }}><strong style={{ color: '#0F1923' }}>Finished internship?</strong> Tell your colleagues you are a dentist now. Your teachers and seniors can congratulate you.</span>
+          <span style={{ fontSize: 13, fontWeight: 800, padding: '10px 12px', borderRadius: 10, background: '#EEF4FB', color: '#0B6FB8', whiteSpace: 'nowrap' }}>Add Milestone</span>
+        </Link>
+      )}
       {brief && <BriefCard brief={brief} dentistId={me.id} />}
       <SeniorsCard cases={seniorCases} />
       {year.showCard && <YearCard year={year.year} slug={me.slug} />}
