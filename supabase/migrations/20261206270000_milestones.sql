@@ -54,7 +54,18 @@ declare
 begin
   select pg_get_constraintdef(oid) into def from pg_constraint where conname = 'network_alerts_kind_check';
   if def is null or def like '%milestone_congrats%' then return; end if;
-  select array_agg(m[1]) into kinds from regexp_matches(def, '''([a-z_]+)''', 'g') as m;
+  -- Works for both ways Postgres writes the list: ARRAY['a'::text, ...] and
+  -- '{a,b,...}'::text[]. Every lower-case word in the definition is a kind,
+  -- except the words kind and text. Kinds already used by alert rows are
+  -- always kept too.
+  select array_agg(distinct w) into kinds from (
+    select m[1] as w from regexp_matches(def, '([a-z][a-z_]*)', 'g') as m
+    union
+    select distinct kind from public.network_alerts
+  ) x where w not in ('kind', 'text');
+  if coalesce(array_length(kinds, 1), 0) < 5 then
+    raise exception 'Could not read the alert kinds list (%). Nothing was changed.', def;
+  end if;
   kinds := array_append(kinds, 'milestone_congrats'::text);
   execute 'alter table public.network_alerts drop constraint network_alerts_kind_check';
   execute format('alter table public.network_alerts add constraint network_alerts_kind_check check (kind = any (%L::text[]))', kinds);
