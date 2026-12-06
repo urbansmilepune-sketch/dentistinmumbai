@@ -82,6 +82,16 @@ export default function Me() {
           {staff ? (
             <Card style={{ paddingVertical: 2 }}>
               {data?.clinic.domain ? <Row label="Clinic Website" value={data.clinic.domain} onPress={() => Linking.openURL(`https://${data.clinic.domain}`)} /> : null}
+              {/* Team phones get the clinic's booking alerts too (6 Dec 2026). */}
+              <Row label="Phone Notifications" value={pushReady ? undefined : 'Next update'} onPress={async () => {
+                const r = await registerPush(true)
+                Alert.alert(
+                  r === 'on' ? 'Notifications Are On' : r === 'denied' ? 'Notifications Are Off' : 'Not Available Yet',
+                  r === 'on' ? 'You get an alert when a patient books or changes an appointment at this clinic.'
+                    : r === 'denied' ? 'Turn on notifications for DentistIn in your phone settings.'
+                      : 'Notifications could not be turned on. Please try again later.',
+                )
+              }} />
               <Row label="Help" onPress={() => open('/contact')} />
               <Row label="Sign Out" onPress={async () => { await unregisterPush(); clearHomeMemory(); GoogleSignin.signOut().catch(() => {}); await signOut() }} danger last />
             </Card>

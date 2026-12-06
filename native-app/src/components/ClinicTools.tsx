@@ -20,7 +20,7 @@ const TOOLS: T[] = [
   ['flask-outline', 'Lab Work', '/lab', [A]],
   ['cube-outline', 'Stock', '/inventory', []],
   ['trending-down-outline', 'Expenses', '/expenses', []],
-  ['star-outline', 'Reviews', '/reviews', []],
+  ['star-outline', 'Reviews', '/reviews', [A, RC]],
   ['time-outline', 'Hours', '/hours', []],
   ['pricetags-outline', 'Fees', '/treatments', [A]],
   ['images-outline', 'Photos', '/photos', [A]],
