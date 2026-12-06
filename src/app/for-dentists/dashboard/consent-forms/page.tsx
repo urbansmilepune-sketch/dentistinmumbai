@@ -10,7 +10,7 @@ import BrandedConsentShare from './BrandedConsentShare'
 type TabKey = 'send' | 'all'
 type StatusFilter = 'all' | 'pending' | 'sent' | 'signed'
 
-type Lang = 'en' | 'mr' | 'hi' | 'gu' | 'kn' | 'te' | 'ta' | 'bn' | 'pa' | 'both'
+type Lang = 'en' | 'mr' | 'hi' | 'gu' | 'te' | 'ta' | 'both'
 
 // Full language selector for the send flow. 'both' = English + Marathi in one
 // combined form.
@@ -19,17 +19,12 @@ const LANGUAGES: { code: Lang; label: string; flag: string }[] = [
   { code: 'mr',   label: 'मराठी',     flag: '🇮🇳' },
   { code: 'hi',   label: 'हिंदी',      flag: '🇮🇳' },
   { code: 'gu',   label: 'ગુજરાતી',   flag: '🇮🇳' },
-  { code: 'kn',   label: 'ಕನ್ನಡ',     flag: '🇮🇳' },
   { code: 'te',   label: 'తెలుగు',    flag: '🇮🇳' },
   { code: 'ta',   label: 'தமிழ்',     flag: '🇮🇳' },
-  { code: 'bn',   label: 'বাংলা',     flag: '🇮🇳' },
-  { code: 'pa',   label: 'ਪੰਜਾਬੀ',     flag: '🇮🇳' },
   { code: 'both', label: 'EN + MR',   flag: '🌐' },
 ]
 // Single-language codes (everything except the combined 'both').
-const SINGLE_LANGS: Lang[] = ['en', 'mr', 'hi', 'gu', 'kn', 'te', 'ta', 'bn', 'pa']
-// English names, for notes shown to the dentist.
-const LANG_NAME: Partial<Record<Lang, string>> = { mr: 'Marathi', hi: 'Hindi', gu: 'Gujarati', kn: 'Kannada', te: 'Telugu', ta: 'Tamil', bn: 'Bengali', pa: 'Punjabi' }
+const SINGLE_LANGS: Lang[] = ['en', 'mr', 'hi', 'gu', 'te', 'ta']
 
 interface Template {
   id: string
@@ -558,11 +553,6 @@ export default function ConsentFormsPage() {
                 {langFallback && (
                   <p style={{ fontSize: 12, color: '#92400E', background: '#FEF3C7', border: '1px solid #FDE68A', borderRadius: 8, padding: '8px 12px', marginTop: 8 }}>
                     This form is not yet available in {langFallback}. Showing English version.
-                  </p>
-                )}
-                {!langFallback && selectedGroupKey.startsWith('grp:') && LANG_NAME[selectedLanguage] && (
-                  <p style={{ fontSize: 12, lineHeight: 1.5, color: '#92400E', background: '#FEF3C7', border: '1px solid #FDE68A', borderRadius: 8, padding: '8px 12px', marginTop: 8 }}>
-                    This {LANG_NAME[selectedLanguage]} form was translated from English by AI. Please have a dentist or lawyer who reads {LANG_NAME[selectedLanguage]} check it once before you use it with patients. The English form is the reference. You can correct the words in the box on the right before sending, or save your own copy under Templates.
                   </p>
                 )}
               </div>
