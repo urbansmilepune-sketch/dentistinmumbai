@@ -25,8 +25,8 @@ import { casePath } from '@/lib/caseSlug'
 import { notifyNetwork } from '@/lib/push'
 
 export type AlertKind = 'follow' | 'case_like' | 'case_comment' | 'post_reply' | 'helpful' | 'opinion_request' | 'recommended' | 'thanks' | 'welcome'
-  | 'mentor_request' | 'mentor_accepted' | 'corner_reply' | 'help_offer' | 'help_accepted'
-const ONCE_PER_PERSON: AlertKind[] = ['follow', 'case_like', 'helpful', 'thanks', 'welcome']
+  | 'mentor_request' | 'mentor_accepted' | 'corner_reply' | 'help_offer' | 'help_accepted' | 'teacher_tag'
+const ONCE_PER_PERSON: AlertKind[] = ['follow', 'case_like', 'helpful', 'thanks', 'welcome', 'teacher_tag']
 export const REPLY_KINDS: AlertKind[] = ['case_comment', 'post_reply']
 
 export interface AlertPrefs {
@@ -213,7 +213,7 @@ export interface AlertActor { id: string; name: string; slug: string; photo: str
 export interface AlertItem {
   key: string
   /** Newer kinds go out as an older one (see APP_KIND), so app builds that don't know them still show them. */
-  kind: Exclude<AlertKind, 'thanks' | 'welcome' | 'mentor_request' | 'mentor_accepted' | 'corner_reply' | 'help_offer' | 'help_accepted'>
+  kind: Exclude<AlertKind, 'thanks' | 'welcome' | 'mentor_request' | 'mentor_accepted' | 'corner_reply' | 'help_offer' | 'help_accepted' | 'teacher_tag'>
   actors: AlertActor[]
   /** Total people in a grouped line, e.g. 5 for "Dr A and 4 others liked". */
   count: number
@@ -232,7 +232,7 @@ interface Row {
 // Kinds the current app build knows, for kinds added later (6 Dec 2026).
 const APP_KIND: Partial<Record<AlertKind, AlertItem['kind']>> = {
   thanks: 'helpful', welcome: 'case_comment', mentor_request: 'opinion_request', mentor_accepted: 'follow',
-  corner_reply: 'post_reply', help_offer: 'opinion_request', help_accepted: 'follow',
+  corner_reply: 'post_reply', help_offer: 'opinion_request', help_accepted: 'follow', teacher_tag: 'follow',
 }
 
 export async function unseenCount(dentistId: string, db: SupabaseClient = adminDb()): Promise<number> {
@@ -373,6 +373,11 @@ export async function loadAlerts(dentistId: string, limit = 80, db: SupabaseClie
         text = `${who} offered to help with your request`
         href = '/help'
         break
+      case 'teacher_tag':
+        // Batchmates and teachers (6 Dec 2026, round 2).
+        text = `${who} says you trained them. Thank you, teacher`
+        href = '/professional/me#taught'
+        break
       case 'help_accepted':
         text = `${who} accepted your offer to help. You can now call each other`
         href = '/help'
@@ -404,7 +409,7 @@ export async function loadAlerts(dentistId: string, limit = 80, db: SupabaseClie
     if (first.kind === 'corner_reply') actors.splice(0, actors.length, { id: 'colleague', name: 'A colleague', slug: '', photo: null })
     items.push({
       key, kind: APP_KIND[first.kind] ?? (first.kind as AlertItem['kind']), actors: actors.slice(0, 3), count: actors.length, text,
-      snippet: REPLY_KINDS.includes(first.kind) || ['recommended', 'thanks', 'corner_reply', 'help_offer', 'mentor_request'].includes(first.kind) ? first.snippet : null,
+      snippet: REPLY_KINDS.includes(first.kind) || ['recommended', 'thanks', 'corner_reply', 'help_offer', 'mentor_request', 'teacher_tag'].includes(first.kind) ? first.snippet : null,
       href, at: first.created_at, unseen: g.some(r => !r.seen_at),
     })
   }
@@ -431,7 +436,7 @@ export function summaryLine(rows: Array<{ kind: AlertKind; case_id: string | nul
   if (helpful) parts.push(`${helpful} helpful mark${helpful === 1 ? '' : 's'}`)
   if (!parts.length) return ''
   let line = parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`
-  const caseIds = Array.from(new Set(rows.filter(r => r.kind !== 'follow' && r.kind !== 'post_reply' && r.kind !== 'opinion_request' && r.kind !== 'recommended' && r.kind !== 'thanks' && r.kind !== 'welcome' && !(['mentor_request', 'mentor_accepted', 'corner_reply', 'help_offer', 'help_accepted'] as AlertKind[]).includes(r.kind)).map(r => r.case_id).filter(Boolean))) as string[]
+  const caseIds = Array.from(new Set(rows.filter(r => r.kind !== 'follow' && r.kind !== 'post_reply' && r.kind !== 'opinion_request' && r.kind !== 'recommended' && r.kind !== 'thanks' && r.kind !== 'welcome' && !(['mentor_request', 'mentor_accepted', 'corner_reply', 'help_offer', 'help_accepted', 'teacher_tag'] as AlertKind[]).includes(r.kind)).map(r => r.case_id).filter(Boolean))) as string[]
   const onlyCase = caseIds.length === 1 && !rows.some(r => r.kind === 'post_reply') ? caseTitles.get(caseIds[0]) : null
   if (onlyCase) line += ` on "${clip(onlyCase, 60)}"`
   return line
