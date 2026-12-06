@@ -1,0 +1,74 @@
+import type { Metadata } from 'next'
+import Link from 'next/link'
+import { notFound, redirect } from 'next/navigation'
+import NationalShell from '@/components/national/NationalShell'
+import SpecialDatesForm from '@/components/national/milestones/SpecialDatesForm'
+import MilestoneShare from '@/components/national/milestones/MilestoneShare'
+import { adminDb, getViewerDentist, isNationalRequest, ui } from '@/lib/national'
+import { EMPTY_DATES, loadSpecialDates } from '@/lib/milestones'
+
+// dentistinindia.in/milestones (Milestones part 1, 6 Dec 2026): the signed-in
+// dentist's special dates and the milestones they have shared.
+export const dynamic = 'force-dynamic'
+export const metadata: Metadata = { title: 'My Milestones | DentistIn India', robots: { index: false, follow: false } }
+
+export default async function MyMilestonesPage() {
+  if (!(await isNationalRequest())) redirect('/api/auth/india-handoff?next=milestones')
+  const viewer = await getViewerDentist()
+  if (!viewer) redirect('/for-dentists/login?next=%2Fapi%2Fauth%2Findia-handoff%3Fnext%3Dmilestones')
+  if (!viewer.is_active) notFound()
+  const db = adminDb()
+  const dates = await loadSpecialDates(viewer.id, db)
+  const { data: rows } = dates
+    ? await db.from('dentist_milestones').select('id, kind, title, occurred_on').eq('dentist_id', viewer.id).eq('status', 'shared')
+      .order('occurred_on', { ascending: false }).limit(30)
+    : { data: [] as Array<{ id: string; kind: string; title: string; occurred_on: string }> }
+  const ids = (rows || []).map(r => r.id)
+  const { data: cg } = ids.length ? await db.from('milestone_congrats').select('milestone_id').in('milestone_id', ids) : { data: [] as Array<{ milestone_id: string }> }
+
+  return (
+    <NationalShell>
+      <main style={{ maxWidth: 640, margin: '0 auto', padding: '20px 16px 64px', display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <div>
+          <h1 style={ui.h1}>My Milestones</h1>
+          <p style={ui.sub}>Like birthdays on social media, for your life as a dentist. Add your dates once. Each year on the day we prepare a post, and colleagues can congratulate you.</p>
+        </div>
+        {!dates ? (
+          <section style={{ ...ui.card, background: '#FFFBEB', borderColor: '#FDE68A', fontSize: 14, color: '#78350F' }}>
+            Milestones are switched on after a quick update. Please check back soon.
+          </section>
+        ) : (
+          <section style={ui.card}>
+            <h2 style={ui.h2}>My Special Dates</h2>
+            <SpecialDatesForm initial={dates ?? EMPTY_DATES} />
+          </section>
+        )}
+        {(rows || []).length > 0 && (
+          <section style={{ ...ui.card, display: 'flex', flexDirection: 'column', gap: 4 }}>
+            <h2 style={ui.h2}>Shared So Far</h2>
+            {(rows || []).map(r => {
+              const n = (cg || []).filter(c => c.milestone_id === r.id).length
+              const birthday = r.kind === 'birthday'
+              return (
+                <div key={r.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 0', borderTop: '1px solid #F1F5F9' }}>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ fontSize: 14.5, fontWeight: 700, color: '#0F1923' }}>{birthday ? 'Birthday' : r.title}</div>
+                    <div style={{ fontSize: 12.5, color: '#64748B' }}>
+                      {new Date(`${r.occurred_on}T00:00:00Z`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })}
+                      {` · ${n} ${birthday ? 'wished you' : 'congratulated'}`}
+                    </div>
+                  </div>
+                  {!birthday && <MilestoneShare id={r.id} title={r.title} dentistId={viewer.id} compact />}
+                </div>
+              )
+            })}
+          </section>
+        )}
+        <section style={{ ...ui.card, fontSize: 13.5, color: '#475569', lineHeight: 1.6 }}>
+          <strong style={{ color: '#0F1923' }}>Who sees what.</strong> Clinic anniversaries and years in practice show on your profile, so patients can see them too. Your birthday is only for colleagues who follow you, and only if you tick the box. Coming next: career firsts (first implant, opened my clinic) and numbers you are proud of.
+        </section>
+        <Link href="/" style={{ ...ui.btnGhost, alignSelf: 'flex-start' }}>Back to Home</Link>
+      </main>
+    </NationalShell>
+  )
+}

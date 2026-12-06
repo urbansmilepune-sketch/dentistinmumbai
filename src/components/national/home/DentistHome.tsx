@@ -23,6 +23,9 @@ import CaseNightCard from '../love2/CaseNightCard'
 import { loadWaiting } from '@/lib/waitingForYou'
 import { loadSeniorCases } from '@/lib/seniors'
 import { loadNextNight, startsWithin } from '@/lib/caseNights'
+import TodayMilestoneCard from '../milestones/TodayMilestoneCard'
+import CelebratingCard from '../milestones/CelebratingCard'
+import { loadHomeMilestones } from '@/lib/milestones'
 import AppAlertsCard from '../AppAlertsCard'
 import OpenToWorkCard from '../OpenToWorkCard'
 import { getOrCreateInviteCode, loadInviteStats } from '@/lib/invites'
@@ -77,6 +80,9 @@ export default async function DentistHome({ data }: { data: DentistHomeData }) {
   const night = nightRes.night && startsWithin(nightRes.night, 7) ? nightRes.night : null
   const first = me.name.replace(/^dr\.?\s+/i, '').split(/\s+/)[0] || ''
   const firstName = !first ? 'Doctor' : me.student ? first : `Dr. ${first}`
+  // Milestones (6 Dec 2026): my special day, and colleagues celebrating.
+  const milestones = await loadHomeMilestones({ id: me.id, city: me.citySlug }).catch(() => null)
+  const myMilestone = milestones?.mine.cards[0] ?? null
 
   const header = (
     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -192,6 +198,11 @@ export default async function DentistHome({ data }: { data: DentistHomeData }) {
           <span style={{ display: 'inline-block', marginTop: 8, padding: '8px 14px', background: '#fff', borderRadius: 10, fontWeight: 700 }}>See How You Can Help</span>
         </Link>
       )}
+      {myMilestone && (
+        <TodayMilestoneCard dentistId={me.id} firstName={firstName}
+          card={{ ...myMilestone.due, sharedId: myMilestone.sharedId, congrats: myMilestone.congrats }} />
+      )}
+      {milestones && <CelebratingCard items={milestones.celebrating} />}
       {brief && <BriefCard brief={brief} dentistId={me.id} />}
       <SeniorsCard cases={seniorCases} />
       {year.showCard && <YearCard year={year.year} slug={me.slug} />}

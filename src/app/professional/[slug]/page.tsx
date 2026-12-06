@@ -23,6 +23,8 @@ import BlockButton from '@/components/national/BlockButton'
 import OpenToWorkCard from '@/components/national/OpenToWorkCard'
 import { canSeeOpenToWork, otwViewer } from '@/lib/openToWorkPrivacy'
 import ProfileRecs from '@/components/national/recommend/ProfileRecs'
+import ProfileMilestones from '@/components/national/milestones/ProfileMilestones'
+import { loadProfileMilestones } from '@/lib/milestones'
 import { getOrCreateInviteCode, loadInviteStats, type InviteStats } from '@/lib/invites'
 import {
   adminDb, getViewerDentist, isFoundingDentist, cityNameOf, cityDomainOf, initialsOf, ui,
@@ -92,6 +94,8 @@ export default async function ExpertProfilePage({ params }: { params: Promise<{ 
   // signed-in dentists with a clinic see it, never patients or Google.
   const openToWork = !student && canSeeOpenToWork(d, await otwViewer(adminDb(), viewer?.id))
   const isOwner = !!viewer && viewer.id === d.id
+  // Milestones strip (6 Dec 2026): dentists-only ones only for signed-in dentists.
+  const milestones = await loadProfileMilestones({ id: d.id as string, clinic_name: (d.clinic_name as string | null) ?? null }, !!viewer).catch(() => [])
   // What Others See (4 Dec 2026, src/lib/networkPrivacy.ts). The owner sees
   // the same page, so it works as a preview.
   const pv = readPrivacy(d.network_privacy)
@@ -233,6 +237,8 @@ export default async function ExpertProfilePage({ params }: { params: Promise<{ 
             ))}
           </div>
         </section>}
+
+        <ProfileMilestones items={milestones} isOwner={isOwner} />
 
         {badges.length > 0 && (
           <section>
