@@ -3,7 +3,7 @@
 // Switches on dentistinindia.in/alerts. Each change saves straight away.
 import { useState } from 'react'
 
-type Prefs = { push_replies: boolean; push_summary: boolean; whatsapp_summary: boolean; whatsapp_digest: boolean; whatsapp_week: boolean; show_my_views: boolean; push_messages: boolean; whatsapp_messages: boolean }
+type Prefs = { push_replies: boolean; push_summary: boolean; whatsapp_summary: boolean; whatsapp_digest: boolean; whatsapp_week: boolean; show_my_views: boolean; push_messages: boolean; whatsapp_messages: boolean; welcome_squad: boolean }
 
 const GROUPS: { title: string; rows: { key: keyof Prefs; label: string; hint: string }[] }[] = [
   { title: 'Phone Alerts', rows: [
@@ -16,6 +16,9 @@ const GROUPS: { title: string; rows: { key: keyof Prefs; label: string; hint: st
     { key: 'whatsapp_digest', label: 'Monday Cases Digest', hint: 'New cases from dentists you follow' },
     { key: 'whatsapp_week', label: 'Monday "Your week" recap', hint: 'Only after a good week, instead of the cases digest' },
     { key: 'whatsapp_messages', label: 'Unread Messages', hint: 'At most once a day, after 2 hours unread. Never the message itself' },
+  ] },
+  { title: 'Welcome Squad', rows: [
+    { key: 'welcome_squad', label: 'Welcome New Colleagues', hint: 'Tell me when a new dentist posts for the first time, so they get a reply within the hour. Registration-checked dentists only' },
   ] },
   { title: 'Privacy', rows: [
     { key: 'show_my_views', label: 'Show my name when I view a case', hint: 'Off: the author only sees that a dentist viewed privately' },

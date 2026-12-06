@@ -1,4 +1,6 @@
 import type { Metadata } from 'next'
+import Avatar from '@/components/national/home/Avatar'
+import { mentorBadge } from '@/lib/mentors'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import NationalShell from '@/components/national/NationalShell'
@@ -77,7 +79,7 @@ export default async function ExpertProfilePage({ params }: { params: Promise<{ 
   const { slug } = await params
   const data = await loadExpertProfile(slug)
   if (!data) notFound()
-  const { dentist: d, caseCount, followupCount, answersCount, helpfulCount, likeCount, followerCount, topSpecialties } = data
+  const { dentist: d, caseCount, followupCount, answersCount, helpfulCount, likeCount, followerCount, topSpecialties, helpedCount, thankNotes } = data
   const student = isStudent(d)
   const noClinic = isNoClinic(d)
   const name = personName(d.name, d)
@@ -134,9 +136,13 @@ export default async function ExpertProfilePage({ params }: { params: Promise<{ 
       if (label) badges.push({ label: `Active ${label.toLowerCase()} contributor`, sub: `${s.count} cases shared`, bg: '#EFF6FF', color: '#1E3A8A' })
     }
   }
+  // A senior to ask (6 Dec 2026): open mentors get a Mentor title.
+  const mentor = student ? { mentor: false, mentees: 0 } : await mentorBadge(d.id).catch(() => ({ mentor: false, mentees: 0 }))
+  if (mentor.mentor) badges.push({ label: 'Mentor', sub: mentor.mentees ? `Mentoring ${mentor.mentees} young dentist${mentor.mentees === 1 ? '' : 's'}` : 'Helps students and young dentists', bg: '#EFF6FF', color: '#1D4ED8' })
   if (helpfulCount >= 10) badges.push({ label: 'Trusted by Peers', sub: `${helpfulCount} answers marked helpful`, bg: '#F5F3FF', color: '#5B21B6' })
 
   const stats = [
+    { n: helpedCount, label: helpedCount === 1 ? 'colleague says this doctor helped them' : 'colleagues say this doctor helped them' },
     { n: caseCount, label: 'cases shared with other dentists' },
     { n: followupCount, label: 'cases checked again after treatment' },
     { n: likeCount, label: 'likes from other dentists on their cases' },
@@ -188,6 +194,11 @@ export default async function ExpertProfilePage({ params }: { params: Promise<{ 
             {viewer && !isOwner && <BlockButton dentistId={d.id} name={drName(d.name)} initialBlocked={iBlocked} />}
             {viewer && !isOwner && canMessage && <Link href={`/messages/to/${d.slug}`} style={ui.btnGhost}>Message</Link>}
           </div>
+          {pv.counts && helpedCount > 0 && (
+            <a href="#thanks" style={{ fontSize: 14, fontWeight: 700, color: '#92400E', background: '#FFFBEB', border: '1px solid #FDE68A', borderRadius: 999, padding: '6px 14px', textDecoration: 'none' }}>
+              🙏 Helped {helpedCount} colleague{helpedCount === 1 ? '' : 's'}
+            </a>
+          )}
           {iBlocked && <div style={{ fontSize: 12, color: '#475569' }}>You blocked this dentist. You don&apos;t see their cases or posts, and you can&apos;t message each other.</div>}
           {messageNote && !canMessage && <div style={{ fontSize: 12, color: '#475569' }}>{messageNote}</div>}
           {domain && !student && <div style={{ fontSize: 12, color: '#475569' }}>Booking opens on {domain}</div>}
@@ -229,6 +240,32 @@ export default async function ExpertProfilePage({ params }: { params: Promise<{ 
                 </div>
               ))}
             </div>
+          </section>
+        )}
+
+        {/* Say Thanks (6 Dec 2026): notes are for signed-in dentists only. */}
+        {viewer && (thankNotes.length > 0 || isOwner) && (
+          <section id="thanks" style={{ scrollMarginTop: 80 }}>
+            <h2 style={ui.h2}>Thank-You Notes from Colleagues</h2>
+            {thankNotes.length === 0 ? (
+              <div style={{ ...ui.card, fontSize: 14, color: '#475569', lineHeight: 1.6 }}>
+                No notes yet. When your reply helps a colleague, they can tap Say Thanks and their note shows here.
+              </div>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                {thankNotes.map(t => (
+                  <div key={t.id} style={{ ...ui.card, display: 'flex', gap: 12, alignItems: 'flex-start', background: '#FFFBEB', borderColor: '#FDE68A' }}>
+                    <Link href={`/professional/${t.from.slug}`} aria-label={t.from.name} style={{ display: 'inline-flex', flex: 'none' }}><Avatar name={t.from.name} photo={t.from.photo} size={36} /></Link>
+                    <div style={{ minWidth: 0 }}>
+                      <div style={{ fontSize: 15, color: '#0F1923', lineHeight: 1.5 }}>&ldquo;{t.note}&rdquo;</div>
+                      <div style={{ fontSize: 12.5, color: '#92400E', marginTop: 2 }}>
+                        <Link href={`/professional/${t.from.slug}`} style={{ color: '#92400E', fontWeight: 700, textDecoration: 'none' }}>{t.from.name}</Link> · {timeAgo(t.at)}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
           </section>
         )}
 
