@@ -71,14 +71,23 @@ create table if not exists public.case_night_rsvps (
 );
 alter table public.case_night_rsvps enable row level security;
 
--- 5. Alert kind for "you trained me" tags
-alter table public.network_alerts drop constraint if exists network_alerts_kind_check;
-alter table public.network_alerts add constraint network_alerts_kind_check
-  check (kind in ('follow', 'case_like', 'case_comment', 'post_reply', 'helpful', 'opinion_request', 'recommended', 'thanks', 'welcome',
-                  'mentor_request', 'mentor_accepted', 'corner_reply', 'help_offer', 'help_accepted', 'teacher_tag'));
+-- 5. Alert kind for "you trained me" tags. Adds 'teacher_tag' to whatever
+-- kinds the constraint already allows (so other SQL files that add their own
+-- kinds, e.g. milestones, are kept whichever runs first).
+do $$
+declare def text; kinds text[];
+begin
+  select pg_get_constraintdef(oid) into def from pg_constraint where conname = 'network_alerts_kind_check';
+  if def is null or def like '%teacher_tag%' then return; end if;
+  select array_agg(m[1]) into kinds from regexp_matches(def, '''([a-z_]+)''', 'g') as m;
+  kinds := kinds || 'teacher_tag';
+  execute 'alter table public.network_alerts drop constraint network_alerts_kind_check';
+  execute format('alter table public.network_alerts add constraint network_alerts_kind_check check (kind = any (%L::text[]))', kinds);
+end $$;
 
 -- Check: should list 6 tables.
 select table_name from information_schema.tables
 where table_schema = 'public'
   and table_name in ('network_seniors', 'personal_welcomes', 'dentist_teachers', 'case_nights', 'case_night_rsvps', 'network_alerts')
 order by table_name;
+select pg_get_constraintdef(oid) as alert_kinds from pg_constraint where conname = 'network_alerts_kind_check';
