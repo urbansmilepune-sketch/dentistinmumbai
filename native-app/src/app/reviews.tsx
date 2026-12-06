@@ -1,5 +1,7 @@
 // Patient reviews: rating, live and being-checked reviews, reply to a live
 // review, and send a patient a one-tap review link on WhatsApp.
+// Clinic team (6 Dec 2026): reception and associates see this too; reception
+// can't reply (the server says so with canReply).
 import { useCallback, useState } from 'react'
 import { Alert, FlatList, Linking, Pressable, RefreshControl, StyleSheet, Text, TextInput, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
@@ -12,7 +14,7 @@ import { shortDate } from '../lib/clinic'
 import { C, R } from '../lib/theme'
 
 interface Review { id: string; name: string; rating: number; text: string | null; treatment: string | null; live: boolean; date: string; tags: string[]; verified: boolean; reply: string | null }
-interface Data { avg: number; live: number; waiting: number; profileUrl: string | null; reviews: Review[] }
+interface Data { canReply?: boolean; avg: number; live: number; waiting: number; profileUrl: string | null; reviews: Review[] }
 
 function Stars({ n }: { n: number }) {
   return <View style={{ flexDirection: 'row' }}>{[1, 2, 3, 4, 5].map(i => <Ionicons key={i} name="star" size={14} color={i <= n ? '#F59E0B' : C.line} />)}</View>
@@ -98,7 +100,7 @@ export default function Reviews() {
             {r.verified ? <Text style={st.verified}>Verified Visit</Text> : null}
             {r.text ? <Text style={st.text}>{r.text}</Text> : null}
             {r.tags.length ? <Text style={st.sub}>{r.tags.join(' · ')}</Text> : null}
-            {r.live ? (replyTo === r.id ? (
+            {r.live && data?.canReply !== false ? (replyTo === r.id ? (
               <View style={{ gap: 8 }}>
                 <TextInput value={reply} onChangeText={setReply} placeholder="Your reply (shows on your profile)" placeholderTextColor={C.faint} style={[st.input, { minHeight: 70, textAlignVertical: 'top', paddingTop: 10 }]} multiline maxLength={600} autoFocus />
                 <View style={{ flexDirection: 'row', gap: 8 }}>
