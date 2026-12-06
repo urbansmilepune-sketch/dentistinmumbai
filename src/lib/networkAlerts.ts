@@ -24,8 +24,8 @@ import { drName } from '@/lib/dentistName'
 import { casePath } from '@/lib/caseSlug'
 import { notifyNetwork } from '@/lib/push'
 
-export type AlertKind = 'follow' | 'case_like' | 'case_comment' | 'post_reply' | 'helpful' | 'opinion_request' | 'recommended' | 'thanks'
-const ONCE_PER_PERSON: AlertKind[] = ['follow', 'case_like', 'helpful', 'thanks']
+export type AlertKind = 'follow' | 'case_like' | 'case_comment' | 'post_reply' | 'helpful' | 'opinion_request' | 'recommended' | 'thanks' | 'welcome'
+const ONCE_PER_PERSON: AlertKind[] = ['follow', 'case_like', 'helpful', 'thanks', 'welcome']
 export const REPLY_KINDS: AlertKind[] = ['case_comment', 'post_reply']
 
 export interface AlertPrefs {
@@ -46,8 +46,10 @@ export interface AlertPrefs {
   push_messages: boolean
   /** One WhatsApp a day when messages sit unread for 2 hours. */
   whatsapp_messages: boolean
+  /** Welcome Squad (6 Dec 2026): tell me when a new dentist posts for the first time. Off unless switched on. */
+  welcome_squad: boolean
 }
-export const PREF_KEYS: (keyof AlertPrefs)[] = ['push_replies', 'push_summary', 'whatsapp_summary', 'whatsapp_digest', 'whatsapp_week', 'show_my_views', 'app_booking', 'app_change', 'app_review', 'push_messages', 'whatsapp_messages']
+export const PREF_KEYS: (keyof AlertPrefs)[] = ['push_replies', 'push_summary', 'whatsapp_summary', 'whatsapp_digest', 'whatsapp_week', 'show_my_views', 'app_booking', 'app_change', 'app_review', 'push_messages', 'whatsapp_messages', 'welcome_squad']
 
 export function readPrefs(raw: unknown): AlertPrefs {
   const p = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>
@@ -63,6 +65,7 @@ export function readPrefs(raw: unknown): AlertPrefs {
     app_review: p.app_review !== false,
     push_messages: p.push_messages !== false,
     whatsapp_messages: p.whatsapp_messages !== false,
+    welcome_squad: p.welcome_squad === true,
   }
 }
 
@@ -208,8 +211,8 @@ async function pushReplyNow(db: SupabaseClient, a: NewAlert): Promise<void> {
 export interface AlertActor { id: string; name: string; slug: string; photo: string | null }
 export interface AlertItem {
   key: string
-  /** 'thanks' lines go out as 'helpful' so app builds that don't know 'thanks' still show them. */
-  kind: Exclude<AlertKind, 'thanks'>
+  /** 'thanks' lines go out as 'helpful' and 'welcome' as 'case_comment', so app builds that don't know them still show them. */
+  kind: Exclude<AlertKind, 'thanks' | 'welcome'>
   actors: AlertActor[]
   /** Total people in a grouped line, e.g. 5 for "Dr A and 4 others liked". */
   count: number
@@ -346,6 +349,14 @@ export async function loadAlerts(dentistId: string, limit = 80, db: SupabaseClie
         text = `${who} recommended you`
         href = '/professional/me#recommended'
         break
+      case 'welcome': {
+        // Welcome Squad (6 Dec 2026): a new dentist's first case or post.
+        const p = first.post_id ? postMap.get(first.post_id) : null
+        text = c ? `${who} just posted their first case ${title}. Be the first to welcome them`
+          : `${who} just posted for the first time${p ? `: "${clip(p.body, 60)}"` : ''}. Be the first to welcome them`
+        href = c ? caseHref : '/'
+        break
+      }
       case 'thanks': {
         // Say Thanks (6 Dec 2026): one line per thanks, with their note.
         const p = first.post_id ? postMap.get(first.post_id) : null
@@ -362,7 +373,7 @@ export async function loadAlerts(dentistId: string, limit = 80, db: SupabaseClie
       }
     }
     items.push({
-      key, kind: first.kind === 'thanks' ? 'helpful' : first.kind, actors: actors.slice(0, 3), count: actors.length, text,
+      key, kind: first.kind === 'thanks' ? 'helpful' : first.kind === 'welcome' ? 'case_comment' : first.kind, actors: actors.slice(0, 3), count: actors.length, text,
       snippet: REPLY_KINDS.includes(first.kind) || first.kind === 'recommended' || first.kind === 'thanks' ? first.snippet : null,
       href, at: first.created_at, unseen: g.some(r => !r.seen_at),
     })
@@ -379,6 +390,8 @@ export function summaryLine(rows: Array<{ kind: AlertKind; case_id: string | nul
   const follows = n(['follow']), likes = n(['case_like']), replies = n(['case_comment', 'post_reply']), helpful = n(['helpful'])
   const asks = n(['opinion_request']), recs = n(['recommended']), thanks = n(['thanks'])
   const parts: string[] = []
+  const welcomes = n(['welcome'])
+  if (welcomes) parts.push(`${welcomes} new colleague${welcomes === 1 ? '' : 's'} to welcome`)
   if (thanks) parts.push(`${thanks} thank-you${thanks === 1 ? '' : 's'} from colleagues`)
   if (recs) parts.push(`${recs} new recommendation${recs === 1 ? '' : 's'}`)
   if (asks) parts.push(`${asks} request${asks === 1 ? '' : 's'} for your opinion`)
@@ -388,7 +401,7 @@ export function summaryLine(rows: Array<{ kind: AlertKind; case_id: string | nul
   if (helpful) parts.push(`${helpful} helpful mark${helpful === 1 ? '' : 's'}`)
   if (!parts.length) return ''
   let line = parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`
-  const caseIds = Array.from(new Set(rows.filter(r => r.kind !== 'follow' && r.kind !== 'post_reply' && r.kind !== 'opinion_request' && r.kind !== 'recommended' && r.kind !== 'thanks').map(r => r.case_id).filter(Boolean))) as string[]
+  const caseIds = Array.from(new Set(rows.filter(r => r.kind !== 'follow' && r.kind !== 'post_reply' && r.kind !== 'opinion_request' && r.kind !== 'recommended' && r.kind !== 'thanks' && r.kind !== 'welcome').map(r => r.case_id).filter(Boolean))) as string[]
   const onlyCase = caseIds.length === 1 && !rows.some(r => r.kind === 'post_reply') ? caseTitles.get(caseIds[0]) : null
   if (onlyCase) line += ` on "${clip(onlyCase, 60)}"`
   return line

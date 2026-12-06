@@ -62,6 +62,8 @@ export type FeedItem =
       productCategory: string | null; productCategoryLabel: string | null
       /** App Home v2 (3 Dec 2026): topic, photos, poll and likes. Empty before its SQL runs. */
       topic: string | null; topicLabel: string | null; photos: string[]; poll: string[] | null; likes: number
+      /** The author's first ever post or case (6 Dec 2026): welcome them. */
+      firstPost?: boolean
     }
   | {
       /** A colleague recommends a course, event or consultant (3 Dec 2026). */
@@ -181,6 +183,25 @@ async function loadFeed(db: SupabaseClient, viewer: FeedViewer): Promise<{ items
     }
   }
 
+  // A post that is its author's first ever case or post (personal welcome, 6 Dec 2026).
+  const firstPosts = new Set<string>()
+  const recentPostAuthors = Array.from(new Set(posts.filter(p => Date.now() - Date.parse(p.created_at) < 7 * 86400000).map(p => p.dentist_id as string)))
+  if (recentPostAuthors.length) {
+    const [ep, ec] = await Promise.all([
+      db.from('network_posts').select('id, dentist_id, created_at').in('dentist_id', recentPostAuthors).order('created_at', { ascending: true }).limit(1000),
+      db.from('cases').select('dentist_id, created_at').in('dentist_id', recentPostAuthors).neq('status', 'rejected').order('created_at', { ascending: true }).limit(1000),
+    ])
+    const firstCaseAt = new Map<string, number>()
+    for (const c of (ec.data || []) as any[]) if (!firstCaseAt.has(c.dentist_id)) firstCaseAt.set(c.dentist_id, Date.parse(c.created_at))
+    const seen = new Set<string>()
+    for (const p of (ep.data || []) as any[]) {
+      if (seen.has(p.dentist_id)) continue
+      seen.add(p.dentist_id)
+      const caseAt = firstCaseAt.get(p.dentist_id)
+      if (!ep.error && (caseAt === undefined || caseAt > Date.parse(p.created_at))) firstPosts.add(p.id)
+    }
+  }
+
   const items: FeedItem[] = [
     ...cases.map((c): FeedItem => {
       const spec = getSpecialty(c.specialty)
@@ -207,6 +228,7 @@ async function loadFeed(db: SupabaseClient, viewer: FeedViewer): Promise<{ items
       photos: Array.isArray(p.photos) ? p.photos : [],
       poll: Array.isArray(p.poll_options) && p.poll_options.length >= 2 ? p.poll_options : null,
       likes: p.like_count || 0,
+      firstPost: firstPosts.has(p.id),
     })),
     ...recs.filter(r => !blocked.has(r.by.id)).map((r): FeedItem => ({
       type: 'rec', id: r.id, createdAt: r.createdAt,

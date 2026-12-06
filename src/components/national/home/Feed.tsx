@@ -107,6 +107,8 @@ function Who({ a, when, pill }: { a: FeedItem['author']; when: string; pill?: Re
 }
 
 const QUICK_REPLIES = ['Nice result 👏', 'Which material did you use?', 'How many visits did it take?']
+// Welcome replies under a dentist's first ever post (6 Dec 2026).
+const POST_WELCOMES = ['Welcome to DentistIn 👋', 'Great to have you here!', 'Welcome! Happy to help anytime']
 
 function CaseCard({ it, meId }: { it: Extract<FeedItem, { type: 'case' }>; meId: string }) {
   const mine = it.author.id === meId
@@ -211,11 +213,13 @@ function PostCard({ it, meId }: { it: Extract<FeedItem, { type: 'post' }>; meId:
   const [product, setProduct] = useState<PickedProduct | null>(null)
   const mine = it.author.id === meId
 
-  async function send() {
-    if (busy || reply.trim().length < 2) return
+  async function send() { await sendText(reply) }
+
+  async function sendText(text: string) {
+    if (busy || text.trim().length < 2) return
     setBusy(true); setErr('')
     try {
-      const res = await fetch(`/api/network-posts/${it.id}/replies`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ body: reply, productId: product?.id }) })
+      const res = await fetch(`/api/network-posts/${it.id}/replies`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ body: text, productId: product?.id }) })
       const data = await res.json().catch(() => ({}))
       if (!res.ok) { setErr(data?.error || 'Could not reply. Please try again.'); return }
       setReply(''); setProduct(null)
@@ -238,6 +242,7 @@ function PostCard({ it, meId }: { it: Extract<FeedItem, { type: 'post' }>; meId:
   return (
     <article style={card}>
       <Who a={it.author} when={ago(it.createdAt)} pill={
+        it.firstPost ? <span style={{ fontSize: 11.5, fontWeight: 700, padding: '3px 9px', borderRadius: 999, background: '#FEF3C7', color: '#78350F' }}>👋 First Post</span> :
         <span style={{ fontSize: 11.5, fontWeight: 700, padding: '3px 9px', borderRadius: 999, background: it.productCategory ? '#EAF6FF' : isQ ? '#EFF6FF' : '#F1F5F9', color: it.productCategory ? '#095C99' : isQ ? '#1E3A8A' : '#334155' }}>{it.productCategory ? `Which product? · ${it.productCategoryLabel}` : [it.topicLabel, it.poll ? 'Poll' : isQ ? 'Question' : 'Update'].filter(Boolean).join(' · ')}</span>
       } />
       <p style={{ margin: 0, fontSize: 15, color: '#0F1923', lineHeight: 1.6, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{it.body}</p>
@@ -280,6 +285,17 @@ function PostCard({ it, meId }: { it: Extract<FeedItem, { type: 'post' }>; meId:
         </div>
       )}
 
+      {it.firstPost && !mine && it.replyCount < 3 && !open && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 6, background: '#FFFBEB', border: '1px solid #FDE68A', borderRadius: 10, padding: '10px 12px' }}>
+          <span style={{ fontSize: 13, color: '#78350F' }}>{it.author.name} just posted for the first time. Be the one who welcomes them:</span>
+          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+            {POST_WELCOMES.map(q => (
+              <button key={q} type="button" disabled={busy} onClick={() => sendText(q)} style={{ ...act, borderRadius: 999, borderColor: '#FCD34D', background: '#fff' }}>{q}</button>
+            ))}
+            <button type="button" onClick={() => setOpen(true)} style={{ ...act, borderRadius: 999, color: '#1D4ED8' }}>Write a Reply</button>
+          </div>
+        </div>
+      )}
       {open && it.productCategory && <ProductPicker category={it.productCategory} value={product} onChange={setProduct} />}
       {open && (
         <div style={{ display: 'flex', gap: 8, alignItems: 'flex-end' }}>

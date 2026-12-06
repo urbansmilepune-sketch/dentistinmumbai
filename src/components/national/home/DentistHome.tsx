@@ -14,6 +14,7 @@ import BriefCard from './BriefCard'
 import YearCard from './YearCard'
 import { loadDailyBrief } from '@/lib/dailyBrief'
 import { reviewYear } from '@/lib/yearReview'
+import { loadBoard, parseMonth } from '@/lib/boards'
 import FirstCaseCard from './FirstCaseCard'
 import AppAlertsCard from '../AppAlertsCard'
 import OpenToWorkCard from '../OpenToWorkCard'
@@ -55,6 +56,8 @@ export default async function DentistHome({ data }: { data: DentistHomeData }) {
   // Daily 2-minute brief and Year in Review (6 Dec 2026).
   const brief = await loadDailyBrief({ id: me.id, specialty: spec?.slug ?? null }).catch(() => null)
   const year = reviewYear()
+  // City board (6 Dec 2026): top 3 helpers this month in their city, else All India.
+  const board = await loadBoard({ scope: me.citySlug ? 'city' : 'india', city: me.citySlug, month: parseMonth(null), viewerId: me.id, top: 3 }).catch(() => null)
 
   const header = (
     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -269,6 +272,26 @@ export default async function DentistHome({ data }: { data: DentistHomeData }) {
         ))}
         <Link href="/experts" style={{ fontSize: 13.5, fontWeight: 700, color: '#1D4ED8', textDecoration: 'none' }}>Find More Dentists →</Link>
       </section>
+
+      {board && (
+        <section style={{ ...card, borderTop: '3px solid #F59E0B' }}>
+          <div>
+            <h2 style={h4}>Top Helpers{board.scope === 'city' ? ` in ${board.place}` : ''}</h2>
+            <p style={sub}>{board.monthLabel} · colleagues helped</p>
+          </div>
+          {board.rows.length === 0 ? (
+            <p style={{ margin: 0, fontSize: 13, color: '#475569', lineHeight: 1.5 }}>Nobody yet this month. Answer a colleague and you could be first.</p>
+          ) : board.rows.map(r => (
+            <Link key={r.id} href={`/professional/${r.slug}`} style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none', color: '#0F1923' }}>
+              <span style={{ width: 22, fontSize: 17, textAlign: 'center' }}>{r.rank === 1 ? '🥇' : r.rank === 2 ? '🥈' : r.rank === 3 ? '🥉' : r.rank}</span>
+              <Avatar name={r.name} photo={r.photo} size={34} />
+              <span style={{ flex: 1, minWidth: 0, fontSize: 13.5, fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{r.id === me.id ? 'You' : r.name}</span>
+              <span style={{ fontSize: 13, fontWeight: 800, color: '#92400E' }}>🙏 {r.helped}</span>
+            </Link>
+          ))}
+          <Link href="/boards" style={{ fontSize: 13.5, fontWeight: 700, color: '#1D4ED8', textDecoration: 'none' }}>See the Full Board →</Link>
+        </section>
+      )}
 
       {!me.student && !me.noClinic && <section style={{ ...card, borderTop: '3px solid #095C99', gap: 4 }}>
         <h2 style={h4}>Your Clinic Website</h2>
