@@ -313,7 +313,7 @@ export async function loadProfileMilestones(d: { id: string; clinic_name?: strin
   if (!forDentists) q = q.eq('audience', 'everyone')
   const { data } = await q
   for (const r of data || []) {
-    out.push({ id: r.id, kind: r.kind, big: r.years ? `${r.years} Yr${r.years === 1 ? '' : 's'}` : '★', label: r.title, sub: new Date(`${r.occurred_on}T00:00:00Z`).toLocaleDateString('en-IN', { month: 'short', year: 'numeric', timeZone: 'UTC' }) })
+    out.push({ id: r.id, kind: r.kind, big: r.years ? `${r.years} Yr${r.years === 1 ? '' : 's'}` : r.occurred_on.slice(0, 4), label: r.title, sub: new Date(`${r.occurred_on}T00:00:00Z`).toLocaleDateString('en-IN', { month: 'short', year: 'numeric', timeZone: 'UTC' }) })
   }
   return out
 }
@@ -322,7 +322,7 @@ export async function loadProfileMilestones(d: { id: string; clinic_name?: strin
 export async function loadMilestone(id: string) {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null
   const { data: m } = await adminDb().from('dentist_milestones')
-    .select('id, dentist_id, kind, title, years, occurred_on, audience, status').eq('id', id).maybeSingle()
+    .select('id, dentist_id, kind, title, years, occurred_on, audience, status, note').eq('id', id).maybeSingle()
   if (!m || m.status !== 'shared') return null
   const { data: d } = await adminDb().from('dentists').select('*').eq('id', m.dentist_id).maybeSingle()
   if (!d || d.is_active === false) return null

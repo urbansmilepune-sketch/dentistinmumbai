@@ -4,15 +4,18 @@ import { notFound, redirect } from 'next/navigation'
 import NationalShell from '@/components/national/NationalShell'
 import SpecialDatesForm from '@/components/national/milestones/SpecialDatesForm'
 import MilestoneShare from '@/components/national/milestones/MilestoneShare'
+import CareerFirstForm from '@/components/national/milestones/CareerFirstForm'
+import RemoveMilestone from '@/components/national/milestones/RemoveMilestone'
 import { adminDb, getViewerDentist, isNationalRequest, ui } from '@/lib/national'
-import { EMPTY_DATES, loadSpecialDates } from '@/lib/milestones'
+import { EMPTY_DATES, istDate, loadSpecialDates } from '@/lib/milestones'
 
 // dentistinindia.in/milestones (Milestones part 1, 6 Dec 2026): the signed-in
 // dentist's special dates and the milestones they have shared.
 export const dynamic = 'force-dynamic'
 export const metadata: Metadata = { title: 'My Milestones | DentistIn India', robots: { index: false, follow: false } }
 
-export default async function MyMilestonesPage() {
+export default async function MyMilestonesPage({ searchParams }: { searchParams: Promise<{ first?: string }> }) {
+  const preset = (await searchParams).first || ''
   if (!(await isNationalRequest())) redirect('/api/auth/india-handoff?next=milestones')
   const viewer = await getViewerDentist()
   if (!viewer) redirect('/for-dentists/login?next=%2Fapi%2Fauth%2Findia-handoff%3Fnext%3Dmilestones')
@@ -38,10 +41,17 @@ export default async function MyMilestonesPage() {
             Milestones are switched on after a quick update. Please check back soon.
           </section>
         ) : (
+          <>
+          <section id="first" style={{ ...ui.card, scrollMarginTop: 80 }}>
+            <h2 style={{ ...ui.h2, marginBottom: 4 }}>Add A Career First</h2>
+            <p style={{ margin: '0 0 14px', fontSize: 13.5, color: '#64748B' }}>Finished internship, first job, opened your own clinic, first implant. Tell your colleagues.</p>
+            <CareerFirstForm today={istDate()} dentistId={viewer.id} student={viewer.student} preset={preset} />
+          </section>
           <section style={ui.card}>
             <h2 style={ui.h2}>My Special Dates</h2>
             <SpecialDatesForm initial={dates ?? EMPTY_DATES} />
           </section>
+          </>
         )}
         {(rows || []).length > 0 && (
           <section style={{ ...ui.card, display: 'flex', flexDirection: 'column', gap: 4 }}>
@@ -59,13 +69,14 @@ export default async function MyMilestonesPage() {
                     </div>
                   </div>
                   {!birthday && <MilestoneShare id={r.id} title={r.title} dentistId={viewer.id} compact />}
+                  {!birthday && <RemoveMilestone id={r.id} />}
                 </div>
               )
             })}
           </section>
         )}
         <section style={{ ...ui.card, fontSize: 13.5, color: '#475569', lineHeight: 1.6 }}>
-          <strong style={{ color: '#0F1923' }}>Who sees what.</strong> Clinic anniversaries and years in practice show on your profile, so patients can see them too. Your birthday is only for colleagues who follow you, and only if you tick the box. Coming next: career firsts (first implant, opened my clinic) and numbers you are proud of.
+          <strong style={{ color: '#0F1923' }}>Who sees what.</strong> Clinic anniversaries and years in practice show on your profile, so patients can see them too. Your birthday is only for colleagues who follow you, and only if you tick the box. Career firsts show on your profile too. Coming next: numbers you are proud of, like 300 aligner cases.
         </section>
         <Link href="/" style={{ ...ui.btnGhost, alignSelf: 'flex-start' }}>Back to Home</Link>
       </main>
