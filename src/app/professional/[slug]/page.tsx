@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Avatar from '@/components/national/home/Avatar'
+import { mentorBadge } from '@/lib/mentors'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import NationalShell from '@/components/national/NationalShell'
@@ -135,6 +136,9 @@ export default async function ExpertProfilePage({ params }: { params: Promise<{ 
       if (label) badges.push({ label: `Active ${label.toLowerCase()} contributor`, sub: `${s.count} cases shared`, bg: '#EFF6FF', color: '#1E3A8A' })
     }
   }
+  // A senior to ask (6 Dec 2026): open mentors get a Mentor title.
+  const mentor = student ? { mentor: false, mentees: 0 } : await mentorBadge(d.id).catch(() => ({ mentor: false, mentees: 0 }))
+  if (mentor.mentor) badges.push({ label: 'Mentor', sub: mentor.mentees ? `Mentoring ${mentor.mentees} young dentist${mentor.mentees === 1 ? '' : 's'}` : 'Helps students and young dentists', bg: '#EFF6FF', color: '#1D4ED8' })
   if (helpfulCount >= 10) badges.push({ label: 'Trusted by Peers', sub: `${helpfulCount} answers marked helpful`, bg: '#F5F3FF', color: '#5B21B6' })
 
   const stats = [

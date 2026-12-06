@@ -15,6 +15,7 @@ import YearCard from './YearCard'
 import { loadDailyBrief } from '@/lib/dailyBrief'
 import { reviewYear } from '@/lib/yearReview'
 import { loadBoard, parseMonth } from '@/lib/boards'
+import { openHelpNearby } from '@/lib/help'
 import FirstCaseCard from './FirstCaseCard'
 import AppAlertsCard from '../AppAlertsCard'
 import OpenToWorkCard from '../OpenToWorkCard'
@@ -58,6 +59,8 @@ export default async function DentistHome({ data }: { data: DentistHomeData }) {
   const year = reviewYear()
   // City board (6 Dec 2026): top 3 helpers this month in their city, else All India.
   const board = await loadBoard({ scope: me.citySlug ? 'city' : 'india', city: me.citySlug, month: parseMonth(null), viewerId: me.id, top: 3 }).catch(() => null)
+  // Help in a crisis (6 Dec 2026): open requests from colleagues in my city.
+  const helpNearby = await openHelpNearby({ id: me.id, city: me.citySlug }).catch(() => 0)
 
   const header = (
     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -164,6 +167,13 @@ export default async function DentistHome({ data }: { data: DentistHomeData }) {
           <span style={{ display: 'inline-block', marginTop: 8, padding: '8px 14px', background: '#fff', borderRadius: 10, fontWeight: 700 }}>Replace Photos</span>
         </Link>
       ))}
+      {helpNearby > 0 && (
+        <Link href="/help" style={{ display: 'block', background: '#FEF2F2', border: '1px solid #FECACA', color: '#991B1B', borderRadius: 14, padding: '14px 16px', textDecoration: 'none', fontSize: 13.5, lineHeight: 1.5 }}>
+          <span style={{ display: 'block', fontWeight: 800, fontSize: 15 }}>🆘 {helpNearby === 1 ? 'A Colleague Needs' : `${helpNearby} Colleagues Need`} Help Nearby</span>
+          Equipment to lend or a day to cover in {me.cityName || 'your city'}. One reply can save their day.
+          <span style={{ display: 'inline-block', marginTop: 8, padding: '8px 14px', background: '#fff', borderRadius: 10, fontWeight: 700 }}>See How You Can Help</span>
+        </Link>
+      )}
       {brief && <BriefCard brief={brief} dentistId={me.id} />}
       {year.showCard && <YearCard year={year.year} slug={me.slug} />}
       {needsFirstCase && <FirstCaseCard cityName={me.cityName} />}
@@ -292,6 +302,24 @@ export default async function DentistHome({ data }: { data: DentistHomeData }) {
           <Link href="/boards" style={{ fontSize: 13.5, fontWeight: 700, color: '#1D4ED8', textDecoration: 'none' }}>See the Full Board →</Link>
         </section>
       )}
+
+      <section style={{ ...card, borderTop: '3px solid #16A34A', gap: 2 }}>
+        <h2 style={h4}>Colleagues Have Your Back</h2>
+        {[
+          { href: '/mentors', icon: '🧭', title: 'A Senior to Ask', line: 'Find a mentor, or become one' },
+          { href: '/corner', icon: '🤝', title: 'Difficult Patient Corner', line: 'Private, dentists only, anonymous if you like' },
+          { href: '/help', icon: '🆘', title: 'Help in a Crisis', line: 'Borrow equipment or get a day covered' },
+        ].map(x => (
+          <Link key={x.href} href={x.href} style={{ display: 'flex', gap: 10, alignItems: 'center', padding: '8px 0', borderTop: '1px solid #F1F5F9', textDecoration: 'none', color: '#0F1923' }}>
+            <span aria-hidden="true" style={{ fontSize: 20, width: 26, textAlign: 'center' }}>{x.icon}</span>
+            <span style={{ flex: 1, minWidth: 0 }}>
+              <span style={{ display: 'block', fontSize: 14, fontWeight: 700 }}>{x.title}</span>
+              <span style={{ display: 'block', fontSize: 12.5, color: '#64748B' }}>{x.line}</span>
+            </span>
+            <span aria-hidden="true" style={{ color: '#94A3B8' }}>›</span>
+          </Link>
+        ))}
+      </section>
 
       {!me.student && !me.noClinic && <section style={{ ...card, borderTop: '3px solid #095C99', gap: 4 }}>
         <h2 style={h4}>Your Clinic Website</h2>
