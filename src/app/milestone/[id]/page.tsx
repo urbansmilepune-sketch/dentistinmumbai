@@ -5,6 +5,7 @@ import NationalShell from '@/components/national/NationalShell'
 import Avatar from '@/components/national/home/Avatar'
 import CongratsButton from '@/components/national/milestones/CongratsButton'
 import MilestoneShare from '@/components/national/milestones/MilestoneShare'
+import ProofMark from '@/components/national/milestones/ProofMark'
 import { adminDb, cityDomainOf, cityNameOf, getViewerDentist, isNationalRequest, ui } from '@/lib/national'
 import { NATIONAL_ORIGIN } from '@/config/cities'
 import { drName } from '@/lib/dentistName'
@@ -55,6 +56,7 @@ export default async function MilestonePage({ params }: { params: Promise<{ id: 
           <div style={{ fontSize: 12, fontWeight: 800, letterSpacing: '.1em', color: '#FFD27A' }}>CELEBRATING</div>
           {m.years ? <div style={{ fontFamily: 'var(--font-heading)', fontSize: 64, fontWeight: 800, lineHeight: 1 }}>{m.years}</div> : null}
           <h1 style={{ margin: 0, fontFamily: 'var(--font-heading)', fontSize: 22, lineHeight: 1.25 }}>{m.kind === 'birthday' ? `${name}'s Birthday` : m.title}</h1>
+          {m.kind === 'number' && <div style={{ background: '#fff', borderRadius: 8, padding: '2px 4px 2px 0' }}><ProofMark proof={m.proof} /></div>}
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 6 }}>
             <Avatar name={name} photo={shownPhoto(d)} size={44} />
             <div style={{ textAlign: 'left' }}>
@@ -67,7 +69,7 @@ export default async function MilestonePage({ params }: { params: Promise<{ id: 
         </section>
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', justifyContent: 'center' }}>
           {viewer && !isOwner && <CongratsButton milestoneId={m.id} initialDone={done} birthday={m.kind === 'birthday'} />}
-          {isOwner && m.kind !== 'birthday' && <MilestoneShare id={m.id} title={m.title} dentistId={d.id} />}
+          {isOwner && m.audience === 'everyone' && m.kind !== 'birthday' && <MilestoneShare id={m.id} title={m.title} dentistId={d.id} />}
           {domain && <a href={`https://${domain}/dentist/${d.slug}`} style={ui.btn}>Book an Appointment</a>}
           <Link href={`/professional/${d.slug}`} style={ui.btnGhost}>See Profile</Link>
         </div>

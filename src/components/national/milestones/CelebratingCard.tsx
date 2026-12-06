@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import Avatar from '../home/Avatar'
 import CongratsButton from './CongratsButton'
+import ProofMark from './ProofMark'
 import type { Celebration } from '@/lib/milestones'
 
 // "Colleagues Celebrating" on the dentist's home (Milestones part 1,
@@ -21,7 +22,7 @@ export default function CelebratingCard({ items }: { items: Celebration[] }) {
             </Link>
             <div style={{ flex: 1, minWidth: 0, fontSize: 13.5, lineHeight: 1.4, color: '#0F1923' }}>
               <Link href={`/professional/${c.dentist.slug}`} style={{ fontWeight: 700, color: '#0F1923', textDecoration: 'none' }}>{c.dentist.name}</Link>
-              {birthday ? ' has a birthday today' : <>: {c.title}</>}
+              {birthday ? ' has a birthday today' : <>: {c.title}{c.kind === 'number' && <ProofMark proof={c.proof} />}</>}
               {c.congrats > 0 && <span style={{ display: 'block', fontSize: 12, color: '#64748B' }}>{c.congrats} {birthday ? 'wished' : 'congratulated'}</span>}
             </div>
             <CongratsButton milestoneId={c.milestoneId} birthdayOf={birthday ? c.dentist.id : undefined} initialDone={c.iCongratulated} birthday={birthday} />

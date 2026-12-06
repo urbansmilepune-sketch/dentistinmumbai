@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import type { ProfileMilestone } from '@/lib/milestones'
+import ProofMark from './ProofMark'
 
 // Milestones strip on /professional/<slug> (6 Dec 2026): years in practice,
 // clinic age and shared milestones. Birthdays never show here.
@@ -21,7 +22,7 @@ export default function ProfileMilestones({ items, isOwner }: { items: ProfileMi
               <>
                 <span style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 22, color: '#0B6FB8', lineHeight: 1.1 }}>{m.big}</span>
                 <span style={{ fontSize: 13, fontWeight: 600, color: '#0F1923', lineHeight: 1.3 }}>{m.label}</span>
-                <span style={{ fontSize: 12, color: '#64748B' }}>{m.sub}</span>
+                <span style={{ fontSize: 12, color: '#64748B' }}>{m.sub}{m.mark && <ProofMark proof={m.mark === 'Verified' ? 'verified' : 'self'} />}</span>
               </>
             )
             const box: React.CSSProperties = { flex: '0 0 150px', background: '#fff', border: '1px solid #E2E8F0', borderRadius: 14, padding: '12px 12px', display: 'flex', flexDirection: 'column', gap: 4, textDecoration: 'none' }
