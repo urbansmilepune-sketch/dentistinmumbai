@@ -32,6 +32,7 @@ export const CRON_JOBS: { job: string; label: string; everyHours: number }[] = [
   { job: 'inventory-alerts', label: 'Inventory Alerts', everyHours: 24 },
   { job: 'week-recap', label: 'Monday Week Recap', everyHours: 24 * 7 },
   { job: 'follow-digest', label: 'Monday Follow Digest', everyHours: 24 * 7 },
+  { job: 'community-weekly', label: 'Monday Community Nudge', everyHours: 24 * 7 },
   { job: 'event-search', label: 'Monthly Event Search', everyHours: 24 * 31 },
 ]
 

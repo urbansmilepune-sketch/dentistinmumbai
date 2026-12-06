@@ -89,6 +89,7 @@ export type WhatsAppTemplate =
   | 'dentist_message_nudge'
   | 'job_alert_new'
   | 'job_new_applicant'
+  | 'community_weekly'
 
 /** Number of {{n}} values each template expects. */
 export const TEMPLATE_VALUE_COUNT: Record<WhatsAppTemplate, number> = {
@@ -119,6 +120,7 @@ export const TEMPLATE_VALUE_COUNT: Record<WhatsAppTemplate, number> = {
   dentist_message_nudge: 3,
   job_alert_new: 3,
   job_new_applicant: 3,
+  community_weekly: 3,
 }
 
 export type WhatsAppResult =

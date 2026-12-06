@@ -24,6 +24,8 @@ export async function POST(request: NextRequest) {
     : toRaw === 'messages' ? (chat ? `messages/${chat}` : 'messages')
     // to=jobs: job alerts open /jobs; to=my-jobs (+ chat=<job id>): new-applicant WhatsApps open the applicants (4 Dec 2026).
     : toRaw === 'jobs' ? 'jobs'
+    // to=communities: the weekly community nudge opens /communities (6 Dec 2026).
+    : toRaw === 'communities' ? 'communities'
     : toRaw === 'my-jobs' ? (chat ? `jobs/mine/${chat}` : 'jobs/mine') : null
   const back = (err: boolean) => NextResponse.redirect(new URL(
     err ? `/wa/${encodeURIComponent(token)}?error=1${to ? `&to=${toRaw}${chat ? `&chat=${chat}` : ''}` : ''}` : (to ? `/${to}` : '/cases/new'),

@@ -50,6 +50,10 @@
       "schedule": "30 13 * * *"
     },
     {
+      "path": "/api/cron/community-weekly",
+      "schedule": "30 13 * * 1"
+    },
+    {
       "path": "/api/cron/job-alerts",
       "schedule": "30 13 * * *"
     },
