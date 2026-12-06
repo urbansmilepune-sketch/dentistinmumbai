@@ -14,6 +14,9 @@ import ProductsTab from './ProductsTab'
 import JobsTab from './JobsTab'
 import Week12Tab from './Week12Tab'
 import WelcomeTab from './WelcomeTab'
+import HelloTab from './HelloTab'
+import SeniorsTab from './SeniorsTab'
+import CaseNightTab from './CaseNightTab'
 import CommandCentre from './CommandCentre'
 import CoverEyesModal, { type CoverPhoto } from './CoverEyesModal'
 import SendBackModal from './SendBackModal'
@@ -2101,6 +2104,11 @@ export default function AdminPageClient({ stats, dentists, registrations, appoin
         {section === 'welcome' && (
           <WelcomeTab />
         )}
+
+        {/* PERSONAL HELLO, SENIORS, CASE NIGHT — features dentists will love, round 2 (6 Dec 2026). */}
+        {section === 'hello' && <HelloTab />}
+        {section === 'seniors' && <SeniorsTab />}
+        {section === 'case-night' && <CaseNightTab />}
         {/* PRODUCTS — products dentists recommend: merge duplicates, hide (3 Dec 2026). */}
         {section === 'jobs' && (
           <JobsTab />

@@ -32,6 +32,8 @@ import Avatar from '@/components/national/home/Avatar'
 import type { AskAnswer } from '@/lib/askDentistIn'
 import { loadAskedFor } from '@/lib/opinions'
 import AskColleagues from '@/components/national/AskColleagues'
+import CaseNightLive from '@/components/national/love2/CaseNightLive'
+import { nightForCase } from '@/lib/caseNights'
 
 export const dynamic = 'force-dynamic'
 
@@ -351,6 +353,8 @@ export default async function CaseDetailPage({ params }: { params: Promise<{ id:
   // (hidden) until the opinions SQL runs.
   const canAskColleagues = isAuthor && (data.row.status === 'approved' || inReview) && data.row.discussion_enabled !== false
   const asked = canAskColleagues ? await loadAskedFor(viewer.id, { caseId: data.row.id }) : null
+  // Case Night (6 Dec 2026, round 2): a night for this case live now or within 24 hours.
+  const night = data.row.status === 'approved' ? await nightForCase(data.row.id, adminClient).catch(() => null) : null
 
   const spec = getSpecialty(data.row.specialty)
   const before    = data.photos.filter(p => p.kind === 'before')
@@ -529,9 +533,11 @@ export default async function CaseDetailPage({ params }: { params: Promise<{ id:
         {/* Discussion sits right under the case itself (30 Nov 2026), so
             dentists see who answered before the treatment details below. */}
         {asked && <AskColleagues caseId={data.row.id} asked={asked} open={false} />}
+        {night && <CaseNightLive night={night} replies={Number((data.row as any).comment_count ?? comments.length)} />}
 
         {(data.row.status === 'approved' || inReview) && (
           <Comments
+            key={night ? `night-${comments.length}` : undefined}
             caseId={data.row.id}
             caseAuthorId={data.row.dentist_id}
             caseAuthorName={personName(data.row.dentists?.name, data.row.dentists)}
