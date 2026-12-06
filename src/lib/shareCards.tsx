@@ -78,7 +78,7 @@ function Avatar({ photo, initials, size }: { photo: string | null; initials: str
 // built-in font, just without bold.
 type Font = { name: string; data: Buffer; weight: 400 | 800; style: 'normal' }
 let fontsPromise: Promise<Font[]> | null = null
-export function loadFonts(): Promise<Font[]> {
+function loadFonts(): Promise<Font[]> {
   if (!fontsPromise) {
     const dir = join(process.cwd(), 'src/assets/fonts')
     fontsPromise = Promise.all([

@@ -31,16 +31,16 @@ export async function loadSavedLeaflets(dentistId: string, db: SupabaseClient = 
   return { saved, enabled: true }
 }
 
-/** The clinic logo as a data URI the image renderer can read, or null. */
+/** The clinic logo as a data URI for the browser-drawn sheet (no cross-origin canvas problems), or null. */
 export async function logoDataUri(url: string | null): Promise<string | null> {
   if (!url) return null
   let u = url
-  if (u.includes('res.cloudinary.com/') && u.includes('/image/upload/')) u = u.replace('/image/upload/', '/image/upload/f_png,w_240,h_240,c_fit/')
+  if (u.includes('res.cloudinary.com/') && u.includes('/image/upload/')) u = u.replace('/image/upload/', '/image/upload/f_png,w_240,h_240,c_limit/')
   try {
     const res = await fetch(u, { signal: AbortSignal.timeout(2500) })
     if (!res.ok) return null
     const type = (res.headers.get('content-type') || '').split(';')[0].trim().toLowerCase()
-    if (type !== 'image/png' && type !== 'image/jpeg') return null
+    if (!['image/png', 'image/jpeg', 'image/webp'].includes(type)) return null
     const buf = Buffer.from(await res.arrayBuffer())
     if (buf.length > 2_000_000) return null
     return `data:${type};base64,${buf.toString('base64')}`

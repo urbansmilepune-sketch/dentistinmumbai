@@ -7,6 +7,8 @@ import { createClient } from '@/lib/supabase/client'
 import { resolveCurrentDentist } from '@/lib/currentDentist'
 import { jsPDF } from 'jspdf' // v4: named export (see src/lib/invoicePdf.ts)
 import { loadStampImage, fitImage, type PdfImage } from '@/lib/pdfImage'
+import { detectScript } from '@/lib/brandedSheet'
+import BrandedConsentShare from '../BrandedConsentShare'
 
 interface ConsentForm {
   id: string
@@ -217,6 +219,7 @@ export default function ConsentFormDetailPage() {
   }
 
   const sm = STATUS_META[form.status || 'pending'] || STATUS_META.pending
+  const isLatin = detectScript(`${form.form_title || ''}\n${form.form_text || ''}`) === 'latin'
   const createdDate = new Date(form.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
   const signedDate = form.signed_at ? new Date(form.signed_at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) : null
   const sentDate = form.sent_at ? new Date(form.sent_at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) : null
@@ -264,12 +267,31 @@ export default function ConsentFormDetailPage() {
                 💬 Resend WhatsApp
               </button>
             )}
-            <button onClick={downloadPdf}
-              style={{ padding: '10px 18px', minHeight: 42, background: 'var(--blue-light)', color: 'var(--blue)', border: '1px solid #BFDBFE', borderRadius: 10, fontWeight: 700, fontSize: 13, cursor: 'pointer', fontFamily: 'var(--font-body)' }}>
-              ⬇ Download PDF
-            </button>
+            {/* The plain PDF cannot draw Indian-script letters; those forms use the branded copy below. */}
+            {isLatin && (
+              <button onClick={downloadPdf}
+                style={{ padding: '10px 18px', minHeight: 42, background: 'var(--blue-light)', color: 'var(--blue)', border: '1px solid #BFDBFE', borderRadius: 10, fontWeight: 700, fontSize: 13, cursor: 'pointer', fontFamily: 'var(--font-body)' }}>
+                ⬇ Download PDF
+              </button>
+            )}
           </div>
         </div>
+
+        {form.form_text && (
+          <div style={{ borderTop: '1px solid var(--border)', paddingTop: 14, marginBottom: 18, display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <div style={{ fontSize: 12, fontWeight: 700 }}>Branded Copy <span style={{ fontWeight: 400, color: 'var(--muted)' }}>· with your clinic logo, name and phone</span></div>
+            <BrandedConsentShare input={{
+              title: form.form_title || form.form_type,
+              text: form.form_text,
+              patientName: form.patient_name,
+              date: new Date(form.signed_at || form.sent_at || form.created_at),
+              signedNote: form.status === 'signed' && form.signed_at
+                ? `Signed by ${form.patient_name || 'the patient'} on ${new Date(form.signed_at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}${form.signature_method ? ` (${form.signature_method})` : ''}`
+                : null,
+              fileBase: `consent-${form.form_type}-${form.patient_name || 'patient'}`,
+            }} />
+          </div>
+        )}
 
         {/* Patient + date metadata */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: 16 }}>

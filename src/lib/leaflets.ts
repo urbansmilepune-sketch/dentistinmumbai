@@ -7,6 +7,15 @@
 // sheet to match how they practise, and their version is what gets sent.
 // Safe for client components (no server imports).
 
+import type { LeafletLang } from './leafletLangs/types'
+import { hi } from './leafletLangs/hi'
+import { mr } from './leafletLangs/mr'
+import { kn } from './leafletLangs/kn'
+import { te } from './leafletLangs/te'
+import { ta } from './leafletLangs/ta'
+import { bn } from './leafletLangs/bn'
+import { pa } from './leafletLangs/pa'
+
 export interface Leaflet {
   key: string
   title: string
@@ -195,6 +204,36 @@ export function getLeaflet(key: string): Leaflet | null {
   return LEAFLETS.find(l => l.key === key) || null
 }
 
+/** Languages (6 Dec 2026). English is the reference; the rest were
+ *  translated from it by Claude (AI) and should be checked by a dentist who
+ *  reads the language before sending. Each clinic can edit any language. */
+export const LEAFLET_LANGS = [
+  { code: 'en', label: 'English', native: 'English', script: 'latin' },
+  { code: 'hi', label: 'Hindi', native: 'हिन्दी', script: 'devanagari' },
+  { code: 'mr', label: 'Marathi', native: 'मराठी', script: 'devanagari' },
+  { code: 'kn', label: 'Kannada', native: 'ಕನ್ನಡ', script: 'kannada' },
+  { code: 'te', label: 'Telugu', native: 'తెలుగు', script: 'telugu' },
+  { code: 'ta', label: 'Tamil', native: 'தமிழ்', script: 'tamil' },
+  { code: 'bn', label: 'Bengali', native: 'বাংলা', script: 'bengali' },
+  { code: 'pa', label: 'Punjabi', native: 'ਪੰਜਾਬੀ', script: 'gurmukhi' },
+] as const
+export type LeafletLangCode = typeof LEAFLET_LANGS[number]['code']
+
+const TRANSLATIONS: Record<Exclude<LeafletLangCode, 'en'>, LeafletLang> = { hi, mr, kn, te, ta, bn, pa }
+
+export function isLeafletLang(code: string): code is LeafletLangCode {
+  return LEAFLET_LANGS.some(l => l.code === code)
+}
+
+/** Row key in clinic_leaflets: 'extraction' for English, 'extraction:hi' otherwise. */
+export function savedKey(key: string, lang: LeafletLangCode): string {
+  return lang === 'en' ? key : `${key}:${lang}`
+}
+
+export function contactLabel(lang: LeafletLangCode): string {
+  return lang === 'en' ? 'Call or WhatsApp' : TRANSLATIONS[lang].labels.contact
+}
+
 export const LEAFLET_TITLE_MAX = 60
 export const LEAFLET_LINE_MAX = 180
 export const LEAFLET_LINES_MAX = 12
@@ -202,9 +241,10 @@ export const LEAFLET_LINES_MAX = 12
 /** A clinic's version: their saved edits, else the standard sheet. */
 export interface LeafletText { title: string; intro: string; points: string[]; call: string; edited: boolean }
 
-export function leafletText(key: string, saved?: { title?: string | null; intro?: string | null; points?: string[] | null; call?: string | null } | null): LeafletText | null {
-  const base = getLeaflet(key)
-  if (!base) return null
+export function leafletText(key: string, lang: LeafletLangCode = 'en', saved?: { title?: string | null; intro?: string | null; points?: string[] | null; call?: string | null } | null): LeafletText | null {
+  const en = getLeaflet(key)
+  if (!en) return null
+  const base = lang === 'en' ? en : TRANSLATIONS[lang].sheets[key] || en
   if (!saved) return { title: base.title, intro: base.intro, points: base.points, call: base.call, edited: false }
   return {
     title: saved.title || base.title,
@@ -216,7 +256,7 @@ export function leafletText(key: string, saved?: { title?: string | null; intro?
 }
 
 /** Plain text for a WhatsApp message. */
-export function leafletMessage(t: LeafletText, clinic: { name: string; phone: string | null }): string {
+export function leafletMessage(t: LeafletText, clinic: { name: string; phone: string | null }, lang: LeafletLangCode = 'en'): string {
   return [
     `*${t.title}*`,
     t.intro,
@@ -225,6 +265,6 @@ export function leafletMessage(t: LeafletText, clinic: { name: string; phone: st
     '',
     t.call,
     '',
-    `${clinic.name}${clinic.phone ? ` · ${clinic.phone}` : ''}`,
+    `${clinic.name}${clinic.phone ? ` · ${contactLabel(lang)}: ${clinic.phone}` : ''}`,
   ].filter((l, i, a) => !(l === '' && a[i - 1] === '')).join('\n')
 }

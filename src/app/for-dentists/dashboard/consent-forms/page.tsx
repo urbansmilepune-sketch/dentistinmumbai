@@ -5,11 +5,12 @@ import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { resolveCurrentDentist } from '@/lib/currentDentist'
+import BrandedConsentShare from './BrandedConsentShare'
 
 type TabKey = 'send' | 'all'
 type StatusFilter = 'all' | 'pending' | 'sent' | 'signed'
 
-type Lang = 'en' | 'mr' | 'hi' | 'gu' | 'te' | 'ta' | 'both'
+type Lang = 'en' | 'mr' | 'hi' | 'gu' | 'kn' | 'te' | 'ta' | 'bn' | 'pa' | 'both'
 
 // Full language selector for the send flow. 'both' = English + Marathi in one
 // combined form.
@@ -18,12 +19,17 @@ const LANGUAGES: { code: Lang; label: string; flag: string }[] = [
   { code: 'mr',   label: 'मराठी',     flag: '🇮🇳' },
   { code: 'hi',   label: 'हिंदी',      flag: '🇮🇳' },
   { code: 'gu',   label: 'ગુજરાતી',   flag: '🇮🇳' },
+  { code: 'kn',   label: 'ಕನ್ನಡ',     flag: '🇮🇳' },
   { code: 'te',   label: 'తెలుగు',    flag: '🇮🇳' },
   { code: 'ta',   label: 'தமிழ்',     flag: '🇮🇳' },
+  { code: 'bn',   label: 'বাংলা',     flag: '🇮🇳' },
+  { code: 'pa',   label: 'ਪੰਜਾਬੀ',     flag: '🇮🇳' },
   { code: 'both', label: 'EN + MR',   flag: '🌐' },
 ]
 // Single-language codes (everything except the combined 'both').
-const SINGLE_LANGS: Lang[] = ['en', 'mr', 'hi', 'gu', 'te', 'ta']
+const SINGLE_LANGS: Lang[] = ['en', 'mr', 'hi', 'gu', 'kn', 'te', 'ta', 'bn', 'pa']
+// English names, for notes shown to the dentist.
+const LANG_NAME: Partial<Record<Lang, string>> = { mr: 'Marathi', hi: 'Hindi', gu: 'Gujarati', kn: 'Kannada', te: 'Telugu', ta: 'Tamil', bn: 'Bengali', pa: 'Punjabi' }
 
 interface Template {
   id: string
@@ -554,6 +560,11 @@ export default function ConsentFormsPage() {
                     This form is not yet available in {langFallback}. Showing English version.
                   </p>
                 )}
+                {!langFallback && selectedGroupKey.startsWith('grp:') && LANG_NAME[selectedLanguage] && (
+                  <p style={{ fontSize: 12, lineHeight: 1.5, color: '#92400E', background: '#FEF3C7', border: '1px solid #FDE68A', borderRadius: 8, padding: '8px 12px', marginTop: 8 }}>
+                    This {LANG_NAME[selectedLanguage]} form was translated from English by AI. Please have a dentist or lawyer who reads {LANG_NAME[selectedLanguage]} check it once before you use it with patients. The English form is the reference. You can correct the words in the box on the right before sending, or save your own copy under Templates.
+                  </p>
+                )}
               </div>
             )}
 
@@ -584,6 +595,18 @@ export default function ConsentFormsPage() {
                   Save as Pending
                 </button>
               </div>
+            </div>
+
+            {/* Branded copy: picture or PDF with the clinic's logo, name and phone. */}
+            <div style={{ borderTop: '1px solid var(--border)', paddingTop: 14, display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <div style={{ fontSize: 12, fontWeight: 700 }}>Branded Copy</div>
+              <p style={{ margin: 0, fontSize: 12, color: 'var(--muted)', lineHeight: 1.5 }}>
+                The form with your clinic logo, name and phone. Share the picture on WhatsApp, or print the PDF for the patient to sign. To keep a record, also use one of the buttons above.
+              </p>
+              <BrandedConsentShare
+                disabled={!formContent.trim()}
+                input={{ title: formTitle, text: formContent, patientName: getPatientName() || null, fileBase: `consent-${selectedType || 'form'}-${getPatientName() || 'patient'}` }}
+              />
             </div>
           </div>
 

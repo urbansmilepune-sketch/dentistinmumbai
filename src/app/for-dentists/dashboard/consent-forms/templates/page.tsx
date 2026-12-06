@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { resolveCurrentDentist } from '@/lib/currentDentist'
 
-type Lang = 'en' | 'mr' | 'hi' | 'gu' | 'te' | 'ta' | 'both'
+type Lang = 'en' | 'mr' | 'hi' | 'gu' | 'kn' | 'te' | 'ta' | 'bn' | 'pa' | 'both'
 
 interface Template {
   id: string
@@ -58,8 +58,11 @@ const LANG_BADGE: Record<Lang, { text: string; color: string }> = {
   mr:   { text: 'मराठी',       color: '#E65100' }, // orange
   hi:   { text: 'हिंदी',        color: '#2E7D32' }, // green
   gu:   { text: 'ગુજરાતી',     color: '#6A1B9A' }, // purple
+  kn:   { text: 'ಕನ್ನಡ',       color: '#AD1457' }, // pink
   te:   { text: 'తెలుగు',      color: '#00897B' }, // teal
   ta:   { text: 'தமிழ்',       color: '#C62828' }, // red
+  bn:   { text: 'বাংলা',       color: '#5D4037' }, // brown
+  pa:   { text: 'ਪੰਜਾਬੀ',       color: '#EF6C00' }, // amber
   both: { text: 'EN + मराठी',  color: '#0A2558' }, // navy
 }
 // consent_templates.language is free text, so a row can hold a value outside
@@ -79,8 +82,8 @@ function LangBadge({ language }: { language?: string | null }) {
   )
 }
 
-// Stable ordering of versions within a group: en, mr, hi, gu, te, ta, both.
-const LANG_ORDER: Record<Lang, number> = { en: 0, mr: 1, hi: 2, gu: 3, te: 4, ta: 5, both: 6 }
+// Stable ordering of versions within a group: en, mr, hi, gu, kn, te, ta, bn, pa, both.
+const LANG_ORDER: Record<Lang, number> = { en: 0, mr: 1, hi: 2, gu: 3, kn: 4, te: 5, ta: 6, bn: 7, pa: 8, both: 9 }
 
 type ModalMode = 'edit' | 'create' | null
 
@@ -447,7 +450,7 @@ export default function ConsentTemplatesPage() {
               <div>
                 <label style={{ fontSize: 12, fontWeight: 600, display: 'block', marginBottom: 6 }}>Language</label>
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                  {([['en', 'English'], ['mr', 'मराठी'], ['hi', 'हिंदी'], ['gu', 'ગુજરાતી'], ['te', 'తెలుగు'], ['ta', 'தமிழ்'], ['both', 'Both (EN + MR)']] as [Lang, string][]).map(([val, label]) => {
+                  {([['en', 'English'], ['mr', 'मराठी'], ['hi', 'हिंदी'], ['gu', 'ગુજરાતી'], ['kn', 'ಕನ್ನಡ'], ['te', 'తెలుగు'], ['ta', 'தமிழ்'], ['bn', 'বাংলা'], ['pa', 'ਪੰਜਾਬੀ'], ['both', 'Both (EN + MR)']] as [Lang, string][]).map(([val, label]) => {
                     const active = editForm.language === val
                     return (
                       <button key={val} type="button" onClick={() => setEditForm(f => ({ ...f, language: val }))}
