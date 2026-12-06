@@ -1,6 +1,8 @@
 import type { Metadata } from 'next'
 import Avatar from '@/components/national/home/Avatar'
 import { mentorBadge } from '@/lib/mentors'
+import { isSenior } from '@/lib/seniors'
+import { loadTeacherTags } from '@/lib/batch'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import NationalShell from '@/components/national/NationalShell'
@@ -118,6 +120,7 @@ export default async function ExpertProfilePage({ params }: { params: Promise<{ 
     }
   }
   const articles = await getDentistPublishedArticles(d.id).catch(() => [])
+  const teacherTags = viewer && !iBlocked ? await loadTeacherTags(d.id).catch(() => ({ enabled: false, myTeachers: [], trained: [] })) : { enabled: false, myTeachers: [], trained: [] }
 
   // Invite a colleague: owner only. Hidden until the invite SQL has run.
   let invite: { code: string; stats: InviteStats } | null = null
@@ -143,6 +146,8 @@ export default async function ExpertProfilePage({ params }: { params: Promise<{ 
   // A senior to ask (6 Dec 2026): open mentors get a Mentor title.
   const mentor = student ? { mentor: false, mentees: 0 } : await mentorBadge(d.id).catch(() => ({ mentor: false, mentees: 0 }))
   if (mentor.mentor) badges.push({ label: 'Mentor', sub: mentor.mentees ? `Mentoring ${mentor.mentees} young dentist${mentor.mentees === 1 ? '' : 's'}` : 'Helps students and young dentists', bg: '#EFF6FF', color: '#1D4ED8' })
+  // Seniors (6 Dec 2026, round 2): invited by the team to share a case a month.
+  if (!student && await isSenior(d.id).catch(() => false)) badges.unshift({ label: 'DentistIn Senior', sub: 'Shares a case with the community every month', bg: '#FFF7ED', color: '#9A3412' })
   if (helpfulCount >= 10) badges.push({ label: 'Trusted by Peers', sub: `${helpfulCount} answers marked helpful`, bg: '#F5F3FF', color: '#5B21B6' })
 
   const stats = [
@@ -272,6 +277,39 @@ export default async function ExpertProfilePage({ params }: { params: Promise<{ 
                 ))}
               </div>
             )}
+          </section>
+        )}
+
+        {/* Teachers (6 Dec 2026, round 2): "this dentist trained me", both ways. Signed-in dentists only. */}
+        {viewer && teacherTags.enabled && (teacherTags.trained.length > 0 || teacherTags.myTeachers.length > 0 || isOwner) && (
+          <section id="taught" style={{ scrollMarginTop: 80, display: 'flex', flexDirection: 'column', gap: 8 }}>
+            {teacherTags.trained.length > 0 && (
+              <>
+                <h2 style={{ ...ui.h2, margin: 0 }}>{isOwner ? 'Dentists You Trained' : 'Dentists This Doctor Trained'}</h2>
+                <div style={{ ...ui.card, display: 'flex', flexDirection: 'column', gap: 10 }}>
+                  {teacherTags.trained.map(t => (
+                    <div key={t.id} style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
+                      <Link href={`/professional/${t.student.slug}`} aria-label={t.student.name} style={{ display: 'inline-flex', flex: 'none' }}><Avatar name={t.student.name} photo={t.student.photo} size={36} /></Link>
+                      <div style={{ minWidth: 0 }}>
+                        <Link href={`/professional/${t.student.slug}`} style={{ fontSize: 15, fontWeight: 700, color: '#0F1923', textDecoration: 'none' }}>{t.student.name}</Link>
+                        {t.note && <div style={{ fontSize: 14, color: '#475569', lineHeight: 1.5 }}>&ldquo;{t.note}&rdquo;</div>}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </>
+            )}
+            {teacherTags.myTeachers.length > 0 && (
+              <>
+                <h2 style={{ ...ui.h2, margin: 0 }}>{isOwner ? 'Teachers Who Trained You' : 'Trained By'}</h2>
+                <div style={{ ...ui.card, display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+                  {teacherTags.myTeachers.map(t => t.teacher
+                    ? <Link key={t.id} href={`/professional/${t.teacher.slug}`} style={{ display: 'inline-flex', gap: 8, alignItems: 'center', fontSize: 14, fontWeight: 700, color: '#0F1923', textDecoration: 'none' }}><Avatar name={t.teacher.name} photo={t.teacher.photo} size={30} />{t.teacher.name}</Link>
+                    : <span key={t.id} style={{ display: 'inline-flex', gap: 8, alignItems: 'center', fontSize: 14, fontWeight: 700, color: '#0F1923' }}><Avatar name={t.teacherName || 'Teacher'} photo={null} size={30} />{t.teacherName}</span>)}
+                </div>
+              </>
+            )}
+            {isOwner && <Link href="/batch#teachers" style={{ ...ui.btnGhost, alignSelf: 'flex-start' }}>{teacherTags.myTeachers.length ? 'Edit My Teachers' : 'Tag a Teacher Who Trained You'}</Link>}
           </section>
         )}
 

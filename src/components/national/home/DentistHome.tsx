@@ -17,6 +17,12 @@ import { reviewYear } from '@/lib/yearReview'
 import { loadBoard, parseMonth } from '@/lib/boards'
 import { openHelpNearby } from '@/lib/help'
 import FirstCaseCard from './FirstCaseCard'
+import WaitingCard from '../love2/WaitingCard'
+import SeniorsCard from '../love2/SeniorsCard'
+import CaseNightCard from '../love2/CaseNightCard'
+import { loadWaiting } from '@/lib/waitingForYou'
+import { loadSeniorCases } from '@/lib/seniors'
+import { loadNextNight, startsWithin } from '@/lib/caseNights'
 import TodayMilestoneCard from '../milestones/TodayMilestoneCard'
 import CelebratingCard from '../milestones/CelebratingCard'
 import { loadHomeMilestones } from '@/lib/milestones'
@@ -64,6 +70,16 @@ export default async function DentistHome({ data }: { data: DentistHomeData }) {
   const board = await loadBoard({ scope: me.citySlug ? 'city' : 'india', city: me.citySlug, month: parseMonth(null), viewerId: me.id, top: 3 }).catch(() => null)
   // Help in a crisis (6 Dec 2026): open requests from colleagues in my city.
   const helpNearby = await openHelpNearby({ id: me.id, city: me.citySlug }).catch(() => 0)
+  // Round 2 (6 Dec 2026): what is waiting for this dentist, the weekly Case
+  // Night (shown from 7 days before) and newest cases from invited seniors.
+  const [waiting, nightRes, seniorCases] = await Promise.all([
+    loadWaiting({ id: me.id, city: me.citySlug, specialty: spec?.slug ?? null, skipCaseId: brief?.question?.kind === 'case' ? brief.question.id : null }).catch(() => []),
+    loadNextNight(me.id).catch(() => ({ enabled: false, night: null })),
+    loadSeniorCases({ limit: 3, excludeId: me.id }).catch(() => []),
+  ])
+  const night = nightRes.night && startsWithin(nightRes.night, 7) ? nightRes.night : null
+  const first = me.name.replace(/^dr\.?\s+/i, '').split(/\s+/)[0] || ''
+  const firstName = !first ? 'Doctor' : me.student ? first : `Dr. ${first}`
   // Milestones (6 Dec 2026): my special day, and colleagues celebrating.
   const milestones = await loadHomeMilestones({ id: me.id, city: me.citySlug }).catch(() => null)
   const myMilestone = milestones?.mine.cards[0] ?? null
@@ -173,6 +189,8 @@ export default async function DentistHome({ data }: { data: DentistHomeData }) {
           <span style={{ display: 'inline-block', marginTop: 8, padding: '8px 14px', background: '#fff', borderRadius: 10, fontWeight: 700 }}>Replace Photos</span>
         </Link>
       ))}
+      <WaitingCard items={waiting} firstName={firstName} />
+      {night && <CaseNightCard night={night} />}
       {helpNearby > 0 && (
         <Link href="/help" style={{ display: 'block', background: '#FEF2F2', border: '1px solid #FECACA', color: '#991B1B', borderRadius: 14, padding: '14px 16px', textDecoration: 'none', fontSize: 13.5, lineHeight: 1.5 }}>
           <span style={{ display: 'block', fontWeight: 800, fontSize: 15 }}>🆘 {helpNearby === 1 ? 'A Colleague Needs' : `${helpNearby} Colleagues Need`} Help Nearby</span>
@@ -181,11 +199,12 @@ export default async function DentistHome({ data }: { data: DentistHomeData }) {
         </Link>
       )}
       {myMilestone && (
-        <TodayMilestoneCard dentistId={me.id} firstName={me.name.split(' ').slice(0, 2).join(' ')}
+        <TodayMilestoneCard dentistId={me.id} firstName={firstName}
           card={{ ...myMilestone.due, sharedId: myMilestone.sharedId, congrats: myMilestone.congrats }} />
       )}
       {milestones && <CelebratingCard items={milestones.celebrating} />}
       {brief && <BriefCard brief={brief} dentistId={me.id} />}
+      <SeniorsCard cases={seniorCases} />
       {year.showCard && <YearCard year={year.year} slug={me.slug} />}
       {needsFirstCase && <FirstCaseCard cityName={me.cityName} />}
       {week && (
@@ -317,7 +336,9 @@ export default async function DentistHome({ data }: { data: DentistHomeData }) {
       <section style={{ ...card, borderTop: '3px solid #16A34A', gap: 2 }}>
         <h2 style={h4}>Colleagues Have Your Back</h2>
         {[
+          { href: '/batch', icon: '🎓', title: 'My Batch', line: 'Find your batchmates and tag the teacher who trained you' },
           { href: '/mentors', icon: '🧭', title: 'A Senior to Ask', line: 'Find a mentor, or become one' },
+          { href: '/case-night', icon: '🌙', title: 'Case Night', line: 'One case, one senior, every Thursday 9 PM' },
           { href: '/corner', icon: '🤝', title: 'Difficult Patient Corner', line: 'Private, dentists only, anonymous if you like' },
           { href: '/help', icon: '🆘', title: 'Help in a Crisis', line: 'Borrow equipment or get a day covered' },
         ].map(x => (
