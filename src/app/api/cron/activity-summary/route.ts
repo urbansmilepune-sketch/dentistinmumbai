@@ -19,6 +19,7 @@
 // ?dry=1 forces a dry run for both parts (for testing).
 // Required env: CRON_SECRET, NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY.
 
+import { cronTimeBudget } from '@/lib/cronBudget'
 import { NextRequest, NextResponse } from 'next/server'
 import { withCronLog } from '@/lib/cronLog'
 import { adminDb } from '@/lib/national'
@@ -86,9 +87,12 @@ async function handler(request: NextRequest) {
 
   const monday = istWeekday(now) === 1
   const stamp = new Date().toISOString()
-  const out = { push_would: 0, push_sent: 0, wa_would: 0, wa_sent: 0, wa_failed: 0, wa_skip_recent: 0, wa_skip_seen: 0, wa_skip_off: 0, wa_no_phone: 0 }
+  const out = { push_would: 0, push_sent: 0, wa_would: 0, wa_sent: 0, wa_failed: 0, wa_skip_recent: 0, wa_skip_seen: 0, wa_skip_off: 0, wa_no_phone: 0, left_unchecked_time_limit: 0 }
+  const budget = cronTimeBudget(maxDuration)
 
-  for (const d of people) {
+  for (const [i, d] of people.entries()) {
+    // Stop cleanly before the time limit instead of being cut off mid-send.
+    if (budget.outOfTime()) { out.left_unchecked_time_limit = people.length - i; break }
     if (d.is_active === false) continue
     const mine = byDentist.get(d.id) || []
     const prefs = readPrefs(d.network_alert_prefs)

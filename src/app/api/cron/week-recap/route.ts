@@ -21,6 +21,7 @@
 // reports how many would be sent. ?dry=1 forces a dry run.
 // Required env: CRON_SECRET, NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY.
 
+import { cronTimeBudget } from '@/lib/cronBudget'
 import { NextRequest, NextResponse } from 'next/server'
 import { withCronLog } from '@/lib/cronLog'
 import { adminDb } from '@/lib/national'
@@ -75,7 +76,11 @@ async function handler(request: NextRequest) {
   }
 
   const stamp = new Date().toISOString()
-  for (const d of people) {
+  const budget = cronTimeBudget(maxDuration)
+  let leftUnchecked = 0
+  for (const [i, d] of people.entries()) {
+    // Stop cleanly before the time limit instead of being cut off mid-send.
+    if (budget.outOfTime()) { leftUnchecked = people.length - i; break }
     if (d.is_active === false) continue
     const prefs = readPrefs(d.network_alert_prefs)
     if (!prefs.whatsapp_week) { out.skip_off++; continue }
@@ -114,7 +119,7 @@ async function handler(request: NextRequest) {
     }
   }
 
-  return NextResponse.json({ success: true, live, ...out })
+  return NextResponse.json({ success: true, live, ...out, left_unchecked_time_limit: leftUnchecked })
 }
 
 export const GET = withCronLog('week-recap', handler)
