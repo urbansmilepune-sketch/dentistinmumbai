@@ -29,6 +29,7 @@ import { loadBlockedIds } from '@/lib/blocks'
 import { detailLine, loadRecentRecs } from '@/lib/recommendations'
 import { categoryLabel } from '@/lib/products'
 import { shownPhoto } from '@/lib/networkPrivacy'
+import { viewerThanked } from '@/lib/thanks'
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -37,6 +38,8 @@ export interface PostReply {
   id: string; body: string; author: Author; createdAt: string
   /** A product answer on a "which product" question. */
   product: { id: string; name: string; brand: string | null } | null
+  /** Say Thanks (6 Dec 2026): the viewer already thanked this reply. */
+  thanked?: boolean
 }
 
 export type FeedItem =
@@ -85,6 +88,8 @@ export interface DentistHomeData {
     /** The dentist's city slug (e.g. 'pune'), for city filters in the app. */
     citySlug: string | null
     cases: number; followers: number; following: number; helpful: number; setup: number
+    /** Different colleagues who thanked them or marked a reply helpful (6 Dec 2026). */
+    helped: number
     /** Cases live or in review. 0 = show the "post your first case" card. */
     liveCases: number
   }
@@ -168,6 +173,11 @@ async function loadFeed(db: SupabaseClient, viewer: FeedViewer): Promise<{ items
         list.push({ id: r.id, body: r.body, author: author(r.dentists), createdAt: r.created_at, product: prod })
         replies.set(r.post_id, list)
       }
+    }
+    const others = Array.from(replies.values()).flat().filter(r => r.author.id !== viewer.id).map(r => r.id)
+    if (others.length) {
+      const done = await viewerThanked(viewer.id, { postReplyIds: others }, db)
+      for (const list of replies.values()) for (const r of list) if (done.has(r.id)) r.thanked = true
     }
   }
 
@@ -302,7 +312,7 @@ export async function loadDentistHome(dentistId: string): Promise<DentistHomeDat
       founding: isFoundingDentist(dentist.created_at), verified: !!dentist.is_verified,
       skills: Array.isArray(dentist.top_skills) ? dentist.top_skills.slice(0, 3) : [],
       cases: stats.caseCount, followers: stats.followerCount, following: followingCount.count ?? 0,
-      helpful: stats.helpfulCount, setup: setupPct(dentist), liveCases,
+      helpful: stats.helpfulCount, helped: stats.helpedCount, setup: setupPct(dentist), liveCases,
     },
     sentBack: (sentBackRes.error ? [] : sentBackRes.data || []).map((c: any) => ({
       id: c.id, title: c.title, reason: c.rejected_reason || null,

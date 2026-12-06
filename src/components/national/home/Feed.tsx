@@ -15,6 +15,7 @@ import { useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import Avatar from './Avatar'
+import SayThanks from '@/components/national/SayThanks'
 import ItemTile from '@/components/national/recommend/ItemTile'
 import ProductPicker, { type PickedProduct } from '@/components/national/recommend/ProductPicker'
 import type { FeedItem, HomeEvent } from '@/lib/dentistHome'
@@ -259,6 +260,11 @@ function PostCard({ it, meId }: { it: Extract<FeedItem, { type: 'post' }>; meId:
                 <Link href={`/professional/${r.author.slug}`} style={{ fontSize: 13, fontWeight: 700, color: '#0F1923', textDecoration: 'none' }}>{r.author.name}</Link>
                 <span style={{ fontSize: 12, color: '#64748B' }}> · {ago(r.createdAt)}</span>
                 <p style={{ margin: '2px 0 0', fontSize: 13.5, color: '#334155', lineHeight: 1.5, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{r.body}</p>
+                {r.author.id !== meId && (
+                  <div style={{ display: 'flex', flexWrap: 'wrap', marginTop: 2 }}>
+                    <SayThanks replyId={r.id} toName={r.author.name} initialThanked={!!r.thanked} compact />
+                  </div>
+                )}
                 {r.product && (
                   <Link href={`/products/${r.product.id}`} style={{ display: 'flex', gap: 8, alignItems: 'center', marginTop: 6, padding: 8, border: '1px solid #E2E8F0', borderRadius: 10, background: '#fff', textDecoration: 'none', color: '#0F1923' }}>
                     <ItemTile kind="product" size={32} />

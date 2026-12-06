@@ -10,6 +10,10 @@ import AskCard from './AskCard'
 import ConsultantsCard from './ConsultantsCard'
 import Feed from './Feed'
 import WeekCard from './WeekCard'
+import BriefCard from './BriefCard'
+import YearCard from './YearCard'
+import { loadDailyBrief } from '@/lib/dailyBrief'
+import { reviewYear } from '@/lib/yearReview'
 import FirstCaseCard from './FirstCaseCard'
 import AppAlertsCard from '../AppAlertsCard'
 import OpenToWorkCard from '../OpenToWorkCard'
@@ -48,6 +52,9 @@ export default async function DentistHome({ data }: { data: DentistHomeData }) {
   // The "my specialty" feed tab follows the specialty they post most in.
   const topSpec = data.feed.find(it => it.type === 'case' && it.author.id === me.id && it.specialty)
   const spec = topSpec && topSpec.type === 'case' && topSpec.specialty ? getSpecialty(topSpec.specialty) : null
+  // Daily 2-minute brief and Year in Review (6 Dec 2026).
+  const brief = await loadDailyBrief({ id: me.id, specialty: spec?.slug ?? null }).catch(() => null)
+  const year = reviewYear()
 
   const header = (
     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -109,6 +116,11 @@ export default async function DentistHome({ data }: { data: DentistHomeData }) {
             </div>
           ))}
         </div>
+        {me.helped > 0 && (
+          <Link href={`/professional/${me.slug}#thanks`} style={{ fontSize: 13, fontWeight: 700, color: '#92400E', background: '#FFFBEB', border: '1px solid #FDE68A', borderRadius: 999, padding: '5px 12px', textDecoration: 'none' }}>
+            🙏 You Helped {me.helped} Colleague{me.helped === 1 ? '' : 's'}
+          </Link>
+        )}
         {me.skills.length > 0 ? (
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, justifyContent: 'center' }}>
             {me.skills.map(s => <span key={s} style={{ fontSize: 12, fontWeight: 600, padding: '4px 10px', borderRadius: 999, background: '#EFF6FF', color: '#1E3A8A' }}>{s}</span>)}
@@ -149,6 +161,8 @@ export default async function DentistHome({ data }: { data: DentistHomeData }) {
           <span style={{ display: 'inline-block', marginTop: 8, padding: '8px 14px', background: '#fff', borderRadius: 10, fontWeight: 700 }}>Replace Photos</span>
         </Link>
       ))}
+      {brief && <BriefCard brief={brief} dentistId={me.id} />}
+      {year.showCard && <YearCard year={year.year} slug={me.slug} />}
       {needsFirstCase && <FirstCaseCard cityName={me.cityName} />}
       {week && (
         <WeekCard week={week} dentistId={me.id} inviteLink={inviteLink}

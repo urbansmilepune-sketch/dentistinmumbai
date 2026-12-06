@@ -39,7 +39,9 @@ export async function POST(request: NextRequest) {
     }
 
     // ask_share (1 Dec 2026): an Ask DentistIn answer card shared, attributed to the sharer.
-    const validEvents = ['profile_view', 'whatsapp_click', 'call_click', 'booking_click', 'case_share', 'profile_share', 'invite_share', 'google_book_visit', 'ask_share']
+    // brief_done (6 Dec 2026): the dentist finished their daily 2-minute brief.
+    // year_share: they shared their Year in Review card.
+    const validEvents = ['profile_view', 'whatsapp_click', 'call_click', 'booking_click', 'case_share', 'profile_share', 'invite_share', 'google_book_visit', 'ask_share', 'brief_done', 'year_share']
     if (!validEvents.includes(event_type)) {
       return NextResponse.json({ error: 'Invalid event type' }, { status: 400 })
     }

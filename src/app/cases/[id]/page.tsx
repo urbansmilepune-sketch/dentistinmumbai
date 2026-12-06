@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { viewerThanked } from '@/lib/thanks'
 import Link from 'next/link'
 import { notFound, permanentRedirect } from 'next/navigation'
 import { after as afterResponse } from 'next/server'
@@ -287,6 +288,8 @@ export default async function CaseDetailPage({ params }: { params: Promise<{ id:
       }
     }
   }
+  // Say Thanks (6 Dec 2026): replies this dentist has already thanked.
+  const thankedIds = commentIds.length ? await viewerThanked(viewer.id, { caseCommentIds: commentIds }, adminClient) : new Set<string>()
   // Evidence notes attached from Ask DentistIn (1 Dec 2026). Empty until
   // the ask_dentistin SQL runs.
   const { data: noteRows, error: notesErr } = await adminClient.from('case_evidence_notes')
@@ -311,6 +314,7 @@ export default async function CaseDetailPage({ params }: { params: Promise<{ id:
       kind: c.kind || 'comment',
       helpful_count: who.length,
       viewer_marked: who.includes(viewer.id),
+      viewer_thanked: thankedIds.has(c.id),
       asker_marked: who.includes(data.row.dentist_id),
     }
   })
