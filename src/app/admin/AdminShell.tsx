@@ -18,6 +18,7 @@ const NAV_GROUPS: { title: string; items: { id: string; label: string; icon: str
     { id: 'dashboard',      label: 'Command Centre', icon: '🧭' },
     { id: 'analytics',      label: 'Analytics',      icon: '📈' },
     { id: 'dentist-health', label: 'Dentist Health', icon: '🩺' },
+    { id: 'week-12',        label: 'Week-12 Dentists', icon: '📱' },
   ] },
   { title: 'Do', items: [
     { id: 'registrations',  label: 'Registrations',  icon: '📋' },

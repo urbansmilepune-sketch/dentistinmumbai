@@ -1,5 +1,6 @@
 // Calls to dentistinindia.in. Signed-in calls carry the session token and
 // refresh it once when it has run out; if that fails the dentist is signed out.
+import { Platform } from 'react-native'
 import { API_URL } from './config'
 import { getSession, setSession, signOut, type Session } from './auth'
 
@@ -45,7 +46,7 @@ async function call<T>(path: string, init: RequestInit, token?: string, timeoutM
 async function callOnce<T>(path: string, init: RequestInit, token: string | undefined, timeoutMs: number): Promise<{ status: number; body: T & { error?: string } }> {
   // App-Build tells the website which feed cards this build can draw (2 = recommendation
   // cards and App Home v2 posts).
-  const headers: Record<string, string> = { Accept: 'application/json', 'X-DentistIn-App': 'native', 'X-DentistIn-App-Build': '2' }
+  const headers: Record<string, string> = { Accept: 'application/json', 'X-DentistIn-App': 'native', 'X-DentistIn-App-Build': '2', 'X-DentistIn-App-Platform': Platform.OS }
   // FormData (photo uploads) sets its own multipart Content-Type.
   if (typeof init.body === 'string') headers['Content-Type'] = 'application/json'
   if (token) headers.Authorization = `Bearer ${token}`

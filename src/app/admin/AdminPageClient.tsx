@@ -12,6 +12,7 @@ import EventsTab from './EventsTab'
 import VerifyTab from './VerifyTab'
 import ProductsTab from './ProductsTab'
 import JobsTab from './JobsTab'
+import Week12Tab from './Week12Tab'
 import CommandCentre from './CommandCentre'
 import CoverEyesModal, { type CoverPhoto } from './CoverEyesModal'
 import SendBackModal from './SendBackModal'
@@ -2090,6 +2091,10 @@ export default function AdminPageClient({ stats, dentists, registrations, appoin
           <EventsTab />
         )}
 
+        {/* WEEK-12 DENTISTS — monetisation gate count (6 Dec 2026). */}
+        {section === 'week-12' && (
+          <Week12Tab />
+        )}
         {/* PRODUCTS — products dentists recommend: merge duplicates, hide (3 Dec 2026). */}
         {section === 'jobs' && (
           <JobsTab />
