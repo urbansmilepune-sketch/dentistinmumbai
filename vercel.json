@@ -7,7 +7,7 @@
     },
     {
       "path": "/api/cron/health-check",
-      "schedule": "0 3 * * *"
+      "schedule": "*/15 * * * *"
     },
     {
       "path": "/api/cron/appointment-reminders",
