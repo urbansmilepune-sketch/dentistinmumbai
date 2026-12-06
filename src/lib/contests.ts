@@ -235,24 +235,76 @@ function inTrack(e: EntryRow, track: TrackKey, city: string | null): boolean {
   }
 }
 
+// PostgREST returns at most 1,000 rows per request, so lists that can grow
+// past that are read in pages (reliability review, 6 Dec 2026).
+const PAGE = 1000
+async function readAll<T>(page: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: unknown }>): Promise<T[]> {
+  const out: T[] = []
+  for (let from = 0; ; from += PAGE) {
+    const { data, error } = await page(from, from + PAGE - 1)
+    if (error) { console.error('[contests] page read', error); break }
+    out.push(...(data || []))
+    if (!data || data.length < PAGE) break
+  }
+  return out
+}
+
+/** Follower counts of the contest's entrants: one grouped SQL call, else paged rows. */
+async function entrantFollowers(contestId: string, owners: string[], db: SupabaseClient): Promise<Map<string, number>> {
+  const fol = new Map<string, number>()
+  if (!owners.length) return fol
+  const rpc = await readAll<{ dentist_id: string; followers: number }>((a, b) =>
+    db.rpc('contest_follower_counts', { p_contest: contestId }).range(a, b))
+  if (rpc.length) {
+    for (const r of rpc) fol.set(r.dentist_id, Number(r.followers) || 0)
+    return fol
+  }
+  // contests/3 SQL not run yet: count follow rows in pages of entrants.
+  for (let i = 0; i < owners.length; i += 200) {
+    const ids = owners.slice(i, i + 200)
+    const rows = await readAll<{ following_id: string }>((a, b) =>
+      db.from('dentist_follows').select('following_id').in('following_id', ids).order('following_id').range(a, b))
+    for (const r of rows) fol.set(r.following_id, (fol.get(r.following_id) ?? 0) + 1)
+  }
+  return fol
+}
+
+type Ranked = EntryRow & { likes: number; reached: string | null; followers: number; qualified: boolean }
+
+// The full ranking is the costly part of every leaderboard view, and the
+// busiest moment is the results announcement. Each server instance keeps it
+// for 60 seconds and shares one computation between concurrent requests.
+// A like or a new entry on this instance drops that contest's copy.
+const RANK_TTL_MS = 60_000
+const rankCache = new Map<string, { at: number; list: Promise<Ranked[]> }>()
+export function forgetRanking(contestId: string | null | undefined): void {
+  if (contestId) rankCache.delete(contestId)
+}
+
 /** Ranked entries of one contest (all tracks), with counted likes. */
-async function rankedEntries(contestId: string, db: SupabaseClient) {
-  const [{ data: entries }, { data: counts }] = await Promise.all([
-    db.from('contest_entries')
+async function rankedEntries(contestId: string, db: SupabaseClient): Promise<Ranked[]> {
+  const hit = rankCache.get(contestId)
+  if (hit && Date.now() - hit.at < RANK_TTL_MS) return hit.list
+  const list = computeRanking(contestId, db)
+  rankCache.set(contestId, { at: Date.now(), list })
+  list.catch(() => rankCache.delete(contestId))
+  if (rankCache.size > 50) rankCache.delete(rankCache.keys().next().value as string)
+  return list
+}
+
+async function computeRanking(contestId: string, db: SupabaseClient): Promise<Ranked[]> {
+  const [entries, counts] = await Promise.all([
+    readAll<EntryRow>((a, b) => db.from('contest_entries')
       .select('id, dentist_id, case_id, photo_url, caption, department, city, gender, student, created_at')
-      .eq('contest_id', contestId).eq('status', 'active'),
-    db.rpc('contest_standings', { p_contest: contestId }),
+      .eq('contest_id', contestId).eq('status', 'active').order('id').range(a, b)),
+    readAll<{ entry_id: string; likes: number; reached_at: string | null }>((a, b) =>
+      db.rpc('contest_standings', { p_contest: contestId }).range(a, b)),
   ])
   const by = new Map<string, { likes: number; reached_at: string | null }>()
-  for (const c of (counts || []) as any[]) by.set(c.entry_id, { likes: c.likes ?? 0, reached_at: c.reached_at })
+  for (const c of counts) by.set(c.entry_id, { likes: c.likes ?? 0, reached_at: c.reached_at })
   // Follower counts of every entrant, for the Race to 100.
-  const owners = [...new Set(((entries || []) as EntryRow[]).map(e => e.dentist_id))]
-  const fol = new Map<string, number>()
-  if (owners.length) {
-    const { data: f } = await db.from('dentist_follows').select('following_id').in('following_id', owners)
-    for (const r of (f || []) as any[]) fol.set(r.following_id, (fol.get(r.following_id) ?? 0) + 1)
-  }
-  const list = ((entries || []) as EntryRow[]).map(e => ({
+  const fol = await entrantFollowers(contestId, [...new Set(entries.map(e => e.dentist_id))], db)
+  const list: Ranked[] = entries.map(e => ({
     ...e, likes: by.get(e.id)?.likes ?? 0, reached: by.get(e.id)?.reached_at ?? null,
     followers: fol.get(e.dentist_id) ?? 0, qualified: (fol.get(e.dentist_id) ?? 0) >= MIN_FOLLOWERS,
   }))
@@ -432,6 +484,7 @@ export async function enterContest(dentistId: string, input: {
     if (new Date((c as any).created_at).getTime() < new Date(contest.opens_at).getTime()) return { ok: false, status: 400, error: 'Only cases posted this month can enter.' }
     const ins = await db.from('contest_entries').insert({ ...base, case_id: c.id, department: DEPARTMENT_OF[(c as any).specialty] || null }).select('id').single()
     if (ins.error) return { ok: false, status: ins.error.code === '23505' ? 400 : 500, error: ins.error.code === '23505' ? 'This case is already entered.' : 'Could not save. Please try again.' }
+    forgetRanking(contest.id)
     return { ok: true, entryId: ins.data.id }
   }
 
@@ -442,6 +495,7 @@ export async function enterContest(dentistId: string, input: {
   if (!caption) return { ok: false, status: 400, error: 'Add a short title for your photo.' }
   const ins = await db.from('contest_entries').insert({ ...base, photo_url: url, caption }).select('id').single()
   if (ins.error) return { ok: false, status: 500, error: 'Could not save. Please try again.' }
+  forgetRanking(contest.id)
   return { ok: true, entryId: ins.data.id }
 }
 
@@ -486,7 +540,7 @@ export type LikeResult = { ok: true; liked: boolean; caseId: string | null; owne
 
 /** Toggle the viewer's like. Case entries toggle the normal case like. */
 export async function toggleLike(entryId: string, viewerId: string, db: SupabaseClient = adminDb()): Promise<LikeResult> {
-  const { data: e } = await db.from('contest_entries').select('id, dentist_id, case_id, status, contests(likes_close_at)').eq('id', entryId).maybeSingle()
+  const { data: e } = await db.from('contest_entries').select('id, contest_id, dentist_id, case_id, status, contests(likes_close_at)').eq('id', entryId).maybeSingle()
   if (!e || (e as any).status !== 'active') return { ok: false, status: 404, error: 'Entry not found.' }
   if ((e as any).dentist_id === viewerId) return { ok: false, status: 400, error: 'You can’t like your own entry.' }
   const el = await eligibilityOf(viewerId, db)
@@ -508,6 +562,7 @@ export async function toggleLike(entryId: string, viewerId: string, db: Supabase
     const ins = await db.from('contest_likes').insert({ entry_id: entryId, dentist_id: viewerId })
     if (ins.error && ins.error.code !== '23505') return { ok: false, status: 500, error: 'Could not save.' }
   }
+  forgetRanking((e as any).contest_id)
   return { ok: true, liked: !liked, caseId, ownerId: (e as any).dentist_id }
 }
 

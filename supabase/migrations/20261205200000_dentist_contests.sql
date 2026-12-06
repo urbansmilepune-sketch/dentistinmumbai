@@ -164,3 +164,17 @@ language sql stable security definer set search_path = public as $$
 $$;
 revoke all on function public.contest_standings(uuid) from public, anon, authenticated;
 grant execute on function public.contest_standings(uuid) to service_role;
+
+-- Follower counts of a contest's entrants in one grouped query (6 Dec 2026),
+-- so the Race to 100 never hits the 1,000-row read limit. One row per entrant.
+create or replace function public.contest_follower_counts(p_contest uuid)
+returns table (dentist_id uuid, followers integer)
+language sql stable security definer set search_path = public as $$
+  select o.dentist_id, count(f.follower_id)::integer
+    from (select distinct dentist_id from public.contest_entries
+           where contest_id = p_contest and status = 'active') o
+    left join public.dentist_follows f on f.following_id = o.dentist_id
+   group by o.dentist_id
+$$;
+revoke all on function public.contest_follower_counts(uuid) from public, anon, authenticated;
+grant execute on function public.contest_follower_counts(uuid) to service_role;
