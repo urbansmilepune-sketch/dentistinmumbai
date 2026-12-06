@@ -22,6 +22,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { adminDb, isMissingColumnError } from '@/lib/national'
 import { drName } from '@/lib/dentistName'
 import { shownPhoto } from '@/lib/networkPrivacy'
+import { leadingNumber } from '@/lib/proudNumbers'
 
 export type DateKind = 'birthday' | 'clinic_anniversary' | 'practice_anniversary' | 'dentistin_anniversary'
 export type MilestoneKind = DateKind | 'career_first' | 'number'
@@ -191,6 +192,8 @@ export interface Celebration {
   title: string
   congrats: number
   iCongratulated: boolean
+  /** 'self' = Self-Declared, 'verified' = counted by DentistIn (number milestones). */
+  proof: string
 }
 
 /**
@@ -209,7 +212,7 @@ export async function loadCelebrations(me: { id: string; city: string | null }, 
   const blocked = new Set((blocks || []).map(b => (b.blocker_id === me.id ? b.blocked_id : b.blocker_id) as string))
 
   const { data: recent, error } = await db.from('dentist_milestones')
-    .select('id, dentist_id, kind, title, created_at')
+    .select('id, dentist_id, kind, title, proof, created_at')
     .eq('status', 'shared').neq('dentist_id', me.id).gte('created_at', since)
     .order('created_at', { ascending: false }).limit(200)
   if (error) return []
@@ -230,19 +233,19 @@ export async function loadCelebrations(me: { id: string; city: string | null }, 
   const pMap = new Map((people || []).filter(p => p.is_active !== false).map(p => [p.id as string, p]))
   const near = (id: string) => following.has(id) || (!!me.city && pMap.get(id)?.city === me.city)
 
-  type Pick = { milestoneId: string | null; dentistId: string; kind: MilestoneKind; title: string; rank: number }
+  type Pick = { milestoneId: string | null; dentistId: string; kind: MilestoneKind; title: string; proof: string; rank: number }
   const picks: Pick[] = []
   const seen = new Set<string>()
   for (const id of birthdayIds) {
     if (!pMap.has(id) || seen.has(id)) continue
     seen.add(id)
-    picks.push({ milestoneId: null, dentistId: id, kind: 'birthday', title: 'Birthday', rank: 0 })
+    picks.push({ milestoneId: null, dentistId: id, kind: 'birthday', title: 'Birthday', proof: 'auto', rank: 0 })
   }
   for (const r of recent || []) {
     const id = r.dentist_id as string
     if (!pMap.has(id) || seen.has(id) || !near(id) || r.kind === 'birthday') continue
     seen.add(id)
-    picks.push({ milestoneId: r.id, dentistId: id, kind: r.kind, title: r.title, rank: following.has(id) ? 1 : 2 })
+    picks.push({ milestoneId: r.id, dentistId: id, kind: r.kind, title: r.title, proof: r.proof, rank: following.has(id) ? 1 : 2 })
   }
   picks.sort((a, b) => a.rank - b.rank)
   const top = picks.slice(0, limit)
@@ -265,7 +268,7 @@ export async function loadCelebrations(me: { id: string; city: string | null }, 
     return {
       milestoneId: p.milestoneId,
       dentist: { id: p.dentistId, name: drName(person.name), slug: person.slug, photo: shownPhoto(person) },
-      kind: p.kind, title: p.title,
+      kind: p.kind, title: p.title, proof: p.proof,
       congrats: mine.length,
       iCongratulated: mine.some(r => r.dentist_id === me.id),
     }
@@ -280,6 +283,8 @@ export interface ProfileMilestone {
   big: string
   label: string
   sub: string
+  /** Self-Declared / Verified mark for number milestones. */
+  mark: string | null
 }
 
 /**
@@ -299,21 +304,28 @@ export async function loadProfileMilestones(d: { id: string; clinic_name?: strin
   }
   if (dates.practiceStartedOn) {
     const n = fullYears(dates.practiceStartedOn)
-    if (n >= 1) out.push({ id: null, kind: 'practice_anniversary', big: `${n}`, label: `Year${n === 1 ? '' : 's'} In Practice`, sub: `Since ${dates.practiceStartedOn.slice(0, 4)}` })
+    if (n >= 1) out.push({ id: null, kind: 'practice_anniversary', big: `${n}`, label: `Year${n === 1 ? '' : 's'} In Practice`, sub: `Since ${dates.practiceStartedOn.slice(0, 4)}`, mark: null })
   }
   if (dates.clinicOpenedOn) {
     const n = fullYears(dates.clinicOpenedOn)
     const clinic = (d.clinic_name || '').trim()
-    if (n >= 1) out.push({ id: null, kind: 'clinic_anniversary', big: `${n} Yr${n === 1 ? '' : 's'}`, label: clinic || 'Clinic', sub: `Opened ${dates.clinicOpenedOn.slice(0, 4)}` })
+    if (n >= 1) out.push({ id: null, kind: 'clinic_anniversary', big: `${n} Yr${n === 1 ? '' : 's'}`, label: clinic || 'Clinic', sub: `Opened ${dates.clinicOpenedOn.slice(0, 4)}`, mark: null })
   }
-  let q = db.from('dentist_milestones').select('id, kind, title, years, occurred_on, audience')
+  let q = db.from('dentist_milestones').select('id, kind, title, years, occurred_on, audience, proof')
     .eq('dentist_id', d.id).eq('status', 'shared').neq('kind', 'birthday')
     .not('kind', 'in', '(clinic_anniversary,practice_anniversary)')
     .order('occurred_on', { ascending: false }).limit(12)
   if (!forDentists) q = q.eq('audience', 'everyone')
   const { data } = await q
   for (const r of data || []) {
-    out.push({ id: r.id, kind: r.kind, big: r.years ? `${r.years} Yr${r.years === 1 ? '' : 's'}` : r.occurred_on.slice(0, 4), label: r.title, sub: new Date(`${r.occurred_on}T00:00:00Z`).toLocaleDateString('en-IN', { month: 'short', year: 'numeric', timeZone: 'UTC' }) })
+    const num = r.kind === 'number' ? leadingNumber(r.title) : null
+    out.push({
+      id: r.id, kind: r.kind,
+      big: num ?? (r.years ? `${r.years} Yr${r.years === 1 ? '' : 's'}` : r.occurred_on.slice(0, 4)),
+      label: num ? r.title.slice(num.length).trim().replace(/^./, (c: string) => c.toUpperCase()) : r.title,
+      sub: new Date(`${r.occurred_on}T00:00:00Z`).toLocaleDateString('en-IN', { month: 'short', year: 'numeric', timeZone: 'UTC' }),
+      mark: r.kind === 'number' ? (r.proof === 'verified' ? 'Verified' : 'Self-Declared') : null,
+    })
   }
   return out
 }
@@ -322,7 +334,7 @@ export async function loadProfileMilestones(d: { id: string; clinic_name?: strin
 export async function loadMilestone(id: string) {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null
   const { data: m } = await adminDb().from('dentist_milestones')
-    .select('id, dentist_id, kind, title, years, occurred_on, audience, status, note').eq('id', id).maybeSingle()
+    .select('id, dentist_id, kind, title, years, occurred_on, audience, status, note, proof').eq('id', id).maybeSingle()
   if (!m || m.status !== 'shared') return null
   const { data: d } = await adminDb().from('dentists').select('*').eq('id', m.dentist_id).maybeSingle()
   if (!d || d.is_active === false) return null
@@ -335,4 +347,20 @@ export async function loadHomeMilestones(me: { id: string; city: string | null }
   const mine = await loadMyMilestones({ id: me.id, created_at: d?.created_at ?? null, clinic_name: d?.clinic_name ?? null })
   const celebrating = mine.ready ? await loadCelebrations(me) : []
   return { mine, celebrating }
+}
+
+/**
+ * Part 3 (6 Dec 2026): approved cases this dentist posted on DentistIn in a
+ * specialty, all time or since the start of this year / month (India time).
+ * This is what a Verified number counts.
+ */
+export async function countVerifiedCases(dentistId: string, specialty: string, period: 'all' | 'year' | 'month' | 'day'): Promise<number> {
+  if (period === 'day') return 0
+  const today = istDate()
+  let q = adminDb().from('cases').select('id', { count: 'exact', head: true })
+    .eq('dentist_id', dentistId).eq('status', 'approved').eq('specialty', specialty)
+  if (period === 'year') q = q.gte('created_at', new Date(`${today.slice(0, 4)}-01-01T00:00:00+05:30`).toISOString())
+  if (period === 'month') q = q.gte('created_at', new Date(`${today.slice(0, 7)}-01T00:00:00+05:30`).toISOString())
+  const { count } = await q
+  return count ?? 0
 }
