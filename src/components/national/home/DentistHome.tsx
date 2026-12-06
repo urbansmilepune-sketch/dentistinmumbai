@@ -17,6 +17,9 @@ import { reviewYear } from '@/lib/yearReview'
 import { loadBoard, parseMonth } from '@/lib/boards'
 import { openHelpNearby } from '@/lib/help'
 import FirstCaseCard from './FirstCaseCard'
+import TodayMilestoneCard from '../milestones/TodayMilestoneCard'
+import CelebratingCard from '../milestones/CelebratingCard'
+import { loadHomeMilestones } from '@/lib/milestones'
 import AppAlertsCard from '../AppAlertsCard'
 import OpenToWorkCard from '../OpenToWorkCard'
 import { getOrCreateInviteCode, loadInviteStats } from '@/lib/invites'
@@ -61,6 +64,9 @@ export default async function DentistHome({ data }: { data: DentistHomeData }) {
   const board = await loadBoard({ scope: me.citySlug ? 'city' : 'india', city: me.citySlug, month: parseMonth(null), viewerId: me.id, top: 3 }).catch(() => null)
   // Help in a crisis (6 Dec 2026): open requests from colleagues in my city.
   const helpNearby = await openHelpNearby({ id: me.id, city: me.citySlug }).catch(() => 0)
+  // Milestones (6 Dec 2026): my special day, and colleagues celebrating.
+  const milestones = await loadHomeMilestones({ id: me.id, city: me.citySlug }).catch(() => null)
+  const myMilestone = milestones?.mine.cards[0] ?? null
 
   const header = (
     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -174,6 +180,11 @@ export default async function DentistHome({ data }: { data: DentistHomeData }) {
           <span style={{ display: 'inline-block', marginTop: 8, padding: '8px 14px', background: '#fff', borderRadius: 10, fontWeight: 700 }}>See How You Can Help</span>
         </Link>
       )}
+      {myMilestone && (
+        <TodayMilestoneCard dentistId={me.id} firstName={me.name.split(' ').slice(0, 2).join(' ')}
+          card={{ ...myMilestone.due, sharedId: myMilestone.sharedId, congrats: myMilestone.congrats }} />
+      )}
+      {milestones && <CelebratingCard items={milestones.celebrating} />}
       {brief && <BriefCard brief={brief} dentistId={me.id} />}
       {year.showCard && <YearCard year={year.year} slug={me.slug} />}
       {needsFirstCase && <FirstCaseCard cityName={me.cityName} />}

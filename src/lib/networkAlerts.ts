@@ -26,7 +26,9 @@ import { notifyNetwork } from '@/lib/push'
 
 export type AlertKind = 'follow' | 'case_like' | 'case_comment' | 'post_reply' | 'helpful' | 'opinion_request' | 'recommended' | 'thanks' | 'welcome'
   | 'mentor_request' | 'mentor_accepted' | 'corner_reply' | 'help_offer' | 'help_accepted'
+  | 'milestone_congrats'
 const ONCE_PER_PERSON: AlertKind[] = ['follow', 'case_like', 'helpful', 'thanks', 'welcome']
+// milestone_congrats is one per person per milestone already (milestone_congrats table).
 export const REPLY_KINDS: AlertKind[] = ['case_comment', 'post_reply']
 
 export interface AlertPrefs {
@@ -213,7 +215,7 @@ export interface AlertActor { id: string; name: string; slug: string; photo: str
 export interface AlertItem {
   key: string
   /** Newer kinds go out as an older one (see APP_KIND), so app builds that don't know them still show them. */
-  kind: Exclude<AlertKind, 'thanks' | 'welcome' | 'mentor_request' | 'mentor_accepted' | 'corner_reply' | 'help_offer' | 'help_accepted'>
+  kind: Exclude<AlertKind, 'thanks' | 'welcome' | 'mentor_request' | 'mentor_accepted' | 'corner_reply' | 'help_offer' | 'help_accepted' | 'milestone_congrats'>
   actors: AlertActor[]
   /** Total people in a grouped line, e.g. 5 for "Dr A and 4 others liked". */
   count: number
@@ -233,6 +235,7 @@ interface Row {
 const APP_KIND: Partial<Record<AlertKind, AlertItem['kind']>> = {
   thanks: 'helpful', welcome: 'case_comment', mentor_request: 'opinion_request', mentor_accepted: 'follow',
   corner_reply: 'post_reply', help_offer: 'opinion_request', help_accepted: 'follow',
+  milestone_congrats: 'case_like',
 }
 
 export async function unseenCount(dentistId: string, db: SupabaseClient = adminDb()): Promise<number> {
@@ -305,6 +308,7 @@ export async function loadAlerts(dentistId: string, limit = 80, db: SupabaseClie
     const key = r.kind === 'follow' ? `follow:${fresh}`
       : r.kind === 'case_like' ? `like:${r.case_id}:${fresh}`
       : r.kind === 'helpful' ? `helpful:${r.case_id || r.comment_id}:${fresh}`
+      : r.kind === 'milestone_congrats' ? `congrats:${r.comment_id}:${fresh}`
       : r.id
     if (!groups.has(key)) { groups.set(key, []); order.push(key) }
     groups.get(key)!.push(r)
@@ -393,6 +397,13 @@ export async function loadAlerts(dentistId: string, limit = 80, db: SupabaseClie
         href = c && first.comment_id ? `${caseHref}#reply-${first.comment_id}` : '/professional/me#thanks'
         break
       }
+      case 'milestone_congrats': {
+        // Milestones (6 Dec 2026): snippet holds the milestone title.
+        const t = first.snippet || ''
+        text = t === 'Birthday' ? `${who} wished you a happy birthday` : `${who} congratulated you${t ? ` on "${clip(t, 60)}"` : ''}`
+        href = '/milestones'
+        break
+      }
       case 'post_reply': {
         const p = first.post_id ? postMap.get(first.post_id) : null
         text = `${who} replied to your ${p?.kind === 'update' ? 'update' : 'question'}${p ? ` "${clip(p.body, 60)}"` : ''}`
@@ -420,7 +431,8 @@ export function summaryLine(rows: Array<{ kind: AlertKind; case_id: string | nul
   const follows = n(['follow']), likes = n(['case_like']), replies = n(['case_comment', 'post_reply']), helpful = n(['helpful'])
   const asks = n(['opinion_request']), recs = n(['recommended']), thanks = n(['thanks'])
   const parts: string[] = []
-  const welcomes = n(['welcome'])
+  const welcomes = n(['welcome']), congrats = n(['milestone_congrats'])
+  if (congrats) parts.push(`${congrats} congratulation${congrats === 1 ? '' : 's'} from colleagues`)
   if (welcomes) parts.push(`${welcomes} new colleague${welcomes === 1 ? '' : 's'} to welcome`)
   if (thanks) parts.push(`${thanks} thank-you${thanks === 1 ? '' : 's'} from colleagues`)
   if (recs) parts.push(`${recs} new recommendation${recs === 1 ? '' : 's'}`)
