@@ -12,6 +12,7 @@ import { DayStrip } from '../components/DayStrip'
 import { api, send } from '../lib/api'
 import { addDays, isPast, longDate, type ClinicDay } from '../lib/clinic'
 import { normSlot, slot } from '../lib/format'
+import { homeChanged } from '../lib/useHome'
 import { C, R } from '../lib/theme'
 
 export default function MoveAppointment() {
@@ -43,6 +44,7 @@ export default function MoveAppointment() {
     try {
       await send(`/api/dentist/appointments/${p.id}`, { appt_date: date, time_slot: pick, status: 'confirmed' }, 'PATCH')
       tap()
+      homeChanged()
       router.back()
     } catch (e) {
       Alert.alert('Could not move it', (e as Error).message)

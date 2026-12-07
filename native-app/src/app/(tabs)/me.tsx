@@ -6,7 +6,7 @@ import { Ionicons } from '@expo/vector-icons'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import Constants from 'expo-constants'
 import { Avatar, Button, Card, Row, Skeleton, tap } from '../../components/ui'
-import { useHome, clearHomeMemory } from '../../lib/useHome'
+import { useHome, clearHomeMemory, homeChanged } from '../../lib/useHome'
 import { signOut } from '../../lib/auth'
 import { webUrl } from '../../lib/config'
 import { C } from '../../lib/theme'
@@ -14,6 +14,7 @@ import { ROLE_LABEL } from '../../lib/role'
 import { GoogleSignin } from '@react-native-google-signin/google-signin'
 import { pushReady, registerPush, unregisterPush } from '../../lib/push'
 import { ClinicTools } from '../../components/ClinicTools'
+import { showActions } from '../../components/ActionSheet'
 import { api } from '../../lib/api'
 
 export default function Me() {
@@ -21,7 +22,16 @@ export default function Me() {
   const me = data?.me
   // A receptionist or associate: their own name and role, no network rows.
   const staff = data?.staff ?? null
-  const open = (p: string) => Linking.openURL(webUrl(p))
+  // Help stays in the app (7 Dec 2026): call or email the DentistIn team,
+  // same contacts as the website's Contact page.
+  const help = () => showActions({
+    title: 'Help',
+    message: 'The DentistIn team, Dentaura Prime LLP, Pune. Usually replies the same day.',
+    options: [
+      { text: 'Call +91 92720 97210', onPress: () => { Linking.openURL('tel:+919272097210').catch(() => {}) }, top: true },
+      { text: 'Email developer@dentistinindia.in', onPress: () => { Linking.openURL('mailto:developer@dentistinindia.in?subject=DentistIn%20app%20help').catch(() => {}) } },
+    ],
+  })
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }} edges={['top']}>
@@ -104,7 +114,7 @@ export default function Me() {
                       : 'Notifications could not be turned on. Please try again later.',
                 )
               }} />
-              <Row label="Help" onPress={() => open('/contact')} />
+              <Row label="Help" onPress={help} />
               <Row label="Sign Out" onPress={async () => { await unregisterPush(); clearHomeMemory(); GoogleSignin.signOut().catch(() => {}); await signOut() }} danger last />
             </Card>
           ) : (<>
@@ -118,7 +128,7 @@ export default function Me() {
             {me?.student || me?.noClinic || !data?.clinic.domain ? null : <Row label="My Clinic Website" value={data.clinic.domain} onPress={() => Linking.openURL(`https://${data.clinic.domain}`)} />}
             {me?.student ? null : <Row label="Consultant Profile" value="Fees, areas" onPress={() => router.push('/consultant-profile')} />}
             {me?.student ? null : <Row label="Consultant Requests" onPress={() => router.push('/consultant-requests')} />}
-            <Row label="Together" value="Communities, mentors, batch" onPress={() => router.push('/together')} />
+            <Row label="Together" value="Communities, mentors" onPress={() => router.push('/together')} />
             <Row label="Your Week" value="Views, follows" onPress={() => router.push('/week')} />
             <Row label="Products Dentists Recommend" onPress={() => router.push('/products')} />
             <Row label="Saved Cases" onPress={() => router.push('/saved')} />
@@ -139,7 +149,7 @@ export default function Me() {
           </Card>
           <Card style={{ paddingVertical: 2 }}>
             <Row label="Account and Privacy" onPress={() => router.push('/account')} />
-            <Row label="Help" onPress={() => open('/contact')} />
+            <Row label="Help" onPress={help} />
             <Row label="Delete My Account" onPress={() => router.push('/delete-account')} danger />
             <Row label="Sign Out" onPress={async () => { await unregisterPush(); clearHomeMemory(); GoogleSignin.signOut().catch(() => {}); await signOut() }} danger last />
           </Card>
@@ -171,7 +181,7 @@ function OpenToWork({ initial }: { initial?: { open: boolean; roles: string[]; p
     setOpen(next)
     try {
       await api('/api/me/open-to-work', { method: 'POST', body: JSON.stringify({ open: next, roles: initial?.roles || [], place: initial?.place || '' }) })
-      clearHomeMemory()
+      homeChanged()
     } catch (e) {
       setOpen(!next)
       Alert.alert('Could not save', (e as Error).message)

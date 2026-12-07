@@ -14,7 +14,7 @@ import { Button, Card, Chip, Skeleton, tap } from '../components/ui'
 import { TopBar } from '../components/TopBar'
 import { api, send } from '../lib/api'
 import { shortDate, whatsappUrl } from '../lib/clinic'
-import { clearHomeMemory } from '../lib/useHome'
+import { homeChanged } from '../lib/useHome'
 import { C, R } from '../lib/theme'
 
 interface Item { name: string; qty: string; amount: string; planStepId?: string }
@@ -88,10 +88,10 @@ export default function BillScreen() {
     try {
       if (bill) {
         await send(`/api/app/bills/${bill.id}`, { ...body, status: method === 'later' ? 'pending' : 'paid', method: method === 'later' ? undefined : method }, 'PATCH')
-        clearHomeMemory(); tap(); setEditing(false); await load(bill.id)
+        homeChanged(); tap(); setEditing(false); await load(bill.id)
       } else {
         const r = await send<{ id: string }>('/api/app/bills', { ...body, patientId: patient!.id, method })
-        clearHomeMemory(); tap()
+        homeChanged(); tap()
         router.replace({ pathname: '/bill', params: { id: r.id } })
       }
     } catch (e) {
@@ -104,7 +104,7 @@ export default function BillScreen() {
   async function markPaid(m: string) {
     if (!bill) return
     setBusy(true)
-    try { await send(`/api/app/bills/${bill.id}`, { status: 'paid', method: m }); clearHomeMemory(); tap(); setPayOpen(false); await load(bill.id) }
+    try { await send(`/api/app/bills/${bill.id}`, { status: 'paid', method: m }); homeChanged(); tap(); setPayOpen(false); await load(bill.id) }
     catch (e) { Alert.alert('Could not update the bill', (e as Error).message) }
     finally { setBusy(false) }
   }

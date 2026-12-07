@@ -190,7 +190,7 @@ export default function SetupScreen() {
       return (
         <>
           <Card style={{ gap: 6 }}>
-            <Text style={st.fl}>Clinic name and area</Text>
+            <Text style={st.fl}>Clinic Name and Area</Text>
             <View style={{ flexDirection: 'row', gap: 8 }}>
               <TextInput value={query} onChangeText={v => { setQuery(v); setEmbed('') }} style={[st.input, { flex: 1 }]} placeholder="Clinic name, area or a Maps link" placeholderTextColor={C.faint} returnKeyType="search"
                 onSubmitEditing={() => findOnMaps(/^https?:\/\//i.test(query.trim()) ? query.trim() : '')} />
@@ -227,12 +227,12 @@ export default function SetupScreen() {
       return (
         <>
           <Card style={{ gap: 8 }}>
-            <Text style={st.fl}>Consultation fee ₹</Text>
+            <Text style={st.fl}>Consultation Fee (₹)</Text>
             <TextInput value={fee} onChangeText={v => setFee(v.replace(/\D/g, '').slice(0, 6))} style={st.input} keyboardType="number-pad" placeholder="e.g. 300" placeholderTextColor={C.faint} />
             <View style={st.wrap}>{['300', '500', '700'].map(v => <Chip key={v} label={`₹${v}`} on={fee === v} onPress={() => { tap(); setFee(v) }} />)}</View>
           </Card>
           <Card style={{ gap: 8 }}>
-            <Text style={st.fl}>Treatments you offer</Text>
+            <Text style={st.fl}>Treatments You Offer</Text>
             <View style={st.wrap}>{d.treatments.map(t => <Chip key={t.id} label={t.name} on={picked.has(t.id)} onPress={() => { tap(); setPicked(p => { const n = new Set(p); if (n.has(t.id)) n.delete(t.id); else n.add(t.id); return n }) }} />)}</View>
             <Text style={st.hint}>Add prices and more treatments later in Fees.</Text>
           </Card>
@@ -243,13 +243,13 @@ export default function SetupScreen() {
       return (
         <>
           <Card style={{ gap: 6 }}>
-            <Text style={st.fl}>About you</Text>
+            <Text style={st.fl}>About You</Text>
             <TextInput value={bio} onChangeText={setBio} style={[st.input, { minHeight: 130, textAlignVertical: 'top', paddingTop: 12 }]} multiline maxLength={3000} />
             <Text style={st.hint}>{bio.trim().length < 50 ? `A few more words, at least 50 letters (${bio.trim().length} now).` : 'We drafted this from your details. Edit it to sound like you.'}</Text>
           </Card>
           <Card style={{ gap: 6 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-              <Text style={[st.fl, { flex: 1 }]}>Clinic hours</Text>
+              <Text style={[st.fl, { flex: 1 }]}>Clinic Hours</Text>
               <Pressable onPress={() => { tap(); router.push('/hours') }} hitSlop={8}><Text style={st.link}>Change</Text></Pressable>
             </View>
             <Text style={st.sub}>{d.hoursSaved ? 'Your hours are saved.' : 'Mon to Sat, 10 AM to 2 PM and 5 to 9 PM. Sunday closed. Saved with this step; change them anytime.'}</Text>
@@ -275,7 +275,7 @@ export default function SetupScreen() {
       return <><Button label="Save and Continue" busy={busy && !!embed} disabled={!embed || !areaOk} onPress={() => save({ step: 'location', mapsEmbed: embed, areaId: areaId || undefined, subArea: subArea || undefined }, 3)} />{skip}</>
     }
     if (screen === 4) return <><Button label="Save and Continue" busy={busy} disabled={fee === ''} onPress={() => save({ step: 'fee', fee: Number(fee), treatmentIds: [...picked] }, 4)} />{skip}</>
-    return <Button label="Save and Finish" busy={busy} disabled={bio.trim().length < 50} onPress={() => save({ step: 'about', bio, useDefaultHours: !d.hoursSaved }, 5)} />
+    return <><Button label="Save and Finish" busy={busy} disabled={bio.trim().length < 50} onPress={() => save({ step: 'about', bio, useDefaultHours: !d.hoursSaved }, 5)} />{skip}</>
   }
 
   return (

@@ -10,7 +10,7 @@ import { Button, Card, Chip, Skeleton, tap } from '../components/ui'
 import { TopBar } from '../components/TopBar'
 import { api, send } from '../lib/api'
 import { shortDate, whatsappUrl } from '../lib/clinic'
-import { clearHomeMemory, useHome } from '../lib/useHome'
+import { homeChanged, useHome } from '../lib/useHome'
 import { C, R } from '../lib/theme'
 
 interface Bill { id: string; no: string; date: string; total: number; status: string; method: string | null; patientId: string | null; patientName: string; phone: string | null }
@@ -44,7 +44,7 @@ export default function Bills({ embedded = false }: { embedded?: boolean }) {
     try {
       await send(`/api/app/bills/${b.id}`, { status, method })
       setOpen(null)
-      clearHomeMemory()
+      homeChanged()
       home.reload()
       await load(show)
       tap()

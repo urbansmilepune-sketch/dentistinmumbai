@@ -16,7 +16,7 @@ import { TopBar } from '../components/TopBar'
 import { showActions } from '../components/ActionSheet'
 import { ApiError } from '../lib/api'
 import { deleteDraft, getDraft, isEmpty, keepPhoto, newDraft, publishDraft, removePhotoFile, saveDraft, type Draft, type PhotoKind } from '../lib/drafts'
-import { clearHomeMemory, homeSnapshot } from '../lib/useHome'
+import { homeChanged, homeSnapshot } from '../lib/useHome'
 import { PHOTO_KINDS, SPECIALTIES } from '../lib/specialties'
 import { C, R } from '../lib/theme'
 
@@ -112,7 +112,7 @@ export default function PostCase() {
       await saveDraft(d)
       const r = await publishDraft(d, setBusy)
       published.current = true
-      clearHomeMemory()
+      homeChanged()
       router.replace({ pathname: '/case/[id]', params: { id: r.caseId } })
       if (r.status === 'pending') {
         setTimeout(() => Alert.alert('Posted', 'Dentists can see and reply now. It goes on your public profile once our team checks it, usually the same day.'), 400)

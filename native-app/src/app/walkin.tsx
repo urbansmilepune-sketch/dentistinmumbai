@@ -12,7 +12,7 @@ import { DayStrip } from '../components/DayStrip'
 import { api, send } from '../lib/api'
 import { addDays, isPast, nowSlot, type ClinicDay } from '../lib/clinic'
 import { slot } from '../lib/format'
-import { clearHomeMemory } from '../lib/useHome'
+import { homeChanged } from '../lib/useHome'
 import { C, R } from '../lib/theme'
 
 interface Treatment { id: string; name: string }
@@ -68,7 +68,7 @@ export default function WalkIn() {
         time: time === NOW ? nowSlot() : time, treatmentId, notes: notes.trim() || undefined,
       })
       if (notify) await send(`/api/dentist/appointments/${r.id}/notify`).catch(() => {})
-      clearHomeMemory()
+      homeChanged()
       tap()
       router.back()
     } catch (e) {

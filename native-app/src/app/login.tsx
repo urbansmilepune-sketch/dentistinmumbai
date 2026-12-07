@@ -1,7 +1,7 @@
 // Sign in: mobile number (code on WhatsApp, SMS if WhatsApp fails),
 // email code, or Google. Same accounts and codes as the website.
 import { useEffect, useRef, useState } from 'react'
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
+import { Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { router } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'
@@ -25,6 +25,14 @@ export default function Login() {
   const [error, setError] = useState<string | null>(null)
   const [note, setNote] = useState<string | null>(null)
   const codeRef = useRef<TextInput>(null)
+  // Send Again waits 30 seconds (7 Dec 2026): a few quick taps hit the
+  // server's limit and locked the dentist out for 10 minutes.
+  const [wait, setWait] = useState(0)
+  useEffect(() => {
+    if (wait <= 0) return
+    const t = setTimeout(() => setWait(w => w - 1), 1000)
+    return () => clearTimeout(t)
+  }, [wait])
 
   useEffect(() => { if (sentTo) setTimeout(() => codeRef.current?.focus(), 250) }, [sentTo])
 
@@ -54,6 +62,7 @@ export default function Login() {
         setNote(`Code sent to ${value.toLowerCase()}`)
       }
       setSentTo(value)
+      setWait(30)
     } catch (e) {
       setError((e as Error).message)
     } finally {
@@ -102,7 +111,7 @@ export default function Login() {
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">
           <View style={st.hero}>
-            <View style={st.logo}><Ionicons name="happy-outline" size={30} color="#fff" /></View>
+            <Image source={require('../../assets/icon.png')} style={st.logo} accessibilityLabel="DentistIn" />
             <Text style={st.brand}>DentistIn</Text>
             <Text style={st.tag}>Your clinic and India&apos;s dentists, in one app</Text>
           </View>
@@ -152,8 +161,10 @@ export default function Login() {
                 />
                 {error && <Text style={st.err}>{error}</Text>}
                 <Button label="Sign In" onPress={() => verify()} busy={busy === 'verify'} disabled={code.length !== 6} style={{ marginTop: 14 }} />
-                <Pressable onPress={send} hitSlop={10} style={{ marginTop: 16, alignSelf: 'center' }}>
-                  <Text style={{ color: C.mute, fontSize: 14 }}>Didn&apos;t get it? <Text style={{ color: C.tealDark, fontWeight: '700' }}>Send Again</Text></Text>
+                <Pressable onPress={send} disabled={wait > 0 || busy === 'send'} hitSlop={10} style={{ marginTop: 16, alignSelf: 'center' }}>
+                  <Text style={{ color: C.mute, fontSize: 14 }}>Didn&apos;t get it? {wait > 0
+                    ? <Text style={{ color: C.faint, fontWeight: '700' }}>Send Again in {wait}s</Text>
+                    : <Text style={{ color: C.tealDark, fontWeight: '700' }}>Send Again</Text>}</Text>
                 </Pressable>
               </>
             )}
@@ -171,7 +182,7 @@ export default function Login() {
 
 const st = StyleSheet.create({
   hero: { paddingHorizontal: 24, paddingTop: 36, paddingBottom: 32 },
-  logo: { width: 56, height: 56, borderRadius: 16, backgroundColor: C.tealDark, alignItems: 'center', justifyContent: 'center' },
+  logo: { width: 56, height: 56, borderRadius: 16 },
   brand: { color: '#fff', fontSize: 32, fontWeight: '800', marginTop: 16, letterSpacing: -0.6 },
   tag: { color: '#CBD5E1', fontSize: 16, marginTop: 4 },
   sheet: { flex: 1, backgroundColor: '#fff', borderTopLeftRadius: 26, borderTopRightRadius: 26, padding: 24, paddingBottom: 32 },

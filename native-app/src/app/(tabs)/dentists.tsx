@@ -6,7 +6,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Alert, Pressable, RefreshControl, ScrollView, SectionList, Share, StyleSheet, Text, TextInput, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { router } from 'expo-router'
+import { router, useLocalSearchParams } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'
 import { Avatar, Button, Chip, Skeleton, tap } from '../../components/ui'
 import { api, send } from '../../lib/api'
@@ -49,6 +49,13 @@ export default function Dentists() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const seq = useRef(0)
+  // Home's search bar opens this tab ready to type (7 Dec 2026).
+  const inputRef = useRef<TextInput>(null)
+  const { focus } = useLocalSearchParams<{ focus?: string }>()
+  useEffect(() => {
+    if (focus !== '1') return
+    setTimeout(() => { inputRef.current?.focus(); router.setParams({ focus: undefined }) }, 300)
+  }, [focus])
 
   const load = useCallback(async (query: string) => {
     const n = ++seq.current
@@ -115,7 +122,7 @@ export default function Dentists() {
         {staff ? null : <MeButton size={34} />}
         <View style={st.search}>
           <Ionicons name="search" size={17} color={C.mute} />
-          <TextInput value={q} onChangeText={setQ} placeholder="Name or clinic" placeholderTextColor={C.faint} style={st.input} returnKeyType="search" autoCorrect={false} />
+          <TextInput ref={inputRef} value={q} onChangeText={setQ} placeholder="Name or clinic" placeholderTextColor={C.faint} style={st.input} returnKeyType="search" autoCorrect={false} />
           {!!q && <Pressable hitSlop={8} onPress={() => setQ('')} accessibilityLabel="Clear search"><Ionicons name="close-circle" size={18} color={C.faint} /></Pressable>}
         </View>
         {/* Dentist jobs (4 Dec 2026, job-posts/mockup.html screen 4). */}

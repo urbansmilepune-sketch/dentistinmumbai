@@ -15,7 +15,7 @@ import { showActions } from '../components/ActionSheet'
 import { api, send } from '../lib/api'
 import { pickPhoto } from '../lib/photo'
 import { TOPICS } from '../lib/topics'
-import { clearHomeMemory } from '../lib/useHome'
+import { homeChanged } from '../lib/useHome'
 import { C, R } from '../lib/theme'
 
 type Kind = 'question' | 'update' | 'poll'
@@ -87,7 +87,7 @@ export default function NewPost() {
         photos: urls.length ? urls : undefined,
         poll: kind === 'poll' ? pollOpts : undefined,
       })
-      clearHomeMemory()
+      homeChanged()
       router.back()
     } catch (e) {
       setError((e as Error).message)
