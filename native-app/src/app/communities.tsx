@@ -1,12 +1,10 @@
 // Communities (7 Dec 2026, same as dentistinindia.in/communities): my
-// study clubs and batches, and ones I could join. Starting a community
-// opens the website form for now.
+// study clubs and batches, and ones I could join, and starting one.
 import { useState } from 'react'
-import { Linking, Text, TextInput, View } from 'react-native'
+import { Text, TextInput, View } from 'react-native'
 import { router } from 'expo-router'
 import { Button, Card, tap } from '../components/ui'
 import { NotReady, Screen, t, useLoad } from '../components/Screen'
-import { webUrl } from '../lib/config'
 import { C } from '../lib/theme'
 
 interface CommunityCard {
@@ -33,7 +31,7 @@ export default function CommunitiesScreen() {
           <TextInput value={q} onChangeText={setQ} onSubmitEditing={() => setSearch(q.trim())} returnKeyType="search" placeholder="Search study clubs, batches, cities" placeholderTextColor={C.faint} style={t.input} />
           {d.suggested.length === 0 ? <Text style={t.sub}>No communities found yet.</Text> : d.suggested.map(c => <CommunityRow key={c.id} c={c} />)}
           {d.canStart
-            ? <Button label="Start a Community" kind="ghost" onPress={() => Linking.openURL(webUrl('/communities/new'))} />
+            ? <Button label="Start a Community" kind="ghost" onPress={() => router.push('/community-new')} />
             : !!d.startReason && <Text style={t.small}>{d.startReason}</Text>}
         </>
       )

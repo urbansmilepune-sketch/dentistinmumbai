@@ -13,7 +13,6 @@ import { TopBar, BarIcon } from '../../components/TopBar'
 import { showActions } from '../../components/ActionSheet'
 import { api, send } from '../../lib/api'
 import { openDentist, openLink } from '../../lib/links'
-import { webUrl } from '../../lib/config'
 import { C, R } from '../../lib/theme'
 import type { DmMessage, DmThread } from '../../lib/types'
 import { chatTime as when } from '../../lib/format'
@@ -252,7 +251,7 @@ export default function Chat() {
           ) : !claimed ? (
             <View style={{ gap: 8 }}>
               <Text style={st.note}>Claim your free DentistIn India profile to reply. It takes a minute.</Text>
-              <Button label="Claim My Profile" onPress={() => openLink(webUrl('/claim'))} />
+              <Button label="Claim My Profile" onPress={() => router.push('/claim')} />
             </View>
           ) : thread.status === 'new' && thread.invite?.needed && thread.invite.left <= 0 ? null : (
             <View style={{ gap: 6 }}>

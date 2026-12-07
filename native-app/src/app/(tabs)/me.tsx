@@ -136,7 +136,7 @@ export default function Me() {
             }} last />
           </Card>
           <Card style={{ paddingVertical: 2 }}>
-            <Row label="Account and Privacy" onPress={() => open('/account')} />
+            <Row label="Account and Privacy" onPress={() => router.push('/account')} />
             <Row label="Help" onPress={() => open('/contact')} />
             <Row label="Delete My Account" onPress={() => router.push('/delete-account')} danger />
             <Row label="Sign Out" onPress={async () => { await unregisterPush(); clearHomeMemory(); GoogleSignin.signOut().catch(() => {}); await signOut() }} danger last />
