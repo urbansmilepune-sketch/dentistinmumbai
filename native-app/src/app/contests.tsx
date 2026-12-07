@@ -1,10 +1,11 @@
-// DentistIn Contests (5 Dec 2026, mockup screens 3 and 5): My Contest
+// DentistIn Contests (5 Dec 2026; stage + podium redesign approved by Ashish
+// 7 Dec 2026, mockup XRGqDyazrJtuBZFFqfT6zm): My Contest
 // Dashboard (rank, likes, gap to the next place, Ask For Likes on my own
 // WhatsApp) and the leaderboard with list chips (All India, my city, Endo,
 // Prostho, Ortho, Implant, Female, Male, Students). Replaces Grow in the
 // bottom bar when CONTESTS_ENABLED is on. Same data as dentistinindia.in/contests.
 import { useCallback, useEffect, useState } from 'react'
-import { Alert, FlatList, Image, Linking, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { Alert, FlatList, Image, Linking, Pressable, RefreshControl, ScrollView, Share, StyleSheet, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { router, useFocusEffect } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'
@@ -22,7 +23,8 @@ interface Data {
   enabled: boolean
   types: Array<{ slug: string; name: string }>
   type: { slug: string; name: string; reward_text: string | null } | null
-  contest: { label: string; daysLeft: number; entriesOpen: boolean; likesOpen: boolean } | null
+  contest: { label: string; daysLeft: number; entriesOpen: boolean; likesOpen: boolean; entries_close_at?: string; likes_close_at?: string; announceAt?: string } | null
+  inviteLink?: string | null
   excellence?: { entryId: string; title: string; name: string; reason: string | null } | null
   countdown?: { kind: 'likes' | 'winners'; label: string; at: string } | null
   tracks: Array<{ key: string; label: string }>
@@ -30,10 +32,47 @@ interface Data {
   rows: Row[]; total: number; awarded: boolean
   me: { entryId: string; rank: number; likes: number; behind: number | null; asksLeft: number; followers?: number; prizeReady?: boolean } | null
   eligibility: { verified: boolean; followers: number; canEnter: boolean; canLike: boolean; prizeReady?: boolean; missing: string | null } | null
-  rules: { minFollowers: number; maxAsks: number; minTrackEntries: number }
+  rules: { minFollowers: number; maxAsks: number; minTrackEntries: number; maxEntries?: number }
 }
 
 const GREEN = '#16A34A'
+const STAGE = '#0B3F73'
+const GOLD = '#E0A526'
+const day = (iso?: string) => iso ? new Date(iso).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short' }) : ''
+const initials = (n: string) => n.replace(/^Dr\.?\s+/i, '').split(/\s+/).slice(0, 2).map(w => w[0] || '').join('').toUpperCase()
+
+// Top 3 on plinths; empty places say "Your name here" until entries come in.
+function Podium({ rows }: { rows: Row[] }) {
+  const places = [{ r: rows[1], n: 2, h: 70, bg: '#9FB0C1' }, { r: rows[0], n: 1, h: 96, bg: '#D69E1C' }, { r: rows[2], n: 3, h: 54, bg: '#C4844A' }]
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8 }} accessibilityLabel="Top 3">
+      {places.map(p => (
+        <View key={p.n} style={{ flex: 1, alignItems: 'center', gap: 4 }}>
+          {p.r ? (p.r.photo ? <Image source={{ uri: p.r.photo }} style={st.av} /> : <View style={[st.av, { backgroundColor: C.tealDark }]}><Text style={st.avText}>{initials(p.r.name)}</Text></View>)
+            : <View style={[st.av, st.avEmpty]}><Text style={{ fontSize: 22, color: C.mute, fontWeight: '800' }}>?</Text></View>}
+          <Text style={{ fontSize: 13, fontWeight: '700', color: C.ink, textAlign: 'center' }} numberOfLines={1}>{p.r ? (p.r.mine ? 'You' : p.r.name) : 'Your name here'}</Text>
+          <Text style={st.hint}>{p.r ? p.r.likes : 0} {p.r?.likes === 1 ? 'like' : 'likes'}</Text>
+          <View style={{ alignSelf: 'stretch', height: p.h, backgroundColor: p.bg, borderTopLeftRadius: 10, borderTopRightRadius: 10, alignItems: 'center', justifyContent: 'center' }}>
+            <Text style={{ color: '#fff', fontSize: 24, fontWeight: '800' }}>{p.n}</Text>
+          </View>
+        </View>
+      ))}
+    </View>
+  )
+}
+
+function Fold({ title, lines }: { title: string; lines: string[] }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <View style={st.fold}>
+      <Pressable onPress={() => { tap(); setOpen(o => !o) }} style={st.foldHead} accessibilityRole="button" accessibilityState={{ expanded: open }}>
+        <Text style={st.rulesTitle}>{title}</Text>
+        <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={18} color={C.mute} />
+      </Pressable>
+      {open ? <View style={{ gap: 6, paddingBottom: 12 }}>{lines.map((l, i) => <Text key={i} style={st.rule}>• {l}</Text>)}</View> : null}
+    </View>
+  )
+}
 
 // Ticking countdown: likes close, or (1st-2nd) last month's winners at 8 PM IST.
 function Countdown({ label, at }: { label: string; at: string }) {
@@ -43,12 +82,12 @@ function Countdown({ label, at }: { label: string; at: string }) {
   const parts = [[Math.floor(s / 86400), 'days'], [Math.floor((s % 86400) / 3600), 'hrs'], [Math.floor((s % 3600) / 60), 'min'], [s % 60, 'sec']] as const
   return (
     <View style={{ gap: 8 }} accessibilityLabel={label}>
-      <Text style={{ color: '#E5C36A', fontSize: 13, fontWeight: '700' }}>{label}</Text>
+      <Text style={{ color: '#F6D27A', fontSize: 13, fontWeight: '700' }}>{label}</Text>
       <View style={{ flexDirection: 'row', gap: 8 }}>
         {parts.map(([n, l]) => (
           <View key={l} style={st.cdBox}>
             <Text style={st.cdNum}>{l === 'days' ? n : String(n).padStart(2, '0')}</Text>
-            <Text style={st.hint}>{l}</Text>
+            <Text style={{ fontSize: 12, color: '#C4D6EA' }}>{l}</Text>
           </View>
         ))}
       </View>
@@ -142,11 +181,22 @@ export default function Contests() {
 
   const header = data && data.enabled && c ? (
     <View style={{ gap: 12, marginBottom: 6 }}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={st.chips}>
+        {data.types.map(t => <Chip key={t.slug} label={t.name} on={t.slug === data.type?.slug} onPress={() => { setType(t.slug); setTrack(null) }} />)}
+      </ScrollView>
       <View style={st.hero}>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-          <Text style={st.heroTitle}>{data.type?.name} · {c.label}</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <View style={{ flex: 1, gap: 4 }}>
+            <Text style={{ color: '#F6D27A', fontSize: 13, fontWeight: '700' }}>{c.label} · All India</Text>
+            <Text style={st.heroTitle}>{data.type?.name}</Text>
+          </View>
+          <View style={st.trophy}><Ionicons name="trophy" size={44} color={GOLD} /></View>
         </View>
+        <Text style={{ color: '#DBE8F6', fontSize: 14.5, lineHeight: 21 }}>
+          Dentists across India like your entry. <Text style={{ color: '#fff', fontWeight: '700' }}>Most likes from verified dentists wins.</Text>{data.type?.reward_text ? ` ${data.type.reward_text}` : ''}
+        </Text>
         {data.countdown ? <Countdown label={data.countdown.label} at={data.countdown.at} /> : null}
+        <Text style={{ color: '#C4D6EA', fontSize: 13 }}>{c.entriesOpen ? `Entries close ${day(c.entries_close_at)} · winners live ${day(c.announceAt)}, 8 PM` : `Entries closed · winners live ${day(c.announceAt)}, 8 PM`}</Text>
         {data.me ? (
           <View style={st.meCard}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
@@ -213,28 +263,65 @@ export default function Contests() {
           <Text style={st.hint}>{data.excellence.name}{data.excellence.reason ? ` · ${data.excellence.reason}` : ''}</Text>
         </Card>
       ) : null}
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={st.chips}>
-        {data.types.map(t => <Chip key={t.slug} label={t.name} on={t.slug === data.type?.slug} onPress={() => { setType(t.slug); setTrack(null) }} />)}
-      </ScrollView>
+      <Card style={{ gap: 10 }}>
+        <Text style={st.rulesTitle}>How It Works</Text>
+        {[
+          ['document-text', '#0B6FB8', 'Post a case or photo', `Any one from this month. Up to ${data.rules.maxEntries ?? 5} entries.`],
+          ['heart', GOLD, 'Collect likes', 'Share on your WhatsApp as often as you like. Only verified dentists’ likes count.'],
+          ['trophy', GREEN, 'Win on the 2nd', 'Winners go live on the 2nd of next month at 8 PM, with a share card.'],
+        ].map(([icon, col, t, d], i) => (
+          <View key={i} style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}>
+            <View style={[st.stepIcon, { backgroundColor: `${col}22` }]}><Ionicons name={icon as 'heart'} size={20} color={col} /></View>
+            <View style={{ flex: 1 }}><Text style={{ fontSize: 14.5, fontWeight: '700', color: C.ink }}>{i + 1}. {t}</Text><Text style={st.hint}>{d}</Text></View>
+          </View>
+        ))}
+      </Card>
+      <Text style={st.section}>Leaderboard</Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={st.chips}>
         {data.tracks.map(t => <Chip key={t.key} label={t.label} on={t.key === data.track} onPress={() => setTrack(t.key)} />)}
       </ScrollView>
+      <Podium rows={data.rows} />
     </View>
   ) : null
 
   const footer = data && data.enabled && c ? (
     <View style={{ gap: 10, marginTop: 6 }}>
       <Text style={st.hint}>Verified likes only · {data.total} {data.total === 1 ? 'entry' : 'entries'}{data.awarded ? '' : ` · Awarded once this list has ${data.rules.minTrackEntries} entries`}</Text>
-      <Card style={{ gap: 6, backgroundColor: '#F0F7FD' }}>
-        <Text style={st.rulesTitle}>How Winners Are Picked</Text>
-        <Text style={st.rule}>Popular Winner: no judges. Most likes from dentists with the verification badge wins. Students count too.</Text>
-        <Text style={st.rule}>Clinical Excellence: picked by DentistIn for result, records, write-up and teaching value. Later a jury of dentists with 25+ cases and 500+ followers takes over.</Text>
-        <Text style={st.rule}>To enter: the verification badge. To win a prize: {data.rules.minFollowers} followers by the time likes close (Race to {data.rules.minFollowers}).</Text>
-        <Text style={st.rule}>Winners are announced on the 2nd of the next month at 8 PM India time.</Text>
-        <Text style={st.rule}>Share your entry on WhatsApp as often as you like. Inside DentistIn you can ask up to {data.rules.maxAsks} colleagues per entry each month.</Text>
-        <Text style={st.rule}>One like per dentist per entry, none on your own. A tie goes to the entry that got there first.</Text>
-        {data.type?.reward_text ? <Text style={st.rule}>{data.type.reward_text}</Text> : null}
-      </Card>
+      <Text style={st.section}>What You Can Win</Text>
+      {[
+        ['1', '#C98E12', 'Popular Winner', data.type?.reward_text || 'Cash, dental materials or equipment.'],
+        ['★', '#0B6FB8', 'Clinical Excellence', 'Picked by DentistIn for result, records, write-up and teaching value.'],
+        ['3', '#8EA0B2', 'Top 3 in each list', `Featured page, certificate and a rank share card. Lists with ${data.rules.minTrackEntries}+ entries are awarded.`],
+      ].map(([m, col, t, d]) => (
+        <Card key={t} style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start' }}>
+          <View style={[st.medal, { backgroundColor: col }]}><Text style={{ color: '#fff', fontWeight: '800', fontSize: 15 }}>{m}</Text></View>
+          <View style={{ flex: 1 }}><Text style={{ fontSize: 15, fontWeight: '800', color: C.ink }}>{t}</Text><Text style={[st.hint, { lineHeight: 18 }]}>{d}</Text></View>
+        </Card>
+      ))}
+      {data.inviteLink ? (
+        <View style={st.invite}>
+          <Text style={{ color: '#fff', fontSize: 17, fontWeight: '800' }}>More colleagues, more likes</Text>
+          <Text style={{ color: '#C4D6EA', fontSize: 14, lineHeight: 20 }}>Every verified colleague you bring can like your entry.</Text>
+          <Pressable onPress={() => { tap(); Share.share({ message: `Hi, I'm in DentistIn's ${data.type?.name || 'Contests'} for dentists across India. Join free, get verified and you can like my entry and enter yours:\n${data.inviteLink}` }).catch(() => {}) }} style={st.goldBtn} accessibilityRole="button">
+            <Text style={st.goldText}>Invite A Colleague</Text>
+          </Pressable>
+        </View>
+      ) : null}
+      <Text style={st.section}>Rules</Text>
+      <Fold title="How winners are picked" lines={[
+        'Popular Winner: no judges. Most likes from dentists with the verification badge wins. Students count too. A tie goes to the entry that got there first.',
+        'Clinical Excellence: picked by DentistIn. Later a jury of dentists with 25+ cases and 500+ followers takes over; nobody judges their own entry.',
+      ]} />
+      <Fold title="Who can enter and win" lines={[
+        'To enter: the verification badge.',
+        `To win a prize: ${data.rules.minFollowers} followers by the time likes close (Race to ${data.rules.minFollowers}).`,
+        `Only entries posted this month count. Up to ${data.rules.maxEntries ?? 5} entries a month.`,
+      ]} />
+      <Fold title="Likes and fair play" lines={[
+        'One like per dentist per entry, none on your own.',
+        `Share on WhatsApp as often as you like. Inside DentistIn you can ask up to ${data.rules.maxAsks} colleagues per entry each month.`,
+        'Like spikes and accounts that only like each other are checked before results.',
+      ]} />
       <View style={st.privacy}>
         <Ionicons name="lock-closed-outline" size={16} color={C.mute} />
         <Text style={[st.hint, { flex: 1 }]}>Others see only name, city, entry and like count. Who liked, follower lists and contact details stay private.</Text>
@@ -258,7 +345,12 @@ export default function Contests() {
           contentContainerStyle={{ padding: 14, paddingBottom: 40, gap: 8 }}
           ListHeaderComponent={header}
           ListFooterComponent={footer}
-          ListEmptyComponent={<Card><Text style={{ color: C.body }}>No entries in this list yet. Be the first.</Text></Card>}
+          ListEmptyComponent={
+            <View style={st.emptyCall}>
+              <Text style={{ fontSize: 16, fontWeight: '800', color: C.ink }}>Be the first on the board</Text>
+              <Text style={[st.hint, { textAlign: 'center' }]}>The first entries get the most days to collect likes.</Text>
+            </View>
+          }
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(type, track) }} colors={[C.tealDark]} />}
           renderItem={({ item: r }) => (
             <Pressable onPress={() => { if (r.caseId) { tap(); router.push(`/case/${r.caseId}`) } }} style={[st.row, r.mine && st.rowMine]} accessibilityLabel={`Rank ${r.rank}, ${r.title}, ${r.likes} likes`}>
@@ -286,10 +378,23 @@ export default function Contests() {
 }
 
 const st = StyleSheet.create({
-  hero: { backgroundColor: C.teal, borderRadius: 16, padding: 14, gap: 10 },
-  heroTitle: { color: '#fff', fontSize: 16, fontWeight: '800', flex: 1 },
-  cdBox: { flex: 1, backgroundColor: '#fff', borderRadius: 10, paddingVertical: 6, alignItems: 'center' },
-  cdNum: { fontSize: 22, fontWeight: '800', color: C.ink },
+  hero: { backgroundColor: STAGE, borderRadius: 16, padding: 16, gap: 12 },
+  heroTitle: { color: '#fff', fontSize: 26, fontWeight: '800', letterSpacing: -0.5 },
+  trophy: { width: 72, height: 72, borderRadius: 36, backgroundColor: 'rgba(255,255,255,0.1)', alignItems: 'center', justifyContent: 'center' },
+  cdBox: { flex: 1, backgroundColor: 'rgba(255,255,255,0.1)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.22)', borderRadius: 10, paddingVertical: 6, alignItems: 'center' },
+  cdNum: { fontSize: 24, fontWeight: '800', color: '#fff' },
+  section: { fontSize: 18, fontWeight: '800', color: C.ink, marginTop: 6 },
+  stepIcon: { width: 36, height: 36, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  av: { width: 54, height: 54, borderRadius: 27, borderWidth: 3, borderColor: GOLD, alignItems: 'center', justifyContent: 'center' },
+  avText: { color: '#fff', fontWeight: '800', fontSize: 17 },
+  avEmpty: { borderStyle: 'dashed', borderWidth: 2, borderColor: C.faint },
+  emptyCall: { borderWidth: 2, borderStyle: 'dashed', borderColor: C.line, borderRadius: 14, padding: 18, alignItems: 'center', gap: 4 },
+  medal: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
+  invite: { backgroundColor: STAGE, borderRadius: 16, padding: 16, gap: 8 },
+  goldBtn: { minHeight: 46, borderRadius: 10, backgroundColor: GOLD, alignItems: 'center', justifyContent: 'center', marginTop: 4 },
+  goldText: { color: '#1B1300', fontSize: 15, fontWeight: '800' },
+  fold: { backgroundColor: '#fff', borderRadius: 12, borderWidth: 1, borderColor: C.line, paddingHorizontal: 14 },
+  foldHead: { minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   heroPill: { color: '#fff', fontSize: 13, backgroundColor: 'rgba(255,255,255,0.16)', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, overflow: 'hidden' },
   meCard: { backgroundColor: '#fff', borderRadius: 14, padding: 14, gap: 8 },
   rank: { fontSize: 40, fontWeight: '800', color: C.ink, letterSpacing: -0.5 },
