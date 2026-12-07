@@ -1,13 +1,12 @@
 // Ask DentistIn: a clinical question answered from PubMed research, with sources.
 import { useState } from 'react'
-import { KeyboardAvoidingView, Linking, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { router } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'
 import { Button, Chip } from '../../components/ui'
 import { TopBar } from '../../components/TopBar'
 import { ApiError, send } from '../../lib/api'
-import { webUrl } from '../../lib/config'
 import { C, R } from '../../lib/theme'
 
 const EXAMPLES = [
@@ -52,7 +51,7 @@ export default function Ask() {
           />
           <Text style={st.hint}>Ask about the clinical problem only. No patient names or phone numbers.</Text>
           {error && <Text style={st.err}>{error}</Text>}
-          {needsVerify && <Button label="Add Registration Number" kind="ghost" onPress={() => Linking.openURL(webUrl('/account'))} />}
+          {needsVerify && <Button label="Add Registration Number" kind="ghost" onPress={() => router.push('/verify')} />}
           <Button label={busy ? 'Reading the Research…' : 'Ask'} busy={busy} onPress={ask} />
           {busy && <Text style={[st.hint, { textAlign: 'center' }]}>This takes about 20 seconds.</Text>}
           {!busy && (

@@ -2,14 +2,13 @@
 // dentist-messages/mockup.html). Chats and Requests tabs; a request is the
 // first message from a dentist you haven't talked to. Uses /api/messages.
 import { useCallback, useState } from 'react'
-import { FlatList, Linking, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native'
+import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { router, useFocusEffect } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'
 import { Avatar, Button, Card, Chip, Skeleton, tap } from '../components/ui'
 import { TopBar, BarIcon } from '../components/TopBar'
 import { api } from '../lib/api'
-import { webUrl } from '../lib/config'
 import { C } from '../lib/theme'
 import { chatTime as when } from '../lib/format'
 import type { DmChat } from '../lib/types'
@@ -37,7 +36,7 @@ export default function Inbox() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }} edges={['top']}>
-      <TopBar title="Messages" right={<BarIcon name="search" label="Find a Dentist" onPress={() => Linking.openURL(webUrl('/experts'))} />} />
+      <TopBar title="Messages" right={<BarIcon name="search" label="Find a Dentist" onPress={() => router.navigate('/dentists')} />} />
       <View style={st.tabs}>
         <Chip label="Chats" on={tab === 'chats'} onPress={() => setTab('chats')} />
         <Chip label={`Requests${data?.requests.length ? ` · ${data.requests.length}` : ''}`} on={tab === 'requests'} onPress={() => setTab('requests')} />

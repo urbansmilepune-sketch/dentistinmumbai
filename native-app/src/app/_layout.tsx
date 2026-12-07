@@ -134,6 +134,11 @@ export default function RootLayout() {
           <Stack.Screen name="community/[slug]" />
           <Stack.Screen name="community-post/[id]" />
           <Stack.Screen name="together" />
+          <Stack.Screen name="community-new" options={{ animation: 'slide_from_bottom' }} />
+          <Stack.Screen name="community-manage/[slug]" />
+          <Stack.Screen name="verify" />
+          <Stack.Screen name="account" />
+          <Stack.Screen name="claim" />
         </Stack.Protected>
         <Stack.Protected guard={!signedIn}>
           <Stack.Screen name="login" options={{ animation: 'fade' }} />

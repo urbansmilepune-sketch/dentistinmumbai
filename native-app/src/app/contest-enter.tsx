@@ -2,7 +2,7 @@
 // (verification badge + 100 followers), then pick one of this month's
 // approved cases, or upload a photo for Dental Photo of the Month.
 import { useCallback, useState } from 'react'
-import { Alert, Image, Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
+import { Alert, Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'
@@ -11,7 +11,6 @@ import { TopBar } from '../components/TopBar'
 import { api, send } from '../lib/api'
 import { pickPhoto } from '../lib/photo'
 import { C } from '../lib/theme'
-import { webUrl } from '../lib/config'
 
 interface Data {
   enabled: boolean
@@ -90,7 +89,7 @@ export default function ContestEnter() {
             <Check ok={(el?.followers ?? 0) >= 100} text={(el?.followers ?? 0) >= 100 ? `${el?.followers} followers: prize-ready` : `Race to 100: ${el?.followers ?? 0} of 100 followers (to win a prize, not to enter)`} />
           </Card>
           {!el?.verified ? (
-            <Button label="Get Verified" onPress={() => Linking.openURL(webUrl('/verify?next=/contests')).catch(() => {})} />
+            <Button label="Get Verified" onPress={() => router.push({ pathname: '/verify', params: { next: '/contests' } })} />
           ) : !el.canEnter ? (
             <Text style={st.body}>{el.missing}</Text>
           ) : !data.entriesOpen ? (

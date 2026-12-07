@@ -252,7 +252,7 @@ export default function Contests() {
               <Text style={{ fontSize: 14, color: C.body, lineHeight: 20 }}>Enter one of this month’s cases or photos. Most likes from verified dentists wins.</Text>
             )}
             {data.eligibility?.canEnter && data.eligibility.prizeReady === false ? <Race followers={data.eligibility.followers} min={data.rules.minFollowers} /> : null}
-            <Button label={data.eligibility?.verified === false ? 'Get Verified' : 'Enter This Month'} onPress={() => { if (data.eligibility?.verified === false) Linking.openURL(webUrl('/verify?next=/contests')).catch(() => {}); else router.push({ pathname: '/contest-enter', params: { type: data.type?.slug || '' } }) }} />
+            <Button label={data.eligibility?.verified === false ? 'Get Verified' : 'Enter This Month'} onPress={() => { if (data.eligibility?.verified === false) router.push({ pathname: '/verify', params: { next: '/contests' } }); else router.push({ pathname: '/contest-enter', params: { type: data.type?.slug || '' } }) }} />
           </View>
         ) : null}
       </View>
