@@ -94,3 +94,9 @@ export function waJobsLink(dentistId: string, jobId?: string | null): string {
   if (!t) return `${NATIONAL_ORIGIN}/jobs${job ? `/mine/${job}` : ''}`
   return `${NATIONAL_ORIGIN}/wa/${t}?to=${job ? `my-jobs&chat=${job}` : 'jobs'}`
 }
+
+/** Link in the weekly community WhatsApp (6 Dec 2026): one tap signs in and opens /communities. */
+export function waCommunitiesLink(dentistId: string): string {
+  const t = waLoginToken(dentistId)
+  return t ? `${NATIONAL_ORIGIN}/wa/${t}?to=communities` : `${NATIONAL_ORIGIN}/communities`
+}

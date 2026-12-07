@@ -35,8 +35,10 @@ const BASE_NAV = [
 ]
 // "Consultants" (find a visiting consultant, 1 Dec 2026) shows once CONSULTANTS_ENABLED=true.
 // "Jobs" (dentist jobs board, 4 Dec 2026) shows once JOBS_ENABLED=true.
+// "Communities" (dentist-run communities, 6 Dec 2026) shows once COMMUNITIES_ENABLED=true.
 const NAV = [
   ...BASE_NAV,
+  ...(process.env.COMMUNITIES_ENABLED === 'true' ? [{ href: '/communities', label: 'Communities' }] : []),
   ...(process.env.JOBS_ENABLED === 'true' ? [{ href: '/jobs', label: 'Jobs' }] : []),
   ...(process.env.CONSULTANTS_ENABLED === 'true' ? [{ href: '/consultants', label: 'Consultants' }] : []),
 ]

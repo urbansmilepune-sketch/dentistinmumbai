@@ -13,6 +13,7 @@ import VerifyTab from './VerifyTab'
 import ProductsTab from './ProductsTab'
 import JobsTab from './JobsTab'
 import ContestsTab from './ContestsTab'
+import CommunitiesTab from './CommunitiesTab'
 import Week12Tab from './Week12Tab'
 import WelcomeTab from './WelcomeTab'
 import HelloTab from './HelloTab'
@@ -2117,6 +2118,10 @@ export default function AdminPageClient({ stats, dentists, registrations, appoin
         {/* CONTESTS — Clinical Excellence pick per list (5 Dec 2026). */}
         {section === 'contests' && (
           <ContestsTab />
+        )}
+        {/* COMMUNITIES — dentist-run communities, reports open over 48 hours (6 Dec 2026). */}
+        {section === 'communities' && (
+          <CommunitiesTab />
         )}
         {section === 'products' && (
           <ProductsTab />

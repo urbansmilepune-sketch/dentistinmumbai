@@ -63,10 +63,16 @@ export async function POST(request: NextRequest) {
       admin.from('network_post_replies').delete().eq('dentist_id', dentistId),
       admin.from('dentist_blocks').delete().eq('blocker_id', dentistId),
       admin.from('dentist_blocks').delete().eq('blocked_id', dentistId),
+      // Communities (6 Dec 2026): their replies, votes, reports and memberships.
+      admin.from('community_replies').delete().eq('dentist_id', dentistId),
+      admin.from('community_poll_votes').delete().eq('dentist_id', dentistId),
+      admin.from('community_reports').delete().eq('reporter_id', dentistId),
+      admin.from('community_members').delete().eq('dentist_id', dentistId),
     ]
     await Promise.allSettled(steps)
     await Promise.allSettled([
       admin.from('network_posts').delete().eq('dentist_id', dentistId),
+      admin.from('community_posts').delete().eq('dentist_id', dentistId),
       admin.from('cases').delete().eq('dentist_id', dentistId),
     ])
 
