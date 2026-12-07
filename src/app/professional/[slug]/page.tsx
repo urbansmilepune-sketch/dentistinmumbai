@@ -23,6 +23,7 @@ import BlockButton from '@/components/national/BlockButton'
 import OpenToWorkCard from '@/components/national/OpenToWorkCard'
 import { canSeeOpenToWork, otwViewer } from '@/lib/openToWorkPrivacy'
 import ProfileRecs from '@/components/national/recommend/ProfileRecs'
+import { profileCredit } from '@/lib/communities'
 import ProfileMilestones from '@/components/national/milestones/ProfileMilestones'
 import { loadProfileMilestones } from '@/lib/milestones'
 import { getOrCreateInviteCode, loadInviteStats, type InviteStats } from '@/lib/invites'
@@ -83,7 +84,10 @@ export default async function ExpertProfilePage({ params }: { params: Promise<{ 
   const { slug } = await params
   const data = await loadExpertProfile(slug)
   if (!data) notFound()
-  const { dentist: d, caseCount, followupCount, answersCount, helpfulCount, likeCount, followerCount, topSpecialties, helpedCount, thankNotes } = data
+  const { dentist: d, caseCount, followupCount, answersCount, helpfulCount: caseHelpful, likeCount, followerCount, topSpecialties, helpedCount, thankNotes } = data
+  // Communities (6 Dec 2026): founder/admin roles and helpful answers inside communities.
+  const community = await profileCredit(d.id)
+  const helpfulCount = caseHelpful + (community?.helpful || 0)
   const student = isStudent(d)
   const noClinic = isNoClinic(d)
   const name = personName(d.name, d)
@@ -237,6 +241,20 @@ export default async function ExpertProfilePage({ params }: { params: Promise<{ 
             ))}
           </div>
         </section>}
+
+        {community && community.roles.length > 0 && (
+          <section>
+            <h2 style={ui.h2}>Communities</h2>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              {community.roles.map(r => (
+                <div key={r.slug} style={{ ...ui.card, display: 'flex', flexDirection: 'column', gap: 2 }}>
+                  <div style={{ fontWeight: 700, fontSize: 15, color: '#0F1923' }}>{r.role}, {r.name}</div>
+                  <div style={{ fontSize: 13, color: '#475569' }}>A community of {r.members} dentist{r.members === 1 ? '' : 's'} on DentistIn</div>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
 
         <ProfileMilestones items={milestones} isOwner={isOwner} />
 
