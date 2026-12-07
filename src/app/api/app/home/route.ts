@@ -46,7 +46,14 @@ export async function GET(request: NextRequest) {
   // Times are stored as "14:00" or "2:00 PM": compare them as 24-hour HH:MM.
   const todayList = ((apptRes.data ?? []) as Appt[]).sort((a, b) => normaliseSlot(a.time_slot).localeCompare(normaliseSlot(b.time_slot)))
   const open = todayList.filter(a => !CLOSED.has(a.status))
-  const next = open.find(a => normaliseSlot(a.time_slot) > nowHm) || open[0] || null
+  // "Next" is the first open appointment that starts later today, or one that
+  // started in the last 30 minutes (the patient may still be in the chair).
+  // A morning appointment never marked done no longer shows as "Next" in the
+  // evening (7 Dec 2026).
+  const [nh, nm] = nowHm.split(':').map(Number)
+  const graceMin = Math.max(0, nh * 60 + nm - 30)
+  const graceHm = `${String(Math.floor(graceMin / 60)).padStart(2, '0')}:${String(graceMin % 60).padStart(2, '0')}`
+  const next = open.find(a => { const s = normaliseSlot(a.time_slot); return !!s && s >= graceHm }) || null
   const treatmentOf = (a: Appt) => (Array.isArray(a.treatments) ? a.treatments[0]?.name : a.treatments?.name) ?? null
   const unpaidAmount = ((unpaidRes.data ?? []) as { total: number | null }[]).reduce((s, r) => s + Number(r.total || 0), 0)
 

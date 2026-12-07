@@ -1,7 +1,8 @@
 // Home's "Today" cards from dentistinindia.in (7 Dec 2026): what's waiting
 // for you, my milestone, colleagues celebrating, the next Case Night, the
 // 2-minute brief, and a row of tiles into the Together screens.
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
+import AsyncStorage from '@react-native-async-storage/async-storage'
 import { Pressable, ScrollView, Text, View } from 'react-native'
 import { router, useFocusEffect } from 'expo-router'
 import { Avatar, Card, tap } from './ui'
@@ -44,8 +45,28 @@ export const TILES = (d: Pick<Together, 'communities' | 'student'> | null) => [
   { key: 'year', label: 'Year in Review', emoji: '📅', go: '/year' },
 ]
 
+const BRIEF_SHOWN = 'din-brief-home-shown'
+
+/** The brief shows in full on Home only the first time Home opens each day
+ * (7 Dec 2026, Ashish). After that the 2-Minute Brief tile opens it. */
+function useBriefOnHome(date: string | undefined): boolean {
+  const [show, setShow] = useState(false)
+  useEffect(() => {
+    if (!date) return
+    let live = true
+    AsyncStorage.getItem(BRIEF_SHOWN).then(v => {
+      if (!live || v === date) return
+      setShow(true)
+      AsyncStorage.setItem(BRIEF_SHOWN, date).catch(() => {})
+    }).catch(() => {})
+    return () => { live = false }
+  }, [date])
+  return show
+}
+
 export function TogetherCards() {
   const d = useTogether()
+  const showBrief = useBriefOnHome(d?.brief?.date)
   if (!d) return null
   const due = d.milestones?.cards ?? []
   return (
@@ -67,7 +88,7 @@ export function TogetherCards() {
       )}
       {due.map(c => <TodayMilestone key={`${c.due.kind}-${c.due.occurredOn}`} card={c} />)}
       {d.caseNight && <NightCard n={d.caseNight} />}
-      {d.brief && <BriefCard brief={d.brief} />}
+      {d.brief && showBrief && <BriefCard brief={d.brief} />}
       {(d.milestones?.celebrating.length ?? 0) > 0 && <Celebrating list={d.milestones!.celebrating.slice(0, 3)} />}
       <TogetherTiles d={d} />
     </View>
@@ -78,9 +99,11 @@ export function TogetherTiles({ d }: { d: Pick<Together, 'communities' | 'studen
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
       {TILES(d).map(x => (
-        <Pressable key={x.key} onPress={() => { tap(); router.push(x.go as never) }} style={{ backgroundColor: '#fff', borderWidth: 1, borderColor: C.line, borderRadius: 14, paddingVertical: 10, paddingHorizontal: 12, alignItems: 'center', width: 96 }}>
-          <Text style={{ fontSize: 22 }}>{x.emoji}</Text>
-          <Text style={{ fontSize: 12, fontWeight: '700', color: C.ink, textAlign: 'center', marginTop: 4 }} numberOfLines={2}>{x.label}</Text>
+        <Pressable key={x.key} onPress={() => { tap(); router.push(x.go as never) }} style={{ backgroundColor: '#fff', borderWidth: 1, borderColor: C.line, borderRadius: 14, paddingVertical: 10, paddingHorizontal: 6, alignItems: 'center', width: 108 }}>
+          <Text style={{ fontSize: 22 }} maxFontSizeMultiplier={1.3}>{x.emoji}</Text>
+          {/* Wide enough for one long word ("Communities") even with a larger
+              phone text size, so it never breaks mid-word. */}
+          <Text style={{ fontSize: 12, fontWeight: '700', color: C.ink, textAlign: 'center', marginTop: 4 }} numberOfLines={2} maxFontSizeMultiplier={1.2}>{x.label}</Text>
         </Pressable>
       ))}
     </ScrollView>

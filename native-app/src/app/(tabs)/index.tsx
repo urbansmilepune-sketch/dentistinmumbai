@@ -21,7 +21,8 @@ import { EventRow } from '../../components/EventRow'
 import { patchFollowing, useHome } from '../../lib/useHome'
 import { send } from '../../lib/api'
 import { openDentist } from '../../lib/links'
-import { greeting, rupees, slot } from '../../lib/format'
+import { greeting, normSlot, rupees, slot } from '../../lib/format'
+import AsyncStorage from '@react-native-async-storage/async-storage'
 import { C, R } from '../../lib/theme'
 import type { FeedItem, HomeData, HomeEvent } from '../../lib/types'
 
@@ -73,19 +74,48 @@ function firstName(name: string): string {
   return `Dr. ${parts[0] ?? ''}`.trim()
 }
 
-function TodayCard({ data }: { data: HomeData }) {
+/** India date and time now, as "YYYY-MM-DD" and minutes since midnight. */
+function istNow(): { date: string; mins: number } {
+  const d = new Date(Date.now() + 5.5 * 3600 * 1000)
+  return { date: d.toISOString().slice(0, 10), mins: d.getUTCHours() * 60 + d.getUTCMinutes() }
+}
+
+/** An appointment that started more than 30 minutes ago is not "Next" (even
+ * from a Home that was saved earlier in the day). */
+function upcoming(next: HomeData['today']['next']): HomeData['today']['next'] {
+  if (!next) return null
+  const n = normSlot(next.time)
+  if (!n) return null
+  const [h, m] = n.split(':').map(Number)
+  return h * 60 + m >= istNow().mins - 30 ? next : null
+}
+
+const TODAY_CLOSED = 'din-today-closed'
+
+/** The dentist closed the Today card: hidden for the rest of the day. */
+function useTodayClosed(): [boolean, () => void] {
+  const [closed, setClosed] = useState(false)
+  useEffect(() => { AsyncStorage.getItem(TODAY_CLOSED).then(v => { if (v === istNow().date) setClosed(true) }).catch(() => {}) }, [])
+  const close = useCallback(() => { setClosed(true); AsyncStorage.setItem(TODAY_CLOSED, istNow().date).catch(() => {}) }, [])
+  return [closed, close]
+}
+
+function TodayCard({ data, onClose }: { data: HomeData; onClose: () => void }) {
   const t = data.today
-  const next = t.next
+  const next = upcoming(t.next)
   return (
     <View style={st.today}>
-      <Text style={st.todayHi}>{greeting()}, {firstName(data.me.name)} · {t.total} {t.total === 1 ? 'patient' : 'patients'} today</Text>
+      <Pressable onPress={() => { tap(); onClose() }} hitSlop={10} style={st.todayClose} accessibilityRole="button" accessibilityLabel="Close for today">
+        <Ionicons name="close" size={20} color="#B9DDF6" />
+      </Pressable>
+      <Text style={[st.todayHi, { paddingRight: 28 }]}>{greeting()}, {firstName(data.me.name)} · {t.total} {t.total === 1 ? 'patient' : 'patients'} today</Text>
       {next ? (
         <>
           <Text style={st.todayBig} numberOfLines={2}>Next: {slot(next.time)} {next.patientName}</Text>
           {next.treatment ? <Text style={st.todaySub}>{next.treatment}</Text> : null}
         </>
       ) : (
-        <Text style={st.todayBig}>{t.total ? 'All of today’s patients are seen' : 'No appointments today'}</Text>
+        <Text style={st.todayBig}>{t.total ? 'No more appointments today' : 'No appointments today'}</Text>
       )}
       <View style={{ flexDirection: 'row', gap: 8, marginTop: 14 }}>
         {/* The Today tile below already opens the day; this button starts the next patient's visit. */}
@@ -230,6 +260,7 @@ function matches(it: FeedItem, tab: Tab, following: Set<string>): boolean {
 
 export default function Home() {
   const { data, stale, refreshing, error, reload } = useHome()
+  const [todayClosed, closeToday] = useTodayClosed()
   const [tab, setTab] = useState<Tab>('for-you')
   // A clinic team member starts on Clinic: Home is the dentist's feed.
   const staff = !!data?.staff
@@ -310,7 +341,7 @@ export default function Home() {
           {/* Dental students have no clinic: no Today card or clinic tiles. */}
           {data.me.student || data.me.noClinic ? null : (
           <View style={{ padding: 12, gap: 12 }}>
-            <TodayCard data={data} />
+            {todayClosed ? null : <TodayCard data={data} onClose={closeToday} />}
             <Tiles data={data} />
           </View>
           )}
@@ -376,6 +407,7 @@ const st = StyleSheet.create({
   dotText: { color: '#fff', fontSize: 10, fontWeight: '800' },
   stale: { fontSize: 12.5, color: C.mute, textAlign: 'center', paddingTop: 8 },
   today: { backgroundColor: C.navy, borderRadius: R.card, padding: 16 },
+  todayClose: { position: 'absolute', top: 10, right: 10, zIndex: 1, padding: 4 },
   todayHi: { color: '#B9DDF6', fontSize: 13, fontWeight: '600' },
   todayBig: { color: '#fff', fontSize: 22, fontWeight: '800', marginTop: 6, letterSpacing: -0.3, lineHeight: 27 },
   todaySub: { color: '#CBD5E1', fontSize: 14, marginTop: 2 },
