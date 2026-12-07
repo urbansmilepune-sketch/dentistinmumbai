@@ -11,6 +11,7 @@ import { router, useLocalSearchParams } from 'expo-router'
 import { Image } from 'expo-image'
 import { Ionicons } from '@expo/vector-icons'
 import { Avatar, Button, Card, Skeleton, tap } from '../../components/ui'
+import { SayThanks } from '../../components/SayThanks'
 import { openDentist } from '../../lib/links'
 import { BarIcon, TopBar } from '../../components/TopBar'
 import { PhotoViewer } from '../../components/PhotoViewer'
@@ -379,6 +380,7 @@ function Comment({ c, onHelpful, onReply, onDelete, onReport, canReply, onMessag
             </Pressable>
           )}
           {c.mine && c.helpful > 0 && <Text style={st.cTime}>{c.helpful} found this helpful</Text>}
+          {!c.mine && <SayThanks commentId={c.id} thanked={c.thankedByMe} style={st.cAct} />}
           {canReply && <Pressable hitSlop={8} onPress={() => { tap(); onReply() }}><Text style={st.cAct}>Reply</Text></Pressable>}
           {c.mine && <Pressable hitSlop={8} onPress={() => onDelete(c)}><Text style={[st.cAct, { color: C.mute }]}>Delete</Text></Pressable>}
           {!c.mine && onMessage && <Pressable hitSlop={8} onPress={() => { tap(); onMessage(c) }}><Text style={st.cAct}>Message</Text></Pressable>}

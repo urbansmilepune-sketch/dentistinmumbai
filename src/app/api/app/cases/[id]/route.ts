@@ -10,6 +10,7 @@
 // [id] is the case UUID or the readable slug (alerts carry slugs).
 
 import { NextRequest, NextResponse, after } from 'next/server'
+import { viewerThanked } from '@/lib/thanks'
 import { appDentist, fail, serviceDb } from '@/lib/appApi'
 import { caseSlug, isCaseUuid, shortIdFromSlug, uuidRangeForShortId } from '@/lib/caseSlug'
 import { loadBlockedIds } from '@/lib/blocks'
@@ -78,6 +79,8 @@ export async function GET(request: NextRequest, ctx: { params: Promise<{ id: str
       helpfulBy.set(m.comment_id, [...(helpfulBy.get(m.comment_id) || []), m.dentist_id])
     }
   }
+  // Say Thanks (7 Dec 2026): which replies I already thanked.
+  const thanked = visible.length ? await viewerThanked(me.id, { caseCommentIds: visible.filter(c => c.dentist_id !== me.id).map(c => c.id as string) }, db) : new Set<string>()
   const comments = visible.map(c => {
     const d = c.dentist
     const who = helpfulBy.get(c.id) || []
@@ -92,6 +95,7 @@ export async function GET(request: NextRequest, ctx: { params: Promise<{ id: str
       helpful: who.length,
       markedByMe: who.includes(me.id),
       markedByAuthor: who.includes(row.dentist_id),
+      thankedByMe: thanked.has(c.id as string),
       author: {
         id: c.dentist_id as string,
         name: personName(d?.name, d),

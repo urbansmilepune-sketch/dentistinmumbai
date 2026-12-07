@@ -8,6 +8,7 @@
 // 4. one calm feed: posts on any topic, cases, recommendations, dentists to
 //    follow and events and courses near you.
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { TogetherCards } from '../../components/TogetherCards'
 import { Alert, FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { router } from 'expo-router'
@@ -313,6 +314,7 @@ export default function Home() {
             <Tiles data={data} />
           </View>
           )}
+          {data.staff ? null : <TogetherCards />}
           <Composer data={data} />
           <TopicTabs tab={tab} setTab={setTab} />
         </>
