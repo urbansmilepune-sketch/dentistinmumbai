@@ -90,6 +90,7 @@ export async function GET(request: NextRequest, ctx: { params: Promise<{ id: str
       body: String(c.content || ''),
       kind: (c.kind as string) || 'comment',
       createdAt: c.created_at as string,
+      edited: !!c.edited_at,
       mine: c.dentist_id === me.id,
       byAuthor: c.dentist_id === row.dentist_id,
       helpful: who.length,

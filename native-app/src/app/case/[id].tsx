@@ -42,6 +42,8 @@ export default function CaseScreen() {
   const [viewer, setViewer] = useState<number | null>(null)
   const [draft, setDraft] = useState('')
   const [replyTo, setReplyTo] = useState<CaseComment | null>(null)
+  // Editing your own reply (7 Dec 2026): its text goes into the box below.
+  const [editing, setEditing] = useState<CaseComment | null>(null)
   const [posting, setPosting] = useState(false)
   const input = useRef<TextInput>(null)
   const scroller = useRef<ScrollView>(null)
@@ -125,6 +127,15 @@ export default function CaseScreen() {
     }
   }
 
+  function startEdit(c: CaseComment) {
+    tap()
+    setReplyTo(null)
+    setEditing(c)
+    setDraft(c.body)
+    setTimeout(() => input.current?.focus(), 50)
+  }
+  function stopEdit() { setEditing(null); setDraft('') }
+
   function remove(c: CaseComment) {
     Alert.alert('Delete your reply?', 'This cannot be undone.', [
       { text: 'Cancel', style: 'cancel' },
@@ -143,6 +154,19 @@ export default function CaseScreen() {
     const text = draft.trim()
     if (!data || !text || posting) return
     setPosting(true)
+    if (editing) {
+      try {
+        const r = await send<{ content: string; edited_at: string | null }>(`/api/case-comments/${editing.id}`, { content: text }, 'PATCH')
+        const id = editing.id
+        patch({ comments: data.comments.map(x => (x.id === id ? { ...x, body: r.content, edited: true } : x)) })
+        stopEdit()
+      } catch (e) {
+        Alert.alert('Could not save', (e as Error).message)
+      } finally {
+        setPosting(false)
+      }
+      return
+    }
     try {
       await send(`/api/cases/${data.id}/comments`, { content: text, kind: 'comment', parent_id: replyTo?.id })
       setDraft('')
@@ -306,10 +330,10 @@ export default function CaseScreen() {
                 <View style={{ paddingHorizontal: 12, gap: 10 }}>
                   {threads.map(t => (
                     <Card key={t.top.id} style={{ gap: 12 }}>
-                      <Comment c={t.top} onReport={c => reportOrBlock({ kind: 'comment', id: c.id, author: c.author, onBlocked: load })} onHelpful={helpful} onReply={() => { setReplyTo(t.top); input.current?.focus() }} onDelete={remove} canReply={data.canComment} onMessage={messagesOn ? messageAuthor : undefined} />
+                      <Comment c={t.top} onReport={c => reportOrBlock({ kind: 'comment', id: c.id, author: c.author, onBlocked: load })} onHelpful={helpful} onReply={() => { if (editing) stopEdit(); setReplyTo(t.top); input.current?.focus() }} onDelete={remove} onEdit={data.canComment ? startEdit : undefined} canReply={data.canComment} onMessage={messagesOn ? messageAuthor : undefined} />
                       {t.answers.map(a => (
                         <View key={a.id} style={st.answer}>
-                          <Comment c={a} onReport={c => reportOrBlock({ kind: 'comment', id: c.id, author: c.author, onBlocked: load })} onHelpful={helpful} onReply={() => { setReplyTo(t.top); input.current?.focus() }} onDelete={remove} canReply={data.canComment} onMessage={messagesOn ? messageAuthor : undefined} />
+                          <Comment c={a} onReport={c => reportOrBlock({ kind: 'comment', id: c.id, author: c.author, onBlocked: load })} onHelpful={helpful} onReply={() => { if (editing) stopEdit(); setReplyTo(t.top); input.current?.focus() }} onDelete={remove} onEdit={data.canComment ? startEdit : undefined} canReply={data.canComment} onMessage={messagesOn ? messageAuthor : undefined} />
                         </View>
                       ))}
                     </Card>
@@ -322,6 +346,12 @@ export default function CaseScreen() {
 
         {data?.canComment ? (
           <View style={st.composer}>
+            {editing && (
+              <View style={st.replyingTo}>
+                <Text style={st.replyingText} numberOfLines={1}>Editing your reply</Text>
+                <Pressable hitSlop={10} onPress={stopEdit} accessibilityLabel="Cancel editing"><Ionicons name="close" size={18} color={C.mute} /></Pressable>
+              </View>
+            )}
             {replyTo && (
               <View style={st.replyingTo}>
                 <Text style={st.replyingText} numberOfLines={1}>Replying to {replyTo.author.name}</Text>
@@ -331,11 +361,11 @@ export default function CaseScreen() {
             <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8 }}>
               <TextInput
                 ref={input} value={draft} onChangeText={setDraft} multiline maxLength={4000}
-                placeholder={replyTo ? 'Write your answer' : 'Share your view or ask a question'}
+                placeholder={editing ? 'Edit your reply' : replyTo ? 'Write your answer' : 'Share your view or ask a question'}
                 placeholderTextColor={C.faint} style={st.input}
               />
-              <Pressable onPress={post} disabled={!draft.trim() || posting} style={[st.sendBtn, (!draft.trim() || posting) && { opacity: 0.45 }]} accessibilityLabel="Send reply">
-                {posting ? <ActivityIndicator color="#fff" /> : <Ionicons name="send" size={18} color="#fff" />}
+              <Pressable onPress={post} disabled={!draft.trim() || posting} style={[st.sendBtn, (!draft.trim() || posting) && { opacity: 0.45 }]} accessibilityLabel={editing ? 'Save reply' : 'Send reply'}>
+                {posting ? <ActivityIndicator color="#fff" /> : <Ionicons name={editing ? 'checkmark' : 'send'} size={18} color="#fff" />}
               </Pressable>
             </View>
           </View>
@@ -358,8 +388,10 @@ export default function CaseScreen() {
   )
 }
 
-function Comment({ c, onHelpful, onReply, onDelete, onReport, canReply, onMessage }: {
+function Comment({ c, onHelpful, onReply, onDelete, onEdit, onReport, canReply, onMessage }: {
   c: CaseComment; onReport: (c: CaseComment) => void; onHelpful: (c: CaseComment) => void; onReply: () => void; onDelete: (c: CaseComment) => void; canReply: boolean
+  /** Your own reply: put its text back in the box to change it. */
+  onEdit?: (c: CaseComment) => void
   /** Private messages on: "Message" opens a chat with this reply's author. */
   onMessage?: (c: CaseComment) => void
 }) {
@@ -376,7 +408,7 @@ function Comment({ c, onHelpful, onReply, onDelete, onReport, canReply, onMessag
         {c.markedByAuthor && <Text style={st.bestTag}>Marked helpful by the author</Text>}
         <Text style={st.cBody}>{c.body}</Text>
         <View style={st.cActs}>
-          <Text style={st.cTime}>{timeAgo(c.createdAt)}</Text>
+          <Text style={st.cTime}>{timeAgo(c.createdAt)}{c.edited ? ' · Edited' : ''}</Text>
           {!c.mine && (
             <Pressable hitSlop={8} onPress={() => { tap(); onHelpful(c) }}>
               <Text style={[st.cAct, c.markedByMe && { color: C.tealDark }]}>{c.markedByMe ? 'Helpful ✓' : 'Helpful'}{c.helpful ? ` · ${c.helpful}` : ''}</Text>
@@ -385,6 +417,7 @@ function Comment({ c, onHelpful, onReply, onDelete, onReport, canReply, onMessag
           {c.mine && c.helpful > 0 && <Text style={st.cTime}>{c.helpful} found this helpful</Text>}
           {!c.mine && <SayThanks commentId={c.id} thanked={c.thankedByMe} style={st.cAct} />}
           {canReply && <Pressable hitSlop={8} onPress={() => { tap(); onReply() }}><Text style={st.cAct}>Reply</Text></Pressable>}
+          {c.mine && onEdit && <Pressable hitSlop={8} onPress={() => onEdit(c)}><Text style={st.cAct}>Edit</Text></Pressable>}
           {c.mine && <Pressable hitSlop={8} onPress={() => onDelete(c)}><Text style={[st.cAct, { color: C.mute }]}>Delete</Text></Pressable>}
           {!c.mine && onMessage && <Pressable hitSlop={8} onPress={() => { tap(); onMessage(c) }}><Text style={st.cAct}>Message</Text></Pressable>}
           {!c.mine && <Pressable hitSlop={8} onPress={() => { tap(); onReport(c) }} accessibilityLabel="Report or block"><Ionicons name="ellipsis-horizontal" size={16} color={C.mute} /></Pressable>}

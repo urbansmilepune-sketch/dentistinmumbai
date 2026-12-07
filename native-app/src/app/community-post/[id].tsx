@@ -13,7 +13,7 @@ import { timeAgo } from '../../lib/format'
 import { C } from '../../lib/theme'
 import type { CPost } from '../community/[slug]'
 
-interface Reply { id: string; body: string; author: { name: string; slug: string; photo: string | null }; mine: boolean; at: string; helpful: boolean; hidden: boolean }
+interface Reply { id: string; body: string; author: { name: string; slug: string; photo: string | null }; mine: boolean; at: string; helpful: boolean; hidden: boolean; edited?: boolean }
 interface Data { community: { id: string; slug: string; name: string }; role: string | null; manager: boolean; post: CPost; replies: Reply[] }
 
 export default function CommunityPostScreen() {
@@ -21,11 +21,23 @@ export default function CommunityPostScreen() {
   const load = useLoad<Data>(`/api/app/community-posts/${encodeURIComponent(id)}`)
   const [reply, setReply] = useState('')
   const [busy, setBusy] = useState(false)
+  // Editing your own reply (7 Dec 2026): its text goes into the box below.
+  const [editingId, setEditingId] = useState<string | null>(null)
   const err = (e: unknown) => Alert.alert('Could not save', (e as Error).message)
   async function sendReply() {
     setBusy(true)
-    try { await send(`/api/community-posts/${id}/replies`, { body: reply }); setReply(''); load.reload() }
+    try {
+      if (editingId) await send(`/api/community-replies/${editingId}`, { body: reply }, 'PATCH')
+      else await send(`/api/community-posts/${id}/replies`, { body: reply })
+      setReply(''); setEditingId(null); load.reload()
+    }
     catch (e) { err(e) } finally { setBusy(false) }
+  }
+  function removeReply(replyId: string) {
+    Alert.alert('Delete this reply?', 'This cannot be undone.', [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Delete', style: 'destructive', onPress: () => send(`/api/community-replies/${replyId}`, undefined, 'DELETE').then(() => { if (editingId === replyId) { setEditingId(null); setReply('') } load.reload() }, err) },
+    ])
   }
   const vote = (option: number) => send(`/api/community-posts/${id}/vote`, { option }).then(load.reload, err)
   const helpful = (replyId: string, on: boolean) => send(`/api/community-posts/${id}/helpful`, { replyId, helpful: on }).then(load.reload, err)
@@ -79,20 +91,27 @@ export default function CommunityPostScreen() {
             <Card key={r.id} style={{ gap: 6, opacity: r.hidden ? 0.6 : 1, borderColor: r.helpful ? C.teal : C.line }}>
               <View style={t.row}>
                 <Avatar name={r.author.name} photo={r.author.photo} size={28} />
-                <Text style={[t.small, { flex: 1 }]} numberOfLines={1}><Text style={t.name} onPress={() => { tap(); openDentist(r.author.slug) }}>{r.author.name}</Text> · {timeAgo(r.at)}</Text>
+                <Text style={[t.small, { flex: 1 }]} numberOfLines={1}><Text style={t.name} onPress={() => { tap(); openDentist(r.author.slug) }}>{r.author.name}</Text> · {timeAgo(r.at)}{r.edited ? ' · Edited' : ''}</Text>
                 {r.helpful && <Text style={t.pill}>Helpful</Text>}
               </View>
               <Text style={t.body} selectable>{r.body}</Text>
               <View style={[t.row, { gap: 16 }]}>
                 {p.mine && !r.mine && <Text style={t.link} onPress={() => helpful(r.id, !r.helpful)}>{r.helpful ? 'Not Helpful' : 'Mark Helpful'}</Text>}
-                {(r.mine || load.data!.manager) && <Text style={[t.link, { color: C.mute }]} onPress={() => send(`/api/community-replies/${r.id}`, undefined, 'DELETE').then(load.reload, err)}>Delete</Text>}
+                {r.mine && <Text style={t.link} onPress={() => { tap(); setEditingId(r.id); setReply(r.body) }}>Edit</Text>}
+                {(r.mine || load.data!.manager) && <Text style={[t.link, { color: C.mute }]} onPress={() => removeReply(r.id)}>Delete</Text>}
                 {!r.mine && <Text style={[t.link, { color: C.mute }]} onPress={() => report(r.id)}>Report</Text>}
               </View>
             </Card>
           ))}
           <Card style={{ gap: 8 }}>
-            <TextInput value={reply} onChangeText={setReply} placeholder="Write a reply" placeholderTextColor={C.faint} multiline maxLength={2000} style={[t.input, { minHeight: 70, textAlignVertical: 'top' }]} />
-            <Button label="Reply" busy={busy} disabled={reply.trim().length < 2} onPress={sendReply} />
+            {editingId && (
+              <View style={t.row}>
+                <Text style={[t.small, { flex: 1, fontWeight: '700' }]}>Editing your reply</Text>
+                <Text style={[t.link, { color: C.mute }]} onPress={() => { setEditingId(null); setReply('') }}>Cancel</Text>
+              </View>
+            )}
+            <TextInput value={reply} onChangeText={setReply} placeholder={editingId ? 'Edit your reply' : 'Write a reply'} placeholderTextColor={C.faint} multiline maxLength={2000} style={[t.input, { minHeight: 70, textAlignVertical: 'top' }]} />
+            <Button label={editingId ? 'Save' : 'Reply'} busy={busy} disabled={reply.trim().length < 2} onPress={sendReply} />
           </Card>
         </>
       )

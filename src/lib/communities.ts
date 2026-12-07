@@ -120,6 +120,8 @@ export interface PostView {
 
 export interface ReplyView {
   id: string; body: string; author: Person; mine: boolean; at: string; helpful: boolean; hidden: boolean
+  /** Changed by its author after posting (7 Dec 2026). */
+  edited?: boolean
 }
 
 // ── Small helpers ────────────────────────────────────────────────────
@@ -518,15 +520,20 @@ export async function loadPost(postId: string, db: SupabaseClient = adminDb()): 
 export async function postWithReplies(post: any, viewerId: string, role: Role | null, db: SupabaseClient = adminDb()): Promise<{ post: PostView; replies: ReplyView[] }> {
   const manager = isManager(role)
   const [pv] = await toPostViews(db, [post], viewerId)
-  let q = db.from('community_replies').select('id, dentist_id, body, helpful, status, created_at').eq('post_id', post.id)
-  q = manager ? q.in('status', ['live', 'hidden']) : q.eq('status', 'live')
-  const { data } = await q.order('helpful', { ascending: false }).order('created_at', { ascending: true }).limit(300)
+  const q = (cols: string) => {
+    const base = db.from('community_replies').select(cols).eq('post_id', post.id)
+    return (manager ? base.in('status', ['live', 'hidden']) : base.eq('status', 'live'))
+      .order('helpful', { ascending: false }).order('created_at', { ascending: true }).limit(300)
+  }
+  // edited_at (edit-delete SQL, 7 Dec 2026): read without it until it runs.
+  const withEdit = await q('id, dentist_id, body, helpful, status, created_at, edited_at')
+  const data = withEdit.error ? (await q('id, dentist_id, body, helpful, status, created_at')).data : withEdit.data
   const blocked = await loadBlockedIds(db, viewerId)
   const rows = ((data || []) as any[]).filter(r => !blocked.has(r.dentist_id))
   const who = await people(db, rows.map(r => r.dentist_id))
   return {
     post: pv,
-    replies: rows.map(r => ({ id: r.id, body: r.body, author: who.get(r.dentist_id) || unknownPerson(r.dentist_id), mine: r.dentist_id === viewerId, at: r.created_at, helpful: !!r.helpful, hidden: r.status !== 'live' })),
+    replies: rows.map(r => ({ id: r.id, body: r.body, author: who.get(r.dentist_id) || unknownPerson(r.dentist_id), mine: r.dentist_id === viewerId, at: r.created_at, helpful: !!r.helpful, hidden: r.status !== 'live', edited: !!r.edited_at })),
   }
 }
 

@@ -91,7 +91,7 @@ export interface PostDetail {
   topic: string | null; topicLabel: string | null; productCategoryLabel: string | null
   photos: string[]; poll: string[] | null; pollCounts: number[] | null; myVote: number | null
   likes: number; liked: boolean; mine: boolean; author: PostPerson
-  replies: Array<{ id: string; body: string; createdAt: string; author: PostPerson; mine: boolean; product: { name: string; brand: string | null } | null; thankedByMe?: boolean }>
+  replies: Array<{ id: string; body: string; createdAt: string; author: PostPerson; mine: boolean; product: { name: string; brand: string | null } | null; thankedByMe?: boolean; edited?: boolean }>
 }
 
 // GET /api/app/cases/[id]
@@ -100,6 +100,8 @@ export interface CaseComment {
   mine: boolean; byAuthor: boolean; helpful: number; markedByMe: boolean; markedByAuthor: boolean
   /** Say Thanks (7 Dec 2026): I already thanked this reply. */
   thankedByMe?: boolean
+  /** Changed by its author after posting (7 Dec 2026). */
+  edited?: boolean
   author: { id: string; name: string; slug: string; photo: string | null; verified: boolean; line: string }
 }
 export interface CasePhoto { id: string; url: string; kind: string; caption: string | null; monthsAfter: number | null }
@@ -144,7 +146,11 @@ export interface DmChat {
   id: string; other: DmPerson; status: string; requestSide: 'incoming' | 'outgoing' | null
   preview: string; lastAt: string | null; lastFromMe: boolean; unread: boolean; muted: boolean
 }
-export interface DmMessage { id: string; mine: boolean; body: string; at: string; case: { title: string; href: string; photo: string | null } | null }
+export interface DmMessage {
+  id: string; mine: boolean; body: string; at: string; case: { title: string; href: string; photo: string | null } | null
+  /** Edit and delete (7 Dec 2026): changed after sending, or deleted for both people. */
+  edited?: boolean; deleted?: boolean
+}
 export interface DmThread {
   id: string | null; other: DmPerson; status: 'request' | 'accepted' | 'ignored' | 'new'
   requestSide: 'incoming' | 'outgoing' | null; messages: DmMessage[]; otherReadAt: string | null; muted: boolean
