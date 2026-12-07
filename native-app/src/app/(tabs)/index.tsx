@@ -9,7 +9,7 @@
 //    follow and events and courses near you.
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { TogetherCards } from '../../components/TogetherCards'
-import { Alert, FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { Alert, FlatList, Image, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { router } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'
@@ -52,14 +52,14 @@ const PROMPT: Partial<Record<Tab, { title?: string; text: string; button: string
   digital: { text: 'Scanners, CAD/CAM, 3D printing, digital workflows: ask or share.', button: 'Share on Digital Dentistry', go: () => router.push({ pathname: '/update', params: { topic: 'digital' } }) },
   product: { title: 'Dental Material and Equipment', text: 'Which material or equipment do you trust? Ask or recommend one.', button: 'Ask or Recommend', go: () => router.push({ pathname: '/update', params: { topic: 'product' } }),
     more: { button: 'Products Dentists Recommend', go: () => router.push('/products') } },
-  trending: { text: 'Posts dentists are liking and replying to this week.', button: 'Start a Discussion', go: () => router.push('/update') },
+  trending: { text: 'Posts dentists are liking and replying to in the last two weeks.', button: 'Start a Discussion', go: () => router.push('/update') },
   events: { text: 'Running a course or event? Dentists here can find it.', button: 'List Your Course or Event', go: () => router.push('/event-new') },
 }
 
 const EMPTY: Partial<Record<Tab, string>> = {
   following: 'Follow dentists to see their posts and cases here.',
   events: 'No upcoming events or courses yet.',
-  trending: 'Nothing trending yet this week.',
+  trending: 'Nothing trending in the last two weeks yet.',
 }
 
 /** Liked and replied to in the last 14 days, most first. */
@@ -122,7 +122,7 @@ function TodayCard({ data, onClose }: { data: HomeData; onClose: () => void }) {
         {next?.patientId ? (
           <Button label="Start Visit" kind="teal" style={{ flex: 1 }} onPress={() => router.push(`/visit/${next.patientId}`)} />
         ) : (
-          <Button label="Open Clinic" kind="teal" style={{ flex: 1 }} onPress={() => router.navigate('/clinic')} />
+          <Button label="Open Clinic" kind="teal" style={{ flex: 1 }} onPress={() => router.navigate({ pathname: '/clinic', params: { view: 'today' } })} />
         )}
         <Button label="Post a Case" kind="onDark" onPress={() => router.push('/post')} />
       </View>
@@ -132,7 +132,7 @@ function TodayCard({ data, onClose }: { data: HomeData; onClose: () => void }) {
 
 function Tiles({ data }: { data: HomeData }) {
   const items: Array<{ label: string; value: React.ReactNode; tone?: 'amber' | 'teal'; onPress: () => void }> = [
-    { label: 'Today', value: <Text style={st.tileNum}>{data.today.total}</Text>, onPress: () => router.navigate('/clinic') },
+    { label: 'Today', value: <Text style={st.tileNum}>{data.today.total}</Text>, onPress: () => router.navigate({ pathname: '/clinic', params: { view: 'today' } }) },
     { label: 'Requests', value: <Text style={[st.tileNum, data.clinic.requests > 0 && { color: C.amberInk }]}>{data.clinic.requests}</Text>, tone: data.clinic.requests > 0 ? 'amber' : undefined, onPress: () => router.navigate({ pathname: '/clinic', params: { view: 'requests' } }) },
     { label: 'Unpaid', value: <Text style={[st.tileNum, { fontSize: 15 }]}>{rupees(data.today.unpaidAmount)}</Text>, onPress: () => router.push('/bills') },
     { label: 'More', value: <Ionicons name="grid-outline" size={22} color={C.tealDark} />, tone: 'teal', onPress: () => router.push('/more') },
@@ -199,7 +199,7 @@ function Suggestions({ data }: { data: HomeData }) {
   return (
     <View style={st.block}>
       <View style={st.secHead}>
-        <Text style={st.secTitle}>Dentists you may know</Text>
+        <Text style={st.secTitle}>Dentists You May Know</Text>
         <Pressable hitSlop={8} onPress={() => { tap(); router.navigate('/dentists') }}><Text style={st.secLink}>See All</Text></Pressable>
       </View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
@@ -251,7 +251,7 @@ function HomeSkeleton() {
 
 function matches(it: FeedItem, tab: Tab, following: Set<string>): boolean {
   if (tab === 'for-you') return true
-  if (tab === 'following') return following.has(it.author.id) || (it.type === 'case' && it.pinned)
+  if (tab === 'following') return following.has(it.author.id)
   if (tab === 'cases') return it.type === 'case' || (it.type === 'post' && it.topic === 'case')
   if (tab === 'product') return (it.type === 'post' && (it.topic === 'product' || !!it.productCategoryLabel)) || (it.type === 'rec' && it.itemKind === 'product')
   if (tab === 'events' || tab === 'trending') return false
@@ -357,9 +357,9 @@ export default function Home() {
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }} edges={['top']}>
       <View style={st.bar}>
         <Pressable hitSlop={6} onPress={() => { tap(); router.navigate('/me') }} accessibilityLabel="Me">
-          {data ? <Avatar name={data.me.name} photo={data.me.photo} size={32} /> : <View style={st.logo}><Ionicons name="happy-outline" size={18} color="#fff" /></View>}
+          {data ? <Avatar name={data.me.name} photo={data.me.photo} size={32} /> : <Image source={require('../../../assets/icon.png')} style={st.logo} accessibilityLabel="DentistIn" />}
         </Pressable>
-        <Pressable style={st.search} onPress={() => { tap(); router.navigate('/dentists') }} accessibilityRole="search" accessibilityLabel="Search dentists">
+        <Pressable style={st.search} onPress={() => { tap(); router.navigate({ pathname: '/dentists', params: { focus: '1' } }) }} accessibilityRole="search" accessibilityLabel="Search dentists">
           <Ionicons name="search" size={17} color={C.mute} />
           <Text style={st.searchText} numberOfLines={1}>Search Dentists</Text>
         </Pressable>
@@ -399,7 +399,7 @@ export default function Home() {
 const st = StyleSheet.create({
   emptyNote: { fontSize: 14, color: C.mute, textAlign: 'center', paddingVertical: 14, paddingHorizontal: 16 },
   bar: { height: 56, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, backgroundColor: '#fff', borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.line },
-  logo: { width: 32, height: 32, borderRadius: 9, backgroundColor: C.tealDark, alignItems: 'center', justifyContent: 'center' },
+  logo: { width: 32, height: 32, borderRadius: 9 },
   search: { flex: 1, height: 38, borderRadius: 10, backgroundColor: C.bg, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12 },
   searchText: { fontSize: 14.5, color: C.mute },
   icon: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },

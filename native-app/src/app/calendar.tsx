@@ -36,7 +36,7 @@ export default function Calendar() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }} edges={['top']}>
-      <TopBar title="Week" right={<BarIcon name="add" label="Add Appointment" onPress={() => router.push('/walkin')} />} />
+      <TopBar title="Calendar" right={<BarIcon name="add" label="Add Appointment" onPress={() => router.push('/walkin')} />} />
       <View style={st.nav}>
         <Pressable onPress={() => go(-7)} hitSlop={8} style={st.arrow} accessibilityLabel="Previous week"><Ionicons name="chevron-back" size={22} color={C.ink} /></Pressable>
         <View style={{ flex: 1, alignItems: 'center' }}>

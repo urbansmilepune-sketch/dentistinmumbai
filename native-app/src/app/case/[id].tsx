@@ -340,7 +340,10 @@ export default function CaseScreen() {
             </View>
           </View>
         ) : data && data.discussionOn && (data.status === 'approved' || data.status === 'pending') ? (
-          <Text style={st.cantReply}>Only State Dental Council-verified dentists can reply. Add your registration number on the website to get verified.</Text>
+          <View style={st.cantWrap}>
+            <Text style={[st.cantReply, { flex: 1 }]}>Only State Dental Council-verified dentists can reply.</Text>
+            <Button label="Get Verified" kind="ghost" onPress={() => router.push({ pathname: '/verify', params: { next: 'back' } })} />
+          </View>
         ) : null}
       </KeyboardAvoidingView>
 
@@ -456,5 +459,6 @@ const st = StyleSheet.create({
   replyingText: { flex: 1, fontSize: 13, color: C.mute, fontWeight: '600' },
   input: { flex: 1, minHeight: 44, maxHeight: 120, borderRadius: 22, backgroundColor: C.bg, paddingHorizontal: 16, paddingTop: 11, paddingBottom: 11, fontSize: 15, color: C.ink },
   sendBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: C.tealDark, alignItems: 'center', justifyContent: 'center' },
-  cantReply: { fontSize: 13, color: C.mute, textAlign: 'center', padding: 12, backgroundColor: '#fff', borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: C.line },
+  cantWrap: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, paddingVertical: 8, backgroundColor: '#fff', borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: C.line },
+  cantReply: { fontSize: 13.5, color: C.body },
 })

@@ -119,7 +119,7 @@ function Revenue({ d }: { d: Rev }) {
 
       {d.days.length > 1 && !empty ? (
         <Card style={{ gap: 10 }}>
-          <Text style={st.h}>Collected by day</Text>
+          <Text style={st.h}>Collected by Day</Text>
           <View style={st.chart}>
             {d.days.map(x => (
               <View key={x.date} style={st.col}>
@@ -140,7 +140,7 @@ function Revenue({ d }: { d: Rev }) {
 
       {m.methods.length ? (
         <Card style={{ gap: 10 }}>
-          <Text style={st.h}>How patients paid</Text>
+          <Text style={st.h}>How Patients Paid</Text>
           {m.methods.map(x => (
             <View key={x.name} style={{ gap: 4 }}>
               <View style={st.line}><Text style={st.lName}>{x.name}</Text><Text style={st.lAmt}>{inr(x.amount)}</Text></View>
@@ -152,7 +152,7 @@ function Revenue({ d }: { d: Rev }) {
 
       {d.treatments.length ? (
         <Card style={{ gap: 8 }}>
-          <Text style={st.h}>Top treatments by money</Text>
+          <Text style={st.h}>Top Treatments by Money</Text>
           {d.treatments.map((x, i) => (
             <View key={x.name} style={[st.line, i > 0 && st.divider]}>
               <Text style={st.lName} numberOfLines={1}>{x.name}</Text><Text style={st.lAmt}>{inr(x.amount)}</Text>

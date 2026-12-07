@@ -118,7 +118,7 @@ export default function JobNew() {
                 <View style={st.switchRow}><Text style={[st.body, { flex: 1 }]}>Negotiable</Text><Switch value={f.negotiable} onValueChange={v => set('negotiable', v)} /></View>
               </Card>
               <Card style={{ gap: 8 }}>
-                <Text style={st.label}>About the Job (optional)</Text>
+                <Text style={st.label}>About the Job (Optional)</Text>
                 <TextInput value={f.about} onChangeText={v => set('about', v)} multiline maxLength={1500} placeholder="Patients a day, equipment, what you expect…" placeholderTextColor={C.faint} style={[st.input, { minHeight: 110, textAlignVertical: 'top', paddingTop: 10 }]} />
                 <Text style={st.hint}>No phone numbers here. Dentists reply by private message.</Text>
                 <View style={st.switchRow}><Text style={[st.body, { flex: 1 }]}>WhatsApp me when someone applies</Text><Switch value={f.whatsappAlerts} onValueChange={v => set('whatsappAlerts', v)} /></View>

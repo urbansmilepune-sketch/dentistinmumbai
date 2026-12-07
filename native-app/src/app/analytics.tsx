@@ -41,7 +41,7 @@ export default function Analytics() {
               <View style={{ flex: 1 }}><Text style={st.tLabel}>Patient taps this week</Text><Text style={st.tN}>{n(week!.t)}</Text></View>
             </View>
             <Card style={{ gap: 10 }}>
-              <Text style={st.h}>Profile views, last 7 days</Text>
+              <Text style={st.h}>Profile Views, Last 7 Days</Text>
               <View style={st.chart}>
                 {data.days.map(d => (
                   <View key={d.date} style={st.col}>

@@ -12,7 +12,7 @@ import { TopBar, BarIcon } from '../../components/TopBar'
 import { showActions } from '../../components/ActionSheet'
 import { api, send } from '../../lib/api'
 import { shortDate, whatsappUrl } from '../../lib/clinic'
-import { clearHomeMemory } from '../../lib/useHome'
+import { homeChanged } from '../../lib/useHome'
 import { C, R } from '../../lib/theme'
 
 interface Step { id: string; n: number; name: string; teeth: string | null; cost: number; status: string }
@@ -60,7 +60,7 @@ export default function PlansForPatient() {
     setBusy(plan.id)
     try {
       const r = await send<{ plan: Plan | null; bill?: { no: string; total: number } }>(`/api/app/treatment-plans/${plan.id}`, body)
-      replace(r.plan); tap(); clearHomeMemory()
+      replace(r.plan); tap(); homeChanged()
       return r
     } catch (e) { Alert.alert(`Could not ${what}`, (e as Error).message); return null }
     finally { setBusy(null) }
@@ -73,7 +73,7 @@ export default function PlansForPatient() {
     setBusy('new')
     try {
       await send('/api/app/treatment-plans', { patientId, title: title.trim() || 'Treatment Plan', notes: notes.trim(), steps })
-      tap(); setCreating(false); setTitle(''); setNotes(''); setDrafts([]); clearHomeMemory()
+      tap(); setCreating(false); setTitle(''); setNotes(''); setDrafts([]); homeChanged()
       await load()
     } catch (e) { Alert.alert('Could not save the plan', (e as Error).message) }
     finally { setBusy(null) }
@@ -111,7 +111,7 @@ export default function PlansForPatient() {
         { text: 'Delete Plan', destructive: true, onPress: () => Alert.alert('Delete this plan?', 'This cannot be undone.', [
           { text: 'Keep', style: 'cancel' },
           { text: 'Delete', style: 'destructive', onPress: async () => {
-            try { await send(`/api/app/treatment-plans/${plan.id}`, undefined, 'DELETE'); clearHomeMemory(); setD(x => x && { ...x, plans: x.plans.filter(p => p.id !== plan.id) }) }
+            try { await send(`/api/app/treatment-plans/${plan.id}`, undefined, 'DELETE'); homeChanged(); setD(x => x && { ...x, plans: x.plans.filter(p => p.id !== plan.id) }) }
             catch (e) { Alert.alert('Could not delete', (e as Error).message) }
           } },
         ]) },
@@ -153,7 +153,7 @@ export default function PlansForPatient() {
                 <Card style={{ gap: 10 }}>
                   <Text style={st.h}>New Treatment Plan</Text>
                   <TextInput value={title} onChangeText={setTitle} placeholder="Plan name (e.g. Full mouth rehab)" placeholderTextColor={C.faint} style={st.input} maxLength={160} />
-                  <Text style={st.label}>Tap to add treatments</Text>
+                  <Text style={st.label}>Tap to Add Treatments</Text>
                   <View style={st.wrap}>
                     {d.treatments.map(t => <Chip key={t.name} label={t.fee ? `${t.name} · ${inr(t.fee)}` : t.name} onPress={() => pickTreatment(t)} />)}
                     <Chip label="+ Other" onPress={() => { tap(); setDrafts(x => [...x, { key: seq++, name: '', teeth: '', cost: '' }]) }} />

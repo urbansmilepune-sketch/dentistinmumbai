@@ -443,6 +443,14 @@ export default function VisitPage() {
         else rxId = rx.id
       }
 
+      // Saving the visit closes today's booking for this patient (7 Dec 2026),
+      // before any next sitting is booked so that one stays open.
+      {
+        const { error: doneErr } = await supabase.from('appointments').update({ status: 'completed' })
+          .eq('dentist_id', dentist.id).eq('patient_id', patient.id).eq('appt_date', today).eq('status', 'confirmed')
+        if (doneErr) warnings.push(friendlyError("Today's appointment was not marked Done. Mark it Done in Appointments", doneErr))
+      }
+
       // 6. Next sitting or reminder
       let nextLine = ''
       const nextNote = picked.length ? newPlanTitle : openPlans[0]?.title || 'Follow-up'

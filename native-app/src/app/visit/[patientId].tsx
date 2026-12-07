@@ -3,7 +3,7 @@
 // the bill for today and a WhatsApp summary for the patient.
 // Treatment plans are still made on the dashboard.
 import { useEffect, useMemo, useState } from 'react'
-import { Alert, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
+import { Alert, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { router, useLocalSearchParams } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'
@@ -13,7 +13,7 @@ import { DayStrip } from '../../components/DayStrip'
 import { api, send } from '../../lib/api'
 import { addDays, isPast, longDate, whatsappUrl, type ClinicDay } from '../../lib/clinic'
 import { slot } from '../../lib/format'
-import { clearHomeMemory } from '../../lib/useHome'
+import { homeChanged } from '../../lib/useHome'
 import { C, R } from '../../lib/theme'
 
 interface Medicine { name: string; dosage: string; frequency: string; duration: string; instructions?: string }
@@ -29,7 +29,7 @@ interface Setup {
   templates: Template[]
   consultationFee: number
 }
-interface Saved { visitId: string; apptId: string | null; bill: Array<{ name: string; amount: number }>; message: string; warnings: string[] }
+interface Saved { visitId: string; apptId: string | null; closed?: number; bill: Array<{ name: string; amount: number }>; message: string; warnings: string[] }
 interface Line { key: number; name: string; amount: string }
 
 const QUADRANTS: Array<[string, number[]]> = [
@@ -67,6 +67,8 @@ export default function Visit() {
 
   const [saved, setSaved] = useState<Saved | null>(null)
   const [reviewQueued, setReviewQueued] = useState(false)
+  // Ask for a Review (7 Dec 2026): on by default; off for a patient in pain or unhappy.
+  const [askReview, setAskReview] = useState(true)
   const [apptSent, setApptSent] = useState(false)
   const [lines, setLines] = useState<Line[]>([])
   const [discount, setDiscount] = useState('')
@@ -137,8 +139,8 @@ export default function Visit() {
       // Same follow-ups as the dashboard, best-effort.
       setReviewQueued(false); setApptSent(false)
       if (r.apptId) send<{ sent?: boolean }>(`/api/dentist/appointments/${r.apptId}/notify`).then(n => setApptSent(!!n?.sent)).catch(() => {})
-      send<{ queued?: boolean }>('/api/dentist/review-requests/visit', { visit_id: r.visitId }).then(q => setReviewQueued(!!q?.queued)).catch(() => {})
-      clearHomeMemory()
+      if (askReview) send<{ queued?: boolean }>('/api/dentist/review-requests/visit', { visit_id: r.visitId }).then(q => setReviewQueued(!!q?.queued)).catch(() => {})
+      homeChanged()
       tap()
       setLines(r.bill.map((b, i) => ({ key: i, name: b.name, amount: b.amount ? String(b.amount) : '' })))
       setSaved(r)
@@ -165,7 +167,7 @@ export default function Visit() {
       const r = await send<{ total: number; paid: boolean }>('/api/app/bills', {
         patientId, items: items.map(l => ({ name: l.name.trim(), amount: Number(l.amount) })), discount: disc, method,
       })
-      clearHomeMemory()
+      homeChanged()
       tap()
       setBillDone({ total: r.total, paid: r.paid })
     } catch (e) {
@@ -217,6 +219,7 @@ export default function Visit() {
               <Ionicons name="checkmark-circle" size={24} color="#166534" />
               <Text style={st.okText}>Visit Saved</Text>
             </View>
+            {saved.closed ? <Text style={st.note}>Today&apos;s appointment is marked Done.</Text> : null}
             {apptSent ? <Text style={st.note}>Next visit time sent to {p.name} on WhatsApp.</Text> : null}
             {reviewQueued ? <Text style={st.note}>{p.name} will get a WhatsApp asking them to rate today&apos;s visit.</Text> : null}
             {saved.warnings.map(w => <Text key={w} style={st.warn}>{w}</Text>)}
@@ -391,6 +394,14 @@ export default function Visit() {
                 {nextDate ? <Text style={st.sub}>WhatsApp reminder on {longDate(nextDate)}. It shows in Recalls.</Text> : null}
               </>
             ) : null}
+          </Card>
+
+          <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <View style={{ flex: 1 }}>
+              <Text style={st.h}>Ask for a Review</Text>
+              <Text style={st.sub}>{askReview ? `${p.name} gets a WhatsApp asking them to rate today’s visit.` : 'No review request for this visit.'}</Text>
+            </View>
+            <Switch value={askReview} onValueChange={v => { tap(); setAskReview(v) }} trackColor={{ true: C.teal, false: C.line }} thumbColor="#fff" accessibilityLabel="Ask for a Review" />
           </Card>
 
           {error ? <Text style={st.err}>{error}</Text> : null}

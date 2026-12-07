@@ -1,13 +1,42 @@
 // Home data: shows the copy saved on the phone at once, then refreshes it.
 import { useCallback, useEffect, useState } from 'react'
+import { AppState } from 'react-native'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { api, ApiError } from './api'
+import { getSession } from './auth'
 import type { HomeData } from './types'
 
 const KEY = 'dentistin.home.v1'
 let memory: HomeData | null = null
 let savedAt: number | null = null
 const subs = new Set<(d: HomeData) => void>()
+// One request at a time (7 Dec 2026): the tab bar and every screen use this
+// hook, and each used to ask for Home at the same moment (2 to 3 calls on
+// every app open).
+let inflight: Promise<HomeData> | null = null
+
+function fetchHome(): Promise<HomeData> {
+  inflight ??= api<HomeData>('/api/app/home')
+    .then(fresh => {
+      memory = fresh
+      savedAt = Date.now()
+      subs.forEach(s => s(fresh))
+      AsyncStorage.setItem(KEY, JSON.stringify({ at: savedAt, data: fresh })).catch(() => {})
+      return fresh
+    })
+    .finally(() => { inflight = null })
+  return inflight
+}
+
+/** Something on Home changed (a visit, bill, booking, post): load it again
+ * in the background so the Home on screen is right without a pull-down. */
+export function homeChanged() { fetchHome().catch(() => {}) }
+
+// Coming back to the app (7 Dec 2026): Android keeps it in memory for hours,
+// so Home is loaded again when it returns to the front, if over a minute old.
+AppState.addEventListener('change', st => {
+  if (st === 'active' && subs.size && getSession() && (savedAt === null || Date.now() - savedAt > 60_000)) homeChanged()
+})
 
 /** The last Home data on this phone (or null), without loading. */
 export function homeSnapshot(): HomeData | null { return memory }
@@ -22,12 +51,7 @@ export function useHome() {
     setRefreshing(true)
     setError(null)
     try {
-      const fresh = await api<HomeData>('/api/app/home')
-      memory = fresh
-      savedAt = Date.now()
-      subs.forEach(s => s(fresh))
-      setStale(null)
-      AsyncStorage.setItem(KEY, JSON.stringify({ at: savedAt, data: fresh })).catch(() => {})
+      await fetchHome()
     } catch (e) {
       setError(e instanceof ApiError ? e.message : 'Could not load. Pull down to try again.')
     } finally {
@@ -36,7 +60,7 @@ export function useHome() {
   }, [])
 
   useEffect(() => {
-    const sub = (d: HomeData) => setData(d)
+    const sub = (d: HomeData) => { setData(d); setStale(null); setError(null) }
     subs.add(sub)
     let cancelled = false
     ;(async () => {

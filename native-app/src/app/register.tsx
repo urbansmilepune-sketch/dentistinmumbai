@@ -91,6 +91,14 @@ export default function Register() {
     return null
   }
 
+  // Send Again waits 30 seconds, like sign-in (7 Dec 2026).
+  const [wait, setWait] = useState(0)
+  useEffect(() => {
+    if (wait <= 0) return
+    const t = setTimeout(() => setWait(w => w - 1), 1000)
+    return () => clearTimeout(t)
+  }, [wait])
+
   async function sendCode() {
     const bad = check()
     if (bad) return setError(bad)
@@ -100,6 +108,7 @@ export default function Register() {
       await publicPost('/api/auth/email-otp/send', { email: f.email.trim() })
       setCode('')
       setStep('code')
+      setWait(30)
     } catch (e) {
       setError((e as Error).message)
     } finally {
@@ -257,8 +266,10 @@ export default function Register() {
               />
               {error && <Text style={st.err}>{error}</Text>}
               <Button label="Create My Profile" onPress={() => create()} busy={busy} disabled={code.length !== 6} style={{ marginTop: 14 }} />
-              <Pressable onPress={sendCode} hitSlop={10} style={{ marginTop: 16, alignSelf: 'center' }}>
-                <Text style={{ color: C.mute, fontSize: 14 }}>Didn&apos;t get it? <Text style={{ color: C.tealDark, fontWeight: '700' }}>Send again</Text></Text>
+              <Pressable onPress={sendCode} disabled={wait > 0 || busy} hitSlop={10} style={{ marginTop: 16, alignSelf: 'center' }}>
+                <Text style={{ color: C.mute, fontSize: 14 }}>Didn&apos;t get it? {wait > 0
+                  ? <Text style={{ color: C.faint, fontWeight: '700' }}>Send Again in {wait}s</Text>
+                  : <Text style={{ color: C.tealDark, fontWeight: '700' }}>Send Again</Text>}</Text>
               </Pressable>
             </>
           )}

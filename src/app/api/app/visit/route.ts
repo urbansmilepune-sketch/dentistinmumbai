@@ -10,7 +10,8 @@
 //        advice, rxName, next: { mode: 'none'|'book'|'remind', date, time } }
 //      → chart, prescription, next sitting or WhatsApp reminder, visit note,
 //      check-in marked seen. Returns the bill lines to suggest and the
-//      WhatsApp summary for the patient. The app then calls the existing
+//      WhatsApp summary for the patient. Today's confirmed booking for the
+//      patient is marked Done (closed = how many). The app then calls the existing
 //      notify and review-request routes, like the dashboard does.
 // Treatment plans are still made on the dashboard (not in this version).
 import { NextRequest, NextResponse } from 'next/server'
@@ -189,6 +190,20 @@ export async function POST(request: NextRequest) {
   }).select('id').single()
   if (vErr || !visit) return fail('The visit note was not saved. Please try again.', 500)
 
+  // Saving the visit closes today's booking for this patient (7 Dec 2026),
+  // so Clinic shows Done and Home stops showing them as Next. Written
+  // directly, not through the appointments route, so it sends no second
+  // review request (the app asks for one only when the dentist leaves it on).
+  let closed = 0
+  {
+    let q = supabase.from('appointments').update({ status: 'completed' })
+      .eq('dentist_id', dentist.id).eq('patient_id', patientId).eq('appt_date', today).eq('status', 'confirmed')
+    if (apptId) q = q.neq('id', apptId)
+    const { data: done, error } = await q.select('id')
+    if (error) warnings.push('Today\'s appointment was not marked Done. Swipe it Done on Clinic.')
+    else closed = (done || []).length
+  }
+
   const intake = await waitingIntake(c, patientId, today)
   if (intake) {
     const { error } = await supabase.from('patient_intakes').update({ status: 'seen', seen_at: new Date().toISOString(), visit_id: visit.id }).eq('id', intake.id)
@@ -227,5 +242,5 @@ export async function POST(request: NextRequest) {
   if (advice) lines.push(advice)
   if (nextLine) lines.push(nextLine)
 
-  return NextResponse.json({ ok: true, visitId: visit.id, rxId, apptId, bill, message: lines.join('\n'), warnings })
+  return NextResponse.json({ ok: true, visitId: visit.id, rxId, apptId, closed, bill, message: lines.join('\n'), warnings })
 }

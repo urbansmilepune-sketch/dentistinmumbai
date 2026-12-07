@@ -5,13 +5,14 @@
 // accepts or offers a new price on WhatsApp; the visit is confirmed only once
 // you both agree. Sends to POST /api/consultants/requests, like the website.
 import { useEffect, useState } from 'react'
-import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
+import { Alert, Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { router, useLocalSearchParams } from 'expo-router'
 import { Avatar, Button, Card, Skeleton, tap } from '../../components/ui'
 import { TopBar } from '../../components/TopBar'
 import { api, send } from '../../lib/api'
 import { C, R } from '../../lib/theme'
+import { pickPhoto } from '../../lib/photo'
 import { feeLabel, feeUnitLabel, hasAsk, inr, lineCost, linesTotal, type Fee, type FeeLine } from '../../lib/consultantFees'
 
 interface Data {
@@ -38,6 +39,22 @@ export default function ConsultantScreen() {
   const [ask, setAsk] = useState<Record<string, string>>({})
   const [visitAsk, setVisitAsk] = useState('')
   const [offerNote, setOfferNote] = useState('')
+  // X-rays on the request (7 Dec 2026, was website only). Up to 4.
+  const [xrays, setXrays] = useState<string[]>([])
+  const [uploading, setUploading] = useState(false)
+  async function addXray() {
+    if (xrays.length >= 4) return Alert.alert('Up to 4 X-rays', 'Remove one to add another.')
+    try {
+      const uri = await pickPhoto('library')
+      if (!uri) return
+      setUploading(true)
+      const form = new FormData()
+      form.append('file', { uri, name: 'xray.jpg', type: 'image/jpeg' } as unknown as Blob)
+      const r = await api<{ url?: string }>('/api/consultants/upload', { method: 'POST', body: form })
+      if (r.url) setXrays(x => [...x, r.url!])
+    } catch (e) { Alert.alert('Could not add the X-ray', (e as Error).message) }
+    finally { setUploading(false) }
+  }
   const [details, setDetails] = useState('')
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
@@ -70,7 +87,7 @@ export default function ConsultantScreen() {
     setBusy(true)
     try {
       const r = await send<{ whatsapp: boolean }>('/api/consultants/requests', {
-        consultant_id: d.id, mode, procedures: details, note, xray_urls: [],
+        consultant_id: d.id, mode, procedures: details, note, xray_urls: xrays,
         visit_date: slot?.date || null, time_window: slot ? slot.window : (otherDay.trim() || null),
         fee_lines: lines.map(l => ({ name: l.name, qty: l.qty, patient_fee: l.patient_fee, ask: l.ask })),
         negotiate: asking, visit_ask: asking ? visitAskN : null, offer_note: asking ? offerNote : '',
@@ -207,7 +224,20 @@ export default function ConsultantScreen() {
                   <Card style={{ gap: 8 }}>
                     <TextInput value={details} onChangeText={setDetails} maxLength={200} placeholder={lines.length ? 'Teeth and details (optional)' : 'What for, e.g. 2 RCTs (36, 46)'} placeholderTextColor={C.faint} style={st.input} />
                     <TextInput value={note} onChangeText={setNote} maxLength={300} placeholder="Note to the consultant (optional)" placeholderTextColor={C.faint} style={st.input} />
-                    <Text style={st.hint}>Never add the patient’s name. X-rays can be added on the website.</Text>
+                    {xrays.length ? (
+                      <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
+                        {xrays.map(u => (
+                          <View key={u}>
+                            <Image source={{ uri: u }} style={{ width: 64, height: 64, borderRadius: 10, backgroundColor: C.bg }} />
+                            <Pressable onPress={() => setXrays(x => x.filter(y => y !== u))} hitSlop={8} accessibilityLabel="Remove X-ray" style={{ position: 'absolute', top: -6, right: -6, backgroundColor: '#fff', borderRadius: 10 }}>
+                              <Text style={{ fontSize: 16, color: C.mute, fontWeight: '800', paddingHorizontal: 5 }}>×</Text>
+                            </Pressable>
+                          </View>
+                        ))}
+                      </View>
+                    ) : null}
+                    {xrays.length < 4 ? <Button label="Add X-Ray" kind="ghost" busy={uploading} onPress={addXray} /> : null}
+                    <Text style={st.hint}>Never add the patient’s name. Crop names out of X-rays.</Text>
                   </Card>
                   <Button label={asking ? 'Send Request, Negotiate Fee' : lines.length ? 'Send Request, Accept Fee' : 'Send Request'} busy={busy} onPress={submit} />
                 </>
