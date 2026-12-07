@@ -58,7 +58,7 @@ export default function OtwSettings() {
                 </Card>
                 <Card style={{ gap: 6 }}>
                   <Text style={st.label}>Who Sees It</Text>
-                  <Radio on={s.visibility === 'clinics'} title="Clinic owners on DentistIn" sub="Only signed-in dentists with a clinic. Never patients or Google." onPress={() => set('visibility', 'clinics')} />
+                  <Radio on={s.visibility === 'clinics'} title="Clinic owners on dentistIN" sub="Only signed-in dentists with a clinic. Never patients or Google." onPress={() => set('visibility', 'clinics')} />
                   <Radio on={s.visibility === 'hidden'} title="Nobody" sub="You still get job alerts and can apply." onPress={() => set('visibility', 'hidden')} />
                   {s.visibility === 'clinics' && (
                     <View style={[st.row, { marginTop: 6 }]}>

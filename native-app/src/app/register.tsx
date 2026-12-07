@@ -236,7 +236,7 @@ export default function Register() {
                 </View>
               )}
               {city ? (
-                <Text style={st.hint}>Your clinic will be listed on the DentistIn site for {city.name}.</Text>
+                <Text style={st.hint}>Your clinic will be listed on the dentistIN site for {city.name}.</Text>
               ) : placeText.length >= 2 ? (
                 <Text style={st.hint}>No city site for {placeText} yet. Your clinic will be listed on dentistin.in under {placeText}, and moves to a city site if one opens.</Text>
               ) : null}

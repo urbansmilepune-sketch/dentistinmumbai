@@ -71,7 +71,7 @@ export default function Alerts() {
           return (
             <Pressable style={[st.row, item.unseen && st.unseen]} onPress={() => { tap(); openLink(item.href) }} android_ripple={{ color: 'rgba(0,0,0,0.05)' }}>
               <View>
-                <Avatar name={first?.name || 'DentistIn'} photo={first?.photo ?? null} size={44} />
+                <Avatar name={first?.name || 'dentistIN'} photo={first?.photo ?? null} size={44} />
                 <View style={[st.badge, { backgroundColor: icon.color }]}><Ionicons name={icon.name} size={11} color="#fff" /></View>
               </View>
               <View style={{ flex: 1 }}>

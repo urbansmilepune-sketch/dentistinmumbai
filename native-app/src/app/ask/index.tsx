@@ -1,4 +1,4 @@
-// Ask DentistIn: a clinical question answered from PubMed research, with sources.
+// Ask dentistIN: a clinical question answered from PubMed research, with sources.
 import { useState } from 'react'
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
@@ -38,7 +38,7 @@ export default function Ask() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: '#fff' }} edges={['top', 'bottom']}>
-      <TopBar title="Ask DentistIn" />
+      <TopBar title="Ask dentistIN" />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={{ padding: 16, gap: 14 }} keyboardShouldPersistTaps="handled">
           <View style={st.hero}>

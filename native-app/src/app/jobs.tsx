@@ -94,7 +94,7 @@ export default function Jobs() {
             : <Card><Text style={st.body}>No open jobs here yet. Try All Cities, or turn on Open to Work and we’ll tell you when one opens.</Text></Card>
         }
         renderItem={({ item }) => <JobRow job={item} />}
-        ListFooterComponent={data?.enabled && data.jobs.length ? <Text style={[st.hint, { textAlign: 'center', marginTop: 8 }]}>DentistIn never charges dentists to apply.</Text> : null}
+        ListFooterComponent={data?.enabled && data.jobs.length ? <Text style={[st.hint, { textAlign: 'center', marginTop: 8 }]}>dentistIN never charges dentists to apply.</Text> : null}
       />
     </SafeAreaView>
   )

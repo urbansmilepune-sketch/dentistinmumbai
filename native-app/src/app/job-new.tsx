@@ -67,7 +67,7 @@ export default function JobNew() {
       } else {
         const r = await send<{ job: Job; matched?: number }>('/api/jobs', body)
         const n = r.matched || 0
-        Alert.alert('Job Posted', n ? `${n} Open to Work dentist${n === 1 ? '' : 's'} nearby will get one alert about it. Applicants come to My Jobs and Messages.` : 'It’s live on DentistIn. Applicants come to My Jobs and Messages.', [
+        Alert.alert('Job Posted', n ? `${n} Open to Work dentist${n === 1 ? '' : 's'} nearby will get one alert about it. Applicants come to My Jobs and Messages.` : 'It’s live on dentistIN. Applicants come to My Jobs and Messages.', [
           { text: 'OK', onPress: () => router.replace({ pathname: '/job/[id]', params: { id: r.job.id } }) },
         ])
       }

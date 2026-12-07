@@ -127,7 +127,7 @@ export default function SwitchPractising() {
               {withClinic ? null : (
                 <Card style={{ gap: 8 }}>
                   <Text style={st.step}>2. No Clinic Yet</Text>
-                  <Text style={st.body}>Your profile stays on DentistIn India as a registered dentist. Patients can&apos;t book you until you add a clinic, which you can do any time from Me.</Text>
+                  <Text style={st.body}>Your profile stays on dentistIN India as a registered dentist. Patients can&apos;t book you until you add a clinic, which you can do any time from Me.</Text>
                   <Text style={st.label}>Specialization</Text>
                   <View style={st.chips}>{SPECIALIZATIONS.map(s => <Chip key={s} label={s} on={spec === s} onPress={() => setSpec(s)} />)}</View>
                   <Text style={st.label}>Open to Work</Text>
@@ -144,7 +144,7 @@ export default function SwitchPractising() {
                 <Text style={st.label}>City, Town or District</Text>
                 <TextInput value={place} onChangeText={setPlace} style={st.input} placeholder="e.g. Pune, Baramati, Hajipur" placeholderTextColor={C.faint} maxLength={80} />
                 {suggestions.length > 0 && <View style={st.chips}>{suggestions.map(c => <Chip key={c.slug} label={c.name} onPress={() => setPlace(c.name)} />)}</View>}
-                {city ? <Text style={st.hint}>Your clinic will be listed on the DentistIn site for {city.name}.</Text>
+                {city ? <Text style={st.hint}>Your clinic will be listed on the dentistIN site for {city.name}.</Text>
                   : placeText.length >= 2 ? <Text style={st.hint}>No city site for {placeText} yet. Your clinic will be listed on dentistin.in under {placeText}, and moves to a city site if one opens.</Text> : null}
                 <Text style={st.label}>Specialization</Text>
                 <View style={st.chips}>{SPECIALIZATIONS.map(s => <Chip key={s} label={s} on={spec === s} onPress={() => setSpec(s)} />)}</View>

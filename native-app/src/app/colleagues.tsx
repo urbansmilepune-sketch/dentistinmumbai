@@ -1,5 +1,5 @@
-// Ask colleagues for an opinion on a case or an Ask DentistIn answer.
-// Up to 3 people: DentistIn dentists found by name, or anyone by WhatsApp
+// Ask colleagues for an opinion on a case or an Ask dentistIN answer.
+// Up to 3 people: dentistIN dentists found by name, or anyone by WhatsApp
 // number. They get a WhatsApp message with a link to reply.
 import { useEffect, useState } from 'react'
 import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
@@ -109,7 +109,7 @@ export default function Colleagues() {
                 </Pressable>
               ))}
               <Pressable onPress={() => { tap(); setByPhone(true) }} hitSlop={8}>
-                <Text style={st.link}>Not on DentistIn? Add by WhatsApp number</Text>
+                <Text style={st.link}>Not on dentistIN? Add by WhatsApp number</Text>
               </Pressable>
             </>
           )}

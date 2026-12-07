@@ -47,8 +47,8 @@ const config: ExpoConfig = {
     '@react-native-google-signin/google-signin',
     ['expo-notifications', { icon: './assets/notification-icon.png', color: '#0B6FB8', defaultChannel: 'default' }],
     ['expo-image-picker', {
-      photosPermission: 'DentistIn uses your photos to add case pictures and X-rays.',
-      cameraPermission: 'DentistIn uses the camera to take case photos.',
+      photosPermission: 'dentistIN uses your photos to add case pictures and X-rays.',
+      cameraPermission: 'dentistIN uses the camera to take case photos.',
       microphonePermission: false,
     }],
   ],

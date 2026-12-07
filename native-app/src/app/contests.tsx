@@ -1,4 +1,4 @@
-// DentistIn Contests (5 Dec 2026; stage + podium redesign approved by Ashish
+// dentistIN Contests (5 Dec 2026; stage + podium redesign approved by Ashish
 // 7 Dec 2026, mockup XRGqDyazrJtuBZFFqfT6zm): My Contest
 // Dashboard (rank, likes, gap to the next place, Ask For Likes on my own
 // WhatsApp) and the leaderboard with list chips (All India, my city, Endo,
@@ -157,7 +157,7 @@ export default function Contests() {
     } catch (e) { Alert.alert('Share on WhatsApp', (e as Error).message) }
   }
 
-  // Inside DentistIn: pick up to 5 colleagues per entry; each gets an alert.
+  // Inside dentistIN: pick up to 5 colleagues per entry; each gets an alert.
   const openPicker = async () => {
     if (!data?.me) return
     setPicker({ people: null, picked: [] })
@@ -179,7 +179,7 @@ export default function Contests() {
       const r = await send<{ sent: number; asksLeft: number }>(`/api/contests/entries/${data.me.entryId}/ask`, { dentistIds: picker.picked })
       setData(d => d && d.me ? { ...d, me: { ...d.me, asksLeft: r.asksLeft } } : d)
       setPicker(null)
-      Alert.alert('Ask colleagues', `Asked ${r.sent} ${r.sent === 1 ? 'colleague' : 'colleagues'} in DentistIn.`)
+      Alert.alert('Ask colleagues', `Asked ${r.sent} ${r.sent === 1 ? 'colleague' : 'colleagues'} in dentistIN.`)
     } catch (e) { Alert.alert('Ask colleagues', (e as Error).message) } finally { setAsking(false) }
   }
 
@@ -234,14 +234,14 @@ export default function Contests() {
                   <Ionicons name="logo-whatsapp" size={18} color="#fff" />
                   <Text style={st.askText}>Share On WhatsApp</Text>
                 </Pressable>
-                <Button kind="ghost" label={data.me.asksLeft > 0 ? `Ask Colleagues In DentistIn · ${data.me.asksLeft} Left` : 'All 5 In-App Asks Used'} disabled={data.me.asksLeft <= 0} onPress={() => (picker ? setPicker(null) : openPicker())} />
+                <Button kind="ghost" label={data.me.asksLeft > 0 ? `Ask Colleagues In dentistIN · ${data.me.asksLeft} Left` : 'All 5 In-App Asks Used'} disabled={data.me.asksLeft <= 0} onPress={() => (picker ? setPicker(null) : openPicker())} />
                 {picker ? (
                   <View style={{ gap: 6 }}>
                     {picker.people === null ? <Skeleton style={{ height: 44, borderRadius: 10 }} />
                       : picker.people.length === 0 ? <Text style={st.hint}>No verified colleagues to ask yet. Follow colleagues, or share on WhatsApp.</Text>
                       : (
                         <>
-                          <Text style={st.hint}>Pick up to {data.me.asksLeft}. They get a DentistIn alert.</Text>
+                          <Text style={st.hint}>Pick up to {data.me.asksLeft}. They get a dentistIN alert.</Text>
                           {picker.people.slice(0, 30).map(p => {
                             const on = picker.picked.includes(p.id)
                             return (
@@ -273,7 +273,7 @@ export default function Contests() {
       </View>
       {data.excellence ? (
         <Card style={{ gap: 4, borderColor: '#C9A44C', backgroundColor: '#FFFBEB' }}>
-          <Text style={{ fontSize: 13, fontWeight: '700', color: '#9A6700' }}>Clinical Excellence · picked by DentistIn</Text>
+          <Text style={{ fontSize: 13, fontWeight: '700', color: '#9A6700' }}>Clinical Excellence · picked by dentistIN</Text>
           <Text style={st.rowTitle}>{data.excellence.title}</Text>
           <Text style={st.hint}>{data.excellence.name}{data.excellence.reason ? ` · ${data.excellence.reason}` : ''}</Text>
         </Card>
@@ -305,7 +305,7 @@ export default function Contests() {
       <Text style={st.section}>What You Can Win</Text>
       {[
         ['1', '#C98E12', 'Popular Winner', data.type?.reward_text || 'Cash, dental materials or equipment.'],
-        ['★', '#0B6FB8', 'Clinical Excellence', 'Picked by DentistIn for result, records, write-up and teaching value.'],
+        ['★', '#0B6FB8', 'Clinical Excellence', 'Picked by dentistIN for result, records, write-up and teaching value.'],
         ['3', '#8EA0B2', 'Top 3 in each list', `Featured page, certificate and a rank share card. Lists with ${data.rules.minTrackEntries}+ entries are awarded.`],
       ].map(([m, col, t, d]) => (
         <Card key={t} style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start' }}>
@@ -317,7 +317,7 @@ export default function Contests() {
         <View style={st.invite}>
           <Text style={{ color: '#fff', fontSize: 17, fontWeight: '800' }}>More colleagues, more likes</Text>
           <Text style={{ color: '#C4D6EA', fontSize: 14, lineHeight: 20 }}>Every verified colleague you bring can like your entry.</Text>
-          <Pressable onPress={() => { tap(); Share.share({ message: `Hi, I'm in DentistIn's ${data.type?.name || 'Contests'} for dentists across India. Join free, get verified and you can like my entry and enter yours:\n${data.inviteLink}` }).catch(() => {}) }} style={st.goldBtn} accessibilityRole="button">
+          <Pressable onPress={() => { tap(); Share.share({ message: `Hi, I'm in dentistIN's ${data.type?.name || 'Contests'} for dentists across India. Join free, get verified and you can like my entry and enter yours:\n${data.inviteLink}` }).catch(() => {}) }} style={st.goldBtn} accessibilityRole="button">
             <Text style={st.goldText}>Invite A Colleague</Text>
           </Pressable>
         </View>
@@ -325,7 +325,7 @@ export default function Contests() {
       <Text style={st.section}>Rules</Text>
       <Fold title="How winners are picked" lines={[
         'Popular Winner: no judges. Most likes from dentists with the verification badge wins. Students count too. A tie goes to the entry that got there first.',
-        'Clinical Excellence: picked by DentistIn. Later a jury of dentists with 25+ cases and 500+ followers takes over; nobody judges their own entry.',
+        'Clinical Excellence: picked by dentistIN. Later a jury of dentists with 25+ cases and 500+ followers takes over; nobody judges their own entry.',
       ]} />
       <Fold title="Who can enter and win" lines={[
         'To enter: the verification badge.',
@@ -334,7 +334,7 @@ export default function Contests() {
       ]} />
       <Fold title="Likes and fair play" lines={[
         'One like per dentist per entry, none on your own.',
-        `Share on WhatsApp as often as you like. Inside DentistIn you can ask up to ${data.rules.maxAsks} colleagues per entry each month.`,
+        `Share on WhatsApp as often as you like. Inside dentistIN you can ask up to ${data.rules.maxAsks} colleagues per entry each month.`,
         'Like spikes and accounts that only like each other are checked before results.',
       ]} />
       <View style={st.privacy}>

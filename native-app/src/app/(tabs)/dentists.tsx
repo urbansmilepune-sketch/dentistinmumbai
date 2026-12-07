@@ -1,5 +1,5 @@
 // Dentists (App Home v2, 3 Dec 2026, approved mockup app-home-feed/mockup.html):
-// everyone on DentistIn, so a dentist can see who else is here and follow
+// everyone on dentistIN, so a dentist can see who else is here and follow
 // them. Search by name or clinic, pick a city (or All India) and a specialty.
 // Groups come from GET /api/app/dentists: Active this week, Near you,
 // Followed by people you follow, New, then everyone. Real activity only.
@@ -102,7 +102,7 @@ export default function Dentists() {
       {data && (
         <Text style={st.count}>
           <Text style={{ fontWeight: '700', color: C.ink }}>{data.total} {data.total === 1 ? 'dentist' : 'dentists'}</Text>
-          {data.cityName ? ` in ${data.cityName}` : ' across India'} on DentistIn{data.active ? ` · ${data.active} active this week` : ''}
+          {data.cityName ? ` in ${data.cityName}` : ' across India'} on dentistIN{data.active ? ` · ${data.active} active this week` : ''}
         </Text>
       )}
     </View>
@@ -112,7 +112,7 @@ export default function Dentists() {
     <View style={st.invite}>
       <Text style={st.inviteTitle}>Colleague not here yet?</Text>
       <Text style={st.inviteSub}>Invite them on WhatsApp. It takes a minute to join.</Text>
-      <Button label="Invite a Colleague" onPress={() => Share.share({ message: `I'm on DentistIn, where dentists across India share cases, lab tips and product advice. Join me: ${webUrl('/claim')}` }).catch(() => {})} />
+      <Button label="Invite a Colleague" onPress={() => Share.share({ message: `I'm on dentistIN, where dentists across India share cases, lab tips and product advice. Join me: ${webUrl('/claim')}` }).catch(() => {})} />
     </View>
   ) : null
 

@@ -149,7 +149,7 @@ function ProudNumber({ d, onDone }: { d: Data; onDone: () => void }) {
           </View>
           {canCount && count !== null && count > 0 && (
             <View style={[t.row, { justifyContent: 'space-between' }]}>
-              <Text style={[t.sub, { flex: 1 }]}>Use the {count} approved case{count === 1 ? '' : 's'} you posted on DentistIn (Verified)</Text>
+              <Text style={[t.sub, { flex: 1 }]}>Use the {count} approved case{count === 1 ? '' : 's'} you posted on dentistIN (Verified)</Text>
               <Switch value={verified} onValueChange={setVerified} trackColor={{ true: C.teal, false: C.line }} />
             </View>
           )}

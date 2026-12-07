@@ -106,7 +106,7 @@ export default function JobScreen() {
               ) : applying ? (
                 <Card style={{ gap: 10 }}>
                   <Text style={st.h}>Apply to {j.clinicName}</Text>
-                  <Text style={st.hint}>They see your DentistIn profile and this note in a private chat.</Text>
+                  <Text style={st.hint}>They see your dentistIN profile and this note in a private chat.</Text>
                   <TextInput value={note} onChangeText={setNote} multiline maxLength={1000} placeholder="A short note: your experience, when you can start…" placeholderTextColor={C.faint} style={[st.input, { minHeight: 100, textAlignVertical: 'top', paddingTop: 10 }]} />
                   <View style={st.switchRow}>
                     <Text style={[st.body, { flex: 1 }]}>Share my phone number with this clinic</Text>
@@ -120,7 +120,7 @@ export default function JobScreen() {
               ) : (
                 <Card><Text style={st.body}>{data!.applyReason}</Text></Card>
               )}
-              <Text style={[st.hint, { textAlign: 'center' }]}>DentistIn never charges dentists to apply. If a clinic asks for money, report it.</Text>
+              <Text style={[st.hint, { textAlign: 'center' }]}>dentistIN never charges dentists to apply. If a clinic asks for money, report it.</Text>
               {!data!.isOwner && <Pressable onPress={report} hitSlop={8} style={{ alignSelf: 'center', padding: 6 }}><Text style={st.report}>Report This Job</Text></Pressable>}
             </>}
         </ScrollView>

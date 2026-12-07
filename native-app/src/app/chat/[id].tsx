@@ -100,7 +100,7 @@ export default function Chat() {
     const name = thread.other.name
     showActions({
       title: 'Report this chat',
-      message: `${name} won’t be told. Their last 5 messages go to the DentistIn team, who review it within a day.`,
+      message: `${name} won’t be told. Their last 5 messages go to the dentistIN team, who review it within a day.`,
       options: REASONS.map(reason => ({
         text: reason,
         onPress: () => Alert.alert(`Also block ${name}?`, 'They won’t be able to message you, and you won’t see their cases.', [
@@ -198,7 +198,7 @@ export default function Chat() {
               </Pressable>
               {thread.status === 'new' && thread.invite?.needed ? (
                 <Card style={{ backgroundColor: '#EAF6FF', borderColor: '#B9DDF6' }}>
-                  <Text style={{ fontWeight: '700', color: '#084A7C', fontSize: 14.5 }}>{o.name} isn’t on DentistIn yet</Text>
+                  <Text style={{ fontWeight: '700', color: '#084A7C', fontSize: 14.5 }}>{o.name} isn’t on dentistIN yet</Text>
                   <Text style={{ color: '#084A7C', fontSize: 13.5, marginTop: 4, lineHeight: 19 }}>
                     We’ll send your message as a WhatsApp invite. They read it after claiming their free profile. {thread.invite.left > 0 ? `You can invite ${thread.invite.left} more today.` : 'You’ve used today’s 3 invites.'}
                   </Text>
@@ -250,7 +250,7 @@ export default function Chat() {
             </View>
           ) : !claimed ? (
             <View style={{ gap: 8 }}>
-              <Text style={st.note}>Claim your free DentistIn India profile to reply. It takes a minute.</Text>
+              <Text style={st.note}>Claim your free dentistIN India profile to reply. It takes a minute.</Text>
               <Button label="Claim My Profile" onPress={() => router.push('/claim')} />
             </View>
           ) : thread.status === 'new' && thread.invite?.needed && thread.invite.left <= 0 ? null : (

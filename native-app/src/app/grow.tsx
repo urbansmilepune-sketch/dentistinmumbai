@@ -1,4 +1,4 @@
-// Grow your practice: your public profile link, the DentistIn badge for your
+// Grow your practice: your public profile link, the dentistIN badge for your
 // website or Instagram, and the Google booking link (with this month's
 // visits from Google). Same data as the dashboard's Badge and Google pages.
 import { useCallback, useState } from 'react'
@@ -63,8 +63,8 @@ export default function GrowScreen() {
               </Card>
 
               <Card style={{ gap: 10 }}>
-                <Text style={st.h}>DentistIn Badge</Text>
-                <Text style={st.sub}>{g.verified ? 'Shows patients your clinic is on DentistIn. Put it on your website, Instagram or clinic display.' : 'Your badge is ready. It shows the verified tick once your profile is verified.'}</Text>
+                <Text style={st.h}>dentistIN Badge</Text>
+                <Text style={st.sub}>{g.verified ? 'Shows patients your clinic is on dentistIN. Put it on your website, Instagram or clinic display.' : 'Your badge is ready. It shows the verified tick once your profile is verified.'}</Text>
                 <View style={st.badgeBox}><Image source={{ uri: g.badgeUrl }} style={{ width: '100%', height: 120 }} contentFit="contain" /></View>
                 <Button label="Share Badge Link" kind="ghost" onPress={() => Share.share({ message: `${g.badgeUrl}\n\nLinks to: ${g.profileUrl}` }).catch(() => {})} />
               </Card>

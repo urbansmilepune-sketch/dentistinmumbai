@@ -31,7 +31,7 @@ export default function VerifyScreen() {
       const d = load.data!
       return (
         <>
-          <Text style={t.sub}>The verified badge shows next to your name on cases, Ask DentistIn and your profile. It tells colleagues and patients we checked your State Dental Council registration.</Text>
+          <Text style={t.sub}>The verified badge shows next to your name on cases, Ask dentistIN and your profile. It tells colleagues and patients we checked your State Dental Council registration.</Text>
           {d.state === 'verified' ? (
             <Card style={{ gap: 8 }}>
               <Text style={[t.h, { color: C.tealDark }]}>✓ You Are Verified</Text>
@@ -40,7 +40,7 @@ export default function VerifyScreen() {
             </Card>
           ) : (
             <Card style={{ gap: 12 }}>
-              {d.state === 'pending' && <View style={t.note}><Text style={t.noteText}>Waiting for our check: {d.regNumber}{d.councilState ? `, ${d.councilState}` : ''}. You can already use Ask DentistIn.</Text></View>}
+              {d.state === 'pending' && <View style={t.note}><Text style={t.noteText}>Waiting for our check: {d.regNumber}{d.councilState ? `, ${d.councilState}` : ''}. You can already use Ask dentistIN.</Text></View>}
               {!!d.note && <View style={[t.note, { backgroundColor: C.redSoft }]}><Text style={[t.noteText, { color: '#991B1B' }]}>We could not verify the last number. {d.note}</Text></View>}
               <Text style={t.name}>State Dental Council</Text>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{d.councils.map(c => <Chip key={c} label={c} on={council === c} onPress={() => setCouncil(c)} />)}</View>

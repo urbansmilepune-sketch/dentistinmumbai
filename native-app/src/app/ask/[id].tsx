@@ -1,5 +1,5 @@
-// An Ask DentistIn answer: the short answer, the key points with source
-// numbers, the caveat, the PubMed sources and related DentistIn cases.
+// An Ask dentistIN answer: the short answer, the key points with source
+// numbers, the caveat, the PubMed sources and related dentistIN cases.
 import { useCallback, useEffect, useState } from 'react'
 import { Linking, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
@@ -24,7 +24,7 @@ export default function AnswerScreen() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }} edges={['top']}>
       <TopBar
-        title="Ask DentistIn"
+        title="Ask dentistIN"
         right={data ? <BarIcon name="share-social-outline" label="Share Answer" onPress={() => Share.share({ message: `${data.question}\n${data.shareUrl}` }).catch(() => {})} /> : null}
       />
       <ScrollView contentContainerStyle={{ padding: 14, gap: 12, paddingBottom: 32 }}>
@@ -79,7 +79,7 @@ export default function AnswerScreen() {
             )}
             {!!a?.cases.length && (
               <Card style={{ gap: 2 }}>
-                <Text style={st.label}>Related Cases on DentistIn</Text>
+                <Text style={st.label}>Related Cases on dentistIN</Text>
                 {a.cases.map(c => (
                   <Pressable key={c.id} style={st.source} onPress={() => { tap(); router.push({ pathname: '/case/[id]', params: { id: c.id } }) }}>
                     <Ionicons name="images-outline" size={18} color={C.tealDark} />

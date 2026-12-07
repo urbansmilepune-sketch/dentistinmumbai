@@ -4,7 +4,7 @@
 // clinic, no Grow) keep Me in the bar, and so does the clinic team.
 // Cases (App Home v2, 3 Dec 2026) moved to a topic tab on Home; its screen
 // stays and opens from there.
-// DentistIn Contests (Ashish, 5 Dec 2026): when the website sends
+// dentistIN Contests (Ashish, 5 Dec 2026): when the website sends
 // contestsOn, Contests takes Grow's place. Grow's tools stay in Clinic
 // (Grow Your Practice) and on Me. Students get a Contests card on Me.
 import { router } from 'expo-router'

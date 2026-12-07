@@ -16,7 +16,7 @@ interface Person { id: string; name: string; slug: string; photo: string | null;
 interface Report { id: string; kind: 'post' | 'reply'; targetId: string; text: string; author: { name: string }; reasons: string[]; count: number; hidden: boolean; oldestAt: string }
 interface Data {
   id: string; slug: string; name: string; myRole: string; meId: string; members: number
-  invite: { url: string; text: string }; stats: { viaLink: number; newToDentistIn: number }
+  invite: { url: string; text: string }; stats: { viaLink: number; newTodentistIN: number }
   pending: Person[]; reports: Report[]; memberList: Person[]
   details: CommunityDetails & { city: string | null }; kinds: Choice[]; privacy: Choice[]
 }

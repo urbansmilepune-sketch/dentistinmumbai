@@ -80,7 +80,7 @@ export default function EventNew() {
         <Card style={{ alignItems: 'center', gap: 10, paddingVertical: 26 }}>
           <Ionicons name="checkmark-circle" size={44} color="#16A34A" />
           <Text style={st.h}>Thanks, we have your listing</Text>
-          <Text style={[st.sub, { textAlign: 'center', fontSize: 14.5 }]}>The DentistIn team checks every listing, usually within a day. We will email {f.email.trim()} when it is live.</Text>
+          <Text style={[st.sub, { textAlign: 'center', fontSize: 14.5 }]}>The dentistIN team checks every listing, usually within a day. We will email {f.email.trim()} when it is live.</Text>
         </Card>
         <Button label="Done" onPress={() => router.back()} />
       </View>

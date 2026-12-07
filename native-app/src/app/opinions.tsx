@@ -1,5 +1,5 @@
 // Opinions Asked of You (7 Dec 2026, same as dentistinindia.in/opinions):
-// colleagues who asked this dentist about a case or an Ask DentistIn answer
+// colleagues who asked this dentist about a case or an Ask dentistIN answer
 // in the last 14 days. Tap one to read it and reply here; the reply goes
 // through the website's /api/opinion/<token>, the same as the WhatsApp link.
 import { useState } from 'react'
