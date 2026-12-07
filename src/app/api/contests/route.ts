@@ -4,7 +4,9 @@
 // session and the app's Bearer token (getViewerDentist).
 import { NextRequest, NextResponse } from 'next/server'
 import { adminDb, getViewerDentist } from '@/lib/national'
-import { contestBoard, contestsEnabled, eligibilityOf, MAX_ASKS, MIN_FOLLOWERS, MIN_TRACK_ENTRIES } from '@/lib/contests'
+import { NATIONAL_ORIGIN } from '@/config/cities'
+import { getOrCreateInviteCode } from '@/lib/invites'
+import { contestBoard, contestsEnabled, eligibilityOf, MAX_ASKS, MAX_ENTRIES_PER_CONTEST, MIN_FOLLOWERS, MIN_TRACK_ENTRIES } from '@/lib/contests'
 
 export const dynamic = 'force-dynamic'
 const NO_STORE = { 'Cache-Control': 'no-store' }
@@ -14,12 +16,15 @@ export async function GET(request: NextRequest) {
   const sp = request.nextUrl.searchParams
   const viewer = await getViewerDentist()
   const db = adminDb()
-  const [board, eligibility] = await Promise.all([
+  const [board, eligibility, inviteCode] = await Promise.all([
     contestBoard({ type: sp.get('type'), track: sp.get('track'), city: sp.get('city'), viewerId: viewer?.id || null }, db),
     viewer ? eligibilityOf(viewer.id, db) : Promise.resolve(null),
+    viewer ? getOrCreateInviteCode(viewer.id).catch(() => null) : Promise.resolve(null),
   ])
+  // The app's "Invite A Colleague" band shares this personal link.
+  const inviteLink = viewer ? (inviteCode ? `${NATIONAL_ORIGIN}/invite/${inviteCode}` : `${NATIONAL_ORIGIN}/join?ref=CONTEST-INVITE`) : null
   return NextResponse.json({
-    enabled: board.ready, ...board, signedIn: !!viewer, eligibility,
-    rules: { minFollowers: MIN_FOLLOWERS, maxAsks: MAX_ASKS, minTrackEntries: MIN_TRACK_ENTRIES },
+    enabled: board.ready, ...board, signedIn: !!viewer, eligibility, inviteLink,
+    rules: { minFollowers: MIN_FOLLOWERS, maxAsks: MAX_ASKS, minTrackEntries: MIN_TRACK_ENTRIES, maxEntries: MAX_ENTRIES_PER_CONTEST },
   }, { headers: NO_STORE })
 }
