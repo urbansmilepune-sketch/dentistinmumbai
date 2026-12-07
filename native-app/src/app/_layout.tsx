@@ -118,6 +118,22 @@ export default function RootLayout() {
           <Stack.Screen name="consultant-requests" />
           <Stack.Screen name="dentist/[slug]" />
           <Stack.Screen name="events" />
+          {/* Together features from dentistinindia.in (7 Dec 2026). */}
+          <Stack.Screen name="brief" />
+          <Stack.Screen name="milestones" />
+          <Stack.Screen name="corner" />
+          <Stack.Screen name="help" />
+          <Stack.Screen name="mentors" />
+          <Stack.Screen name="boards" />
+          <Stack.Screen name="seniors" />
+          <Stack.Screen name="batch" />
+          <Stack.Screen name="case-night" />
+          <Stack.Screen name="year" />
+          <Stack.Screen name="leaflets" />
+          <Stack.Screen name="communities" />
+          <Stack.Screen name="community/[slug]" />
+          <Stack.Screen name="community-post/[id]" />
+          <Stack.Screen name="together" />
         </Stack.Protected>
         <Stack.Protected guard={!signedIn}>
           <Stack.Screen name="login" options={{ animation: 'fade' }} />

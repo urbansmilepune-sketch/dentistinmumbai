@@ -28,6 +28,7 @@ const TOOLS: T[] = [
   ['stats-chart-outline', 'Profile Analytics', '/analytics', []],
   ['document-text-outline', 'Rx Templates', '/templates', [A]],
   ['create-outline', 'Consent Forms', '/consent', [A, RC]],
+  ['language-outline', 'Patient Leaflets', '/leaflets', [A, RC]],
   ['megaphone-outline', 'Message Patients', '/messages', []],
   ['people-circle-outline', 'Team', '/staff', []],
   ['business-outline', 'Branches', '/locations', []],

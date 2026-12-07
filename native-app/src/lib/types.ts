@@ -89,13 +89,15 @@ export interface PostDetail {
   topic: string | null; topicLabel: string | null; productCategoryLabel: string | null
   photos: string[]; poll: string[] | null; pollCounts: number[] | null; myVote: number | null
   likes: number; liked: boolean; mine: boolean; author: PostPerson
-  replies: Array<{ id: string; body: string; createdAt: string; author: PostPerson; mine: boolean; product: { name: string; brand: string | null } | null }>
+  replies: Array<{ id: string; body: string; createdAt: string; author: PostPerson; mine: boolean; product: { name: string; brand: string | null } | null; thankedByMe?: boolean }>
 }
 
 // GET /api/app/cases/[id]
 export interface CaseComment {
   id: string; parentId: string | null; body: string; kind: string; createdAt: string
   mine: boolean; byAuthor: boolean; helpful: number; markedByMe: boolean; markedByAuthor: boolean
+  /** Say Thanks (7 Dec 2026): I already thanked this reply. */
+  thankedByMe?: boolean
   author: { id: string; name: string; slug: string; photo: string | null; verified: boolean; line: string }
 }
 export interface CasePhoto { id: string; url: string; kind: string; caption: string | null; monthsAfter: number | null }

@@ -47,6 +47,18 @@ export function openLink(href: string) {
   const toMatch = /^\/messages\/to\/([^/?#]+)/.exec(path)
   if (toMatch) return router.push({ pathname: '/chat/[id]', params: { id: 'new', to: decodeURIComponent(toMatch[1]) } })
   if (/^\/messages\/?(?:[?#].*)?$/.test(path)) return router.push('/inbox')
+  // Together features from dentistinindia.in (7 Dec 2026).
+  const commPost = /^\/c\/([^/?#]+)\/p\/([0-9a-f-]{36})/i.exec(path)
+  if (commPost) return router.push({ pathname: '/community-post/[id]', params: { id: commPost[2] } })
+  const comm = /^\/c\/([^/?#]+)\/?(?:\?(?:.*&)?i=([A-Za-z0-9]+))?/.exec(path)
+  if (comm && !/\/manage/.test(path)) return router.push({ pathname: '/community/[slug]', params: comm[2] ? { slug: decodeURIComponent(comm[1]), i: comm[2] } : { slug: decodeURIComponent(comm[1]) } })
+  const simple: Record<string, string> = {
+    brief: '/brief', milestones: '/milestones', corner: '/corner', help: '/help', mentors: '/mentors', boards: '/boards',
+    seniors: '/seniors', batch: '/batch', 'case-night': '/case-night', communities: '/communities', together: '/together',
+  }
+  const first = /^\/([a-z-]+)\/?(?:[?#].*)?$/.exec(path)
+  if (first && simple[first[1]]) return router.push(simple[first[1]] as never)
+  if (/^\/year\//.test(path)) return router.push('/year')
   return Linking.openURL(/^https?:/i.test(href) ? href : webUrl(path))
 }
 

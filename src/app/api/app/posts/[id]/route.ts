@@ -11,6 +11,7 @@ import { topicLabel } from '@/lib/postTopics'
 import { pollCounts, viewerPostState } from '@/lib/postExtras'
 import { categoryLabel } from '@/lib/products'
 import { shownPhoto } from '@/lib/networkPrivacy'
+import { viewerThanked } from '@/lib/thanks'
 
 export const dynamic = 'force-dynamic'
 
@@ -38,6 +39,10 @@ export async function GET(request: NextRequest, ctx: { params: Promise<{ id: str
   const poll: string[] | null = Array.isArray(p.poll_options) && p.poll_options.length >= 2 ? p.poll_options : null
   const [counts, state] = await Promise.all([poll ? pollCounts(db, [id]) : Promise.resolve(new Map<string, number[]>()), viewerPostState(db, me.id, [id])])
 
+  // Say Thanks (7 Dec 2026): which replies I already thanked.
+  const replyRows = ((r.data || []) as any[]).filter(x => !blocked.has(x.dentist_id))
+  const thanked = await viewerThanked(me.id, { postReplyIds: replyRows.filter(x => x.dentist_id !== me.id).map(x => x.id) }, db)
+
   return NextResponse.json({
     id: p.id, kind: p.kind, body: p.body, createdAt: p.created_at,
     topic: p.topic || null, topicLabel: topicLabel(p.topic),
@@ -47,8 +52,9 @@ export async function GET(request: NextRequest, ctx: { params: Promise<{ id: str
     myVote: state.votes.has(id) ? state.votes.get(id) : null,
     likes: p.like_count || 0, liked: state.liked.has(id), mine: p.dentist_id === me.id,
     author: author(p.dentists),
-    replies: ((r.data || []) as any[]).filter(x => !blocked.has(x.dentist_id)).map(x => ({
+    replies: replyRows.map(x => ({
       id: x.id, body: x.body, createdAt: x.created_at, author: author(x.dentists), mine: x.dentist_id === me.id,
+      thankedByMe: thanked.has(x.id),
       product: x.products && x.products.status === 'live' ? { name: x.products.name, brand: x.products.brand || null } : null,
     })),
   }, { headers: { 'Cache-Control': 'no-store' } })

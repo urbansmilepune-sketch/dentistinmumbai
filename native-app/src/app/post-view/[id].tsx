@@ -9,6 +9,7 @@ import { Image } from 'expo-image'
 import { Ionicons } from '@expo/vector-icons'
 import { TopBar } from '../../components/TopBar'
 import { Avatar, Button, Card, Skeleton, tap } from '../../components/ui'
+import { SayThanks } from '../../components/SayThanks'
 import { Poll, topicLine } from '../../components/PostCard'
 import { PhotoViewer } from '../../components/PhotoViewer'
 import { api, send } from '../../lib/api'
@@ -119,6 +120,7 @@ export default function PostView() {
                     <Text style={st.replyName}>{r.author.name} <Text style={st.meta}>· {timeAgo(r.createdAt)}</Text></Text>
                     {r.product && <Text style={st.product}>{[r.product.brand, r.product.name].filter(Boolean).join(' ')}</Text>}
                     <Text style={st.replyBody} selectable>{r.body}</Text>
+                    {!r.mine && <SayThanks replyId={r.id} thanked={r.thankedByMe} style={{ marginTop: 6 }} />}
                   </View>
                 </View>
               ))}
