@@ -34,7 +34,8 @@ export async function GET(request: NextRequest, ctx: { params: Promise<{ id: str
   if (!p || p.status !== 'live' || blocked.has(p.dentist_id)) return fail('This post was removed.', 404)
 
   const replySelect = `id, body, created_at, dentist_id, ${AUTHOR}`
-  let r: any = await db.from('network_post_replies').select(`${replySelect}, products(id, name, brand, status)`).eq('post_id', id).order('created_at').limit(300)
+  let r: any = await db.from('network_post_replies').select(`${replySelect}, edited_at, products(id, name, brand, status)`).eq('post_id', id).order('created_at').limit(300)
+  if (r.error) r = await db.from('network_post_replies').select(`${replySelect}, products(id, name, brand, status)`).eq('post_id', id).order('created_at').limit(300)
   if (r.error) r = await db.from('network_post_replies').select(replySelect).eq('post_id', id).order('created_at').limit(300)
   const poll: string[] | null = Array.isArray(p.poll_options) && p.poll_options.length >= 2 ? p.poll_options : null
   const [counts, state] = await Promise.all([poll ? pollCounts(db, [id]) : Promise.resolve(new Map<string, number[]>()), viewerPostState(db, me.id, [id])])
@@ -54,7 +55,7 @@ export async function GET(request: NextRequest, ctx: { params: Promise<{ id: str
     author: author(p.dentists),
     replies: replyRows.map(x => ({
       id: x.id, body: x.body, createdAt: x.created_at, author: author(x.dentists), mine: x.dentist_id === me.id,
-      thankedByMe: thanked.has(x.id),
+      thankedByMe: thanked.has(x.id), edited: !!x.edited_at,
       product: x.products && x.products.status === 'live' ? { name: x.products.name, brand: x.products.brand || null } : null,
     })),
   }, { headers: { 'Cache-Control': 'no-store' } })

@@ -21,6 +21,8 @@ export interface CaseComment {
   content: string
   created_at: string
   dentist_id: string
+  /** Set when the author edited it (7 Dec 2026): shows "Edited". */
+  edited_at?: string | null
   parent_id?: string | null
   kind?: string | null
   helpful_count?: number
@@ -87,6 +89,9 @@ export default function Comments({ caseId, caseAuthorId, caseAuthorName, initial
   const [open, setOpen] = useState<Set<string>>(new Set())
   const [flash, setFlash] = useState<string | null>(null)
   const [confirmDel, setConfirmDel] = useState<string | null>(null)
+  // Editing your own reply in place (7 Dec 2026).
+  const [editing, setEditing] = useState<{ id: string; text: string } | null>(null)
+  const [saving, setSaving] = useState(false)
   const replyBox = useRef<HTMLTextAreaElement>(null)
 
   const canPost = !!(currentDentist?.is_verified || currentDentist?.student) && discussionEnabled
@@ -225,6 +230,22 @@ export default function Comments({ caseId, caseAuthorId, caseAuthorName, initial
     })
   }
 
+  async function saveEdit() {
+    if (!editing || !editing.text.trim() || saving) return
+    setSaving(true); setErr('')
+    try {
+      const res = await fetch(`/api/case-comments/${editing.id}`, {
+        method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ content: editing.text }),
+      })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok || !data?.success) { setErr(data?.error || 'Could not save'); return }
+      const id = editing.id
+      setComments(prev => prev.map(c => c.id === id ? { ...c, content: data.content, edited_at: data.edited_at || c.edited_at || null } : c))
+      setEditing(null)
+    } catch { setErr('Network error') }
+    finally { setSaving(false) }
+  }
+
   async function remove(id: string) {
     setConfirmDel(null)
     const res = await fetch(`/api/case-comments/${id}`, { method: 'DELETE' })
@@ -271,9 +292,25 @@ export default function Comments({ caseId, caseAuthorId, caseAuthorName, initial
             )}
           </div>
           <div style={{ fontSize: 12, color: '#64748B', lineHeight: 1.4, marginTop: 1 }}>
-            {[c.dentist?.line, alertWhen(c.created_at)].filter(Boolean).join(' · ')}
+            {[c.dentist?.line, alertWhen(c.created_at), c.edited_at ? 'Edited' : ''].filter(Boolean).join(' · ')}
           </div>
-          <p style={{ ...bubble, borderRadius: '4px 14px 14px 14px', padding: '9px 12px', margin: '6px 0 0', fontSize: 14.5, color: '#1E293B', lineHeight: 1.6, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{c.content}</p>
+          {editing?.id === c.id ? (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 6 }}>
+              <label htmlFor={`edit-${c.id}`} style={{ position: 'absolute', left: -9999 }}>Edit your reply</label>
+              <textarea id={`edit-${c.id}`} rows={3} value={editing.text} maxLength={4000} autoFocus
+                onChange={e => setEditing({ id: c.id, text: e.target.value })}
+                style={{ width: '100%', padding: '10px 12px', borderRadius: 10, border: '1px solid #1D4ED8', fontSize: 15, fontFamily: 'var(--font-body)', boxSizing: 'border-box', resize: 'vertical', minHeight: 70 }} />
+              <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
+                <button type="button" onClick={() => setEditing(null)} style={{ ...act, minHeight: 40, padding: '0 12px' }}>Cancel</button>
+                <button type="button" onClick={saveEdit} disabled={saving || !editing.text.trim()}
+                  style={{ minHeight: 40, padding: '0 16px', background: saving || !editing.text.trim() ? '#93C5FD' : '#1D4ED8', color: '#fff', border: 'none', borderRadius: 10, fontFamily: 'var(--font-body)', fontSize: 14, fontWeight: 700, cursor: saving ? 'wait' : 'pointer' }}>
+                  {saving ? 'Saving…' : 'Save'}
+                </button>
+              </div>
+            </div>
+          ) : (
+            <p style={{ ...bubble, borderRadius: '4px 14px 14px 14px', padding: '9px 12px', margin: '6px 0 0', fontSize: 14.5, color: '#1E293B', lineHeight: 1.6, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{c.content}</p>
+          )}
           {c.asker_marked && !isAuthor && (
             <div style={{ fontSize: 12, fontWeight: 700, color: '#047857', marginTop: 6 }}>✓ Marked helpful by {caseAuthorName}</div>
           )}
@@ -310,7 +347,12 @@ export default function Comments({ caseId, caseAuthorId, caseAuthorName, initial
                 <button type="button" onClick={() => setConfirmDel(null)} style={act}>Keep It</button>
               </span>
             ) : (
-              <button type="button" onClick={() => setConfirmDel(c.id)} style={{ ...act, fontWeight: 600, color: '#94A3B8' }}>Delete</button>
+              <>
+                {editing?.id !== c.id && (
+                  <button type="button" onClick={() => { setConfirmDel(null); setEditing({ id: c.id, text: c.content }) }} style={{ ...act, fontWeight: 600, color: '#64748B' }}>Edit</button>
+                )}
+                <button type="button" onClick={() => setConfirmDel(c.id)} style={{ ...act, fontWeight: 600, color: '#94A3B8' }}>Delete</button>
+              </>
             ))}
           </div>
         </div>

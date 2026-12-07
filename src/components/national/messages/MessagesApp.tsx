@@ -10,7 +10,7 @@ import Link from 'next/link'
 
 interface Person { id: string; name: string; slug: string; photo: string | null; line: string; verified: boolean; onNetwork: boolean }
 interface Chat { id: string; other: Person; status: string; requestSide: 'incoming' | 'outgoing' | null; preview: string; lastAt: string | null; lastFromMe: boolean; unread: boolean; muted: boolean }
-interface Msg { id: string; mine: boolean; body: string; at: string; case: { title: string; href: string; photo: string | null } | null }
+interface Msg { id: string; mine: boolean; body: string; at: string; case: { title: string; href: string; photo: string | null } | null; edited?: boolean; deleted?: boolean }
 interface Thread {
   id: string | null; other: Person; status: 'request' | 'accepted' | 'ignored' | 'new'
   requestSide: 'incoming' | 'outgoing' | null; messages: Msg[]; otherReadAt: string | null; muted: boolean
@@ -19,6 +19,9 @@ interface Thread {
 }
 type Initial = { kind: 'inbox' } | { kind: 'chat'; id: string } | { kind: 'to'; slug: string }
 type Sel = { kind: 'chat'; id: string } | { kind: 'to'; slug: string } | null
+
+// What can change on screen while a chat is open: new, edited or deleted messages.
+const msgsKey = (ms: Msg[]) => ms.map(m => `${m.id}:${m.deleted ? 'x' : m.edited ? 'e' : ''}:${m.body}`).join('|')
 
 const BLUE = '#1D4ED8', INK = '#0F1923', MUTE = '#64748B', LINE = '#E2E8F0'
 const COLORS = ['#1D4ED8', '#7C3AED', '#0891B2', '#DB2777', '#B45309', '#095C99']
@@ -196,7 +199,10 @@ function ChatPane({ meId, sel, wide, claimed, onBack, onOpened, onChanged }: {
   const [draft, setDraft] = useState('')
   const [sending, setSending] = useState(false)
   const [sendErr, setSendErr] = useState('')
-  const [menu, setMenu] = useState<null | 'menu' | 'report' | 'block' | 'share' | 'done'>(null)
+  const [menu, setMenu] = useState<null | 'menu' | 'report' | 'block' | 'share' | 'done' | 'msg' | 'msgdel'>(null)
+  // Edit or delete your own message (7 Dec 2026).
+  const [picked, setPicked] = useState<Msg | null>(null)
+  const [editingId, setEditingId] = useState<string | null>(null)
   const [doneText, setDoneText] = useState('')
   const [reason, setReason] = useState(REASONS[0])
   const [alsoBlock, setAlsoBlock] = useState(true)
@@ -209,7 +215,7 @@ function ChatPane({ meId, sel, wide, claimed, onBack, onOpened, onChanged }: {
     const r = await getJson<{ thread: Thread }>(url)
     if (!r.ok) { setErr(r.data.error || 'Could not open this chat.'); return }
     setThread(prev => {
-      if (prev && prev.messages.length === r.data.thread.messages.length && prev.otherReadAt === r.data.thread.otherReadAt && prev.status === r.data.thread.status) return prev
+      if (prev && msgsKey(prev.messages) === msgsKey(r.data.thread.messages) && prev.otherReadAt === r.data.thread.otherReadAt && prev.status === r.data.thread.status) return prev
       return r.data.thread
     })
     setErr('')
@@ -227,7 +233,34 @@ function ChatPane({ meId, sel, wide, claimed, onBack, onOpened, onChanged }: {
     ? 'Looks like a phone number. Please don’t share patient contact details here.'
     : PATIENT_RE.test(draft) ? 'Please don’t share patient names or contact details here. Share a case instead (faces covered).' : ''
 
+  async function saveEdit() {
+    const body = draft.trim()
+    if (!body || sending || !editingId) return
+    setSending(true); setSendErr('')
+    const r = await getJson<{ message: { id: string; body: string; edited: boolean } }>('/api/dm-messages/' + editingId, { method: 'PATCH', body: JSON.stringify({ body }) })
+    setSending(false)
+    if (!r.ok) { setSendErr(r.data.error || 'Could not save. Please try again.'); return }
+    const m = r.data.message
+    setThread(t => t && { ...t, messages: t.messages.map(x => x.id === m.id ? { ...x, body: m.body, edited: m.edited || x.edited } : x) })
+    setEditingId(null); setDraft('')
+    onChanged()
+  }
+
+  async function deleteMsg() {
+    if (!picked) return
+    const id = picked.id
+    setMenu(null); setPicked(null); setSendErr('')
+    const r = await getJson('/api/dm-messages/' + id, { method: 'DELETE' })
+    if (!r.ok) { setSendErr(r.data.error || 'Could not delete. Please try again.'); return }
+    setThread(t => t && { ...t, messages: t.messages.map(x => x.id === id ? { ...x, body: '', case: null, deleted: true, edited: false } : x) })
+    if (editingId === id) { setEditingId(null); setDraft('') }
+    onChanged()
+  }
+
+  function pick(m: Msg) { setPicked(m); setMenu('msg') }
+
   async function send(caseId?: string) {
+    if (editingId && !caseId) return saveEdit()
     const body = draft.trim()
     if ((!body && !caseId) || sending || !thread) return
     setSending(true); setSendErr('')
@@ -341,11 +374,25 @@ function ChatPane({ meId, sel, wide, claimed, onBack, onOpened, onChanged }: {
         {thread.messages.map((m, i) => {
           const prev = thread.messages[i - 1]
           const newDay = !prev || new Date(prev.at).toDateString() !== new Date(m.at).toDateString()
+          const own = m.mine && !m.deleted
           return (
             <div key={m.id} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               {newDay && <span style={{ alignSelf: 'center', fontSize: 11.5, color: MUTE, background: LINE, borderRadius: 8, padding: '2px 9px' }}>{dayLabel(m.at)}</span>}
-              {m.case ? (
-                <a href={m.case.href} style={{ alignSelf: m.mine ? 'flex-end' : 'flex-start', width: 'min(300px, 82%)', background: '#fff', border: `1px solid ${LINE}`, borderRadius: 14, overflow: 'hidden', textDecoration: 'none', color: INK }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 4, justifyContent: m.mine ? 'flex-end' : 'flex-start' }}>
+              {own && (
+                <button type="button" onClick={() => pick(m)} aria-label="Edit or delete this message" title="Edit or Delete"
+                  style={{ width: 32, height: 32, flex: 'none', borderRadius: 8, border: 'none', background: 'transparent', color: '#94A3B8', cursor: 'pointer', fontSize: 16 }}>⋯</button>
+              )}
+              {m.deleted ? (
+                <div style={{
+                  maxWidth: '78%', padding: '8px 12px', borderRadius: 16, background: '#fff', border: `1px dashed #CBD5E1`,
+                  color: '#94A3B8', fontStyle: 'italic', fontSize: 14,
+                }}>
+                  This message was deleted
+                  <span style={{ display: 'block', fontSize: 10.5, fontStyle: 'normal', textAlign: 'right', marginTop: 2 }}>{when(m.at)}</span>
+                </div>
+              ) : m.case ? (
+                <a href={m.case.href} style={{ width: 'min(300px, 82%)', background: '#fff', border: `1px solid ${LINE}`, borderRadius: 14, overflow: 'hidden', textDecoration: 'none', color: INK }}>
                   {m.case.photo && <img src={m.case.photo} alt="" style={{ width: '100%', height: 120, objectFit: 'cover', display: 'block' }} />}
                   <span style={{ display: 'block', padding: '8px 11px', fontSize: 13.5 }}>
                     <b style={{ display: 'block', color: BLUE, fontSize: 12 }}>Shared a Case</b>{m.case.title}
@@ -354,17 +401,18 @@ function ChatPane({ meId, sel, wide, claimed, onBack, onOpened, onChanged }: {
                 </a>
               ) : (
                 <div style={{
-                  alignSelf: m.mine ? 'flex-end' : 'flex-start', maxWidth: '78%', padding: '8px 12px', borderRadius: 16,
+                  maxWidth: '78%', padding: '8px 12px', borderRadius: 16,
                   borderBottomRightRadius: m.mine ? 4 : 16, borderBottomLeftRadius: m.mine ? 16 : 4,
                   background: m.mine ? BLUE : '#fff', color: m.mine ? '#fff' : '#1E293B', border: m.mine ? 'none' : `1px solid ${LINE}`,
                   fontSize: 14.5, lineHeight: 1.45, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere',
                 }}>
                   {m.body}
                   <span style={{ display: 'block', fontSize: 10.5, opacity: 0.7, textAlign: 'right', marginTop: 2 }}>
-                    {when(m.at)}{m === lastMine && seen ? ' · Seen' : ''}
+                    {m.edited ? 'Edited · ' : ''}{when(m.at)}{m === lastMine && seen ? ' · Seen' : ''}
                   </span>
                 </div>
               )}
+              </div>
             </div>
           )
         })}
@@ -397,12 +445,18 @@ function ChatPane({ meId, sel, wide, claimed, onBack, onOpened, onChanged }: {
         ) : thread.invite?.needed && thread.status === 'new' && thread.invite.left <= 0 ? null : (
           <form onSubmit={e => { e.preventDefault(); send() }} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
             {warn && <div style={{ background: '#FEF3C7', color: '#92400E', fontSize: 12.5, borderRadius: 10, padding: '7px 10px' }}>{warn}</div>}
+            {editingId && (
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: '#EFF6FF', color: '#1E3A8A', fontSize: 13, fontWeight: 600, borderRadius: 10, padding: '6px 10px' }}>
+                <span style={{ flex: 1 }}>Editing Message</span>
+                <button type="button" onClick={() => { setEditingId(null); setDraft('') }} style={{ background: 'none', border: 'none', color: '#1D4ED8', fontWeight: 700, fontSize: 13, cursor: 'pointer', minHeight: 32, fontFamily: 'var(--font-body)' }}>Cancel</button>
+              </div>
+            )}
             <div style={{ display: 'flex', gap: 8, alignItems: 'flex-end' }}>
-              <button type="button" onClick={openShare} title="Share a Case" aria-label="Share one of your cases" style={iconBtn}>＋</button>
+              {!editingId && <button type="button" onClick={openShare} title="Share a Case" aria-label="Share one of your cases" style={iconBtn}>＋</button>}
               <textarea value={draft} onChange={e => setDraft(e.target.value.slice(0, 2000))} rows={1} placeholder="Message…"
                 onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && wide) { e.preventDefault(); send() } }}
                 style={{ flex: 1, minWidth: 0, resize: 'none', maxHeight: 140, minHeight: 42, padding: '10px 14px', borderRadius: 20, border: '1px solid #CBD5E1', fontSize: 16, fontFamily: 'var(--font-body)', lineHeight: 1.35, color: INK }} />
-              <button type="submit" disabled={sending || !draft.trim()} aria-label="Send" style={{ ...iconBtn, borderRadius: '50%', border: 'none', background: draft.trim() ? BLUE : '#CBD5E1', color: '#fff', opacity: sending ? 0.6 : 1 }}>➤</button>
+              <button type="submit" disabled={sending || !draft.trim()} aria-label={editingId ? 'Save' : 'Send'} style={{ ...iconBtn, borderRadius: '50%', border: 'none', background: draft.trim() ? BLUE : '#CBD5E1', color: '#fff', opacity: sending ? 0.6 : 1 }}>{editingId ? '✓' : '➤'}</button>
             </div>
           </form>
         )}
@@ -422,6 +476,21 @@ function ChatPane({ meId, sel, wide, claimed, onBack, onOpened, onChanged }: {
                 ].map(it => (
                   <button key={it.label} type="button" onClick={it.go} style={{ minHeight: 50, textAlign: 'left', background: 'none', border: 'none', borderBottom: '1px solid #F1F5F9', fontSize: 15, fontWeight: 600, color: it.red ? '#B91C1C' : INK, cursor: 'pointer', fontFamily: 'var(--font-body)' }}>{it.label}</button>
                 ))}
+              </div>
+            )}
+            {menu === 'msg' && picked && (
+              <div style={{ display: 'flex', flexDirection: 'column' }}>
+                {!picked.case && (
+                  <button type="button" onClick={() => { setEditingId(picked.id); setDraft(picked.body); setMenu(null); setPicked(null) }} style={{ minHeight: 50, textAlign: 'left', background: 'none', border: 'none', borderBottom: '1px solid #F1F5F9', fontSize: 15, fontWeight: 600, color: INK, cursor: 'pointer', fontFamily: 'var(--font-body)' }}>Edit Message</button>
+                )}
+                <button type="button" onClick={() => setMenu('msgdel')} style={{ minHeight: 50, textAlign: 'left', background: 'none', border: 'none', fontSize: 15, fontWeight: 600, color: '#B91C1C', cursor: 'pointer', fontFamily: 'var(--font-body)' }}>Delete for Everyone</button>
+              </div>
+            )}
+            {menu === 'msgdel' && picked && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                <b style={{ fontSize: 16 }}>Delete this message?</b>
+                <span style={{ fontSize: 14, color: '#334155', lineHeight: 1.55 }}>It will be removed for you and {o.name}. They&apos;ll see &ldquo;This message was deleted&rdquo;.</span>
+                <button type="button" onClick={deleteMsg} style={{ minHeight: 46, borderRadius: 10, border: 'none', background: '#DC2626', color: '#fff', fontWeight: 700, fontSize: 15, cursor: 'pointer', fontFamily: 'var(--font-body)' }}>Delete for Everyone</button>
               </div>
             )}
             {menu === 'report' && (

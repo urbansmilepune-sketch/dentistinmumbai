@@ -27,6 +27,8 @@ export default function PostView() {
   const [loading, setLoading] = useState(false)
   const [reply, setReply] = useState('')
   const [busy, setBusy] = useState(false)
+  // Editing your own reply (7 Dec 2026): its text goes into the box below.
+  const [editingId, setEditingId] = useState<string | null>(null)
   const [viewer, setViewer] = useState<number | null>(null)
 
   const load = useCallback(async () => {
@@ -55,6 +57,20 @@ export default function PostView() {
     const body = reply.trim()
     if (!data || body.length < 2) return
     setBusy(true)
+    if (editingId) {
+      try {
+        const r = await send<{ body: string }>(`/api/network-post-replies/${editingId}`, { body }, 'PATCH')
+        const id = editingId
+        setData(d => d && { ...d, replies: d.replies.map(x => (x.id === id ? { ...x, body: r.body, edited: true } : x)) })
+        setEditingId(null)
+        setReply('')
+      } catch (e) {
+        Alert.alert('Could not save', (e as Error).message)
+      } finally {
+        setBusy(false)
+      }
+      return
+    }
     try {
       await send(`/api/network-posts/${data.id}/replies`, { body })
       setReply('')
@@ -65,6 +81,22 @@ export default function PostView() {
     } finally {
       setBusy(false)
     }
+  }
+
+  function removeReply(replyId: string) {
+    Alert.alert('Delete your reply?', 'This cannot be undone.', [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Delete', style: 'destructive', onPress: async () => {
+          try {
+            const r = await send<{ replyCount: number }>(`/api/network-post-replies/${replyId}`, undefined, 'DELETE')
+            if (editingId === replyId) { setEditingId(null); setReply('') }
+            setData(d => d && { ...d, replies: d.replies.filter(x => x.id !== replyId) })
+            if (data) patchFeedPost(data.id, { replyCount: r.replyCount })
+          } catch (e) { Alert.alert('Could not delete', (e as Error).message) }
+        },
+      },
+    ])
   }
 
   return (
@@ -117,20 +149,32 @@ export default function PostView() {
                 <View key={r.id} style={st.reply}>
                   <Pressable onPress={() => { tap(); openDentist(r.author.slug) }}><Avatar name={r.author.name} photo={r.author.photo} size={34} /></Pressable>
                   <View style={st.bubble}>
-                    <Text style={st.replyName}>{r.author.name} <Text style={st.meta}>· {timeAgo(r.createdAt)}</Text></Text>
+                    <Text style={st.replyName}>{r.author.name} <Text style={st.meta}>· {timeAgo(r.createdAt)}{r.edited ? ' · Edited' : ''}</Text></Text>
                     {r.product && <Text style={st.product}>{[r.product.brand, r.product.name].filter(Boolean).join(' ')}</Text>}
                     <Text style={st.replyBody} selectable>{r.body}</Text>
                     {!r.mine && <SayThanks replyId={r.id} thanked={r.thankedByMe} style={{ marginTop: 6 }} />}
+                    {r.mine && (
+                      <View style={st.ownActs}>
+                        <Text style={st.ownAct} onPress={() => { tap(); setEditingId(r.id); setReply(r.body) }}>Edit</Text>
+                        <Text style={[st.ownAct, { color: C.mute }]} onPress={() => { tap(); removeReply(r.id) }}>Delete</Text>
+                      </View>
+                    )}
                   </View>
                 </View>
               ))}
             </>
           )}
         </ScrollView>
+        {data && editingId && (
+          <View style={st.editing}>
+            <Text style={st.editingText}>Editing your reply</Text>
+            <Pressable hitSlop={10} onPress={() => { setEditingId(null); setReply('') }} accessibilityLabel="Cancel editing"><Ionicons name="close" size={18} color={C.mute} /></Pressable>
+          </View>
+        )}
         {data && (
           <View style={st.box}>
-            <TextInput value={reply} onChangeText={setReply} placeholder="Write a reply" placeholderTextColor={C.faint} multiline maxLength={1000} style={st.input} />
-            <Button label="Reply" busy={busy} disabled={reply.trim().length < 2} onPress={sendReply} style={{ minHeight: 44 }} />
+            <TextInput value={reply} onChangeText={setReply} placeholder={editingId ? 'Edit your reply' : 'Write a reply'} placeholderTextColor={C.faint} multiline maxLength={1000} style={st.input} />
+            <Button label={editingId ? 'Save' : 'Reply'} busy={busy} disabled={reply.trim().length < 2} onPress={sendReply} style={{ minHeight: 44 }} />
           </View>
         )}
       </KeyboardAvoidingView>
@@ -156,6 +200,10 @@ const st = StyleSheet.create({
   replyName: { fontSize: 13.5, fontWeight: '700', color: C.ink },
   product: { fontSize: 12.5, fontWeight: '700', color: C.tealDark, marginTop: 2 },
   replyBody: { fontSize: 14.5, color: C.body, lineHeight: 20, marginTop: 2 },
+  ownActs: { flexDirection: 'row', gap: 18, marginTop: 6 },
+  ownAct: { fontSize: 13, fontWeight: '700', color: C.tealDark, paddingVertical: 4 },
+  editing: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, paddingTop: 8, backgroundColor: '#fff', borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: C.line },
+  editingText: { flex: 1, fontSize: 13, fontWeight: '600', color: C.mute },
   box: { flexDirection: 'row', alignItems: 'flex-end', gap: 8, padding: 10, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: C.line, backgroundColor: '#fff' },
   input: { flex: 1, minHeight: 44, maxHeight: 120, borderWidth: 1, borderColor: '#CBD5E1', borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10, fontSize: 15.5, color: C.ink },
 })

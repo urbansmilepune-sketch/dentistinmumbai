@@ -7,6 +7,7 @@ import VerifiedBadge from '@/components/national/VerifiedBadge'
 import PostCard from '@/components/national/communities/PostCard'
 import PostMenu from '@/components/national/communities/PostMenu'
 import ReplyBox from '@/components/national/communities/ReplyBox'
+import ReplyBody from '@/components/national/communities/ReplyBody'
 import { c, timeAgo } from '@/components/national/communities/styles'
 import { adminDb, getViewerDentist, isNationalRequest } from '@/lib/national'
 import { communitiesEnabled, isManager, isMember, loadCommunity, loadPost, postWithReplies, roleIn } from '@/lib/communities'
@@ -62,7 +63,7 @@ export default async function CommunityPostPage({ params }: { params: Promise<{ 
                 {post.mine && !r.mine && <PostMenu postId={post.id} replyId={r.id} actions={[r.helpful ? 'unhelpful' : 'helpful']} />}
                 <PostMenu postId={post.id} replyId={r.id} actions={actions.filter(a => a !== 'helpful' && a !== 'unhelpful')} />
               </div>
-              <p style={{ margin: 0, fontSize: 14.5, lineHeight: 1.55, color: '#1E293B', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{r.body}</p>
+              <ReplyBody key={`${r.id}:${r.body}`} replyId={r.id} body={r.body} mine={r.mine} edited={r.edited} />
             </div>
           )
         })}

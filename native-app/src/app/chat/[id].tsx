@@ -21,6 +21,9 @@ const PHONE_RE = /(?:\+?91[\s-]?)?[6-9]\d{2}[\s-]?\d{3}[\s-]?\d{4}\b|\b\d{10}\b/
 const PATIENT_RE = /\bpatient'?s?\s+(?:name|number|phone|mobile|contact|address)\b/i
 const REASONS = ['Spam or selling', 'Asking for patient details', 'Rude or harassing', 'Not a real dentist', 'Something else']
 
+// What can change while a chat is open: new, edited or deleted messages.
+const msgsKey = (ms: DmMessage[]) => ms.map(m => `${m.id}:${m.deleted ? 'x' : m.edited ? 'e' : ''}:${m.body}`).join('|')
+
 function dayLabel(iso: string): string {
   const d = new Date(iso), now = new Date()
   if (d.toDateString() === now.toDateString()) return 'Today'
@@ -36,13 +39,15 @@ export default function Chat() {
   const [error, setError] = useState<string | null>(null)
   const [draft, setDraft] = useState('')
   const [sending, setSending] = useState(false)
+  // Edit or delete your own message (7 Dec 2026): press and hold it.
+  const [editingId, setEditingId] = useState<string | null>(null)
   const list = useRef<FlatList<DmMessage>>(null)
 
   const load = useCallback(async () => {
     try {
       const url = convId ? `/api/messages/${convId}` : `/api/messages/with/${encodeURIComponent(params.to || '')}`
       const r = await api<{ thread: DmThread; claimed: boolean }>(url)
-      setThread(prev => (prev && prev.messages.length === r.thread.messages.length && prev.otherReadAt === r.thread.otherReadAt && prev.status === r.thread.status ? prev : r.thread))
+      setThread(prev => (prev && msgsKey(prev.messages) === msgsKey(r.thread.messages) && prev.otherReadAt === r.thread.otherReadAt && prev.status === r.thread.status ? prev : r.thread))
       setClaimed(r.claimed)
       if (!convId && r.thread.id) setConvId(r.thread.id)
       setError(null)
@@ -60,7 +65,48 @@ export default function Chat() {
     ? 'Looks like a phone number. Please don’t share patient contact details here.'
     : PATIENT_RE.test(draft) ? 'Please don’t share patient names or contact details. Share a case instead.' : ''
 
+  async function saveEdit() {
+    const body = draft.trim()
+    if (!editingId || !body || sending) return
+    setSending(true)
+    try {
+      const r = await send<{ message: { id: string; body: string; edited: boolean } }>(`/api/dm-messages/${editingId}`, { body }, 'PATCH')
+      tap()
+      setThread(t => t && { ...t, messages: t.messages.map(x => (x.id === r.message.id ? { ...x, body: r.message.body, edited: r.message.edited || x.edited } : x)) })
+      setEditingId(null)
+      setDraft('')
+    } catch (e) {
+      Alert.alert('Could not save', (e as Error).message)
+    } finally {
+      setSending(false)
+    }
+  }
+
+  function msgActions(m: DmMessage) {
+    if (!m.mine || m.deleted) return
+    tap()
+    showActions({
+      options: [
+        ...(m.case ? [] : [{ text: 'Edit Message', onPress: () => { setEditingId(m.id); setDraft(m.body) } }]),
+        { text: 'Delete for Everyone', destructive: true, onPress: () => confirmDelete(m) },
+      ],
+    })
+  }
+  function confirmDelete(m: DmMessage) {
+    Alert.alert('Delete this message?', `It will be removed for you and ${thread?.other.name || 'them'}. They’ll see “This message was deleted”.`, [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Delete', style: 'destructive', onPress: async () => {
+        try {
+          await send(`/api/dm-messages/${m.id}`, undefined, 'DELETE')
+          if (editingId === m.id) { setEditingId(null); setDraft('') }
+          setThread(t => t && { ...t, messages: t.messages.map(x => (x.id === m.id ? { ...x, body: '', case: null, deleted: true, edited: false } : x)) })
+        } catch (e) { Alert.alert('Could not delete', (e as Error).message) }
+      } },
+    ])
+  }
+
   async function sendMsg(caseId?: string) {
+    if (editingId && !caseId) return saveEdit()
     if (!thread || sending) return
     const body = draft.trim()
     if (!body && !caseId) return
@@ -214,8 +260,13 @@ export default function Chat() {
             return (
               <View style={{ gap: 8 }}>
                 {newDay ? <Text style={st.day}>{dayLabel(m.at)}</Text> : null}
-                {m.case ? (
-                  <Pressable onPress={() => openLink(m.case!.href)} style={[st.caseCard, m.mine ? { alignSelf: 'flex-end' } : { alignSelf: 'flex-start' }]}>
+                {m.deleted ? (
+                  <View style={[st.bubble, st.deleted, m.mine ? { alignSelf: 'flex-end' } : { alignSelf: 'flex-start' }]}>
+                    <Text style={st.deletedText}>This message was deleted</Text>
+                    <Text style={st.bTime}>{when(m.at)}</Text>
+                  </View>
+                ) : m.case ? (
+                  <Pressable onPress={() => openLink(m.case!.href)} onLongPress={m.mine ? () => msgActions(m) : undefined} style={[st.caseCard, m.mine ? { alignSelf: 'flex-end' } : { alignSelf: 'flex-start' }]}>
                     {m.case.photo ? <Image source={{ uri: m.case.photo }} style={{ width: '100%', height: 110 }} /> : null}
                     <View style={{ padding: 10 }}>
                       <Text style={{ fontSize: 12, fontWeight: '700', color: C.tealDark }}>Shared a Case</Text>
@@ -224,10 +275,11 @@ export default function Chat() {
                     </View>
                   </Pressable>
                 ) : (
-                  <View style={[st.bubble, m.mine ? st.mine : st.theirs]}>
+                  <Pressable onLongPress={m.mine ? () => msgActions(m) : undefined} delayLongPress={350} style={[st.bubble, m.mine ? st.mine : st.theirs]}
+                    accessibilityHint={m.mine ? 'Press and hold to edit or delete' : undefined}>
                     <Text style={[st.bText, m.mine && { color: '#fff' }]}>{m.body}</Text>
-                    <Text style={[st.bTime, m.mine && { color: 'rgba(255,255,255,0.75)' }]}>{when(m.at)}{m === lastMine && seen ? ' · Seen' : ''}</Text>
-                  </View>
+                    <Text style={[st.bTime, m.mine && { color: 'rgba(255,255,255,0.75)' }]}>{m.edited ? 'Edited · ' : ''}{when(m.at)}{m === lastMine && seen ? ' · Seen' : ''}</Text>
+                  </Pressable>
                 )}
               </View>
             )
@@ -256,13 +308,21 @@ export default function Chat() {
           ) : thread.status === 'new' && thread.invite?.needed && thread.invite.left <= 0 ? null : (
             <View style={{ gap: 6 }}>
               {warn ? <Text style={st.warn}>{warn}</Text> : null}
+              {editingId ? (
+                <View style={st.editing}>
+                  <Text style={st.editingText}>Editing Message</Text>
+                  <Pressable hitSlop={10} onPress={() => { setEditingId(null); setDraft('') }} accessibilityLabel="Cancel editing"><Ionicons name="close" size={18} color={C.mute} /></Pressable>
+                </View>
+              ) : null}
               <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8 }}>
-                <Pressable onPress={() => { tap(); shareCase() }} style={st.round} accessibilityLabel="Share one of your cases" hitSlop={6}>
-                  <Ionicons name="add" size={24} color={C.ink} />
-                </Pressable>
+                {editingId ? null : (
+                  <Pressable onPress={() => { tap(); shareCase() }} style={st.round} accessibilityLabel="Share one of your cases" hitSlop={6}>
+                    <Ionicons name="add" size={24} color={C.ink} />
+                  </Pressable>
+                )}
                 <TextInput value={draft} onChangeText={t => setDraft(t.slice(0, 2000))} placeholder="Message…" placeholderTextColor={C.faint} multiline style={st.input} />
-                <Pressable onPress={() => sendMsg()} disabled={sending || !draft.trim()} style={[st.round, { backgroundColor: draft.trim() ? C.tealDark : '#CBD5E1', borderWidth: 0 }]} accessibilityLabel="Send">
-                  <Ionicons name="send" size={18} color="#fff" />
+                <Pressable onPress={() => sendMsg()} disabled={sending || !draft.trim()} style={[st.round, { backgroundColor: draft.trim() ? C.tealDark : '#CBD5E1', borderWidth: 0 }]} accessibilityLabel={editingId ? 'Save' : 'Send'}>
+                  <Ionicons name={editingId ? 'checkmark' : 'send'} size={18} color="#fff" />
                 </Pressable>
               </View>
             </View>
@@ -287,6 +347,10 @@ const st = StyleSheet.create({
   bubble: { maxWidth: '80%', paddingHorizontal: 12, paddingVertical: 8, borderRadius: 16 },
   mine: { alignSelf: 'flex-end', backgroundColor: C.tealDark, borderBottomRightRadius: 4 },
   theirs: { alignSelf: 'flex-start', backgroundColor: '#fff', borderWidth: 1, borderColor: C.line, borderBottomLeftRadius: 4 },
+  deleted: { backgroundColor: '#fff', borderWidth: 1, borderColor: C.line, borderStyle: 'dashed' },
+  deletedText: { fontSize: 14, color: C.faint, fontStyle: 'italic' },
+  editing: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#EFF6FF', borderRadius: 10, paddingHorizontal: 10, paddingVertical: 6 },
+  editingText: { flex: 1, fontSize: 13, fontWeight: '600', color: '#1E3A8A' },
   bText: { fontSize: 15, color: C.ink, lineHeight: 21 },
   bTime: { fontSize: 10.5, color: C.faint, textAlign: 'right', marginTop: 2 },
   caseCard: { width: '78%', backgroundColor: '#fff', borderWidth: 1, borderColor: C.line, borderRadius: R.card, overflow: 'hidden' },

@@ -21,7 +21,7 @@
 // Off until MESSAGES_ENABLED=true. Needs dentist-messages/1-run-in-supabase.sql.
 
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { adminDb, cityNameOf } from '@/lib/national'
+import { adminDb, cityNameOf, isMissingColumnError } from '@/lib/national'
 import { drName, cleanName } from '@/lib/dentistName'
 import { loadBlockedIds } from '@/lib/blocks'
 import { MESSAGE_RULE_NOTE, messageAllowed, readPrivacy } from '@/lib/networkPrivacy'
@@ -76,6 +76,9 @@ export interface DmMessage {
   at: string
   /** Shared case, shown as a card. */
   case: { title: string; href: string; photo: string | null } | null
+  /** Edit and delete (7 Dec 2026): changed after sending, or deleted for both people. */
+  edited?: boolean
+  deleted?: boolean
 }
 
 interface ConvRow {
@@ -194,8 +197,11 @@ export async function convBetween(db: SupabaseClient, meId: string, otherId: str
 }
 
 async function loadMessages(db: SupabaseClient, convId: string, meId: string, limit = 200): Promise<DmMessage[]> {
-  const { data } = await db.from('dm_messages').select('id, sender_id, body, case_id, created_at')
+  // edited_at / deleted_at come from edit-delete/1-run-in-supabase.sql; read without them until it runs.
+  const q = (cols: string) => db.from('dm_messages').select(cols)
     .eq('conversation_id', convId).order('created_at', { ascending: false }).limit(limit)
+  const withEdit = await q('id, sender_id, body, case_id, created_at, edited_at, deleted_at')
+  const data = withEdit.error ? (await q('id, sender_id, body, case_id, created_at')).data : withEdit.data
   const rows = ((data || []) as any[]).reverse()
   const caseIds = Array.from(new Set(rows.map(r => r.case_id).filter(Boolean)))
   const cases = new Map<string, DmMessage['case']>()
@@ -211,7 +217,62 @@ async function loadMessages(db: SupabaseClient, convId: string, meId: string, li
       cases.set(c.id, { title: clip(c.title, 80), href: casePath({ id: c.id, title: c.title, city: c.dentists?.city }), photo: firstPhoto.get(c.id) || null })
     }
   }
-  return rows.map(r => ({ id: r.id, mine: r.sender_id === meId, body: r.body, at: r.created_at, case: r.case_id ? cases.get(r.case_id) || null : null }))
+  return rows.map(r => r.deleted_at
+    ? { id: r.id, mine: r.sender_id === meId, body: '', at: r.created_at, case: null, deleted: true }
+    : { id: r.id, mine: r.sender_id === meId, body: r.body, at: r.created_at, case: r.case_id ? cases.get(r.case_id) || null : null, edited: !!r.edited_at })
+}
+
+// ── Edit / delete your own message (7 Dec 2026) ──────────────────────
+// WhatsApp style: no time limit, an edited message shows "Edited", and a
+// deleted one shows "This message was deleted" to both people. The text
+// itself is wiped from the database.
+export const DELETED_TEXT = 'This message was deleted'
+
+async function ownMessage(db: SupabaseClient, meId: string, messageId: string) {
+  if (!/^[0-9a-f-]{36}$/i.test(messageId)) return null
+  const { data } = await db.from('dm_messages').select('id, conversation_id, sender_id').eq('id', messageId).maybeSingle()
+  const m = data as { id: string; conversation_id: string; sender_id: string } | null
+  if (!m || m.sender_id !== meId) return null
+  return m
+}
+
+/** Keeps the inbox line in step when the newest message changes. */
+async function refreshPreview(db: SupabaseClient, convId: string, messageId: string, preview: string) {
+  const { data } = await db.from('dm_messages').select('id').eq('conversation_id', convId).order('created_at', { ascending: false }).limit(1)
+  if ((data as Array<{ id: string }> | null)?.[0]?.id === messageId) {
+    await db.from('dm_conversations').update({ last_preview: preview }).eq('id', convId)
+  }
+}
+
+export async function editMessage(meId: string, messageId: string, rawBody: unknown, db: SupabaseClient = adminDb()): Promise<{ ok: true; message: { id: string; body: string; edited: boolean } } | { ok: false; error: string; status: number }> {
+  const body = String(rawBody ?? '').replace(/\r\n/g, '\n').trim()
+  if (!body) return { ok: false, error: 'Type a message first.', status: 400 }
+  if (body.length > MAX_BODY) return { ok: false, error: `Messages can be up to ${MAX_BODY} characters.`, status: 400 }
+  const m = await ownMessage(db, meId, messageId)
+  if (!m) return { ok: false, error: 'You can only edit your own messages.', status: 403 }
+  const { data: row, error: readErr } = await db.from('dm_messages').select('deleted_at, case_id').eq('id', m.id).maybeSingle()
+  if (!readErr && (row as any)?.deleted_at) return { ok: false, error: 'This message was deleted.', status: 400 }
+  if ((row as any)?.case_id) return { ok: false, error: 'A shared case can’t be edited. Delete it instead.', status: 400 }
+  let { error } = await db.from('dm_messages').update({ body, edited_at: new Date().toISOString() }).eq('id', m.id)
+  let edited = true
+  if (error && isMissingColumnError(error)) { ({ error } = await db.from('dm_messages').update({ body }).eq('id', m.id)); edited = false }
+  if (error) return { ok: false, error: 'Could not save. Please try again.', status: 500 }
+  await refreshPreview(db, m.conversation_id, m.id, clip(body, 140))
+  return { ok: true, message: { id: m.id, body, edited } }
+}
+
+export async function deleteMessage(meId: string, messageId: string, db: SupabaseClient = adminDb()): Promise<{ ok: boolean; error?: string; status?: number }> {
+  const m = await ownMessage(db, meId, messageId)
+  if (!m) return { ok: false, error: 'You can only delete your own messages.', status: 403 }
+  const { error } = await db.from('dm_messages')
+    .update({ body: DELETED_TEXT, case_id: null, deleted_at: new Date().toISOString() }).eq('id', m.id)
+  if (error) {
+    return isMissingColumnError(error)
+      ? { ok: false, error: 'Deleting messages opens soon.', status: 503 }
+      : { ok: false, error: 'Could not delete. Please try again.', status: 500 }
+  }
+  await refreshPreview(db, m.conversation_id, m.id, DELETED_TEXT)
+  return { ok: true }
 }
 
 export interface DmThread {

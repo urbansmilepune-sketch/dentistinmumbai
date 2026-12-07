@@ -40,6 +40,8 @@ export interface PostReply {
   product: { id: string; name: string; brand: string | null } | null
   /** Say Thanks (6 Dec 2026): the viewer already thanked this reply. */
   thanked?: boolean
+  /** Changed by its author after posting (7 Dec 2026). */
+  edited?: boolean
 }
 
 export type FeedItem =
@@ -165,14 +167,16 @@ async function loadFeed(db: SupabaseClient, viewer: FeedViewer): Promise<{ items
     const repliesQuery = (select: string) => db.from('network_post_replies').select(select)
       .in('post_id', withReplies).order('created_at', { ascending: true }).limit(500)
     // Product answers need the products SQL; fall back to plain replies before it runs.
-    let { data, error } = await repliesQuery(`${replySelect}, product_id, products(id, name, brand, status)`)
+    // Newest columns first (edited mark, product answers); each step back works before its SQL has run.
+    let { data, error } = await repliesQuery(`${replySelect}, edited_at, product_id, products(id, name, brand, status)`)
+    if (error) ({ data, error } = await repliesQuery(`${replySelect}, product_id, products(id, name, brand, status)`))
     if (error) ({ data, error } = await repliesQuery(replySelect))
     if (!error) {
       for (const r of (data || []) as any[]) {
         if (blocked.has(r.dentist_id)) continue
         const list = replies.get(r.post_id) || []
         const prod = r.products && r.products.status === 'live' ? { id: r.products.id as string, name: r.products.name as string, brand: (r.products.brand || null) as string | null } : null
-        list.push({ id: r.id, body: r.body, author: author(r.dentists), createdAt: r.created_at, product: prod })
+        list.push({ id: r.id, body: r.body, author: author(r.dentists), createdAt: r.created_at, product: prod, edited: !!r.edited_at })
         replies.set(r.post_id, list)
       }
     }
@@ -256,13 +260,14 @@ export async function loadOnePost(postId: string, viewerId: string, db: Supabase
   if (blocked.has(p.dentist_id)) return null
   const replySelect = 'id, post_id, body, created_at, dentist_id, dentists(id, name, slug, city, profile_photo, network_privacy)'
   const rq = (select: string) => db.from('network_post_replies').select(select).eq('post_id', postId).order('created_at', { ascending: true }).limit(300)
-  let { data, error } = await rq(`${replySelect}, product_id, products(id, name, brand, status)`)
+  let { data, error } = await rq(`${replySelect}, edited_at, product_id, products(id, name, brand, status)`)
+  if (error) ({ data, error } = await rq(`${replySelect}, product_id, products(id, name, brand, status)`))
   if (error) ({ data, error } = await rq(replySelect))
   const replies: PostReply[] = []
   for (const r of ((error ? [] : data) || []) as any[]) {
     if (blocked.has(r.dentist_id)) continue
     const prod = r.products && r.products.status === 'live' ? { id: r.products.id as string, name: r.products.name as string, brand: (r.products.brand || null) as string | null } : null
-    replies.push({ id: r.id, body: r.body, author: author(r.dentists), createdAt: r.created_at, product: prod })
+    replies.push({ id: r.id, body: r.body, author: author(r.dentists), createdAt: r.created_at, product: prod, edited: !!r.edited_at })
   }
   const others = replies.filter(r => r.author.id !== viewerId).map(r => r.id)
   if (others.length) {

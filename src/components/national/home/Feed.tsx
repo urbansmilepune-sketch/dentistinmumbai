@@ -49,6 +49,8 @@ function ago(iso: string): string {
 }
 
 const card: React.CSSProperties = { background: '#fff', border: '1px solid #E2E8F0', borderRadius: 14, padding: 16, display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }
+// Small text buttons under your own reply (Edit, Delete).
+const textBtn = (color: string, fontWeight: number): React.CSSProperties => ({ background: 'none', border: 'none', padding: 0, minHeight: 28, cursor: 'pointer', color, fontWeight, fontSize: 12.5, fontFamily: 'var(--font-body)' })
 const act: React.CSSProperties = { display: 'inline-flex', alignItems: 'center', gap: 6, minHeight: 36, padding: '0 12px', borderRadius: 8, border: '1px solid #E2E8F0', background: '#fff', fontSize: 13, fontWeight: 600, color: '#334155', cursor: 'pointer', textDecoration: 'none', fontFamily: 'var(--font-body)' }
 
 export default function Feed({ items, meId, followingIds, specialty, event, cityName }: Props) {
@@ -230,7 +232,14 @@ export function PostCard({ it, meId, startOpen = false }: { it: Extract<FeedItem
   const [gone, setGone] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [product, setProduct] = useState<PickedProduct | null>(null)
+  // Edit or delete your own reply (7 Dec 2026). Local changes show at once;
+  // router.refresh() brings the server's copy.
+  const [editing, setEditing] = useState<{ id: string; text: string } | null>(null)
+  const [edits, setEdits] = useState<Record<string, string>>({})
+  const [removed, setRemoved] = useState<Set<string>>(new Set())
+  const [confirmReply, setConfirmReply] = useState<string | null>(null)
   const mine = it.author.id === meId
+  const replies = it.replies.filter(r => !removed.has(r.id))
 
   async function send() { await sendText(reply) }
 
@@ -242,6 +251,29 @@ export function PostCard({ it, meId, startOpen = false }: { it: Extract<FeedItem
       const data = await res.json().catch(() => ({}))
       if (!res.ok) { setErr(data?.error || 'Could not reply. Please try again.'); return }
       setReply(''); setProduct(null)
+      router.refresh()
+    } catch { setErr('Network error. Please try again.') } finally { setBusy(false) }
+  }
+
+  async function saveReply() {
+    if (!editing || busy || editing.text.trim().length < 2) return
+    setBusy(true); setErr('')
+    try {
+      const res = await fetch(`/api/network-post-replies/${editing.id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ body: editing.text }) })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) { setErr(data?.error || 'Could not save. Please try again.'); return }
+      setEdits(e => ({ ...e, [editing.id]: data.body }))
+      setEditing(null)
+      router.refresh()
+    } catch { setErr('Network error. Please try again.') } finally { setBusy(false) }
+  }
+
+  async function removeReply(id: string) {
+    setBusy(true); setErr(''); setConfirmReply(null)
+    try {
+      const res = await fetch(`/api/network-post-replies/${id}`, { method: 'DELETE' })
+      if (!res.ok) { setErr('Could not delete. Please try again.'); return }
+      setRemoved(prev => new Set(prev).add(id))
       router.refresh()
     } catch { setErr('Network error. Please try again.') } finally { setBusy(false) }
   }
@@ -276,15 +308,44 @@ export function PostCard({ it, meId, startOpen = false }: { it: Extract<FeedItem
       )}
       {it.poll && <PostPoll postId={it.id} options={it.poll} />}
 
-      {it.replies.length > 0 && (
+      {replies.length > 0 && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          {(open ? it.replies : it.replies.slice(-2)).map(r => (
+          {(open ? replies : replies.slice(-2)).map(r => (
             <div key={r.id} style={{ display: 'flex', gap: 10, background: '#F8FAFC', borderRadius: 10, padding: '10px 12px' }}>
               <Avatar name={r.author.name} photo={r.author.photo} size={28} />
               <div style={{ minWidth: 0 }}>
                 <Link href={`/professional/${r.author.slug}`} style={{ fontSize: 13, fontWeight: 700, color: '#0F1923', textDecoration: 'none' }}>{r.author.name}</Link>
-                <span style={{ fontSize: 12, color: '#64748B' }}> · {ago(r.createdAt)}</span>
-                <p style={{ margin: '2px 0 0', fontSize: 13.5, color: '#334155', lineHeight: 1.5, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{r.body}</p>
+                <span style={{ fontSize: 12, color: '#64748B' }}> · {ago(r.createdAt)}{r.edited || edits[r.id] !== undefined ? ' · Edited' : ''}</span>
+                {editing?.id === r.id ? (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 4 }}>
+                    <label htmlFor={`er-${r.id}`} style={{ position: 'absolute', left: -9999 }}>Edit your reply</label>
+                    <textarea id={`er-${r.id}`} value={editing.text} maxLength={1000} autoFocus onChange={e => setEditing({ id: r.id, text: e.target.value })}
+                      style={{ minHeight: 60, border: '1px solid #1D4ED8', borderRadius: 10, padding: '8px 10px', resize: 'vertical', fontSize: 14, fontFamily: 'var(--font-body)', background: '#fff', color: '#0F1923' }} />
+                    <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end' }}>
+                      <button type="button" style={act} onClick={() => setEditing(null)}>Cancel</button>
+                      <button type="button" disabled={busy || editing.text.trim().length < 2} onClick={saveReply}
+                        style={{ ...act, background: '#1D4ED8', borderColor: '#1D4ED8', color: '#fff', opacity: busy || editing.text.trim().length < 2 ? 0.55 : 1 }}>Save</button>
+                    </div>
+                  </div>
+                ) : (
+                  <p style={{ margin: '2px 0 0', fontSize: 13.5, color: '#334155', lineHeight: 1.5, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{edits[r.id] ?? r.body}</p>
+                )}
+                {r.author.id === meId && editing?.id !== r.id && (
+                  <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', marginTop: 2, fontSize: 12.5 }}>
+                    {confirmReply === r.id ? (
+                      <>
+                        <span style={{ color: '#991B1B', fontWeight: 600 }}>Delete this reply?</span>
+                        <button type="button" disabled={busy} onClick={() => removeReply(r.id)} style={textBtn('#991B1B', 700)}>Delete</button>
+                        <button type="button" onClick={() => setConfirmReply(null)} style={textBtn('#64748B', 600)}>Keep</button>
+                      </>
+                    ) : (
+                      <>
+                        <button type="button" onClick={() => setEditing({ id: r.id, text: edits[r.id] ?? r.body })} style={textBtn('#64748B', 600)}>Edit</button>
+                        <button type="button" onClick={() => setConfirmReply(r.id)} style={textBtn('#94A3B8', 600)}>Delete</button>
+                      </>
+                    )}
+                  </div>
+                )}
                 {r.author.id !== meId && (
                   <div style={{ display: 'flex', flexWrap: 'wrap', marginTop: 2 }}>
                     <SayThanks replyId={r.id} toName={r.author.name} initialThanked={!!r.thanked} compact />
@@ -299,8 +360,8 @@ export function PostCard({ it, meId, startOpen = false }: { it: Extract<FeedItem
               </div>
             </div>
           ))}
-          {!open && it.replies.length > 2 && (
-            <button type="button" onClick={() => setOpen(true)} style={{ ...act, border: 'none', padding: 0, minHeight: 28, color: '#1D4ED8' }}>See all {it.replies.length} replies</button>
+          {!open && replies.length > 2 && (
+            <button type="button" onClick={() => setOpen(true)} style={{ ...act, border: 'none', padding: 0, minHeight: 28, color: '#1D4ED8' }}>See all {replies.length} replies</button>
           )}
         </div>
       )}
