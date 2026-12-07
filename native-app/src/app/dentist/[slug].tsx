@@ -34,6 +34,22 @@ interface Profile {
     openToWork: { roles: string[]; place: string | null } | null; memberSince: string | null
     timings?: string[]; fee?: number | null; phone?: string | null
   }
+  /** Fuller profile, same sections as the website (7 Dec 2026). Missing from older website builds. */
+  more?: More
+}
+
+interface Person { name: string; slug: string | null; photo: string | null }
+interface More {
+  trust: Array<{ n: number; label: string }>
+  badges: Array<{ label: string; sub: string; bg: string; color: string }>
+  communities: Array<{ slug: string; name: string; role: string; members: number }>
+  thanks: Array<{ id: string; note: string; at: string; from: Person }>
+  trained: Array<Person & { id: string; note: string | null }>
+  teachers: Array<Person & { id: string }>
+  doesMost: Array<{ label: string; count: number }>
+  articles: Array<{ title: string; url: string }>
+  publications: string | null
+  hospitalAffiliations: string | null
 }
 
 export default function DentistProfile() {
@@ -144,6 +160,7 @@ export default function DentistProfile() {
             </View>
             <View style={{ padding: 12, gap: 12 }}>
               <About data={data} />
+              {data.more ? <MoreSections m={data.more} self={data.self} student={data.student} /> : null}
               <Text style={st.section}>Cases</Text>
               {data.cases.length === 0 ? <Card><Text style={{ color: C.body }}>{data.hidden?.cases ? 'Cases are hidden.' : 'No cases shared yet.'}</Text></Card> : data.cases.map(c => (
                 <Pressable key={c.id} style={st.case} onPress={() => { tap(); router.push({ pathname: '/case/[id]', params: { id: c.id } }) }}>
@@ -206,6 +223,93 @@ function About({ data }: { data: Profile }) {
       {chips.length ? <View style={st.wrap}>{chips.map(s => <Text key={s} style={st.skill}>{s}</Text>)}</View> : null}
       {!data.bio && !rows.length && !chips.length ? <Text style={st.sub}>{data.self ? 'Add your details in Edit Profile so colleagues know you.' : 'No details added yet.'}</Text> : null}
     </Card>
+  )
+}
+
+function PersonRow({ p, note }: { p: Person; note?: string | null }) {
+  return (
+    <Pressable disabled={!p.slug} onPress={() => { if (p.slug) { tap(); router.push({ pathname: '/dentist/[slug]', params: { slug: p.slug } }) } }} style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}>
+      <Avatar name={p.name} photo={p.photo} size={34} />
+      <View style={{ flex: 1 }}>
+        <Text style={{ fontSize: 14.5, fontWeight: '700', color: C.ink }}>{p.name}</Text>
+        {note ? <Text style={st.body}>“{note}”</Text> : null}
+      </View>
+    </Pressable>
+  )
+}
+
+/** Trust numbers, badges, communities, thank-you notes, teachers, what they do most, articles, publications. */
+function MoreSections({ m, self, student }: { m: More; self: boolean; student: boolean }) {
+  return (
+    <>
+      {m.trust.length ? (
+        <Card style={{ gap: 8 }}>
+          <Text style={st.h}>{student ? 'Activity on DentistIn' : 'Why Other Dentists Trust Them'}</Text>
+          {m.trust.map(x => <Text key={x.label} style={st.body}><Text style={{ fontWeight: '800', color: C.tealDark }}>{x.n}</Text> {x.label}</Text>)}
+        </Card>
+      ) : null}
+      {m.badges.length ? (
+        <Card style={{ gap: 8 }}>
+          <Text style={st.h}>Earned on DentistIn</Text>
+          {m.badges.map(b => (
+            <View key={b.label} style={{ backgroundColor: b.bg, borderRadius: 10, padding: 10 }}>
+              <Text style={{ fontWeight: '800', color: b.color, fontSize: 14 }}>{b.label}</Text>
+              <Text style={{ color: b.color, fontSize: 12.5 }}>{b.sub}</Text>
+            </View>
+          ))}
+        </Card>
+      ) : null}
+      {m.communities.length ? (
+        <Card style={{ gap: 8 }}>
+          <Text style={st.h}>Communities</Text>
+          {m.communities.map(c => (
+            <Pressable key={c.slug} onPress={() => { tap(); router.push({ pathname: '/community/[slug]', params: { slug: c.slug } }) }}>
+              <Text style={{ fontSize: 14.5, fontWeight: '700', color: C.ink }}>{c.role}, {c.name}</Text>
+              <Text style={st.sub}>A community of {c.members} {c.members === 1 ? 'dentist' : 'dentists'}</Text>
+            </Pressable>
+          ))}
+        </Card>
+      ) : null}
+      {m.thanks.length || self ? (
+        <Card style={{ gap: 10, backgroundColor: '#FFFBEB' }}>
+          <Text style={st.h}>Thank-You Notes from Colleagues</Text>
+          {m.thanks.length === 0 ? <Text style={st.sub}>No notes yet. When your reply helps a colleague, they can tap Say Thanks and their note shows here.</Text>
+            : m.thanks.map(t => <PersonRow key={t.id} p={t.from} note={t.note} />)}
+        </Card>
+      ) : null}
+      {m.trained.length ? (
+        <Card style={{ gap: 10 }}>
+          <Text style={st.h}>{self ? 'Dentists You Trained' : 'Dentists They Trained'}</Text>
+          {m.trained.map(t => <PersonRow key={t.id} p={t} note={t.note} />)}
+        </Card>
+      ) : null}
+      {m.teachers.length || self ? (
+        <Card style={{ gap: 10 }}>
+          <Text style={st.h}>{self ? 'Teachers Who Trained You' : 'Trained By'}</Text>
+          {m.teachers.map(t => <PersonRow key={t.id} p={t} />)}
+          {self ? <Button label={m.teachers.length ? 'Edit My Teachers' : 'Tag a Teacher Who Trained You'} kind="ghost" onPress={() => router.push('/batch')} /> : null}
+        </Card>
+      ) : null}
+      {m.doesMost.length ? (
+        <Card style={{ gap: 6 }}>
+          <Text style={st.h}>{student ? 'What They Share Most' : 'What They Do Most'}</Text>
+          {m.doesMost.map(x => (
+            <View key={x.label} style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+              <Text style={[st.body, { fontWeight: '600' }]}>{x.label}</Text>
+              <Text style={st.sub}>{x.count} {x.count === 1 ? 'case' : 'cases'}</Text>
+            </View>
+          ))}
+        </Card>
+      ) : null}
+      {m.articles.length ? (
+        <Card style={{ gap: 8 }}>
+          <Text style={st.h}>Articles for Patients</Text>
+          {m.articles.map(a => <Text key={a.url} style={[st.body, { color: C.tealDark, fontWeight: '700' }]} onPress={() => Linking.openURL(a.url).catch(() => {})}>{a.title}</Text>)}
+        </Card>
+      ) : null}
+      {m.publications ? <Card style={{ gap: 6 }}><Text style={st.h}>Courses, Talks and Publications</Text><Text style={st.body}>{m.publications}</Text></Card> : null}
+      {m.hospitalAffiliations ? <Card style={{ gap: 6 }}><Text style={st.h}>Hospital Affiliations</Text><Text style={st.body}>{m.hospitalAffiliations}</Text></Card> : null}
+    </>
   )
 }
 

@@ -3,7 +3,7 @@
 import { useCallback, useState } from 'react'
 import { Alert, FlatList, Linking, Pressable, RefreshControl, StyleSheet, Text, TextInput, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { useFocusEffect } from 'expo-router'
+import { router, useFocusEffect } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'
 import { Button, Card, Chip, Skeleton, tap } from '../components/ui'
 import { TopBar, BarIcon } from '../components/TopBar'
@@ -73,6 +73,7 @@ export default function Inventory() {
       message: [i.supplier_name, i.expiry_date ? `Expires ${shortDate(i.expiry_date)}` : null].filter(Boolean).join(' · ') || undefined,
       options: [
         ...(i.supplier_phone ? [{ text: 'Order on WhatsApp', onPress: () => Linking.openURL(`${whatsappUrl(i.supplier_phone!)}?text=${encodeURIComponent(`Hello${i.supplier_name ? ` ${i.supplier_name}` : ''}, please send ${Math.max(Number(i.min_stock_level || 0) * 2, 1)} ${i.unit} of ${i.name}. Thank you.`)}`) }] : []),
+        { text: 'Usage History', onPress: () => router.push({ pathname: '/stock-history' as never, params: { id: i.id, name: i.name, unit: i.unit } }) },
         { text: 'Delete Item', destructive: true, onPress: () => Alert.alert(`Delete ${i.name}?`, '', [{ text: 'Keep', style: 'cancel' }, { text: 'Delete', style: 'destructive', onPress: async () => { try { await send(`/api/dentist/inventory/${i.id}`, undefined, 'DELETE'); load() } catch (x) { Alert.alert('Could not delete', (x as Error).message) } } }]) },
       ],
     })

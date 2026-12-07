@@ -357,6 +357,7 @@ export default async function DentistHome({ data }: { data: DentistHomeData }) {
             <span aria-hidden="true" style={{ color: '#94A3B8' }}>›</span>
           </Link>
         ))}
+        <Link href="/together" style={{ fontSize: 13.5, fontWeight: 700, color: '#1D4ED8', textDecoration: 'none', paddingTop: 8, borderTop: '1px solid #F1F5F9' }}>All Together Features →</Link>
       </section>
 
       {!me.student && !me.noClinic && <section style={{ ...card, borderTop: '3px solid #095C99', gap: 4 }}>

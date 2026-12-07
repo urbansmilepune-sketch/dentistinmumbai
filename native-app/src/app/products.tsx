@@ -55,6 +55,7 @@ export default function Products() {
         ListHeaderComponent={
           <View style={{ gap: 10, marginBottom: 4 }}>
             <Text style={st.intro}>Materials, equipment and software that verified dentists use and recommend. Nothing here is paid for.</Text>
+            <Button label="Ask Colleagues Which to Buy" kind="ghost" icon={<Ionicons name="chatbubbles-outline" size={17} color={C.ink} />} onPress={() => { tap(); router.push({ pathname: '/product-ask' as never, params: cat ? { c: cat } : {} }) }} />
             <View style={st.search}>
               <Ionicons name="search" size={18} color={C.mute} />
               <TextInput value={q} onChangeText={setQ} placeholder="Search a product or brand" placeholderTextColor={C.faint} style={st.searchInput} returnKeyType="search" maxLength={60} autoCorrect={false} />

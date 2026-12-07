@@ -14,6 +14,21 @@ import { TopBar } from '../components/TopBar'
 import { api, send } from '../lib/api'
 import { C } from '../lib/theme'
 import { webUrl } from '../lib/config'
+import { File, Paths } from 'expo-file-system'
+import * as Sharing from 'expo-sharing'
+
+/** Rank card picture straight to the share sheet (WhatsApp Status etc., 7 Dec 2026), not the browser. */
+async function shareCard(url: string, name: string) {
+  tap()
+  try {
+    const file = new File(Paths.cache, `${name}.png`)
+    if (file.exists) file.delete()
+    const got = await File.downloadFileAsync(url, file, { headers: { 'X-DentistIn-App': 'native' }, idempotent: true })
+    await Sharing.shareAsync(got.uri, { mimeType: 'image/png', dialogTitle: 'Share My Rank Card' })
+  } catch {
+    Linking.openURL(url).catch(() => {})
+  }
+}
 
 interface Row {
   rank: number; entryId: string; title: string; name: string; cityName: string | null
@@ -211,7 +226,7 @@ export default function Contests() {
             {data.me.prizeReady === false ? <Race followers={data.me.followers ?? 0} min={data.rules.minFollowers} /> : null}
             <Button kind="ghost" label="Share My Rank Card" onPress={() => {
               const q = data.track && data.track !== 'national' ? `track=${encodeURIComponent(data.track)}&` : ''
-              Linking.openURL(webUrl(`/api/og/contest/${data.me!.entryId}?${q}format=story`)).catch(() => {})
+              shareCard(webUrl(`/api/og/contest/${data.me!.entryId}?${q}format=story`), `rank-${data.me!.entryId}`)
             }} />
             {c.likesOpen && (
               <>

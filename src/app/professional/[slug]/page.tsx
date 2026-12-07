@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
 import Avatar from '@/components/national/home/Avatar'
-import { mentorBadge } from '@/lib/mentors'
-import { isSenior } from '@/lib/seniors'
+import { profileBadges } from '@/lib/profileBadges'
 import { loadTeacherTags } from '@/lib/batch'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -28,7 +27,7 @@ import ProfileMilestones from '@/components/national/milestones/ProfileMilestone
 import { loadProfileMilestones } from '@/lib/milestones'
 import { getOrCreateInviteCode, loadInviteStats, type InviteStats } from '@/lib/invites'
 import {
-  adminDb, getViewerDentist, isFoundingDentist, cityNameOf, cityDomainOf, initialsOf, ui,
+  adminDb, getViewerDentist, cityNameOf, cityDomainOf, initialsOf, ui,
 } from '@/lib/national'
 
 export const dynamic = 'force-dynamic'
@@ -136,23 +135,7 @@ export default async function ExpertProfilePage({ params }: { params: Promise<{ 
   const cityName = cityNameOf(d.city)
   const domain = cityDomainOf(d.city)
   const skills: string[] = Array.isArray(d.top_skills) ? d.top_skills.slice(0, 3) : []
-  const founding = isFoundingDentist(d.created_at)
-
-  const badges: Array<{ label: string; sub: string; bg: string; color: string }> = []
-  if (founding) badges.push({ label: 'Founding Dentist', sub: 'Among the first dentists on DentistIn', bg: '#FEF3C7', color: '#78350F' })
-  if (d.is_verified) badges.push({ label: 'Registration Verified', sub: 'Dental Council number checked', bg: '#ECFDF5', color: '#065F46' })
-  for (const s of topSpecialties) {
-    if (s.count >= 5) {
-      const label = getSpecialty(s.slug)?.label
-      if (label) badges.push({ label: `Active ${label.toLowerCase()} contributor`, sub: `${s.count} cases shared`, bg: '#EFF6FF', color: '#1E3A8A' })
-    }
-  }
-  // A senior to ask (6 Dec 2026): open mentors get a Mentor title.
-  const mentor = student ? { mentor: false, mentees: 0 } : await mentorBadge(d.id).catch(() => ({ mentor: false, mentees: 0 }))
-  if (mentor.mentor) badges.push({ label: 'Mentor', sub: mentor.mentees ? `Mentoring ${mentor.mentees} young dentist${mentor.mentees === 1 ? '' : 's'}` : 'Helps students and young dentists', bg: '#EFF6FF', color: '#1D4ED8' })
-  // Seniors (6 Dec 2026, round 2): invited by the team to share a case a month.
-  if (!student && await isSenior(d.id).catch(() => false)) badges.unshift({ label: 'DentistIn Senior', sub: 'Shares a case with the community every month', bg: '#FFF7ED', color: '#9A3412' })
-  if (helpfulCount >= 10) badges.push({ label: 'Trusted by Peers', sub: `${helpfulCount} answers marked helpful`, bg: '#F5F3FF', color: '#5B21B6' })
+  const badges = await profileBadges(d, topSpecialties, student, helpfulCount)
 
   const stats = [
     { n: helpedCount, label: helpedCount === 1 ? 'colleague says this doctor helped them' : 'colleagues say this doctor helped them' },
@@ -360,6 +343,9 @@ export default async function ExpertProfilePage({ params }: { params: Promise<{ 
             </div>
           </section>
         )}
+
+        {/* About (7 Dec 2026): the bio from Edit Professional Profile or the app's Edit My Profile. */}
+        {(d.professional_bio || d.bio) && <TextBlock title="About" value={String(d.professional_bio || d.bio)} />}
 
         {(d.publications || d.hospital_affiliations) && (
           <section style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 12 }}>

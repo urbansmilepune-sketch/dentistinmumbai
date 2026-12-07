@@ -14,7 +14,7 @@ import { api, send } from '../lib/api'
 import { shortDate, whatsappUrl } from '../lib/clinic'
 import { C, R } from '../lib/theme'
 
-interface Tpl { id: string; type: string; title: string; text: string; language: string; group: string }
+interface Tpl { id: string; type: string; title: string; text: string; language: string; group: string; /** The clinic's own wording (7 Dec 2026). */ own?: boolean }
 interface Form { id: string; title: string; name: string; phone: string | null; status: string; date: string }
 interface Data { clinic: { doctor: string; clinic: string; phone: string }; templates: Tpl[]; forms: Form[] }
 interface Pt { id: string; name: string; phone: string | null }
@@ -81,6 +81,29 @@ export default function Consent() {
     finally { setBusy(false) }
   }
 
+  // Change the wording for this clinic (7 Dec 2026, same as the dashboard's
+  // Consent Forms > Templates): saved as the clinic's own copy.
+  async function saveWording() {
+    if (!tpl) return
+    setBusy(true)
+    try {
+      await send('/api/app/consent/templates', { templateId: tpl.id, text })
+      tap(); Alert.alert('Saved', 'Your clinic now uses this wording for this form.')
+      setGroup(null); setTpl(null); setText(''); await load()
+    } catch (e) { Alert.alert('Could not save', (e as Error).message) }
+    finally { setBusy(false) }
+  }
+  function resetWording() {
+    if (!tpl?.own) return
+    Alert.alert('Use the standard wording?', 'Your clinic’s own wording for this form will be removed.', [
+      { text: 'Keep Mine', style: 'cancel' },
+      { text: 'Use Standard', style: 'destructive', onPress: async () => {
+        try { await send('/api/app/consent/templates', { templateId: tpl.id }, 'DELETE'); setGroup(null); setTpl(null); setText(''); await load() }
+        catch (e) { Alert.alert('Could not change', (e as Error).message) }
+      } },
+    ])
+  }
+
   function more(f: Form) {
     tap()
     showActions({ title: f.title, message: `${f.name} · ${shortDate(f.date)}`, options: [
@@ -106,6 +129,8 @@ export default function Consent() {
                 <>
                   {versions.length > 1 ? <View style={st.wrap}>{versions.map(v => <Chip key={v.id} label={LANG[v.language] || v.language} on={tpl.id === v.id} onPress={() => { setTpl(v); setText(v.text) }} />)}</View> : null}
                   <TextInput value={text} onChangeText={setText} multiline style={[st.input, { minHeight: 160, maxHeight: 280, textAlignVertical: 'top', paddingTop: 10, fontSize: 14 }]} />
+                  {text.trim() !== tpl.text.trim() ? <Button label="Save This Wording for My Clinic" kind="light" disabled={busy} onPress={saveWording} />
+                    : tpl.own ? <Text style={st.sub} onPress={resetWording}>Your clinic’s own wording. <Text style={{ color: C.tealDark, fontWeight: '700' }}>Use Standard Wording</Text></Text> : null}
                   {patient.id ? (
                     <Pressable onPress={() => { setPatient({ id: null, name: '', phone: '' }); setQ('') }} style={st.picked}><Text style={st.name}>{patient.name}</Text><Ionicons name="close" size={18} color={C.mute} /></Pressable>
                   ) : (

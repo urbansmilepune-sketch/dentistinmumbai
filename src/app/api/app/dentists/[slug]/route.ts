@@ -16,6 +16,11 @@ import { messagesEnabled, messageRuleFor } from '@/lib/dentistMessages'
 import { readPrivacy, timingLines } from '@/lib/networkPrivacy'
 import { topicLabel } from '@/lib/postTopics'
 import { canSeeOpenToWork, otwViewer } from '@/lib/openToWorkPrivacy'
+import { profileBadges } from '@/lib/profileBadges'
+import { loadTeacherTags } from '@/lib/batch'
+import { profileCredit } from '@/lib/communities'
+import { getDentistPublishedArticles } from '@/lib/publicArticles'
+import { cityDomainOf } from '@/lib/national'
 
 export const dynamic = 'force-dynamic'
 
@@ -24,7 +29,9 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   const me = await appDentist(request, db)
   if (!me) return fail('Please sign in again.', 401)
   const { slug } = await params
-  const loaded = await loadExpertProfile(decodeURIComponent(slug).slice(0, 120))
+  // "me" (7 Dec 2026): alerts like "thanked you" link to /professional/me.
+  const want = decodeURIComponent(slug).slice(0, 120)
+  const loaded = await loadExpertProfile(want === 'me' ? me.slug : want)
   if (!loaded) return fail('This dentist is not on DentistIn any more.', 404)
   const d = loaded.dentist
   // Blocking (4 Dec 2026): if they blocked you, their profile is gone for
@@ -88,12 +95,43 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     memberSince: d.network_claimed_at || d.created_at || null,
   }
 
+  // Fuller profile (7 Dec 2026), same sections as the website profile:
+  // thank-you notes, teachers, communities, badges, what they do most,
+  // articles for patients, publications and hospital affiliations.
+  const [community, teacherTags, articles] = await Promise.all([
+    profileCredit(d.id).catch(() => null),
+    loadTeacherTags(d.id).catch(() => ({ enabled: false, myTeachers: [], trained: [] })),
+    student ? Promise.resolve([]) : getDentistPublishedArticles(d.id).catch(() => []),
+  ])
+  const helpfulAll = loaded.helpfulCount + (community?.helpful || 0)
+  const badges = await profileBadges(d, loaded.topSpecialties, student, helpfulAll)
+  const domain = cityDomainOf(d.city)
+  const text = (v: unknown) => typeof v === 'string' && v.trim() ? v.trim().slice(0, 1500) : null
+  const more = {
+    trust: pv.counts ? [
+      { n: loaded.helpedCount, label: loaded.helpedCount === 1 ? 'colleague says they helped them' : 'colleagues say they helped them' },
+      { n: loaded.followupCount, label: 'cases checked again after treatment' },
+      { n: loaded.likeCount, label: 'likes from other dentists' },
+    ].filter(x => x.n > 0) : [],
+    badges: badges.map(b => ({ label: b.label, sub: b.sub, bg: b.bg, color: b.color })),
+    communities: (community?.roles || []).map(r => ({ slug: r.slug, name: r.name, role: r.role, members: r.members })),
+    thanks: loaded.thankNotes.map((t: any) => ({ id: t.id, note: t.note, at: t.at, from: { name: t.from.name, slug: t.from.slug, photo: t.from.photo } })),
+    trained: teacherTags.enabled ? teacherTags.trained.map((t: any) => ({ id: t.id, note: t.note || null, name: t.student.name, slug: t.student.slug, photo: t.student.photo })) : [],
+    teachers: teacherTags.enabled ? teacherTags.myTeachers.map((t: any) => t.teacher
+      ? { id: t.id, name: t.teacher.name, slug: t.teacher.slug, photo: t.teacher.photo }
+      : { id: t.id, name: t.teacherName || 'Teacher', slug: null, photo: null }) : [],
+    doesMost: loaded.topSpecialties.map(s => ({ label: getSpecialty(s.slug)?.label || s.slug, count: s.count })),
+    articles: domain ? (articles as any[]).slice(0, 5).map(a => ({ title: a.title, url: `https://${domain}/dentist/${d.slug}/articles/${a.slug}` })) : [],
+    publications: text(d.publications),
+    hospitalAffiliations: text(d.hospital_affiliations),
+  }
+
   return NextResponse.json({
-    details,
+    details, more,
     id: d.id, slug: d.slug, name: personName(d.name, d), photo: pv.photo ? d.profile_photo || null : null,
     line, city, student, verified: !!d.is_verified && !student,
     qualifications: student || !pv.experience ? null : d.qualifications || null,
-    bio: typeof d.bio === 'string' ? d.bio.slice(0, 600) : null,
+    bio: typeof (d.professional_bio || d.bio) === 'string' ? String(d.professional_bio || d.bio).slice(0, 600) : null,
     skills: Array.isArray(d.top_skills) ? d.top_skills.slice(0, 5) : [],
     // Counts off: zeros, so app builds from before 4 Dec 2026 don't break;
     // newer builds hide the row when showCounts is false.

@@ -113,6 +113,7 @@ export default function Me() {
           <Card style={{ paddingVertical: 2 }}>
             <Row label="My Public Profile" onPress={() => me && router.push({ pathname: '/dentist/[slug]', params: { slug: me.slug } })} />
             <Row label="What Others See" value="Privacy" onPress={() => router.push('/what-others-see')} />
+            {staff ? null : <Row label="Edit My Profile" value="About, publications" onPress={() => router.push('/edit-about')} />}
             {me?.student || me?.noClinic ? null : <Row label="Edit Clinic Profile" onPress={() => router.push('/profile')} />}
             {me?.student || me?.noClinic || !data?.clinic.domain ? null : <Row label="My Clinic Website" value={data.clinic.domain} onPress={() => Linking.openURL(`https://${data.clinic.domain}`)} />}
             {me?.student ? null : <Row label="Consultant Profile" value="Fees, areas" onPress={() => router.push('/consultant-profile')} />}
@@ -121,6 +122,7 @@ export default function Me() {
             <Row label="Your Week" value="Views, follows" onPress={() => router.push('/week')} />
             <Row label="Products Dentists Recommend" onPress={() => router.push('/products')} />
             <Row label="Saved Cases" onPress={() => router.push('/saved')} />
+            <Row label="Opinions Asked of You" onPress={() => router.push('/opinions' as never)} />
             <Row label="Invite a Colleague" onPress={() => Share.share({ message: `I share cases and get opinions from dentists across India on DentistIn. Join me: ${webUrl('/claim')}` }).catch(() => {})} last />
           </Card>
           <Card style={{ paddingVertical: 2 }}>

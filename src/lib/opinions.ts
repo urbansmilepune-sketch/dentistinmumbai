@@ -432,7 +432,7 @@ export async function loadAskedFor(askerId: string, t: Target): Promise<AskedRow
 }
 
 /** Requests sent to this dentist (for /opinions). */
-export async function loadAskedOfMe(dentistId: string): Promise<Array<{ token: string; asker: string; topic: string; repliedAt: string | null; createdAt: string }>> {
+export async function loadAskedOfMe(dentistId: string): Promise<Array<{ token: string; asker: string; topic: string; repliedAt: string | null; createdAt: string; caseId: string | null; askId: string | null }>> {
   const db = adminDb()
   const { data, error } = await db.from('opinion_requests').select('token, asker_id, case_id, ask_id, replied_at, created_at')
     .eq('recipient_dentist_id', dentistId).gte('created_at', new Date(Date.now() - LINK_DAYS * DAY_MS).toISOString())
@@ -454,5 +454,6 @@ export async function loadAskedOfMe(dentistId: string): Promise<Array<{ token: s
     token: r.token, asker: pn.get(r.asker_id) || 'A dentist',
     topic: clip(r.case_id ? ct.get(r.case_id) : qt.get(r.ask_id), 90) || 'A case',
     repliedAt: r.replied_at, createdAt: r.created_at,
+    caseId: r.case_id || null, askId: r.ask_id || null,
   }))
 }

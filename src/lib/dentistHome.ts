@@ -244,6 +244,43 @@ async function loadFeed(db: SupabaseClient, viewer: FeedViewer): Promise<{ items
   return { items: items.slice(0, 50), postsEnabled }
 }
 
+/** One live post with all its replies, for the website page /posts/<id> (7 Dec 2026). */
+export async function loadOnePost(postId: string, viewerId: string, db: SupabaseClient = adminDb()): Promise<Extract<FeedItem, { type: 'post' }> | null> {
+  if (!/^[0-9a-f-]{36}$/i.test(postId)) return null
+  const base = 'id, kind, body, reply_count, created_at, dentist_id, dentists(id, name, slug, city, profile_photo, network_privacy)'
+  let res: any = await db.from('network_posts').select(`${base}, product_category, topic, photos, poll_options, like_count`).eq('id', postId).eq('status', 'live').maybeSingle()
+  if (res.error) res = await db.from('network_posts').select(base).eq('id', postId).eq('status', 'live').maybeSingle()
+  const p = res.data as any
+  if (!p) return null
+  const blocked = await loadBlockedIds(db, viewerId)
+  if (blocked.has(p.dentist_id)) return null
+  const replySelect = 'id, post_id, body, created_at, dentist_id, dentists(id, name, slug, city, profile_photo, network_privacy)'
+  const rq = (select: string) => db.from('network_post_replies').select(select).eq('post_id', postId).order('created_at', { ascending: true }).limit(300)
+  let { data, error } = await rq(`${replySelect}, product_id, products(id, name, brand, status)`)
+  if (error) ({ data, error } = await rq(replySelect))
+  const replies: PostReply[] = []
+  for (const r of ((error ? [] : data) || []) as any[]) {
+    if (blocked.has(r.dentist_id)) continue
+    const prod = r.products && r.products.status === 'live' ? { id: r.products.id as string, name: r.products.name as string, brand: (r.products.brand || null) as string | null } : null
+    replies.push({ id: r.id, body: r.body, author: author(r.dentists), createdAt: r.created_at, product: prod })
+  }
+  const others = replies.filter(r => r.author.id !== viewerId).map(r => r.id)
+  if (others.length) {
+    const done = await viewerThanked(viewerId, { postReplyIds: others }, db)
+    for (const r of replies) if (done.has(r.id)) r.thanked = true
+  }
+  return {
+    type: 'post', id: p.id, kind: p.kind === 'update' ? 'update' : 'question', body: p.body,
+    author: author(p.dentists), createdAt: p.created_at, replyCount: p.reply_count || 0, replies,
+    productCategory: p.product_category || null,
+    productCategoryLabel: p.product_category ? categoryLabel(p.product_category) : null,
+    topic: p.topic || null, topicLabel: topicLabel(p.topic),
+    photos: Array.isArray(p.photos) ? p.photos : [],
+    poll: Array.isArray(p.poll_options) && p.poll_options.length >= 2 ? p.poll_options : null,
+    likes: p.like_count || 0,
+  }
+}
+
 // Posts, with the product question tag once the products SQL has run.
 async function loadPosts(db: SupabaseClient) {
   const base = 'id, kind, body, reply_count, created_at, dentist_id, dentists(id, name, slug, city, profile_photo, network_privacy)'
