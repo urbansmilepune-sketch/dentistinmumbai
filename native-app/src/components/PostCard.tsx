@@ -95,7 +95,7 @@ function PostCardInner({ item, following, onFollow }: { item: PostItem; followin
     }
   }
   function share() {
-    Share.share({ message: `${a.name} on DentistIn:\n\n${item.body}\n\nJoin the discussion: ${webUrl('/claim')}` }).catch(() => {})
+    Share.share({ message: `${a.name} on dentistIN:\n\n${item.body}\n\nJoin the discussion: ${webUrl('/claim')}` }).catch(() => {})
   }
 
   return (

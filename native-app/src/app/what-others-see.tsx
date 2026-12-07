@@ -1,5 +1,5 @@
 // What Others See (4 Dec 2026): each dentist chooses what other dentists see
-// on their DentistIn profile (this app and dentistinindia.in). Patient city
+// on their dentistIN profile (this app and dentistinindia.in). Patient city
 // sites are not affected. GET/POST /api/me/privacy, src/lib/networkPrivacy.ts.
 import { useCallback, useState } from 'react'
 import { Alert, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native'

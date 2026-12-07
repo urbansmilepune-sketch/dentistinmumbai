@@ -81,7 +81,7 @@ function InviteCard({ spec }: { spec: string }) {
     setBusy(true)
     try {
       const j = await send<{ already?: boolean; name?: string; sent?: boolean }>('/api/consultants/invite', { name: name.trim(), phone, role: 'consultant', specialty: spec })
-      setDone(j.already ? `${j.name || 'They'} is already on DentistIn.` : j.sent ? 'Invite sent on WhatsApp. When they list their days, they show here.' : 'Invite saved. The WhatsApp message goes out shortly.')
+      setDone(j.already ? `${j.name || 'They'} is already on dentistIN.` : j.sent ? 'Invite sent on WhatsApp. When they list their days, they show here.' : 'Invite saved. The WhatsApp message goes out shortly.')
       setName(''); setPhone('')
     } catch (e) { Alert.alert('Could not send', (e as Error).message) }
     finally { setBusy(false) }

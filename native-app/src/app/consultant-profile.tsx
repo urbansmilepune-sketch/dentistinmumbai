@@ -84,7 +84,7 @@ export default function ConsultantProfile() {
         active: p.active, open_to_negotiation: p.openToNegotiation, visit_charge: p.visitCharge == null ? null : Number(visit) || null, fees,
       })
       tap(); setDirty(false); setDaysDirty(false)
-      Alert.alert('Saved', !p.active ? 'You are off. GPs won’t find you, and your details are kept.' : r.verified ? 'GPs near you can now see your fees and request visits.' : 'GPs see your listing once DentistIn has checked your council number.')
+      Alert.alert('Saved', !p.active ? 'You are off. GPs won’t find you, and your details are kept.' : r.verified ? 'GPs near you can now see your fees and request visits.' : 'GPs see your listing once dentistIN has checked your council number.')
     } catch (e) { Alert.alert('Could not save', (e as Error).message) }
     finally { setBusy(false) }
   }
@@ -108,7 +108,7 @@ export default function ConsultantProfile() {
               <>
                 <Card>{sw('I Work as a Visiting Consultant', p.active ? 'GP clinics can find you and request visits.' : 'Off. GPs won’t find you. Your details are kept.', p.active, v => set({ active: v }))}</Card>
                 {!data.verified && p.active && (
-                  <Card style={{ backgroundColor: C.amberSoft, borderColor: C.amberSoft }}><Text style={{ color: C.amberInk, fontSize: 13.5 }}>GPs see you once DentistIn has checked your State Dental Council number. Add it to your clinic profile if you haven’t.</Text></Card>
+                  <Card style={{ backgroundColor: C.amberSoft, borderColor: C.amberSoft }}><Text style={{ color: C.amberInk, fontSize: 13.5 }}>GPs see you once dentistIN has checked your State Dental Council number. Add it to your clinic profile if you haven’t.</Text></Card>
                 )}
                 {p.active && (
                   <>
@@ -119,7 +119,7 @@ export default function ConsultantProfile() {
 
                     <Text style={st.section}>Fees per Treatment</Text>
                     <Text style={st.hint}>What you charge the GP clinic: a fixed fee, or a % of what the clinic charges the patient. Only dentists see these, never patients. Tap one to change it.</Text>
-                    {data.feesReady === false && <Text style={[st.hint, { color: C.amberInk }]}>Fees can be saved once DentistIn finishes setting them up.</Text>}
+                    {data.feesReady === false && <Text style={[st.hint, { color: C.amberInk }]}>Fees can be saved once dentistIN finishes setting them up.</Text>}
                     <Card style={{ paddingVertical: 4 }}>
                       {fees.length === 0 && <Text style={[st.hint, { paddingVertical: 12 }]}>No fees yet. GPs see “Ask”.</Text>}
                       {fees.map((f, i) => (

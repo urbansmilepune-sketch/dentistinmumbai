@@ -106,7 +106,7 @@ export default function PostView() {
                     <Ionicons name={data.liked ? 'heart' : 'heart-outline'} size={20} color={data.liked ? C.red : C.body} />
                     <Text style={[st.actText, data.liked && { color: C.red }]}>{data.likes ? data.likes : 'Like'}</Text>
                   </Pressable>
-                  <Pressable style={st.act} onPress={() => { tap(); Share.share({ message: `${data.author.name} on DentistIn:\n\n${data.body}\n\nJoin the discussion: ${webUrl('/claim')}` }).catch(() => {}) }} accessibilityRole="button">
+                  <Pressable style={st.act} onPress={() => { tap(); Share.share({ message: `${data.author.name} on dentistIN:\n\n${data.body}\n\nJoin the discussion: ${webUrl('/claim')}` }).catch(() => {}) }} accessibilityRole="button">
                     <Ionicons name="arrow-redo-outline" size={20} color={C.body} />
                     <Text style={st.actText}>Send</Text>
                   </Pressable>

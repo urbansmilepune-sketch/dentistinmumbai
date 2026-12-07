@@ -57,7 +57,7 @@ export default function PostCase() {
     if (room <= 0) return Alert.alert('12 photos at most', 'Remove a photo to add another.')
     const perm = from === 'camera' ? await ImagePicker.requestCameraPermissionsAsync() : await ImagePicker.requestMediaLibraryPermissionsAsync()
     if (!perm.granted) {
-      return Alert.alert(from === 'camera' ? 'Camera is off for DentistIn' : 'Photos are off for DentistIn', 'Allow it in your phone settings to add photos.')
+      return Alert.alert(from === 'camera' ? 'Camera is off for dentistIN' : 'Photos are off for dentistIN', 'Allow it in your phone settings to add photos.')
     }
     const res = from === 'camera'
       ? await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], quality: 0.9 })
@@ -152,7 +152,7 @@ export default function PostCase() {
       />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={{ padding: 16, gap: 18, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
-          {askMode && <Text style={st.lead}>Add a photo or X-ray and your question. Dentists on DentistIn reply in the case, and you can send it to up to 3 colleagues on WhatsApp after posting.</Text>}
+          {askMode && <Text style={st.lead}>Add a photo or X-ray and your question. Dentists on dentistIN reply in the case, and you can send it to up to 3 colleagues on WhatsApp after posting.</Text>}
           {askMode && question}
 
           <View style={st.field}>

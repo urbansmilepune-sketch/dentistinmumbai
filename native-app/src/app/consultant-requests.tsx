@@ -194,7 +194,7 @@ export default function ConsultantRequests() {
     if (side === 'gp' && r.status === 'accepted') {
       return (
         <View style={{ gap: 6 }}>
-          <Text style={st.small}>After the visit: how did it go? Private, only DentistIn sees it.</Text>
+          <Text style={st.small}>After the visit: how did it go? Private, only dentistIN sees it.</Text>
           <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
             {[['good', 'Good'], ['okay', 'Okay'], ['problem', 'Problem']].map(([v, l]) => <Chip key={v} label={l} on={r.rating === v} onPress={() => act(r.id, 'rate', { rating: v })} />)}
           </View>

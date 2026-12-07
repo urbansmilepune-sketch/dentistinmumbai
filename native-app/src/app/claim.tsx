@@ -1,4 +1,4 @@
-// Claim my DentistIn India profile (7 Dec 2026, same as
+// Claim my dentistIN India profile (7 Dec 2026, same as
 // dentistinindia.in/claim): up to 3 skills and one line for patients.
 import { useEffect, useState } from 'react'
 import { Alert, Text, TextInput, View } from 'react-native'
@@ -29,7 +29,7 @@ export default function ClaimScreen() {
   return (
     <Screen title={load.data?.claimed ? 'My Profile' : 'Claim My Profile'} load={load}>{() => (
       <Card style={{ gap: 12 }}>
-        <Text style={t.sub}>Your free DentistIn India profile lets you reply, message colleagues and get found. It takes a minute.</Text>
+        <Text style={t.sub}>Your free dentistIN India profile lets you reply, message colleagues and get found. It takes a minute.</Text>
         <Text style={t.name}>What you do most (up to 3)</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{load.data!.options.map(o => <Chip key={o} label={o} on={skills.includes(o)} onPress={() => toggle(o)} />)}</View>
         <Text style={t.name}>One line for patients (optional)</Text>

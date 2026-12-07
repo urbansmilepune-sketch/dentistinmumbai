@@ -127,7 +127,7 @@ function Teachers({ d, reload }: { d: Data; reload: () => void }) {
             <Text style={t.link} onPress={() => !busy && add({ teacherId: p.id })}>Tag</Text>
           </View>
         ))}
-        {q.trim().length >= 3 && !people.length && <Button label={`Add "${q.trim()}" (not on DentistIn)`} kind="ghost" busy={busy} onPress={() => add({ teacherName: q.trim() })} />}
+        {q.trim().length >= 3 && !people.length && <Button label={`Add "${q.trim()}" (not on dentistIN)`} kind="ghost" busy={busy} onPress={() => add({ teacherName: q.trim() })} />}
       </Card>
       {d.trained.length > 0 && (
         <Card style={{ gap: 8 }}>

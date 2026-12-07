@@ -79,7 +79,7 @@ export default function Inbox() {
             {c.unread || c.requestSide === 'incoming' ? <View style={st.dot} /> : null}
           </Pressable>
         )}
-        ListFooterComponent={data?.enabled ? <Text style={st.foot}>Only dentists on DentistIn can message you.</Text> : null}
+        ListFooterComponent={data?.enabled ? <Text style={st.foot}>Only dentists on dentistIN can message you.</Text> : null}
         contentContainerStyle={{ paddingBottom: 28 }}
       />
     </SafeAreaView>

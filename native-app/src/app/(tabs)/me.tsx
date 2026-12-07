@@ -22,14 +22,14 @@ export default function Me() {
   const me = data?.me
   // A receptionist or associate: their own name and role, no network rows.
   const staff = data?.staff ?? null
-  // Help stays in the app (7 Dec 2026): call or email the DentistIn team,
+  // Help stays in the app (7 Dec 2026): call or email the dentistIN team,
   // same contacts as the website's Contact page.
   const help = () => showActions({
     title: 'Help',
-    message: 'The DentistIn team, Dentaura Prime LLP, Pune. Usually replies the same day.',
+    message: 'The dentistIN team, Dentaura Prime LLP, Pune. Usually replies the same day.',
     options: [
       { text: 'Call +91 92720 97210', onPress: () => { Linking.openURL('tel:+919272097210').catch(() => {}) }, top: true },
-      { text: 'Email developer@dentistinindia.in', onPress: () => { Linking.openURL('mailto:developer@dentistinindia.in?subject=DentistIn%20app%20help').catch(() => {}) } },
+      { text: 'Email developer@dentistinindia.in', onPress: () => { Linking.openURL('mailto:developer@dentistinindia.in?subject=dentistIN%20app%20help').catch(() => {}) } },
     ],
   })
 
@@ -71,7 +71,7 @@ export default function Me() {
         </View>
         <View style={{ padding: 12, gap: 12 }}>
           {/* Clinic tools moved here from the Clinic tab (v2, 3 Dec 2026). */}
-          {/* DentistIn Contests (5 Dec 2026): students and no-clinic dentists have no
+          {/* dentistIN Contests (5 Dec 2026): students and no-clinic dentists have no
               Contests button in the bar, so the card sits at the top of Me. */}
           {data?.contestsOn && !staff && (me?.student || me?.noClinic) ? (
             <Pressable onPress={() => { tap(); router.push('/contests') }} style={st.contestCard} accessibilityRole="button" accessibilityLabel="Contests">
@@ -88,14 +88,14 @@ export default function Me() {
               <Text style={{ fontSize: 16, fontWeight: '800', color: C.ink }}>{me.graduated ? 'Graduated? Switch to Practising' : 'Student Profile'}</Text>
               <Text style={{ fontSize: 14, color: C.body, lineHeight: 20 }}>{me.graduated
                 ? 'Add your registration number and clinic. Your followers, cases and comments stay with you.'
-                : 'Your profile is on DentistIn India only, not on patient sites. When you graduate, switch to practising here.'}</Text>
+                : 'Your profile is on dentistIN India only, not on patient sites. When you graduate, switch to practising here.'}</Text>
               <Button label="Switch to Practising" onPress={() => router.push('/switch-practising')} />
             </Card>
           ) : null}
           {me?.noClinic && !staff ? (
             <Card style={{ gap: 10 }}>
               <Text style={{ fontSize: 16, fontWeight: '800', color: C.ink }}>No Clinic Yet</Text>
-              <Text style={{ fontSize: 14, color: C.body, lineHeight: 20 }}>Your profile is on DentistIn India only, not on patient sites. When you start practising, add your clinic and patients can book you.</Text>
+              <Text style={{ fontSize: 14, color: C.body, lineHeight: 20 }}>Your profile is on dentistIN India only, not on patient sites. When you start practising, add your clinic and patients can book you.</Text>
               <Button label="Add Your Clinic" onPress={() => router.push('/switch-practising')} />
             </Card>
           ) : null}
@@ -110,7 +110,7 @@ export default function Me() {
                 Alert.alert(
                   r === 'on' ? 'Notifications Are On' : r === 'denied' ? 'Notifications Are Off' : 'Not Available Yet',
                   r === 'on' ? 'You get an alert when a patient books or changes an appointment at this clinic.'
-                    : r === 'denied' ? 'Turn on notifications for DentistIn in your phone settings.'
+                    : r === 'denied' ? 'Turn on notifications for dentistIN in your phone settings.'
                       : 'Notifications could not be turned on. Please try again later.',
                 )
               }} />
@@ -133,7 +133,7 @@ export default function Me() {
             <Row label="Products Dentists Recommend" onPress={() => router.push('/products')} />
             <Row label="Saved Cases" onPress={() => router.push('/saved')} />
             <Row label="Opinions Asked of You" onPress={() => router.push('/opinions' as never)} />
-            <Row label="Invite a Colleague" onPress={() => Share.share({ message: `I share cases and get opinions from dentists across India on DentistIn. Join me: ${webUrl('/claim')}` }).catch(() => {})} last />
+            <Row label="Invite a Colleague" onPress={() => Share.share({ message: `I share cases and get opinions from dentists across India on dentistIN. Join me: ${webUrl('/claim')}` }).catch(() => {})} last />
           </Card>
           <Card style={{ paddingVertical: 2 }}>
             <Row label="Alert Settings" onPress={() => router.push('/alert-settings')} />
@@ -142,7 +142,7 @@ export default function Me() {
               Alert.alert(
                 r === 'on' ? 'Notifications Are On' : r === 'denied' ? 'Notifications Are Off' : 'Not Available Yet',
                 r === 'on' ? 'You get an alert when a patient books, and when dentists reply to your cases.'
-                  : r === 'denied' ? 'Turn on notifications for DentistIn in your phone settings.'
+                  : r === 'denied' ? 'Turn on notifications for dentistIN in your phone settings.'
                     : 'This test build cannot get notifications. They come with the next build.',
               )
             }} last />
@@ -154,7 +154,7 @@ export default function Me() {
             <Row label="Sign Out" onPress={async () => { await unregisterPush(); clearHomeMemory(); GoogleSignin.signOut().catch(() => {}); await signOut() }} danger last />
           </Card>
           </>)}
-          <Text style={st.ver}>DentistIn {Constants.expoConfig?.version ?? ''}</Text>
+          <Text style={st.ver}>dentistIN {Constants.expoConfig?.version ?? ''}</Text>
         </View>
       </ScrollView>
     </SafeAreaView>

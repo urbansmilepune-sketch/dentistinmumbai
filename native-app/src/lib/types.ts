@@ -53,7 +53,7 @@ export interface HomeData {
   /** Private dentist messages are switched on (MESSAGES_ENABLED) for this dentist. */
   messagesOn?: boolean
   messagesUnread?: number
-  /** DentistIn Contests are switched on (CONTESTS_ENABLED): Contests replaces Grow in the bar. */
+  /** dentistIN Contests are switched on (CONTESTS_ENABLED): Contests replaces Grow in the bar. */
   contestsOn?: boolean
   feed: FeedItem[]
   suggestions: Array<{ slug: string; name: string; photo: string | null; line: string }>

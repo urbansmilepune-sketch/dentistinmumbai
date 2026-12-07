@@ -357,7 +357,7 @@ export default function Home() {
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }} edges={['top']}>
       <View style={st.bar}>
         <Pressable hitSlop={6} onPress={() => { tap(); router.navigate('/me') }} accessibilityLabel="Me">
-          {data ? <Avatar name={data.me.name} photo={data.me.photo} size={32} /> : <Image source={require('../../../assets/icon.png')} style={st.logo} accessibilityLabel="DentistIn" />}
+          {data ? <Avatar name={data.me.name} photo={data.me.photo} size={32} /> : <Image source={require('../../../assets/icon.png')} style={st.logo} accessibilityLabel="dentistIN" />}
         </Pressable>
         <Pressable style={st.search} onPress={() => { tap(); router.navigate({ pathname: '/dentists', params: { focus: '1' } }) }} accessibilityRole="search" accessibilityLabel="Search dentists">
           <Ionicons name="search" size={17} color={C.mute} />

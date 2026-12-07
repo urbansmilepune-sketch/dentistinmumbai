@@ -1,7 +1,7 @@
 // Applicants for one job (4 Dec 2026, job-posts/mockup.html screens 8-10):
 // New / Shortlisted / Not Suitable. Message opens the private chat; Not
 // Suitable sends a polite note. The clinic can pause, renew, edit or close
-// the job (filled on DentistIn, filled elsewhere, no longer hiring).
+// the job (filled on dentistIN, filled elsewhere, no longer hiring).
 import { useCallback, useMemo, useState } from 'react'
 import { Alert, FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'

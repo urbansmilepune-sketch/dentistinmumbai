@@ -111,8 +111,8 @@ export default function Login() {
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">
           <View style={st.hero}>
-            <Image source={require('../../assets/icon.png')} style={st.logo} accessibilityLabel="DentistIn" />
-            <Text style={st.brand}>DentistIn</Text>
+            <Image source={require('../../assets/icon.png')} style={st.logo} accessibilityLabel="dentistIN" />
+            <Text style={st.brand}>dentistIN</Text>
             <Text style={st.tag}>Your clinic and India&apos;s dentists, in one app</Text>
           </View>
 
@@ -170,7 +170,7 @@ export default function Login() {
             )}
             <View style={{ flex: 1 }} />
             <Text style={st.foot}>
-              New to DentistIn?{' '}
+              New to dentistIN?{' '}
               <Text style={{ color: C.tealDark, fontWeight: '700' }} onPress={() => router.push('/register')}>Create Account</Text>
             </Text>
           </View>

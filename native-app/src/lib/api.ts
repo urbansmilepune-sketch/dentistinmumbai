@@ -16,13 +16,13 @@ function readable(body: unknown, status: number, mitigated: string | null): stri
   if (typeof e === 'string' && e.trim()) return e
   // The hosting firewall (Vercel) answers with a browser check page that an
   // app can't pass. Say so plainly, with a code we can recognise.
-  if (mitigated) return `The website's security check blocked the app. Please tell DentistIn support. (${status} ${mitigated})`
+  if (mitigated) return `The website's security check blocked the app. Please tell dentistIN support. (${status} ${mitigated})`
   const code = e && typeof e === 'object' ? String((e as { code?: unknown }).code ?? '') : ''
   if (status === 429) return `Too many tries. Please wait a few minutes and try again. (${code || status})`
   if (status === 504 || /TIMEOUT/i.test(code)) return `The server took too long to answer. Please try again in a minute. (${code || status})`
   if (status >= 500) return `The server had a problem. Please try again in a minute. (${code || status})`
   if (status === 401) return 'Please sign in again.'
-  if (status === 403) return `This was blocked. Please try again, or contact DentistIn support. (${code || status})`
+  if (status === 403) return `This was blocked. Please try again, or contact dentistIN support. (${code || status})`
   return `Something went wrong. Please try again. (${code || status})`
 }
 

@@ -17,7 +17,7 @@ const GROUPS: Array<{ title: string; rows: Array<[string, string, string]> }> = 
     ['app_change', 'Booking Changes', 'When a patient moves or cancels'],
     ['app_review', 'New Reviews', 'When a patient leaves a review'],
   ] },
-  { title: 'Dentists on DentistIn', rows: [
+  { title: 'Dentists on dentistIN', rows: [
     ['push_replies', 'Replies and Comments', 'Right away, at most 1 per case per hour'],
     ['push_summary', 'Likes and New Followers', 'One summary at 7 PM'],
     ['push_messages', 'Private Messages', 'Right away. You can also mute one chat'],

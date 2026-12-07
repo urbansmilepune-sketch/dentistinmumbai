@@ -1,5 +1,5 @@
 // Year in Review (7 Dec 2026, same as dentistinindia.in/year/<slug>): my
-// year on DentistIn in numbers, my top case, and a share card.
+// year on dentistIN in numbers, my top case, and a share card.
 import { useState } from 'react'
 import { Share, Text, View } from 'react-native'
 import { router } from 'expo-router'

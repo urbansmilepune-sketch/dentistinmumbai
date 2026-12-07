@@ -103,7 +103,7 @@ export default function DentistProfile() {
   function more() {
     if (!data) return
     Alert.alert(data.name, undefined, [
-      { text: 'Share Profile', onPress: () => Share.share({ message: `${data.name} on DentistIn: ${data.webUrl}` }).catch(() => {}) },
+      { text: 'Share Profile', onPress: () => Share.share({ message: `${data.name} on dentistIN: ${data.webUrl}` }).catch(() => {}) },
       data.blockedByMe ? { text: 'Unblock', onPress: unblock } : { text: 'Block', style: 'destructive', onPress: block },
       { text: 'Cancel', style: 'cancel' },
     ])
@@ -112,7 +112,7 @@ export default function DentistProfile() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }} edges={['top']}>
       <TopBar title={data?.name || 'Profile'} right={!data ? undefined : data.self
-        ? <BarIcon name="share-social-outline" label="Share Profile" onPress={() => Share.share({ message: `${data.name} on DentistIn: ${data.webUrl}` }).catch(() => {})} />
+        ? <BarIcon name="share-social-outline" label="Share Profile" onPress={() => Share.share({ message: `${data.name} on dentistIN: ${data.webUrl}` }).catch(() => {})} />
         : <BarIcon name="ellipsis-vertical" label="More: Share, Block" onPress={more} />} />
       <ScrollView contentContainerStyle={{ paddingBottom: 28 }}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load() }} colors={[C.tealDark]} />}>
@@ -212,7 +212,7 @@ function About({ data }: { data: Profile }) {
     d?.phone ? <Info key="p" icon="call-outline">{prettyPhone(d.phone)}</Info> : null,
     d?.languages.length ? <Info key="l" icon="chatbubbles-outline">Speaks {d.languages.join(', ')}</Info> : null,
     d?.openToWork ? <Info key="w" icon="hand-right-outline">Open to work{d.openToWork.roles.length ? `: ${d.openToWork.roles.join(', ')}` : ''}{d.openToWork.place ? ` · ${d.openToWork.place}` : ''}</Info> : null,
-    since ? <Info key="s" icon="calendar-outline">On DentistIn since {since}</Info> : null,
+    since ? <Info key="s" icon="calendar-outline">On dentistIN since {since}</Info> : null,
   ].filter(Boolean)
   const chips = [...(d?.specialties ?? []), ...data.skills.filter(s => !(d?.specialties ?? []).includes(s))].slice(0, 8)
   return (
@@ -244,13 +244,13 @@ function MoreSections({ m, self, student }: { m: More; self: boolean; student: b
     <>
       {m.trust.length ? (
         <Card style={{ gap: 8 }}>
-          <Text style={st.h}>{student ? 'Activity on DentistIn' : 'Why Other Dentists Trust Them'}</Text>
+          <Text style={st.h}>{student ? 'Activity on dentistIN' : 'Why Other Dentists Trust Them'}</Text>
           {m.trust.map(x => <Text key={x.label} style={st.body}><Text style={{ fontWeight: '800', color: C.tealDark }}>{x.n}</Text> {x.label}</Text>)}
         </Card>
       ) : null}
       {m.badges.length ? (
         <Card style={{ gap: 8 }}>
-          <Text style={st.h}>Earned on DentistIn</Text>
+          <Text style={st.h}>Earned on dentistIN</Text>
           {m.badges.map(b => (
             <View key={b.label} style={{ backgroundColor: b.bg, borderRadius: 10, padding: 10 }}>
               <Text style={{ fontWeight: '800', color: b.color, fontSize: 14 }}>{b.label}</Text>

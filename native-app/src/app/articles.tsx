@@ -51,7 +51,7 @@ export default function Articles() {
       const content = form.body.trim().split(/\n\s*\n/).map(p => `<p>${esc(p.trim()).replace(/\n/g, '<br>')}</p>`).join('')
       await send('/api/dentist/articles', { title: form.title.trim(), content, topic_type: form.topic, patient_consent: form.consent })
       tap(); setWriting(false); setForm({ topic: 'treatment_explainer', title: '', body: '', consent: false })
-      Alert.alert('Sent for checking', 'The DentistIn team checks it, then it goes live on your profile.')
+      Alert.alert('Sent for checking', 'The dentistIN team checks it, then it goes live on your profile.')
       await load()
     } catch (e) { Alert.alert('Could not send', (e as Error).message) }
     finally { setBusy(false) }

@@ -50,7 +50,7 @@ export function TodayMilestone({ card }: { card: DueCard }) {
         </>
       ) : (
         <View style={{ flexDirection: 'row', gap: 10 }}>
-          <Button label="Share On DentistIn" kind="light" busy={busy} onPress={() => act('share')} style={{ flex: 1 }} />
+          <Button label="Share On dentistIN" kind="light" busy={busy} onPress={() => act('share')} style={{ flex: 1 }} />
           <Button label="Not This Year" kind="onDark" disabled={busy} onPress={() => act('skip')} />
         </View>
       )}

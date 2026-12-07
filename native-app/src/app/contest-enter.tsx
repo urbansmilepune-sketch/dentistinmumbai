@@ -1,4 +1,4 @@
-// Enter a DentistIn contest (5 Dec 2026, mockup screen 1): the checklist
+// Enter a dentistIN contest (5 Dec 2026, mockup screen 1): the checklist
 // (verification badge + 100 followers), then pick one of this month's
 // approved cases, or upload a photo for Dental Photo of the Month.
 import { useCallback, useState } from 'react'

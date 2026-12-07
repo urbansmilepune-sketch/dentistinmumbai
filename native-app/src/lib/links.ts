@@ -1,4 +1,4 @@
-// Opens a DentistIn link inside the app when the app has that screen,
+// Opens a dentistIN link inside the app when the app has that screen,
 // otherwise in the browser. Used by alerts and phone notifications.
 import { Linking } from 'react-native'
 import { router } from 'expo-router'
@@ -37,7 +37,7 @@ export function openLink(href: string) {
   const proMatch = /^\/professional\/([^/?#]+)\/?(?:[?#].*)?$/.exec(path)
   if (proMatch) return router.push({ pathname: '/dentist/[slug]', params: { slug: decodeURIComponent(proMatch[1]) } })
   if (/^\/events\/?(?:[?#].*)?$/.test(path)) return router.push('/events')
-  // DentistIn Contests (5 Dec 2026).
+  // dentistIN Contests (5 Dec 2026).
   if (/^\/contests(?:\/e\/[^/?#]+)?\/?(?:[?#].*)?$/.test(path)) return router.push('/contests')
   // Products, Your Week and listing an event open in the app (Phase 4, Dec 2026).
   if (/^\/products\/ask\b/.test(path)) {
