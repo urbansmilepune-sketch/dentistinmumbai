@@ -4,6 +4,7 @@
 
 import { getSpecialty } from '@/lib/dentalSpecialties'
 import { adminDb, AFTER_KINDS } from '@/lib/national'
+import { loadThanksFor, type ThankNote } from '@/lib/thanks'
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export type Row = Record<string, any>
@@ -17,6 +18,10 @@ export interface Loaded {
   likeCount: number
   followerCount: number
   topSpecialties: Array<{ slug: string; count: number }>
+  /** Different dentists who thanked them or marked a reply helpful (6 Dec 2026). */
+  helpedCount: number
+  /** Latest thank-you notes from colleagues, newest first. */
+  thankNotes: ThankNote[]
 }
 
 export async function loadExpertProfile(slug: string): Promise<Loaded | null> {
@@ -54,6 +59,7 @@ export async function loadExpertStats(dentist: Row): Promise<Loaded> {
     .from('case_comments').select('id').eq('dentist_id', dentist.id).limit(1000)
   const commentIds = (myComments || []).map((c: any) => c.id as string)
   let helpfulCount = 0
+  const helpedBy = new Set<string>()
   if (commentIds.length) {
     // Helpful marks from dental students are not counted towards a
     // dentist's "trusted by peers" numbers (3 Dec 2026).
@@ -62,6 +68,7 @@ export async function loadExpertStats(dentist: Row): Promise<Loaded> {
       .in('comment_id', commentIds).limit(5000)
     if (!error) {
       const markers = Array.from(new Set((marks || []).map((m: any) => m.dentist_id as string).filter(Boolean)))
+      for (const m of markers) helpedBy.add(m)
       let students = new Set<string>()
       if (markers.length) {
         const { data: st, error: stErr } = await db.from('dentists').select('id').in('id', markers).eq('account_type', 'student')
@@ -71,6 +78,11 @@ export async function loadExpertStats(dentist: Row): Promise<Loaded> {
     }
   }
 
+  // Say Thanks (6 Dec 2026): everyone who thanked them counts as helped too.
+  const thanks = await loadThanksFor(dentist.id, db)
+  for (const id of thanks.fromIds) helpedBy.add(id)
+  helpedBy.delete(dentist.id)
+
   const bySpec = new Map<string, number>()
   for (const c of caseRows) bySpec.set(c.specialty, (bySpec.get(c.specialty) || 0) + 1)
   const topSpecialties = Array.from(bySpec.entries())
@@ -78,7 +90,7 @@ export async function loadExpertStats(dentist: Row): Promise<Loaded> {
     .sort((a, b) => b.count - a.count)
     .slice(0, 4)
 
-  return { dentist, caseCount: caseRows.length, followupCount, answersCount: commentIds.length, helpfulCount, likeCount, followerCount: followerCount ?? 0, topSpecialties }
+  return { dentist, caseCount: caseRows.length, followupCount, answersCount: commentIds.length, helpfulCount, likeCount, followerCount: followerCount ?? 0, topSpecialties, helpedCount: helpedBy.size, thankNotes: thanks.notes }
 }
 
 export function expertHeadline(d: Row, top: Loaded['topSpecialties']): string {

@@ -36,6 +36,9 @@ export const INDIA_PAGES: Record<string, string> = {
   home: '/',
   alerts: '/alerts',
   week: '/week',
+  brief: '/brief',
+  year: '/year',
+  milestones: '/milestones',
   post: '/cases/new',
   consultant: '/consultants/setup',
 }

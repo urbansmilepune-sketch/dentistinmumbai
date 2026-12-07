@@ -1,4 +1,8 @@
 import type { Metadata } from 'next'
+import Avatar from '@/components/national/home/Avatar'
+import { mentorBadge } from '@/lib/mentors'
+import { isSenior } from '@/lib/seniors'
+import { loadTeacherTags } from '@/lib/batch'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import NationalShell from '@/components/national/NationalShell'
@@ -20,6 +24,8 @@ import OpenToWorkCard from '@/components/national/OpenToWorkCard'
 import { canSeeOpenToWork, otwViewer } from '@/lib/openToWorkPrivacy'
 import ProfileRecs from '@/components/national/recommend/ProfileRecs'
 import { profileCredit } from '@/lib/communities'
+import ProfileMilestones from '@/components/national/milestones/ProfileMilestones'
+import { loadProfileMilestones } from '@/lib/milestones'
 import { getOrCreateInviteCode, loadInviteStats, type InviteStats } from '@/lib/invites'
 import {
   adminDb, getViewerDentist, isFoundingDentist, cityNameOf, cityDomainOf, initialsOf, ui,
@@ -78,7 +84,7 @@ export default async function ExpertProfilePage({ params }: { params: Promise<{ 
   const { slug } = await params
   const data = await loadExpertProfile(slug)
   if (!data) notFound()
-  const { dentist: d, caseCount, followupCount, answersCount, helpfulCount: caseHelpful, likeCount, followerCount, topSpecialties } = data
+  const { dentist: d, caseCount, followupCount, answersCount, helpfulCount: caseHelpful, likeCount, followerCount, topSpecialties, helpedCount, thankNotes } = data
   // Communities (6 Dec 2026): founder/admin roles and helpful answers inside communities.
   const community = await profileCredit(d.id)
   const helpfulCount = caseHelpful + (community?.helpful || 0)
@@ -92,6 +98,8 @@ export default async function ExpertProfilePage({ params }: { params: Promise<{ 
   // signed-in dentists with a clinic see it, never patients or Google.
   const openToWork = !student && canSeeOpenToWork(d, await otwViewer(adminDb(), viewer?.id))
   const isOwner = !!viewer && viewer.id === d.id
+  // Milestones strip (6 Dec 2026): dentists-only ones only for signed-in dentists.
+  const milestones = await loadProfileMilestones({ id: d.id as string, clinic_name: (d.clinic_name as string | null) ?? null }, !!viewer).catch(() => [])
   // What Others See (4 Dec 2026, src/lib/networkPrivacy.ts). The owner sees
   // the same page, so it works as a preview.
   const pv = readPrivacy(d.network_privacy)
@@ -116,6 +124,7 @@ export default async function ExpertProfilePage({ params }: { params: Promise<{ 
     }
   }
   const articles = await getDentistPublishedArticles(d.id).catch(() => [])
+  const teacherTags = viewer && !iBlocked ? await loadTeacherTags(d.id).catch(() => ({ enabled: false, myTeachers: [], trained: [] })) : { enabled: false, myTeachers: [], trained: [] }
 
   // Invite a colleague: owner only. Hidden until the invite SQL has run.
   let invite: { code: string; stats: InviteStats } | null = null
@@ -138,9 +147,15 @@ export default async function ExpertProfilePage({ params }: { params: Promise<{ 
       if (label) badges.push({ label: `Active ${label.toLowerCase()} contributor`, sub: `${s.count} cases shared`, bg: '#EFF6FF', color: '#1E3A8A' })
     }
   }
+  // A senior to ask (6 Dec 2026): open mentors get a Mentor title.
+  const mentor = student ? { mentor: false, mentees: 0 } : await mentorBadge(d.id).catch(() => ({ mentor: false, mentees: 0 }))
+  if (mentor.mentor) badges.push({ label: 'Mentor', sub: mentor.mentees ? `Mentoring ${mentor.mentees} young dentist${mentor.mentees === 1 ? '' : 's'}` : 'Helps students and young dentists', bg: '#EFF6FF', color: '#1D4ED8' })
+  // Seniors (6 Dec 2026, round 2): invited by the team to share a case a month.
+  if (!student && await isSenior(d.id).catch(() => false)) badges.unshift({ label: 'DentistIn Senior', sub: 'Shares a case with the community every month', bg: '#FFF7ED', color: '#9A3412' })
   if (helpfulCount >= 10) badges.push({ label: 'Trusted by Peers', sub: `${helpfulCount} answers marked helpful`, bg: '#F5F3FF', color: '#5B21B6' })
 
   const stats = [
+    { n: helpedCount, label: helpedCount === 1 ? 'colleague says this doctor helped them' : 'colleagues say this doctor helped them' },
     { n: caseCount, label: 'cases shared with other dentists' },
     { n: followupCount, label: 'cases checked again after treatment' },
     { n: likeCount, label: 'likes from other dentists on their cases' },
@@ -192,6 +207,11 @@ export default async function ExpertProfilePage({ params }: { params: Promise<{ 
             {viewer && !isOwner && <BlockButton dentistId={d.id} name={drName(d.name)} initialBlocked={iBlocked} />}
             {viewer && !isOwner && canMessage && <Link href={`/messages/to/${d.slug}`} style={ui.btnGhost}>Message</Link>}
           </div>
+          {pv.counts && helpedCount > 0 && (
+            <a href="#thanks" style={{ fontSize: 14, fontWeight: 700, color: '#92400E', background: '#FFFBEB', border: '1px solid #FDE68A', borderRadius: 999, padding: '6px 14px', textDecoration: 'none' }}>
+              🙏 Helped {helpedCount} colleague{helpedCount === 1 ? '' : 's'}
+            </a>
+          )}
           {iBlocked && <div style={{ fontSize: 12, color: '#475569' }}>You blocked this dentist. You don&apos;t see their cases or posts, and you can&apos;t message each other.</div>}
           {messageNote && !canMessage && <div style={{ fontSize: 12, color: '#475569' }}>{messageNote}</div>}
           {domain && !student && <div style={{ fontSize: 12, color: '#475569' }}>Booking opens on {domain}</div>}
@@ -236,6 +256,8 @@ export default async function ExpertProfilePage({ params }: { params: Promise<{ 
           </section>
         )}
 
+        <ProfileMilestones items={milestones} isOwner={isOwner} />
+
         {badges.length > 0 && (
           <section>
             <h2 style={ui.h2}>Earned on DentistIn</h2>
@@ -247,6 +269,65 @@ export default async function ExpertProfilePage({ params }: { params: Promise<{ 
                 </div>
               ))}
             </div>
+          </section>
+        )}
+
+        {/* Say Thanks (6 Dec 2026): notes are for signed-in dentists only. */}
+        {viewer && (thankNotes.length > 0 || isOwner) && (
+          <section id="thanks" style={{ scrollMarginTop: 80 }}>
+            <h2 style={ui.h2}>Thank-You Notes from Colleagues</h2>
+            {thankNotes.length === 0 ? (
+              <div style={{ ...ui.card, fontSize: 14, color: '#475569', lineHeight: 1.6 }}>
+                No notes yet. When your reply helps a colleague, they can tap Say Thanks and their note shows here.
+              </div>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                {thankNotes.map(t => (
+                  <div key={t.id} style={{ ...ui.card, display: 'flex', gap: 12, alignItems: 'flex-start', background: '#FFFBEB', borderColor: '#FDE68A' }}>
+                    <Link href={`/professional/${t.from.slug}`} aria-label={t.from.name} style={{ display: 'inline-flex', flex: 'none' }}><Avatar name={t.from.name} photo={t.from.photo} size={36} /></Link>
+                    <div style={{ minWidth: 0 }}>
+                      <div style={{ fontSize: 15, color: '#0F1923', lineHeight: 1.5 }}>&ldquo;{t.note}&rdquo;</div>
+                      <div style={{ fontSize: 12.5, color: '#92400E', marginTop: 2 }}>
+                        <Link href={`/professional/${t.from.slug}`} style={{ color: '#92400E', fontWeight: 700, textDecoration: 'none' }}>{t.from.name}</Link> · {timeAgo(t.at)}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+        )}
+
+        {/* Teachers (6 Dec 2026, round 2): "this dentist trained me", both ways. Signed-in dentists only. */}
+        {viewer && teacherTags.enabled && (teacherTags.trained.length > 0 || teacherTags.myTeachers.length > 0 || isOwner) && (
+          <section id="taught" style={{ scrollMarginTop: 80, display: 'flex', flexDirection: 'column', gap: 8 }}>
+            {teacherTags.trained.length > 0 && (
+              <>
+                <h2 style={{ ...ui.h2, margin: 0 }}>{isOwner ? 'Dentists You Trained' : 'Dentists This Doctor Trained'}</h2>
+                <div style={{ ...ui.card, display: 'flex', flexDirection: 'column', gap: 10 }}>
+                  {teacherTags.trained.map(t => (
+                    <div key={t.id} style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
+                      <Link href={`/professional/${t.student.slug}`} aria-label={t.student.name} style={{ display: 'inline-flex', flex: 'none' }}><Avatar name={t.student.name} photo={t.student.photo} size={36} /></Link>
+                      <div style={{ minWidth: 0 }}>
+                        <Link href={`/professional/${t.student.slug}`} style={{ fontSize: 15, fontWeight: 700, color: '#0F1923', textDecoration: 'none' }}>{t.student.name}</Link>
+                        {t.note && <div style={{ fontSize: 14, color: '#475569', lineHeight: 1.5 }}>&ldquo;{t.note}&rdquo;</div>}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </>
+            )}
+            {teacherTags.myTeachers.length > 0 && (
+              <>
+                <h2 style={{ ...ui.h2, margin: 0 }}>{isOwner ? 'Teachers Who Trained You' : 'Trained By'}</h2>
+                <div style={{ ...ui.card, display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+                  {teacherTags.myTeachers.map(t => t.teacher
+                    ? <Link key={t.id} href={`/professional/${t.teacher.slug}`} style={{ display: 'inline-flex', gap: 8, alignItems: 'center', fontSize: 14, fontWeight: 700, color: '#0F1923', textDecoration: 'none' }}><Avatar name={t.teacher.name} photo={t.teacher.photo} size={30} />{t.teacher.name}</Link>
+                    : <span key={t.id} style={{ display: 'inline-flex', gap: 8, alignItems: 'center', fontSize: 14, fontWeight: 700, color: '#0F1923' }}><Avatar name={t.teacherName || 'Teacher'} photo={null} size={30} />{t.teacherName}</span>)}
+                </div>
+              </>
+            )}
+            {isOwner && <Link href="/batch#teachers" style={{ ...ui.btnGhost, alignSelf: 'flex-start' }}>{teacherTags.myTeachers.length ? 'Edit My Teachers' : 'Tag a Teacher Who Trained You'}</Link>}
           </section>
         )}
 
