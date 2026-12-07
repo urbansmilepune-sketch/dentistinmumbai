@@ -23,15 +23,24 @@ export async function GET() {
   if (t.error || f.error) return fail('Could not load consent forms. Please try again.', 500)
   return NextResponse.json({
     clinic: { doctor: d.data?.name || '', clinic: d.data?.clinic_name || '', phone: d.data?.phone || d.data?.whatsapp || '' },
-    templates: (t.data || []).filter(x => x.is_active !== false).map(x => ({
+    templates: ownFirst((t.data || []).filter(x => x.is_active !== false)).map(x => ({
       id: x.id as string, type: x.form_type as string, title: x.form_title as string, text: (x.form_content as string) || '',
       language: (x.language as string) || 'en', group: (x.template_group as string) || (x.form_type as string),
+      own: !x.is_system,
     })),
     forms: (f.data || []).map(x => ({
       id: x.id as string, title: x.form_title as string, name: (x.patient_name as string) || 'Patient', phone: (x.patient_phone as string) || null,
       status: x.status as string, date: String(x.signed_at || x.sent_at || x.created_at).slice(0, 10),
     })),
   }, { headers: { 'Cache-Control': 'no-store' } })
+}
+
+// The clinic's own wording (7 Dec 2026) replaces the system form of the same
+// group and language, so each form shows once.
+function ownFirst<T extends { is_system?: unknown; template_group?: unknown; form_type?: unknown; language?: unknown }>(rows: T[]): T[] {
+  const key = (x: T) => `${x.template_group || x.form_type}|${x.language || 'en'}`
+  const own = new Set(rows.filter(x => !x.is_system).map(key))
+  return rows.filter(x => !x.is_system || !own.has(key(x)))
 }
 
 export async function POST(request: NextRequest) {

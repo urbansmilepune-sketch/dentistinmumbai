@@ -330,7 +330,8 @@ export async function loadAlerts(dentistId: string, limit = 80, db: SupabaseClie
     switch (first.kind) {
       case 'follow':
         text = `${who} started following you`
-        href = actors.length === 1 ? `/professional/${actors[0].slug}` : '/'
+        // Several people: your own profile shows the follower count (7 Dec 2026).
+        href = actors.length === 1 ? `/professional/${actors[0].slug}` : '/professional/me'
         break
       case 'case_like':
         text = `${who} liked your case ${title}`
@@ -396,7 +397,7 @@ export async function loadAlerts(dentistId: string, limit = 80, db: SupabaseClie
         const p = first.post_id ? postMap.get(first.post_id) : null
         text = c ? `${who} just posted their first case ${title}. Be the first to welcome them`
           : `${who} just posted for the first time${p ? `: "${clip(p.body, 60)}"` : ''}. Be the first to welcome them`
-        href = c ? caseHref : '/'
+        href = c ? caseHref : p ? `/posts/${p.id}` : '/'
         break
       }
       case 'thanks': {
@@ -404,7 +405,7 @@ export async function loadAlerts(dentistId: string, limit = 80, db: SupabaseClie
         const p = first.post_id ? postMap.get(first.post_id) : null
         text = c ? `${who} thanked you for your reply on ${title}`
           : p ? `${who} thanked you for your answer on "${clip(p.body, 60)}"` : `${who} thanked you`
-        href = c && first.comment_id ? `${caseHref}#reply-${first.comment_id}` : '/professional/me#thanks'
+        href = c && first.comment_id ? `${caseHref}#reply-${first.comment_id}` : p ? `/posts/${p.id}` : '/professional/me#thanks'
         break
       }
       case 'milestone_congrats': {
@@ -417,7 +418,8 @@ export async function loadAlerts(dentistId: string, limit = 80, db: SupabaseClie
       case 'post_reply': {
         const p = first.post_id ? postMap.get(first.post_id) : null
         text = `${who} replied to your ${p?.kind === 'update' ? 'update' : 'question'}${p ? ` "${clip(p.body, 60)}"` : ''}`
-        href = '/'
+        // A page for one post since 7 Dec 2026 (website /posts/<id>, app post-view).
+        href = p ? `/posts/${p.id}` : '/'
         break
       }
     }

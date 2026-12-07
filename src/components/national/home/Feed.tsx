@@ -29,7 +29,16 @@ interface Props {
   cityName: string | null
 }
 
-type Tab = 'following' | 'all' | 'specialty'
+// Topic tabs (7 Dec 2026), the same as the app's Home: Cases, Digital
+// Dentistry, Materials and Trending Topics.
+type Tab = 'following' | 'all' | 'specialty' | 'cases' | 'digital' | 'product' | 'trending'
+
+/** Liked and replied to in the last 14 days, most first (same rule as the app). */
+function trendingOf(items: FeedItem[]): FeedItem[] {
+  const since = Date.now() - 14 * 86400e3
+  const score = (it: FeedItem) => it.type === 'case' ? it.likes + it.replies * 2 : it.type === 'post' ? (it.likes ?? 0) + it.replyCount * 2 : 0
+  return items.filter(it => Date.parse(it.createdAt) >= since && score(it) > 0).sort((a, b) => score(b) - score(a)).slice(0, 20)
+}
 
 function ago(iso: string): string {
   const s = Math.max(0, (Date.now() - Date.parse(iso)) / 1000)
@@ -46,9 +55,12 @@ export default function Feed({ items, meId, followingIds, specialty, event, city
   const following = useMemo(() => new Set([...followingIds, meId]), [followingIds, meId])
   const [tab, setTab] = useState<Tab>(followingIds.length ? 'following' : 'all')
 
-  const shown = items.filter(it => {
+  const shown = tab === 'trending' ? trendingOf(items) : items.filter(it => {
     if (tab === 'following') return following.has(it.author.id) || (it.type === 'case' && it.pinned)
     if (tab === 'specialty') return it.type === 'case' && specialty && it.specialty === specialty.slug
+    if (tab === 'cases') return it.type === 'case' || (it.type === 'post' && it.topic === 'case')
+    if (tab === 'digital') return it.type === 'post' && (it.topic === 'digital' || it.topic === 'lab')
+    if (tab === 'product') return (it.type === 'post' && (it.topic === 'product' || !!it.productCategoryLabel)) || (it.type === 'rec' && it.itemKind === 'product')
     return true
   })
 
@@ -56,6 +68,10 @@ export default function Feed({ items, meId, followingIds, specialty, event, city
     { key: 'following', label: 'Following' },
     { key: 'all', label: 'All India' },
     ...(specialty ? [{ key: 'specialty' as Tab, label: specialty.label }] : []),
+    { key: 'cases', label: 'Cases' },
+    { key: 'digital', label: 'Digital Dentistry' },
+    { key: 'product', label: 'Materials' },
+    { key: 'trending', label: 'Trending Topics' },
   ]
 
   return (
@@ -74,6 +90,9 @@ export default function Feed({ items, meId, followingIds, specialty, event, city
           <p style={{ margin: 0, fontSize: 14, color: '#475569' }}>
             {tab === 'following'
               ? 'Nothing here yet. Follow dentists from their cases or from the suggestions, and their new posts show up here.'
+              : tab === 'trending' ? 'Nothing trending yet this week.'
+              : tab === 'digital' ? 'Scanners, CAD/CAM, 3D printing, digital workflows: ask or share using the Digital Dentistry topic.'
+              : tab === 'product' ? 'Ask colleagues which material or equipment to buy, or recommend what you use.'
               : 'No posts yet. Be the first to share a case.'}
           </p>
           {tab === 'following' && <button type="button" style={act} onClick={() => setTab('all')}>All of India</button>}
@@ -202,9 +221,9 @@ function QuickReplies({ caseId, href, firstName }: { caseId: string; href: strin
   )
 }
 
-function PostCard({ it, meId }: { it: Extract<FeedItem, { type: 'post' }>; meId: string }) {
+export function PostCard({ it, meId, startOpen = false }: { it: Extract<FeedItem, { type: 'post' }>; meId: string; startOpen?: boolean }) {
   const router = useRouter()
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(startOpen)
   const [reply, setReply] = useState('')
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
@@ -233,7 +252,8 @@ function PostCard({ it, meId }: { it: Extract<FeedItem, { type: 'post' }>; meId:
       const res = await fetch(`/api/network-posts/${it.id}`, { method: 'DELETE' })
       if (!res.ok) { setErr('Could not delete. Please try again.'); return }
       setGone(true)
-      router.refresh()
+      if (startOpen) router.push('/')
+      else router.refresh()
     } catch { setErr('Network error. Please try again.') } finally { setBusy(false) }
   }
 
@@ -312,6 +332,7 @@ function PostCard({ it, meId }: { it: Extract<FeedItem, { type: 'post' }>; meId:
 
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', borderTop: '1px solid #E2E8F0', paddingTop: 10, alignItems: 'center' }}>
         <button type="button" style={act} onClick={() => setOpen(o => !o)}>{open ? 'Close' : isQ ? 'Answer' : 'Reply'}{it.replyCount ? ` · ${it.replyCount}` : ''}</button>
+        {!startOpen && <Link href={`/posts/${it.id}`} style={act}>Open</Link>}
         {mine && !confirmDelete && <button type="button" style={{ ...act, marginLeft: 'auto' }} onClick={() => setConfirmDelete(true)}>Delete</button>}
         {mine && confirmDelete && (
           <span style={{ marginLeft: 'auto', display: 'inline-flex', gap: 6, alignItems: 'center', fontSize: 13, color: '#334155' }}>

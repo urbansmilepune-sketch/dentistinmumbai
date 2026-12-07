@@ -1,20 +1,26 @@
 'use client'
 
 // Post wall on the dentist home. "Case" opens the real case form (photos,
-// AI face/name hiding, patient consent). "Question" and "Update" are short
-// text posts that go straight into the feed.
+// AI face/name hiding, patient consent). "Question", "Update" and "Poll" go
+// straight into the feed. Since 7 Dec 2026 they can carry a topic, up to 4
+// photos and (Poll) 2 to 4 choices, the same as the app's New Post.
 
 import { useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import Avatar from './Avatar'
+import { POST_TOPICS } from '@/lib/postTopics'
 
-type Kind = 'case' | 'question' | 'update'
+type Kind = 'case' | 'question' | 'update' | 'poll'
 
 const PLACEHOLDER: Record<Exclude<Kind, 'case'>, string> = {
   question: 'Ask dentists across India, e.g. "Best way to manage a fractured file in a curved MB canal?"',
   update: 'Share an update, a tip, or something you learned this week',
+  poll: 'Ask a question for the poll, e.g. "Which bulk-fill composite do you use?"',
 }
+
+// Same topics as the app (src/lib/postTopics.ts, without the old Lab Work).
+const TOPICS = POST_TOPICS.filter(t => t.slug !== 'lab')
 
 export default function PostComposer({ me, enabled }: { me: { name: string; photo: string | null }; enabled: boolean }) {
   const router = useRouter()
@@ -22,18 +28,45 @@ export default function PostComposer({ me, enabled }: { me: { name: string; phot
   const [text, setText] = useState('')
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
+  const [topic, setTopic] = useState<string | null>(null)
+  const [photos, setPhotos] = useState<string[]>([])
+  const [uploading, setUploading] = useState(false)
+  const [options, setOptions] = useState<string[]>(['', ''])
+  const pollOpts = options.map(o => o.trim()).filter(Boolean)
+
+  async function addPhotos(files: FileList | null) {
+    if (!files?.length) return
+    setUploading(true); setMsg(null)
+    try {
+      for (const f of Array.from(files).slice(0, 4 - photos.length)) {
+        const form = new FormData()
+        form.append('file', f)
+        form.append('kind', 'before')
+        const res = await fetch('/api/cases/upload-photo', { method: 'POST', body: form })
+        const data = await res.json().catch(() => ({}))
+        if (!res.ok || !data.url) { setMsg({ ok: false, text: data?.error || 'Photo upload failed. Please try again.' }); break }
+        setPhotos(p => [...p, data.url as string].slice(0, 4))
+      }
+    } catch { setMsg({ ok: false, text: 'Photo upload failed. Please try again.' }) }
+    finally { setUploading(false) }
+  }
 
   async function submit() {
     if (kind === 'case' || busy) return
+    if (kind === 'poll' && pollOpts.length < 2) { setMsg({ ok: false, text: 'A poll needs at least 2 choices.' }); return }
     setBusy(true); setMsg(null)
     try {
       const res = await fetch('/api/network-posts', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ kind, body: text }),
+        body: JSON.stringify({
+          kind: kind === 'update' ? 'update' : 'question', body: text,
+          topic: topic ?? undefined, photos: photos.length ? photos : undefined,
+          poll: kind === 'poll' ? pollOpts : undefined,
+        }),
       })
       const data = await res.json().catch(() => ({}))
       if (!res.ok) { setMsg({ ok: false, text: data?.error || 'Could not post. Please try again.' }); return }
-      setText('')
+      setText(''); setPhotos([]); setTopic(null); setOptions(['', ''])
       setMsg({ ok: true, text: 'Posted to dentists across India.' })
       router.refresh()
     } catch {
@@ -51,9 +84,9 @@ export default function PostComposer({ me, enabled }: { me: { name: string; phot
     <section style={{ background: '#fff', border: '1px solid #E2E8F0', borderRadius: 14, padding: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
       <div style={{ fontSize: 11.5, fontWeight: 800, letterSpacing: '0.07em', textTransform: 'uppercase', color: '#64748B' }}>Post Wall</div>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }} role="radiogroup" aria-label="What are you posting?">
-        {(['case', 'question', 'update'] as Kind[]).map(k => (
+        {(['case', 'question', 'update', 'poll'] as Kind[]).map(k => (
           <button key={k} type="button" role="radio" aria-checked={kind === k} style={chip(kind === k)} onClick={() => { setKind(k); setMsg(null) }}>
-            {k === 'case' ? 'Case' : k === 'question' ? 'Question' : 'Update'}
+            {k === 'case' ? 'Case' : k === 'question' ? 'Question' : k === 'update' ? 'Update' : 'Poll'}
           </button>
         ))}
       </div>
@@ -92,10 +125,47 @@ export default function PostComposer({ me, enabled }: { me: { name: string; phot
               style={{ flex: 1, minWidth: 0, minHeight: 90, border: '1px solid #E2E8F0', borderRadius: 12, padding: '12px 14px', resize: 'vertical', background: '#F8FAFC', fontSize: 15, fontFamily: 'var(--font-body)', color: '#0F1923' }}
             />
           </div>
+          {kind === 'poll' && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+              {options.map((o, i) => (
+                <input key={i} value={o} maxLength={60} aria-label={`Choice ${i + 1}`} placeholder={`Choice ${i + 1}`}
+                  onChange={e => setOptions(list => list.map((x, j) => (j === i ? e.target.value : x)))}
+                  style={{ minHeight: 42, border: '1px solid #E2E8F0', borderRadius: 10, padding: '0 12px', background: '#F8FAFC', fontSize: 15, fontFamily: 'var(--font-body)', color: '#0F1923' }} />
+              ))}
+              {options.length < 4 && <button type="button" onClick={() => setOptions(l => [...l, ''])} style={{ ...chip(false), alignSelf: 'flex-start' }}>Add a Choice</button>}
+            </div>
+          )}
+          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }} role="radiogroup" aria-label="Topic">
+            <span style={{ fontSize: 12.5, color: '#64748B', marginRight: 2 }}>Topic</span>
+            {TOPICS.map(t => (
+              <button key={t.slug} type="button" role="radio" aria-checked={topic === t.slug} style={{ ...chip(topic === t.slug), minHeight: 32, fontSize: 12.5 }}
+                onClick={() => setTopic(v => (v === t.slug ? null : t.slug))}>{t.label}</button>
+            ))}
+          </div>
+          {photos.length > 0 && (
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              {photos.map(u => (
+                <span key={u} style={{ position: 'relative', display: 'inline-block' }}>
+                  {/* eslint-disable-next-line @next/next/no-img-element -- Cloudinary thumbnail */}
+                  <img src={u} alt="" style={{ width: 72, height: 72, objectFit: 'cover', borderRadius: 10, display: 'block' }} />
+                  <button type="button" aria-label="Remove photo" onClick={() => setPhotos(p => p.filter(x => x !== u))}
+                    style={{ position: 'absolute', top: -6, right: -6, width: 24, height: 24, borderRadius: 12, border: 'none', background: '#0F1923', color: '#fff', cursor: 'pointer', fontSize: 13 }}>×</button>
+                </span>
+              ))}
+            </div>
+          )}
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-            <span style={{ fontSize: 12.5, color: '#64748B' }}>No patient names or phone numbers, please. Use a case for X-rays.</span>
-            <button type="button" onClick={submit} disabled={busy || text.trim().length < 10}
-              style={{ minHeight: 40, padding: '0 18px', borderRadius: 10, border: 'none', background: '#1D4ED8', color: '#fff', fontWeight: 700, fontSize: 14, cursor: 'pointer', opacity: busy || text.trim().length < 10 ? 0.55 : 1, fontFamily: 'var(--font-body)' }}>
+            <span style={{ display: 'inline-flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+              {photos.length < 4 && (
+                <label style={{ ...chip(false), gap: 6 }}>
+                  {uploading ? 'Uploading…' : 'Add Photos'}
+                  <input type="file" accept="image/*" multiple disabled={uploading} onChange={e => { addPhotos(e.target.files); e.target.value = '' }} style={{ display: 'none' }} />
+                </label>
+              )}
+              <span style={{ fontSize: 12.5, color: '#64748B' }}>No patient names or phone numbers, please. Use a case for X-rays.</span>
+            </span>
+            <button type="button" onClick={submit} disabled={busy || uploading || text.trim().length < 10 || (kind === 'poll' && pollOpts.length < 2)}
+              style={{ minHeight: 40, padding: '0 18px', borderRadius: 10, border: 'none', background: '#1D4ED8', color: '#fff', fontWeight: 700, fontSize: 14, cursor: 'pointer', opacity: busy || uploading || text.trim().length < 10 || (kind === 'poll' && pollOpts.length < 2) ? 0.55 : 1, fontFamily: 'var(--font-body)' }}>
               {busy ? 'Posting…' : 'Post'}
             </button>
           </div>

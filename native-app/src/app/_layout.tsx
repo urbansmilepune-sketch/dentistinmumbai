@@ -139,6 +139,11 @@ export default function RootLayout() {
           <Stack.Screen name="verify" />
           <Stack.Screen name="account" />
           <Stack.Screen name="claim" />
+          {/* Website-app gaps (7 Dec 2026). */}
+          <Stack.Screen name="opinions" />
+          <Stack.Screen name="edit-about" />
+          <Stack.Screen name="stock-history" />
+          <Stack.Screen name="product-ask" options={{ animation: 'slide_from_bottom' }} />
         </Stack.Protected>
         <Stack.Protected guard={!signedIn}>
           <Stack.Screen name="login" options={{ animation: 'fade' }} />
