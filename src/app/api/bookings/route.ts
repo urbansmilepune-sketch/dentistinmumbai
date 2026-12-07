@@ -114,10 +114,7 @@ export async function POST(request: NextRequest) {
         dentist_id, appt_date, time_slot,
         code: clashErr.code, message: clashErr.message, details: clashErr.details, hint: clashErr.hint,
       })
-      return NextResponse.json({
-        error: 'Could not check slot availability',
-        code: clashErr.code, message: clashErr.message, details: clashErr.details, hint: clashErr.hint,
-      }, { status: 500 })
+      return NextResponse.json({ error: 'Could not check slot availability' }, { status: 500 })
     }
     if (clash) {
       return NextResponse.json({ error: 'This slot is already booked. Please choose another time.' }, { status: 409 })
@@ -136,10 +133,7 @@ export async function POST(request: NextRequest) {
       // below already skips when `dentist` is null. But surface the issue
       // if it's a real error rather than just a missing row.
       if (dentistErr.code !== 'PGRST116') {
-        return NextResponse.json({
-          error: 'Could not look up dentist',
-          code: dentistErr.code, message: dentistErr.message, details: dentistErr.details, hint: dentistErr.hint,
-        }, { status: 500 })
+        return NextResponse.json({ error: 'Could not look up dentist' }, { status: 500 })
       }
     }
 
@@ -226,11 +220,9 @@ export async function POST(request: NextRequest) {
       .select('id, reference_no').single()
 
     if (error) {
-      // Log the full Postgres-shaped error so a) the Vercel logs name the
-      // failing column/constraint and b) the response includes the same
-      // detail so the patient can be told what to retry. The status echo is
-      // intentional — if a CHECK constraint on `status` rejects 'scheduled',
-      // we want to see that immediately, not after grepping logs.
+      // Log the full Postgres-shaped error so the Vercel logs name the
+      // failing column/constraint. The response stays generic: database
+      // details must not reach the browser (security check, 5 Dec 2026).
       console.error('[bookings] insert failed', {
         code: error.code, message: error.message, details: error.details, hint: error.hint,
         payload_keys: Object.keys(insertPayload),
@@ -241,10 +233,7 @@ export async function POST(request: NextRequest) {
       if (error.code === '23505') {
         return NextResponse.json({ error: 'This slot is already booked. Please choose another time.' }, { status: 409 })
       }
-      return NextResponse.json({
-        error: 'Failed to create booking',
-        code: error.code, message: error.message, details: error.details, hint: error.hint,
-      }, { status: 500 })
+      return NextResponse.json({ error: 'Failed to create booking' }, { status: 500 })
     }
 
     // Phone alert to the clinic (owner + reception) — runs after the
@@ -387,13 +376,7 @@ export async function POST(request: NextRequest) {
       name: error?.name, message: error?.message, stack: error?.stack,
       code: error?.code, details: error?.details, hint: error?.hint,
     })
-    return NextResponse.json({
-      error: 'Failed to create booking',
-      message: error?.message,
-      code: error?.code,
-      details: error?.details,
-      hint: error?.hint,
-    }, { status: 500 })
+    return NextResponse.json({ error: 'Failed to create booking' }, { status: 500 })
   }
 }
 

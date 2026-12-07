@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { resolveCurrentDentist } from '@/lib/currentDentist'
+import BrandedConsentShare from './BrandedConsentShare'
 
 type TabKey = 'send' | 'all'
 type StatusFilter = 'all' | 'pending' | 'sent' | 'signed'
@@ -584,6 +585,18 @@ export default function ConsentFormsPage() {
                   Save as Pending
                 </button>
               </div>
+            </div>
+
+            {/* Branded copy: picture or PDF with the clinic's logo, name and phone. */}
+            <div style={{ borderTop: '1px solid var(--border)', paddingTop: 14, display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <div style={{ fontSize: 12, fontWeight: 700 }}>Branded Copy</div>
+              <p style={{ margin: 0, fontSize: 12, color: 'var(--muted)', lineHeight: 1.5 }}>
+                The form with your clinic logo, name and phone. Share the picture on WhatsApp, or print the PDF for the patient to sign. To keep a record, also use one of the buttons above.
+              </p>
+              <BrandedConsentShare
+                disabled={!formContent.trim()}
+                input={{ title: formTitle, text: formContent, patientName: getPatientName() || null, fileBase: `consent-${selectedType || 'form'}-${getPatientName() || 'patient'}` }}
+              />
             </div>
           </div>
 

@@ -53,6 +53,7 @@ const GROUPS: NavGroup[] = [
     { href: `${D}/recalls`,        label: 'Recalls', hint: 'Patients due for a check-up', staffRoles: ['owner', 'reception'] },
     { href: `${D}/lab-work`,       label: 'Lab Work', staffRoles: ['owner', 'associate_dentist'] },
     { href: `${D}/consent-forms`,  label: 'Consent Forms', staffRoles: ALL },
+    { href: `${D}/leaflets`,       label: 'Patient Leaflets', hint: 'Aftercare sheets with your logo', staffRoles: ALL },
     { href: `${D}/emr-templates`,  label: 'EMR Templates', staffRoles: ['owner', 'associate_dentist'] },
     { href: `${D}/communications`, label: 'Messages to Patients', staffRoles: ['owner'] },
   ] },

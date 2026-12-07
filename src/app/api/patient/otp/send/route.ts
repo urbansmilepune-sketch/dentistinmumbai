@@ -17,7 +17,7 @@ import { sendSMS } from '@/lib/sms'
 import { sendLoginOtpEmail } from '@/lib/email'
 import { getCityByDomain } from '@/config/cities'
 import { phoneTail10, normEmail, isEmail, byPhone, byEmail, patientMatch, otpKeyFor } from '@/lib/patientPortal'
-import { isMissingColumnError } from '@/lib/otpAttempts'
+import { isMissingColumnError, resetFailedAttempts } from '@/lib/otpAttempts'
 
 function admin() {
   return createClient(
@@ -98,14 +98,17 @@ export async function POST(request: NextRequest) {
   // A re-send reuses the row, so reset the wrong-guess counter too.
   // If the failed_attempts column hasn't been added yet, retry without it.
   const otpRow = { phone: key, otp, expires_at, used: false, created_at: new Date().toISOString() }
-  let { error: upsertErr } = await db
+  let { data: saved, error: upsertErr } = await db
     .from('patient_portal_otps')
     .upsert({ ...otpRow, failed_attempts: 0 }, { onConflict: 'phone' })
+    .select('id').maybeSingle()
   if (isMissingColumnError(upsertErr)) {
-    ;({ error: upsertErr } = await db
+    ;({ data: saved, error: upsertErr } = await db
       .from('patient_portal_otps')
-      .upsert(otpRow, { onConflict: 'phone' }))
+      .upsert(otpRow, { onConflict: 'phone' })
+      .select('id').maybeSingle())
   }
+  resetFailedAttempts((saved as { id?: string } | null)?.id)
   if (upsertErr) {
     console.error('[patient/otp/send] upsert failed', upsertErr)
     return NextResponse.json({ error: 'Could not issue a code' }, { status: 500 })
@@ -123,7 +126,12 @@ export async function POST(request: NextRequest) {
   }
 
   if (!tpl) {
-    // Local dev without a DLT template: log the code and carry on.
+    // Local dev without a DLT template: log the code and carry on. Never on
+    // Vercel: preview sites use the live database, so the code would be real.
+    if (process.env.VERCEL_ENV) {
+      console.error('[patient/otp/send] no MSG91 OTP template set; login SMS cannot be sent')
+      return NextResponse.json({ error: 'Login by SMS is not set up yet. Please log in with email or Google.' }, { status: 503 })
+    }
     console.log('[patient/otp/send] no template id; OTP for', phone, ':', otp)
     return NextResponse.json({ success: true })
   }

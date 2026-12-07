@@ -24,8 +24,11 @@ import { drName } from '@/lib/dentistName'
 import { casePath } from '@/lib/caseSlug'
 import { notifyNetwork } from '@/lib/push'
 
-export type AlertKind = 'follow' | 'case_like' | 'case_comment' | 'post_reply' | 'helpful' | 'opinion_request' | 'recommended' | 'contest_ask'
-const ONCE_PER_PERSON: AlertKind[] = ['follow', 'case_like', 'helpful']
+export type AlertKind = 'follow' | 'case_like' | 'case_comment' | 'post_reply' | 'helpful' | 'opinion_request' | 'recommended' | 'thanks' | 'welcome'
+  | 'mentor_request' | 'mentor_accepted' | 'corner_reply' | 'help_offer' | 'help_accepted' | 'teacher_tag'
+  | 'milestone_congrats' | 'contest_ask'
+const ONCE_PER_PERSON: AlertKind[] = ['follow', 'case_like', 'helpful', 'thanks', 'welcome', 'teacher_tag']
+// milestone_congrats is one per person per milestone already (milestone_congrats table).
 export const REPLY_KINDS: AlertKind[] = ['case_comment', 'post_reply']
 
 export interface AlertPrefs {
@@ -46,8 +49,10 @@ export interface AlertPrefs {
   push_messages: boolean
   /** One WhatsApp a day when messages sit unread for 2 hours. */
   whatsapp_messages: boolean
+  /** Welcome Squad (6 Dec 2026): tell me when a new dentist posts for the first time. Off unless switched on. */
+  welcome_squad: boolean
 }
-export const PREF_KEYS: (keyof AlertPrefs)[] = ['push_replies', 'push_summary', 'whatsapp_summary', 'whatsapp_digest', 'whatsapp_week', 'show_my_views', 'app_booking', 'app_change', 'app_review', 'push_messages', 'whatsapp_messages']
+export const PREF_KEYS: (keyof AlertPrefs)[] = ['push_replies', 'push_summary', 'whatsapp_summary', 'whatsapp_digest', 'whatsapp_week', 'show_my_views', 'app_booking', 'app_change', 'app_review', 'push_messages', 'whatsapp_messages', 'welcome_squad']
 
 export function readPrefs(raw: unknown): AlertPrefs {
   const p = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>
@@ -63,6 +68,7 @@ export function readPrefs(raw: unknown): AlertPrefs {
     app_review: p.app_review !== false,
     push_messages: p.push_messages !== false,
     whatsapp_messages: p.whatsapp_messages !== false,
+    welcome_squad: p.welcome_squad === true,
   }
 }
 
@@ -208,7 +214,8 @@ async function pushReplyNow(db: SupabaseClient, a: NewAlert): Promise<void> {
 export interface AlertActor { id: string; name: string; slug: string; photo: string | null }
 export interface AlertItem {
   key: string
-  kind: AlertKind
+  /** Newer kinds go out as an older one (see APP_KIND), so app builds that don't know them still show them. */
+  kind: Exclude<AlertKind, 'thanks' | 'welcome' | 'mentor_request' | 'mentor_accepted' | 'corner_reply' | 'help_offer' | 'help_accepted' | 'teacher_tag' | 'milestone_congrats'>
   actors: AlertActor[]
   /** Total people in a grouped line, e.g. 5 for "Dr A and 4 others liked". */
   count: number
@@ -222,6 +229,13 @@ export interface AlertItem {
 interface Row {
   id: string; kind: AlertKind; actor_id: string; case_id: string | null; post_id: string | null
   comment_id: string | null; snippet: string | null; created_at: string; seen_at: string | null
+}
+
+// Kinds the current app build knows, for kinds added later (6 Dec 2026).
+const APP_KIND: Partial<Record<AlertKind, AlertItem['kind']>> = {
+  thanks: 'helpful', welcome: 'case_comment', mentor_request: 'opinion_request', mentor_accepted: 'follow',
+  corner_reply: 'post_reply', help_offer: 'opinion_request', help_accepted: 'follow', teacher_tag: 'follow',
+  milestone_congrats: 'case_like',
 }
 
 export async function unseenCount(dentistId: string, db: SupabaseClient = adminDb()): Promise<number> {
@@ -294,6 +308,7 @@ export async function loadAlerts(dentistId: string, limit = 80, db: SupabaseClie
     const key = r.kind === 'follow' ? `follow:${fresh}`
       : r.kind === 'case_like' ? `like:${r.case_id}:${fresh}`
       : r.kind === 'helpful' ? `helpful:${r.case_id || r.comment_id}:${fresh}`
+      : r.kind === 'milestone_congrats' ? `congrats:${r.comment_id}:${fresh}`
       : r.id
     if (!groups.has(key)) { groups.set(key, []); order.push(key) }
     groups.get(key)!.push(r)
@@ -350,6 +365,55 @@ export async function loadAlerts(dentistId: string, limit = 80, db: SupabaseClie
         text = `${who} recommended you`
         href = '/professional/me#recommended'
         break
+      case 'mentor_request':
+        text = `${who} asked you to be their mentor`
+        href = '/mentors#requests'
+        break
+      case 'mentor_accepted':
+        text = `${who} accepted you as their mentee. Say hello`
+        href = '/mentors'
+        break
+      case 'corner_reply':
+        // Difficult patient corner: replies can be anonymous, so no name.
+        text = 'A colleague answered your post in the Difficult Patient Corner'
+        href = '/corner'
+        break
+      case 'help_offer':
+        text = `${who} offered to help with your request`
+        href = '/help'
+        break
+      case 'teacher_tag':
+        // Batchmates and teachers (6 Dec 2026, round 2).
+        text = `${who} says you trained them. Thank you, teacher`
+        href = '/professional/me#taught'
+        break
+      case 'help_accepted':
+        text = `${who} accepted your offer to help. You can now call each other`
+        href = '/help'
+        break
+      case 'welcome': {
+        // Welcome Squad (6 Dec 2026): a new dentist's first case or post.
+        const p = first.post_id ? postMap.get(first.post_id) : null
+        text = c ? `${who} just posted their first case ${title}. Be the first to welcome them`
+          : `${who} just posted for the first time${p ? `: "${clip(p.body, 60)}"` : ''}. Be the first to welcome them`
+        href = c ? caseHref : '/'
+        break
+      }
+      case 'thanks': {
+        // Say Thanks (6 Dec 2026): one line per thanks, with their note.
+        const p = first.post_id ? postMap.get(first.post_id) : null
+        text = c ? `${who} thanked you for your reply on ${title}`
+          : p ? `${who} thanked you for your answer on "${clip(p.body, 60)}"` : `${who} thanked you`
+        href = c && first.comment_id ? `${caseHref}#reply-${first.comment_id}` : '/professional/me#thanks'
+        break
+      }
+      case 'milestone_congrats': {
+        // Milestones (6 Dec 2026): snippet holds the milestone title.
+        const t = first.snippet || ''
+        text = t === 'Birthday' ? `${who} wished you a happy birthday` : `${who} congratulated you${t ? ` on "${clip(t, 60)}"` : ''}`
+        href = '/milestones'
+        break
+      }
       case 'post_reply': {
         const p = first.post_id ? postMap.get(first.post_id) : null
         text = `${who} replied to your ${p?.kind === 'update' ? 'update' : 'question'}${p ? ` "${clip(p.body, 60)}"` : ''}`
@@ -357,9 +421,11 @@ export async function loadAlerts(dentistId: string, limit = 80, db: SupabaseClie
         break
       }
     }
+    // Corner replies can be anonymous: never show who replied.
+    if (first.kind === 'corner_reply') actors.splice(0, actors.length, { id: 'colleague', name: 'A colleague', slug: '', photo: null })
     items.push({
-      key, kind: first.kind, actors: actors.slice(0, 3), count: actors.length, text,
-      snippet: REPLY_KINDS.includes(first.kind) || first.kind === 'recommended' ? first.snippet : null,
+      key, kind: APP_KIND[first.kind] ?? (first.kind as AlertItem['kind']), actors: actors.slice(0, 3), count: actors.length, text,
+      snippet: REPLY_KINDS.includes(first.kind) || ['recommended', 'thanks', 'corner_reply', 'help_offer', 'mentor_request', 'teacher_tag'].includes(first.kind) ? first.snippet : null,
       href, at: first.created_at, unseen: g.some(r => !r.seen_at),
     })
   }
@@ -373,8 +439,12 @@ export async function loadAlerts(dentistId: string, limit = 80, db: SupabaseClie
 export function summaryLine(rows: Array<{ kind: AlertKind; case_id: string | null }>, caseTitles: Map<string, string>): string {
   const n = (k: AlertKind[]) => rows.filter(r => k.includes(r.kind)).length
   const follows = n(['follow']), likes = n(['case_like']), replies = n(['case_comment', 'post_reply']), helpful = n(['helpful'])
-  const asks = n(['opinion_request']), recs = n(['recommended'])
+  const asks = n(['opinion_request']), recs = n(['recommended']), thanks = n(['thanks'])
   const parts: string[] = []
+  const welcomes = n(['welcome']), congrats = n(['milestone_congrats'])
+  if (congrats) parts.push(`${congrats} congratulation${congrats === 1 ? '' : 's'} from colleagues`)
+  if (welcomes) parts.push(`${welcomes} new colleague${welcomes === 1 ? '' : 's'} to welcome`)
+  if (thanks) parts.push(`${thanks} thank-you${thanks === 1 ? '' : 's'} from colleagues`)
   if (recs) parts.push(`${recs} new recommendation${recs === 1 ? '' : 's'}`)
   if (asks) parts.push(`${asks} request${asks === 1 ? '' : 's'} for your opinion`)
   if (follows) parts.push(`${follows} new follower${follows === 1 ? '' : 's'}`)
@@ -383,7 +453,7 @@ export function summaryLine(rows: Array<{ kind: AlertKind; case_id: string | nul
   if (helpful) parts.push(`${helpful} helpful mark${helpful === 1 ? '' : 's'}`)
   if (!parts.length) return ''
   let line = parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`
-  const caseIds = Array.from(new Set(rows.filter(r => r.kind !== 'follow' && r.kind !== 'post_reply' && r.kind !== 'opinion_request' && r.kind !== 'recommended').map(r => r.case_id).filter(Boolean))) as string[]
+  const caseIds = Array.from(new Set(rows.filter(r => r.kind !== 'follow' && r.kind !== 'post_reply' && r.kind !== 'opinion_request' && r.kind !== 'recommended' && r.kind !== 'thanks' && r.kind !== 'welcome' && !(['mentor_request', 'mentor_accepted', 'corner_reply', 'help_offer', 'help_accepted', 'teacher_tag'] as AlertKind[]).includes(r.kind)).map(r => r.case_id).filter(Boolean))) as string[]
   const onlyCase = caseIds.length === 1 && !rows.some(r => r.kind === 'post_reply') ? caseTitles.get(caseIds[0]) : null
   if (onlyCase) line += ` on "${clip(onlyCase, 60)}"`
   return line

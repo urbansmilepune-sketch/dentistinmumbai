@@ -13,6 +13,7 @@ import { messagesEnabled, unreadCount } from '@/lib/dentistMessages'
 import { contestsEnabled } from '@/lib/contests'
 import { loadAppHomeEvents } from '@/lib/appHomeEvents'
 import { pollCounts, viewerPostState } from '@/lib/postExtras'
+import { appPlatform, recordAppActivity } from '@/lib/appActivity'
 
 export const dynamic = 'force-dynamic'
 
@@ -87,6 +88,9 @@ export async function GET(request: NextRequest) {
   })
 
   if (!staff) after(() => touchNetworkSeen(me.id))
+  // Week-12 tracking (6 Dec 2026): the day the dentist opened the app, and
+  // their install date the first time. Every app build loads Home on open.
+  if (!staff) after(() => recordAppActivity(db, me.id, { open: true, platform: appPlatform(request.headers.get('x-dentistin-app-platform')) }))
   return NextResponse.json({
     ...home,
     ...(staff ? { suggestions: [], followingIds: [] } : {}),

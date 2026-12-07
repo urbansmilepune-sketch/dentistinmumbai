@@ -14,6 +14,7 @@ import { alertWhen } from '@/components/national/AlertLine'
 import { cleanName, drName } from '@/lib/dentistName'
 import { STUDENT_TAG_STYLE } from '@/lib/student'
 import ContentMenu from '@/components/national/ContentMenu'
+import SayThanks from '@/components/national/SayThanks'
 
 export interface CaseComment {
   id: string
@@ -24,6 +25,8 @@ export interface CaseComment {
   kind?: string | null
   helpful_count?: number
   viewer_marked?: boolean
+  /** Say Thanks (6 Dec 2026): the viewer already thanked this reply. */
+  viewer_thanked?: boolean
   asker_marked?: boolean
   dentist?: {
     name: string
@@ -282,6 +285,9 @@ export default function Comments({ caseId, caseAuthorId, caseAuthorName, initial
             ) : n > 0 ? (
               <span style={{ ...act, display: 'inline-flex', alignItems: 'center', color: '#047857', cursor: 'default' }}>▲ {n} found this helpful</span>
             ) : null}
+            {currentDentist && !isOwn && c.dentist_id && (
+              <SayThanks key={`thx-${c.id}`} commentId={c.id} toName={name} initialThanked={!!c.viewer_thanked} />
+            )}
             {canPost && (
               <button type="button" onClick={() => setReplyTo({ topId, id: c.id, name })} style={{ ...act, color: '#1D4ED8' }}>
                 Reply

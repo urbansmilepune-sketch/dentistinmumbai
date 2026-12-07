@@ -403,6 +403,56 @@ export function askCard(c: ShareAsk, format: CardFormat): Promise<ImageResponse>
   )
 }
 
+// ── Year in Review card (6 Dec 2026) ───────────────────────────────────
+
+export interface ShareYear {
+  name: string
+  photo: string | null
+  year: number
+  firstYear: boolean
+  /** Biggest numbers first, zeros already left out; empty = no numbers. */
+  stats: Array<{ n: number; label: string }>
+  slug: string
+}
+
+export function yearCard(p: ShareYear, format: CardFormat): Promise<ImageResponse> {
+  const story = format === 'story'
+  const k = story ? 1.5 : 1
+  const stats = p.stats.slice(0, story ? 4 : 3)
+  return respond(
+    <div style={{ display: 'flex', flexDirection: 'column', width: '100%', height: '100%', background: INK, color: '#fff', padding: story ? 96 : 60 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Brand size={32 * k} />
+        <Pill text={`My ${p.year}`} bg="#FEF3C7" color="#78350F" size={24 * k} />
+      </div>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 28, marginTop: story ? 160 : 36 }}>
+        <Avatar photo={p.photo} initials={initialsOf(p.name)} size={120 * k} />
+        <div style={{ display: 'flex', flexDirection: 'column' }}>
+          <div style={{ display: 'flex', fontSize: 26 * k, color: '#FCD34D', fontWeight: 800 }}>
+            {p.firstYear ? `My first year on DentistIn` : `My ${p.year} on DentistIn`}
+          </div>
+          <div style={{ display: 'flex', fontSize: (p.name.length > 24 ? 46 : 54) * k, fontWeight: 800, lineHeight: 1.1, marginTop: 6 }}>{clip(p.name, 40)}</div>
+        </div>
+      </div>
+      {stats.length > 0 ? (
+        <div style={{ display: 'flex', flexDirection: story ? 'column' : 'row', gap: 20, marginTop: story ? 80 : 40 }}>
+          {stats.map(s => (
+            <div key={s.label} style={{ display: 'flex', flexDirection: 'column', flexGrow: 1, flexBasis: 0, background: PANEL, borderRadius: 20, padding: `${20 * k}px ${24 * k}px` }}>
+              <div style={{ display: 'flex', fontSize: 56 * k, fontWeight: 800, color: '#fff' }}>{String(s.n)}</div>
+              <div style={{ display: 'flex', fontSize: 22 * k, color: SOFT }}>{s.label}</div>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div style={{ display: 'flex', fontSize: 34 * k, color: SOFT, marginTop: 40 }}>Learning and sharing with dentists across India</div>
+      )}
+      <div style={{ display: 'flex', flexGrow: 1 }} />
+      <div style={{ display: 'flex', fontSize: 22 * k, color: SOFT }}>{story ? `dentistinindia.in/year/${p.slug}` : 'dentistinindia.in'}</div>
+    </div>,
+    format,
+  )
+}
+
 // ── Contest rank card (5 Dec 2026) ───────────────────────────────────
 // "Ranked #3 in Endo, All India" for WhatsApp status and Instagram stories.
 // Same privacy rule as the case card: the dentist's own profile photo and

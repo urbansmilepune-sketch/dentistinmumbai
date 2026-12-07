@@ -4,7 +4,7 @@
 // PATCH /api/dentist/reviews/[id]; "Ask for a review" uses the existing
 // POST /api/dentist/review-requests.
 import { NextRequest, NextResponse } from 'next/server'
-import { appDentist, fail, serviceDb } from '@/lib/appApi'
+import { appMember, fail, serviceDb } from '@/lib/appApi'
 import { getCityBySlug } from '@/config/cities'
 
 export const dynamic = 'force-dynamic'
@@ -13,7 +13,8 @@ type Row = { id: string; patient_name: string | null; rating: number; review_tex
 
 export async function GET(request: NextRequest) {
   const db = serviceDb()
-  const me = await appDentist(request, db)
+  // Clinic team too (6 Dec 2026), like the dashboard's Patient Reviews page.
+  const me = await appMember(request, db)
   if (!me) return fail('Please sign in again.', 401)
   const { data: d } = await db.from('dentists').select('avg_rating, city, slug').eq('id', me.id).maybeSingle()
   const base = 'id, patient_name, rating, review_text, treatment, status, created_at'
@@ -28,6 +29,8 @@ export async function GET(request: NextRequest) {
   const avg = Number(d?.avg_rating) || (live.length ? live.reduce((s, r) => s + r.rating, 0) / live.length : 0)
   const profileUrl = d?.slug ? `https://${getCityBySlug(d.city).domain}/dentist/${d.slug}#reviews` : null
   return NextResponse.json({
+    // Reception can read and ask for reviews but not reply (same as the website).
+    canReply: me.role !== 'reception',
     avg, live: live.length, waiting: rows.length - live.length, profileUrl,
     reviews: rows.map(r => ({
       id: r.id, name: r.patient_name || 'Verified Patient', rating: r.rating, text: r.review_text, treatment: r.treatment,

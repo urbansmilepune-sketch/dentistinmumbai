@@ -10,7 +10,22 @@ import AskCard from './AskCard'
 import ConsultantsCard from './ConsultantsCard'
 import Feed from './Feed'
 import WeekCard from './WeekCard'
+import BriefCard from './BriefCard'
+import YearCard from './YearCard'
+import { loadDailyBrief } from '@/lib/dailyBrief'
+import { reviewYear } from '@/lib/yearReview'
+import { loadBoard, parseMonth } from '@/lib/boards'
+import { openHelpNearby } from '@/lib/help'
 import FirstCaseCard from './FirstCaseCard'
+import WaitingCard from '../love2/WaitingCard'
+import SeniorsCard from '../love2/SeniorsCard'
+import CaseNightCard from '../love2/CaseNightCard'
+import { loadWaiting } from '@/lib/waitingForYou'
+import { loadSeniorCases } from '@/lib/seniors'
+import { loadNextNight, startsWithin } from '@/lib/caseNights'
+import TodayMilestoneCard from '../milestones/TodayMilestoneCard'
+import CelebratingCard from '../milestones/CelebratingCard'
+import { loadHomeMilestones } from '@/lib/milestones'
 import AppAlertsCard from '../AppAlertsCard'
 import OpenToWorkCard from '../OpenToWorkCard'
 import { getOrCreateInviteCode, loadInviteStats } from '@/lib/invites'
@@ -48,6 +63,26 @@ export default async function DentistHome({ data }: { data: DentistHomeData }) {
   // The "my specialty" feed tab follows the specialty they post most in.
   const topSpec = data.feed.find(it => it.type === 'case' && it.author.id === me.id && it.specialty)
   const spec = topSpec && topSpec.type === 'case' && topSpec.specialty ? getSpecialty(topSpec.specialty) : null
+  // Daily 2-minute brief and Year in Review (6 Dec 2026).
+  const brief = await loadDailyBrief({ id: me.id, specialty: spec?.slug ?? null }).catch(() => null)
+  const year = reviewYear()
+  // City board (6 Dec 2026): top 3 helpers this month in their city, else All India.
+  const board = await loadBoard({ scope: me.citySlug ? 'city' : 'india', city: me.citySlug, month: parseMonth(null), viewerId: me.id, top: 3 }).catch(() => null)
+  // Help in a crisis (6 Dec 2026): open requests from colleagues in my city.
+  const helpNearby = await openHelpNearby({ id: me.id, city: me.citySlug }).catch(() => 0)
+  // Round 2 (6 Dec 2026): what is waiting for this dentist, the weekly Case
+  // Night (shown from 7 days before) and newest cases from invited seniors.
+  const [waiting, nightRes, seniorCases] = await Promise.all([
+    loadWaiting({ id: me.id, city: me.citySlug, specialty: spec?.slug ?? null, skipCaseId: brief?.question?.kind === 'case' ? brief.question.id : null }).catch(() => []),
+    loadNextNight(me.id).catch(() => ({ enabled: false, night: null })),
+    loadSeniorCases({ limit: 3, excludeId: me.id }).catch(() => []),
+  ])
+  const night = nightRes.night && startsWithin(nightRes.night, 7) ? nightRes.night : null
+  const first = me.name.replace(/^dr\.?\s+/i, '').split(/\s+/)[0] || ''
+  const firstName = !first ? 'Doctor' : me.student ? first : `Dr. ${first}`
+  // Milestones (6 Dec 2026): my special day, and colleagues celebrating.
+  const milestones = await loadHomeMilestones({ id: me.id, city: me.citySlug }).catch(() => null)
+  const myMilestone = milestones?.mine.cards[0] ?? null
 
   const header = (
     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -109,6 +144,11 @@ export default async function DentistHome({ data }: { data: DentistHomeData }) {
             </div>
           ))}
         </div>
+        {me.helped > 0 && (
+          <Link href={`/professional/${me.slug}#thanks`} style={{ fontSize: 13, fontWeight: 700, color: '#92400E', background: '#FFFBEB', border: '1px solid #FDE68A', borderRadius: 999, padding: '5px 12px', textDecoration: 'none' }}>
+            🙏 You Helped {me.helped} Colleague{me.helped === 1 ? '' : 's'}
+          </Link>
+        )}
         {me.skills.length > 0 ? (
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, justifyContent: 'center' }}>
             {me.skills.map(s => <span key={s} style={{ fontSize: 12, fontWeight: 600, padding: '4px 10px', borderRadius: 999, background: '#EFF6FF', color: '#1E3A8A' }}>{s}</span>)}
@@ -149,6 +189,29 @@ export default async function DentistHome({ data }: { data: DentistHomeData }) {
           <span style={{ display: 'inline-block', marginTop: 8, padding: '8px 14px', background: '#fff', borderRadius: 10, fontWeight: 700 }}>Replace Photos</span>
         </Link>
       ))}
+      <WaitingCard items={waiting} firstName={firstName} />
+      {night && <CaseNightCard night={night} />}
+      {helpNearby > 0 && (
+        <Link href="/help" style={{ display: 'block', background: '#FEF2F2', border: '1px solid #FECACA', color: '#991B1B', borderRadius: 14, padding: '14px 16px', textDecoration: 'none', fontSize: 13.5, lineHeight: 1.5 }}>
+          <span style={{ display: 'block', fontWeight: 800, fontSize: 15 }}>🆘 {helpNearby === 1 ? 'A Colleague Needs' : `${helpNearby} Colleagues Need`} Help Nearby</span>
+          Equipment to lend or a day to cover in {me.cityName || 'your city'}. One reply can save their day.
+          <span style={{ display: 'inline-block', marginTop: 8, padding: '8px 14px', background: '#fff', borderRadius: 10, fontWeight: 700 }}>See How You Can Help</span>
+        </Link>
+      )}
+      {myMilestone && (
+        <TodayMilestoneCard dentistId={me.id} firstName={firstName}
+          card={{ ...myMilestone.due, sharedId: myMilestone.sharedId, congrats: myMilestone.congrats }} />
+      )}
+      {milestones && <CelebratingCard items={milestones.celebrating} />}
+      {me.graduated && !myMilestone && (
+        <Link href="/milestones?first=internship#first" style={{ display: 'flex', alignItems: 'center', gap: 12, background: '#fff', border: '1px dashed #B9CDE3', borderRadius: 14, padding: '14px 16px', textDecoration: 'none', color: '#0F1923' }}>
+          <span style={{ flex: 1, minWidth: 0, fontSize: 13.5, lineHeight: 1.45, color: '#475569' }}><strong style={{ color: '#0F1923' }}>Finished internship?</strong> Tell your colleagues you are a dentist now. Your teachers and seniors can congratulate you.</span>
+          <span style={{ fontSize: 13, fontWeight: 800, padding: '10px 12px', borderRadius: 10, background: '#EEF4FB', color: '#0B6FB8', whiteSpace: 'nowrap' }}>Add Milestone</span>
+        </Link>
+      )}
+      {brief && <BriefCard brief={brief} dentistId={me.id} />}
+      <SeniorsCard cases={seniorCases} />
+      {year.showCard && <YearCard year={year.year} slug={me.slug} />}
       {needsFirstCase && <FirstCaseCard cityName={me.cityName} />}
       {week && (
         <WeekCard week={week} dentistId={me.id} inviteLink={inviteLink}
@@ -254,6 +317,46 @@ export default async function DentistHome({ data }: { data: DentistHomeData }) {
           </div>
         ))}
         <Link href="/experts" style={{ fontSize: 13.5, fontWeight: 700, color: '#1D4ED8', textDecoration: 'none' }}>Find More Dentists →</Link>
+      </section>
+
+      {board && (
+        <section style={{ ...card, borderTop: '3px solid #F59E0B' }}>
+          <div>
+            <h2 style={h4}>Top Helpers{board.scope === 'city' ? ` in ${board.place}` : ''}</h2>
+            <p style={sub}>{board.monthLabel} · colleagues helped</p>
+          </div>
+          {board.rows.length === 0 ? (
+            <p style={{ margin: 0, fontSize: 13, color: '#475569', lineHeight: 1.5 }}>Nobody yet this month. Answer a colleague and you could be first.</p>
+          ) : board.rows.map(r => (
+            <Link key={r.id} href={`/professional/${r.slug}`} style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none', color: '#0F1923' }}>
+              <span style={{ width: 22, fontSize: 17, textAlign: 'center' }}>{r.rank === 1 ? '🥇' : r.rank === 2 ? '🥈' : r.rank === 3 ? '🥉' : r.rank}</span>
+              <Avatar name={r.name} photo={r.photo} size={34} />
+              <span style={{ flex: 1, minWidth: 0, fontSize: 13.5, fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{r.id === me.id ? 'You' : r.name}</span>
+              <span style={{ fontSize: 13, fontWeight: 800, color: '#92400E' }}>🙏 {r.helped}</span>
+            </Link>
+          ))}
+          <Link href="/boards" style={{ fontSize: 13.5, fontWeight: 700, color: '#1D4ED8', textDecoration: 'none' }}>See the Full Board →</Link>
+        </section>
+      )}
+
+      <section style={{ ...card, borderTop: '3px solid #16A34A', gap: 2 }}>
+        <h2 style={h4}>Colleagues Have Your Back</h2>
+        {[
+          { href: '/batch', icon: '🎓', title: 'My Batch', line: 'Find your batchmates and tag the teacher who trained you' },
+          { href: '/mentors', icon: '🧭', title: 'A Senior to Ask', line: 'Find a mentor, or become one' },
+          { href: '/case-night', icon: '🌙', title: 'Case Night', line: 'One case, one senior, every Thursday 9 PM' },
+          { href: '/corner', icon: '🤝', title: 'Difficult Patient Corner', line: 'Private, dentists only, anonymous if you like' },
+          { href: '/help', icon: '🆘', title: 'Help in a Crisis', line: 'Borrow equipment or get a day covered' },
+        ].map(x => (
+          <Link key={x.href} href={x.href} style={{ display: 'flex', gap: 10, alignItems: 'center', padding: '8px 0', borderTop: '1px solid #F1F5F9', textDecoration: 'none', color: '#0F1923' }}>
+            <span aria-hidden="true" style={{ fontSize: 20, width: 26, textAlign: 'center' }}>{x.icon}</span>
+            <span style={{ flex: 1, minWidth: 0 }}>
+              <span style={{ display: 'block', fontSize: 14, fontWeight: 700 }}>{x.title}</span>
+              <span style={{ display: 'block', fontSize: 12.5, color: '#64748B' }}>{x.line}</span>
+            </span>
+            <span aria-hidden="true" style={{ color: '#94A3B8' }}>›</span>
+          </Link>
+        ))}
       </section>
 
       {!me.student && !me.noClinic && <section style={{ ...card, borderTop: '3px solid #095C99', gap: 4 }}>

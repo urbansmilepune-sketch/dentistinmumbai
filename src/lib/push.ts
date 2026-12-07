@@ -153,11 +153,19 @@ export async function notifyClinic(
   msg: PushMessage,
   opts: { staffToo?: boolean } = {},
 ): Promise<void> {
-  // Store app (owner's phones) and web push run side by side.
+  // Store app (owner's phones, then the clinic team's phones) and web push
+  // run side by side.
   const app = dentistId
-    ? clinicOrigin(dentistId).then(({ origin, prefs }) =>
-        // The dentist's switches in the app's Alert settings (on unless turned off).
-        prefs[`app_${kind}`] === false ? false : notifyApp(dentistId, { ...msg, url: absolute(msg.url, origin) }))
+    ? clinicOrigin(dentistId).then(({ origin, prefs }) => {
+        const appMsg = { ...msg, url: absolute(msg.url, origin) }
+        return Promise.allSettled([
+          // The dentist's switches in the app's Alert settings (on unless turned off).
+          prefs[`app_${kind}`] === false ? false : notifyApp(dentistId, appMsg, 'owner'),
+          // Reception / associate who signed in to the app (6 Dec 2026). The
+          // dentist's own switches are about the dentist's phone, not theirs.
+          opts.staffToo === false ? false : notifyApp(dentistId, appMsg, 'staff'),
+        ])
+      })
     : Promise.resolve(false)
   await Promise.allSettled([app, notifyClinicWeb(dentistId, kind, msg, opts)])
 }
@@ -206,7 +214,7 @@ async function notifyClinicWeb(
 
 /**
  * DentistIn India activity alert (replies, 7 PM summary) to the dentist's
- * own phones only, never to clinic staff. Booking switches don't apply:
+ * own phones only, never to clinic staff (notifyApp defaults to 'owner'). Booking switches don't apply:
  * these have their own switches on dentistinindia.in/alerts.
  * Returns true if at least one phone accepted it.
  */

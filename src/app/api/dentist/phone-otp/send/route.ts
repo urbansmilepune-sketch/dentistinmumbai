@@ -14,6 +14,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient as createServiceClient } from '@supabase/supabase-js'
 import { createClient as createCookieClient } from '@/lib/supabase/server'
 import { sendSMS } from '@/lib/sms'
+import { isMissingColumnError, resetFailedAttempts } from '@/lib/otpAttempts'
 
 export async function POST(_request: NextRequest) {
   // Authn — the OTP is bound to the signed-in dentist, so we never trust
@@ -73,12 +74,20 @@ export async function POST(_request: NextRequest) {
   // code, SMS late, etc.) resets the row instead of failing on the
   // unique constraint, and refreshes created_at so the rate-limit window
   // above measures from the latest send.
-  const { error: insertErr } = await admin
+  // A re-send reuses the row, so reset the wrong-guess counter too. If the
+  // failed_attempts column hasn't been added yet, retry without it.
+  const otpRow = { dentist_id: dentist.id, phone: phoneDigits, otp, expires_at, used: false, created_at: new Date().toISOString() }
+  let { data: saved, error: insertErr } = await admin
     .from('dentist_phone_otps')
-    .upsert(
-      { dentist_id: dentist.id, phone: phoneDigits, otp, expires_at, used: false, created_at: new Date().toISOString() },
-      { onConflict: 'dentist_id' },
-    )
+    .upsert({ ...otpRow, failed_attempts: 0 }, { onConflict: 'dentist_id' })
+    .select('id').maybeSingle()
+  if (isMissingColumnError(insertErr)) {
+    ;({ data: saved, error: insertErr } = await admin
+      .from('dentist_phone_otps')
+      .upsert(otpRow, { onConflict: 'dentist_id' })
+      .select('id').maybeSingle())
+  }
+  resetFailedAttempts(saved?.id)
   if (insertErr) {
     console.error('[dentist phone-otp send] upsert failed', {
       code: insertErr.code, message: insertErr.message, details: insertErr.details,

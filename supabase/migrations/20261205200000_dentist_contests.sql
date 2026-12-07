@@ -113,7 +113,9 @@ alter table public.contest_asks enable row level security;
 -- The colleague gets a DentistIn alert ("asked you to like their entry").
 alter table public.network_alerts drop constraint if exists network_alerts_kind_check;
 alter table public.network_alerts add constraint network_alerts_kind_check
-  check (kind in ('follow', 'case_like', 'case_comment', 'post_reply', 'helpful', 'opinion_request', 'recommended', 'contest_ask'));
+  check (kind in ('follow', 'case_like', 'case_comment', 'post_reply', 'helpful', 'opinion_request', 'recommended',
+                  'thanks', 'welcome', 'mentor_request', 'mentor_accepted', 'corner_reply', 'help_offer', 'help_accepted',
+                  'teacher_tag', 'milestone_congrats', 'contest_ask'));
 
 -- Clinical Excellence (Ashish, 5 Dec 2026): picked by DentistIn (the
 -- company) in Admin > Contests, per track, with a short public reason.

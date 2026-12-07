@@ -7,6 +7,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context'
 import { loadSession, useAuth } from '../lib/auth'
 import { C } from '../lib/theme'
 import { registerPush, urlOf } from '../lib/push'
+import { startActivity, stopActivity } from '../lib/activity'
 import { openLink } from '../lib/links'
 import { clearHomeMemory } from '../lib/useHome'
 import { ActionSheetHost } from '../components/ActionSheet'
@@ -20,6 +21,13 @@ export default function RootLayout() {
 
   // Phone alerts: register once signed in; a tapped alert opens its screen.
   useEffect(() => { if (signedIn) registerPush(true) }, [signedIn])
+  // Time in the app for the week-12 count (6 Dec 2026): dentists only count
+  // on the website side; team members' reports are ignored there.
+  useEffect(() => {
+    if (!loaded) return
+    if (signedIn) startActivity()
+    else stopActivity()
+  }, [loaded, signedIn])
   // Signed out (by hand or because the session ran out): drop the last
   // dentist's screens so the next sign-in never shows them.
   useEffect(() => { if (loaded && !signedIn) clearHomeMemory() }, [loaded, signedIn])
