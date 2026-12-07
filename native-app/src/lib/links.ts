@@ -9,6 +9,9 @@ export function openLink(href: string) {
   try {
     if (/^https?:\/\//i.test(href)) {
       const u = new URL(href)
+      // Clinic alerts (bookings, changes, reviews) link to the city site's
+      // dashboard; open the same thing in the app (7 Dec 2026).
+      if (/(^|\.)dentistin[a-z]*\.(in|com)$/i.test(u.hostname) && openClinicPath(u.pathname)) return
       // City-site links (clinic dashboard) stay on the website for now.
       if (!/dentistinindia\.in$/i.test(u.hostname)) return Linking.openURL(href)
       path = u.pathname + u.search
@@ -16,6 +19,7 @@ export function openLink(href: string) {
   } catch {
     return Linking.openURL(href)
   }
+  if (openClinicPath(path.split(/[?#]/)[0])) return
   const caseMatch = /^\/cases\/([^/?#]+)\/?(?:[?#].*)?$/.exec(path)
   if (caseMatch && !['new', 'drafts', 'saved'].includes(caseMatch[1])) {
     return router.push({ pathname: '/case/[id]', params: { id: decodeURIComponent(caseMatch[1]) } })
@@ -67,4 +71,19 @@ export function openLink(href: string) {
 /** A dentist's profile, inside the app. */
 export function openDentist(slug: string) {
   return router.push({ pathname: '/dentist/[slug]', params: { slug } })
+}
+
+/** The clinic dashboard's pages that the app has natively. True if handled. */
+function openClinicPath(p: string): boolean {
+  const m = /^\/for-dentists\/dashboard(?:\/([a-z-]+))?\/?$/.exec(p)
+  if (!m) return false
+  const page = m[1] || ''
+  if (page === 'appointments' || page === '') {
+    router.navigate({ pathname: '/clinic', params: page === 'appointments' ? { view: 'requests' } : {} })
+    return true
+  }
+  const screens: Record<string, string> = { reviews: '/reviews', notifications: '/alert-settings', patients: '/patients', recalls: '/recalls', leaflets: '/leaflets' }
+  if (screens[page]) { router.push(screens[page] as never); return true }
+  router.navigate('/clinic')
+  return true
 }
