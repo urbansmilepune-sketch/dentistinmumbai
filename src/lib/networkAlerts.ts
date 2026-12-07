@@ -26,7 +26,7 @@ import { notifyNetwork } from '@/lib/push'
 
 export type AlertKind = 'follow' | 'case_like' | 'case_comment' | 'post_reply' | 'helpful' | 'opinion_request' | 'recommended' | 'thanks' | 'welcome'
   | 'mentor_request' | 'mentor_accepted' | 'corner_reply' | 'help_offer' | 'help_accepted' | 'teacher_tag'
-  | 'milestone_congrats'
+  | 'milestone_congrats' | 'contest_ask'
 const ONCE_PER_PERSON: AlertKind[] = ['follow', 'case_like', 'helpful', 'thanks', 'welcome', 'teacher_tag']
 // milestone_congrats is one per person per milestone already (milestone_congrats table).
 export const REPLY_KINDS: AlertKind[] = ['case_comment', 'post_reply']
@@ -354,6 +354,11 @@ export async function loadAlerts(dentistId: string, limit = 80, db: SupabaseClie
         href = '/opinions'
         break
       }
+      case 'contest_ask':
+        // DentistIn Contests (5 Dec 2026): snippet holds the entry id.
+        text = `${who} asked you to like their contest entry${c ? ` ${title}` : ''}`
+        href = first.snippet ? `/contests/e/${first.snippet}` : '/contests'
+        break
       case 'recommended':
         // Dentist recommendations (3 Dec 2026): a consultant, or the dentist
         // who listed a course or event. Their own profile lists them.

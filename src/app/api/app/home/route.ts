@@ -10,6 +10,7 @@ import { touchNetworkSeen } from '@/lib/networkAlerts'
 import { appMember, fail, serviceDb } from '@/lib/appApi'
 import { normaliseSlot } from '@/lib/clinicSlots'
 import { messagesEnabled, unreadCount } from '@/lib/dentistMessages'
+import { contestsEnabled } from '@/lib/contests'
 import { loadAppHomeEvents } from '@/lib/appHomeEvents'
 import { pollCounts, viewerPostState } from '@/lib/postExtras'
 import { appPlatform, recordAppActivity } from '@/lib/appActivity'
@@ -101,6 +102,8 @@ export async function GET(request: NextRequest) {
     // Chat icon on the app's Home bar: unread chats + waiting requests.
     messagesOn,
     messagesUnread,
+    // DentistIn Contests (5 Dec 2026): when on, Contests replaces Grow in the app's bottom bar.
+    contestsOn: contestsEnabled() && !me.role,
     today: {
       date: today,
       total: todayList.filter(a => a.status !== 'cancelled').length,

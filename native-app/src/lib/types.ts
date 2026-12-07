@@ -53,6 +53,8 @@ export interface HomeData {
   /** Private dentist messages are switched on (MESSAGES_ENABLED) for this dentist. */
   messagesOn?: boolean
   messagesUnread?: number
+  /** DentistIn Contests are switched on (CONTESTS_ENABLED): Contests replaces Grow in the bar. */
+  contestsOn?: boolean
   feed: FeedItem[]
   suggestions: Array<{ slug: string; name: string; photo: string | null; line: string }>
   clinic: {
@@ -120,7 +122,7 @@ export type CaseResponse = CaseDetail | { hidden: true; authorName: string }
 
 // GET /api/network-alerts
 export interface AlertItem {
-  key: string; kind: 'follow' | 'case_like' | 'case_comment' | 'post_reply' | 'helpful' | 'opinion_request' | 'recommended'
+  key: string; kind: 'follow' | 'case_like' | 'case_comment' | 'post_reply' | 'helpful' | 'opinion_request' | 'recommended' | 'contest_ask'
   actors: Array<{ id: string; name: string; slug: string; photo: string | null }>
   count: number; text: string; snippet: string | null; href: string; at: string; unseen: boolean
 }

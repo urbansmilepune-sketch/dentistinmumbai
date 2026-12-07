@@ -200,6 +200,17 @@ export default function Clinic() {
                   <Ionicons name="chevron-forward" size={18} color={C.faint} />
                 </Pressable>
               ) : null}
+              {/* Contests took Grow's place in the bar (5 Dec 2026): Grow's tools live here. */}
+              {!staff && home.data?.contestsOn ? (
+                <Pressable onPress={() => { tap(); router.push('/grow') }} style={st.setupCard} accessibilityRole="button" accessibilityLabel="Grow Your Practice">
+                  <Ionicons name="rocket-outline" size={24} color={C.tealDark} />
+                  <View style={{ flex: 1 }}>
+                    <Text style={st.setupTitle}>Grow Your Practice</Text>
+                    <Text style={st.setupSub}>Google booking button, badge and profile link</Text>
+                  </View>
+                  <Ionicons name="chevron-forward" size={18} color={C.faint} />
+                </Pressable>
+              ) : null}
               {otherRequests.length > 0 && (
                 <View style={{ marginBottom: 14 }}>
                   <Pressable onPress={() => { tap(); setShowRequests(v => !v) }} style={st.reqBanner} accessibilityState={{ expanded: showRequests }}>
