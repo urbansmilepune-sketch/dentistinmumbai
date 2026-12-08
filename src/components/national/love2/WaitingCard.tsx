@@ -7,7 +7,7 @@ import type { WaitingItem } from '@/lib/waitingForYou'
 export default function WaitingCard({ items, firstName }: { items: WaitingItem[]; firstName: string }) {
   if (!items.length) return null
   return (
-    <section aria-label="Waiting for you" style={{ background: '#fff', border: '1px solid #BFDBFE', borderTop: '3px solid #0B6FB8', borderRadius: 14, padding: 16, display: 'flex', flexDirection: 'column', gap: 4 }}>
+    <section aria-label="Waiting for you" style={{ background: '#fff', border: '1px solid #BFDBFE', borderTop: '3px solid #1877F2', borderRadius: 14, padding: 16, display: 'flex', flexDirection: 'column', gap: 4 }}>
       <h2 style={{ margin: 0, fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 16, color: '#0F1923' }}>
         {items.length === 1 ? `Something Is Waiting for You, ${firstName}` : `${items.length} Things Are Waiting for You, ${firstName}`}
       </h2>
@@ -21,7 +21,7 @@ export default function WaitingCard({ items, firstName }: { items: WaitingItem[]
             <span style={{ display: 'block', fontSize: 14, fontWeight: 700, lineHeight: 1.4 }}>{it.text}</span>
             {it.sub && <span style={{ display: 'block', fontSize: 12.5, color: '#64748B', lineHeight: 1.45, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{it.sub}</span>}
           </span>
-          <span style={{ flex: 'none', fontSize: 13, fontWeight: 700, color: '#0B6FB8', border: '1px solid #BFDBFE', background: '#EFF6FF', borderRadius: 999, padding: '6px 12px', whiteSpace: 'nowrap' }}>{it.cta}</span>
+          <span style={{ flex: 'none', fontSize: 13, fontWeight: 700, color: '#1877F2', border: '1px solid #BFDBFE', background: '#EFF6FF', borderRadius: 999, padding: '6px 12px', whiteSpace: 'nowrap' }}>{it.cta}</span>
         </Link>
       ))}
     </section>

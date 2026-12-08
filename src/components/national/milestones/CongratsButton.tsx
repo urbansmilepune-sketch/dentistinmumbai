@@ -34,7 +34,7 @@ export default function CongratsButton({ milestoneId, birthdayOf, initialDone = 
   return (
     <span style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'flex-end', gap: 2 }}>
       <button type="button" onClick={send} disabled={busy}
-        style={{ ...base, border: birthday ? 'none' : '1px solid #0B6FB8', background: birthday ? '#0B6FB8' : '#fff', color: birthday ? '#fff' : '#0B6FB8', opacity: busy ? 0.6 : 1 }}>
+        style={{ ...base, border: birthday ? 'none' : '1px solid #1877F2', background: birthday ? '#1877F2' : '#fff', color: birthday ? '#fff' : '#1877F2', opacity: busy ? 0.6 : 1 }}>
         {birthday ? 'Wish' : 'Congratulate'}
       </button>
       {err && <span role="alert" style={{ fontSize: 11.5, color: '#991B1B' }}>{err}</span>}

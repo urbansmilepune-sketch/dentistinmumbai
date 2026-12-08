@@ -23,13 +23,13 @@ export default function HeroButtons({ listedCount, areaNames, orange, large, cit
           onClick={() => setModalOpen(true)}
           style={{
             ...btnSize,
-            background: '#FF6135', color: '#fff', border: 'none',
+            background: '#EF8232', color: '#fff', border: 'none',
             borderRadius: 12, fontFamily: 'var(--font-body)', fontWeight: 700,
             cursor: 'pointer', transition: 'background 0.2s, transform 0.1s',
             boxShadow: '0 4px 20px rgba(255,97,53,0.4)',
           }}
           onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = '#E5522A' }}
-          onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = '#FF6135' }}
+          onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = '#EF8232' }}
         >🏅 Claim My Free Spot →</button>
 
         {!orange && (

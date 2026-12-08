@@ -8,7 +8,7 @@
 import { useEffect, useState } from 'react'
 import { GATE_TARGET, PROFILE_TYPES, type Counts, type Week12Report } from '@/lib/adminWeek12'
 
-const C = { text: '#0F172A', muted: '#475569', border: '#E2E8F0', soft: '#F8FAFC', blue: '#0B6FB8', green: '#15803D', amber: '#B45309' }
+const C = { text: '#0F172A', muted: '#475569', border: '#E2E8F0', soft: '#F8FAFC', blue: '#1877F2', green: '#15803D', amber: '#B45309' }
 const card: React.CSSProperties = { background: '#fff', border: `1px solid ${C.border}`, borderRadius: 16, padding: '16px 18px', display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }
 const h2: React.CSSProperties = { margin: 0, fontSize: 16, fontWeight: 800, color: C.text }
 const small: React.CSSProperties = { margin: 0, fontSize: 12, color: C.muted, lineHeight: 1.5 }

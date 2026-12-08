@@ -88,7 +88,7 @@ export default async function ConsultantsPage({ searchParams }: { searchParams: 
                   </span>
                   <span style={{ fontSize: 13.5, fontWeight: 600 }}>
                     {c.next
-                      ? <>Next visit{c.visitsYourArea ? ' near you' : ''}: <span style={{ color: '#095C99' }}>{fmtDate(c.next.date)}</span> · {c.next.window} · {c.next.area}</>
+                      ? <>Next visit{c.visitsYourArea ? ' near you' : ''}: <span style={{ color: '#1877F2' }}>{fmtDate(c.next.date)}</span> · {c.next.window} · {c.next.area}</>
                       : c.takes_referrals ? <>Takes patients at their clinic{c.area_name ? `, ${c.area_name}` : ''}</> : null}
                   </span>
                   {c.fees.some(f => f.amount != null) && (

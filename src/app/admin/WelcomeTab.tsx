@@ -8,7 +8,7 @@
 import { useEffect, useState } from 'react'
 import type { NewcomerItem } from '@/lib/welcome'
 
-const C = { text: '#0F172A', muted: '#475569', border: '#E2E8F0', soft: '#F8FAFC', blue: '#0B6FB8', green: '#15803D', red: '#B91C1C', amber: '#B45309' }
+const C = { text: '#0F172A', muted: '#475569', border: '#E2E8F0', soft: '#F8FAFC', blue: '#1877F2', green: '#15803D', red: '#B91C1C', amber: '#B45309' }
 
 function waited(mins: number): string {
   if (mins < 60) return `${mins} min`

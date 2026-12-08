@@ -40,17 +40,17 @@ export default function ExpoPricingSection() {
   )
 
   return (
-    <section style={{ padding: '64px 20px', background: 'linear-gradient(135deg, #0A1628, #095C99)' }}>
+    <section style={{ padding: '64px 20px', background: 'linear-gradient(135deg, #0A1628, #1877F2)' }}>
       <div className="container" style={{ maxWidth: 900 }}>
         {/* Expo badge */}
         <div style={{ textAlign: 'center', marginBottom: 32 }}>
           <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '8px 20px', background: 'rgba(255,97,53,0.2)', border: '1px solid rgba(255,97,53,0.5)', borderRadius: 40, marginBottom: 20 }}>
             <span style={{ fontSize: 16 }}>🏅</span>
-            <span style={{ fontSize: 13, fontWeight: 700, color: '#FF6135' }}>FAMDENT EXPO — JUNE 12, MUMBAI</span>
+            <span style={{ fontSize: 13, fontWeight: 700, color: '#EF8232' }}>FAMDENT EXPO — JUNE 12, MUMBAI</span>
           </div>
           <h2 style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 'clamp(1.8rem, 4vw, 2.8rem)', color: '#fff', lineHeight: 1.2, marginBottom: 16 }}>
             Founding Member Offer<br />
-            <span style={{ color: '#FF6135' }}>Closes at the Expo</span>
+            <span style={{ color: '#EF8232' }}>Closes at the Expo</span>
           </h2>
           <p style={{ color: 'rgba(255,255,255,0.9)', fontSize: 17, maxWidth: 580, margin: '0 auto 10px', fontWeight: 600 }}>
             Complete Practice Management — not just a directory listing.
@@ -100,7 +100,7 @@ export default function ExpoPricingSection() {
             <p style={{ fontSize: 12, color: 'rgba(255,255,255,0.6)', marginBottom: 20 }}>Founding price — locked forever.</p>
             {['Everything in Free', 'Priority in search results', 'Featured badge on listing', 'Full analytics dashboard', 'Practice management tools', 'Patient records + EMR'].map(f => (
               <div key={f} style={{ display: 'flex', gap: 8, marginBottom: 10, fontSize: 14, color: 'rgba(255,255,255,0.75)' }}>
-                <span style={{ color: '#FF6135', fontWeight: 700 }}>✓</span> {f}
+                <span style={{ color: '#EF8232', fontWeight: 700 }}>✓</span> {f}
               </div>
             ))}
             <Link href="/for-dentists/register?plan=monthly" style={{ display: 'block', textAlign: 'center', padding: '13px', background: 'rgba(255,255,255,0.1)', color: '#fff', borderRadius: 10, fontWeight: 700, fontSize: 14, textDecoration: 'none', marginTop: 20, border: '1px solid rgba(255,255,255,0.25)' }}>
@@ -109,13 +109,13 @@ export default function ExpoPricingSection() {
           </div>
 
           {/* Gold Annual — RECOMMENDED */}
-          <div style={{ background: '#fff', border: '3px solid #FF6135', borderRadius: 20, padding: '28px', position: 'relative' }}>
-            <div style={{ position: 'absolute', top: -14, left: '50%', transform: 'translateX(-50%)', background: '#FF6135', color: '#fff', padding: '4px 16px', borderRadius: 20, fontSize: 12, fontWeight: 700, whiteSpace: 'nowrap' }}>
+          <div style={{ background: '#fff', border: '3px solid #EF8232', borderRadius: 20, padding: '28px', position: 'relative' }}>
+            <div style={{ position: 'absolute', top: -14, left: '50%', transform: 'translateX(-50%)', background: '#EF8232', color: '#fff', padding: '4px 16px', borderRadius: 20, fontSize: 12, fontWeight: 700, whiteSpace: 'nowrap' }}>
               ⭐ RECOMMENDED · BEST VALUE
             </div>
             <h3 style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: 20, color: '#0F1923', marginBottom: 4 }}>Gold — Annual</h3>
             <div style={{ marginBottom: 4 }}>
-              <span style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 36, color: '#FF6135' }}>₹9,999</span>
+              <span style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 36, color: '#EF8232' }}>₹9,999</span>
               <span style={{ color: 'var(--muted)', fontSize: 14 }}>/year</span>
             </div>
             <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '4px 10px', background: '#DCFCE7', color: '#166534', border: '1px solid #BBF7D0', borderRadius: 20, fontSize: 12, fontWeight: 700, marginBottom: 20 }}>
@@ -123,10 +123,10 @@ export default function ExpoPricingSection() {
             </div>
             {['Everything in Monthly', 'Pay once a year', 'Equivalent to ₹833/month', 'Priority support', 'Locked rate — never increases'].map(f => (
               <div key={f} style={{ display: 'flex', gap: 8, marginBottom: 10, fontSize: 14, color: 'var(--text-secondary)' }}>
-                <span style={{ color: '#FF6135', fontWeight: 700 }}>✓</span> {f}
+                <span style={{ color: '#EF8232', fontWeight: 700 }}>✓</span> {f}
               </div>
             ))}
-            <Link href="/for-dentists/register?plan=annual" style={{ display: 'block', textAlign: 'center', padding: '13px', background: '#FF6135', color: '#fff', borderRadius: 10, fontWeight: 700, fontSize: 15, textDecoration: 'none', marginTop: 20 }}>
+            <Link href="/for-dentists/register?plan=annual" style={{ display: 'block', textAlign: 'center', padding: '13px', background: '#EF8232', color: '#fff', borderRadius: 10, fontWeight: 700, fontSize: 15, textDecoration: 'none', marginTop: 20 }}>
               Claim Annual Founding →
             </Link>
           </div>

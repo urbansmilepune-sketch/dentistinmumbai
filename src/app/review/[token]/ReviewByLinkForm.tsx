@@ -59,7 +59,7 @@ export default function ReviewByLinkForm({ token, patientFirstName, drName, good
     return (
       <div style={{ textAlign: 'center', padding: '40px 8px', display: 'grid', gap: 14, justifyItems: 'center' }}>
         <span style={{ width: 76, height: 76, borderRadius: '50%', background: '#D9EDFB', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#095C99" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5" /></svg>
+          <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#1877F2" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5" /></svg>
         </span>
         <h1 style={{ margin: 0, fontFamily: 'var(--font-heading)', fontSize: 22, fontWeight: 800 }}>Thank you, {patientFirstName}</h1>
         <p style={{ margin: 0, fontSize: 15, lineHeight: 1.55, color: '#475569' }}>

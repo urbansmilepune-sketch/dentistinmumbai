@@ -160,7 +160,7 @@ export function NeedHero({ needs, areas, cityName, dentistCount }: HeroProps) {
           margin: 0; text-wrap: balance;
         }
         .nh-sub { margin: 8px 0 26px; font-size: clamp(1rem, 2vw, 1.2rem); font-weight: 600; color: ${TEAL_DARK}; }
-        .nh-sub span { background: linear-gradient(transparent 62%, rgba(11,111,184,0.18) 62%); padding: 0 2px; }
+        .nh-sub span { background: linear-gradient(transparent 62%, rgba(24,119,242,0.18) 62%); padding: 0 2px; }
         .nh-flow {
           text-align: left; background: #fff; border: 1px solid #E2E8F0; border-radius: 16px;
           padding: 20px 22px; display: grid; grid-template-columns: minmax(0, 1fr) auto;

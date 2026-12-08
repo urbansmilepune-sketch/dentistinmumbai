@@ -34,7 +34,7 @@ export default function ReplyBox({ reviewId, initialReply }: { reviewId: string;
       <div style={{ background: '#F1F5F9', borderRadius: 10, padding: '10px 12px', display: 'grid', gap: 4 }}>
         <span style={{ fontSize: 12, fontWeight: 700 }}>Your Reply</span>
         <span style={{ fontSize: 13, lineHeight: 1.5, color: '#334155' }}>{saved}</span>
-        <button type="button" onClick={() => setEditing(true)} style={{ ...btn, justifySelf: 'start', minHeight: 32, padding: 0, border: 'none', background: 'none', color: '#095C99' }}>Edit Reply</button>
+        <button type="button" onClick={() => setEditing(true)} style={{ ...btn, justifySelf: 'start', minHeight: 32, padding: 0, border: 'none', background: 'none', color: '#1877F2' }}>Edit Reply</button>
       </div>
     ) : (
       <button type="button" onClick={() => setEditing(true)} style={{ ...btn, justifySelf: 'start', border: '1.5px solid var(--border)', background: '#fff', color: 'var(--text)' }}>Reply</button>
@@ -55,7 +55,7 @@ export default function ReplyBox({ reviewId, initialReply }: { reviewId: string;
       />
       {error && <span role="alert" style={{ fontSize: 12, color: '#B91C1C' }}>{error}</span>}
       <div style={{ display: 'flex', gap: 8 }}>
-        <button type="button" onClick={save} disabled={busy} style={{ ...btn, border: 'none', background: '#0B6FB8', color: '#04211D', opacity: busy ? 0.7 : 1 }}>{busy ? 'Saving…' : 'Save Reply'}</button>
+        <button type="button" onClick={save} disabled={busy} style={{ ...btn, border: 'none', background: '#1877F2', color: '#04211D', opacity: busy ? 0.7 : 1 }}>{busy ? 'Saving…' : 'Save Reply'}</button>
         <button type="button" onClick={() => { setText(saved); setEditing(false); setError('') }} style={{ ...btn, border: '1.5px solid var(--border)', background: '#fff', color: 'var(--text)' }}>Cancel</button>
       </div>
     </div>

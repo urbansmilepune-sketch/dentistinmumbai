@@ -18,11 +18,11 @@ export interface AlertLineItem {
 const BADGE: Record<AlertLineItem['kind'], { bg: string; icon: string }> = {
   follow: { bg: '#1D4ED8', icon: '+' },
   case_like: { bg: '#DC2626', icon: '♥' },
-  case_comment: { bg: '#095C99', icon: '✎' },
-  post_reply: { bg: '#095C99', icon: '✎' },
+  case_comment: { bg: '#1877F2', icon: '✎' },
+  post_reply: { bg: '#1877F2', icon: '✎' },
   helpful: { bg: '#D97706', icon: '★' },
   opinion_request: { bg: '#7C3AED', icon: '?' },
-  recommended: { bg: '#095C99', icon: '✓' },
+  recommended: { bg: '#1877F2', icon: '✓' },
   contest_ask: { bg: '#9A6700', icon: '★' },
 }
 

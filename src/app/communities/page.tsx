@@ -65,7 +65,7 @@ export default async function CommunitiesPage({ searchParams }: { searchParams: 
         </section>
         {!viewer && (
           <p style={{ margin: 0, fontSize: 14, color: '#475569' }}>
-            <Link href="/for-dentists/login?next=/communities" style={{ color: '#0B6FB8', fontWeight: 700 }}>Sign in</Link> to see your communities and join new ones.
+            <Link href="/for-dentists/login?next=/communities" style={{ color: '#1877F2', fontWeight: 700 }}>Sign in</Link> to see your communities and join new ones.
           </p>
         )}
       </main>

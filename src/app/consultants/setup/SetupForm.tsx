@@ -78,7 +78,7 @@ export default function SetupForm({ areas, initial, saved }: Props) {
   const toggle = (label: string, on: boolean, set: (v: boolean) => void, hint?: string) => (
     <label style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, fontSize: 14.5, cursor: 'pointer' }}>
       <span>{label}{hint && <span style={{ display: 'block', fontSize: 12.5, color: '#64748B' }}>{hint}</span>}</span>
-      <input type="checkbox" checked={on} onChange={e => set(e.target.checked)} style={{ width: 22, height: 22, accentColor: '#095C99', flexShrink: 0 }} />
+      <input type="checkbox" checked={on} onChange={e => set(e.target.checked)} style={{ width: 22, height: 22, accentColor: '#1877F2', flexShrink: 0 }} />
     </label>
   )
 

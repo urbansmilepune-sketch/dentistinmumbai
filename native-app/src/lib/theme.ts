@@ -1,10 +1,12 @@
 // dentistIN design tokens (same as the website: navy + dentistIN blue).
-// Names say "teal" for history; the values are the blue from PR #125.
+// Names say "teal" for history. Brand colours (Dec 2026): blue #1877F2,
+// orange #EF8232, dark #0F172A only.
 export const C = {
   navy: '#0F172A',
-  teal: '#0B6FB8',
-  tealDark: '#095C99',
+  teal: '#1877F2',
+  tealDark: '#1877F2',
   tealSoft: '#D9EDFB',
+  orange: '#EF8232',
   bg: '#F1F5F9',
   card: '#FFFFFF',
   line: '#E2E8F0',

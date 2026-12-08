@@ -52,7 +52,7 @@ export default function PrivacyForm({ initial, student }: { initial: NetworkPriv
             <Row key={k} label={label} hint={hint}>
               <button type="button" role="switch" aria-checked={p[k]} aria-label={label}
                 onClick={() => save({ key: k, on: !p[k] }, { ...p, [k]: !p[k] })}
-                style={{ width: 46, height: 28, borderRadius: 999, border: 'none', cursor: 'pointer', position: 'relative', background: p[k] ? '#0B6FB8' : '#CBD5E1', flexShrink: 0 }}>
+                style={{ width: 46, height: 28, borderRadius: 999, border: 'none', cursor: 'pointer', position: 'relative', background: p[k] ? '#1877F2' : '#CBD5E1', flexShrink: 0 }}>
                 <span style={{ position: 'absolute', top: 3, left: p[k] ? 21 : 3, width: 22, height: 22, borderRadius: '50%', background: '#fff', transition: 'left .15s' }} />
               </button>
             </Row>
@@ -65,7 +65,7 @@ export default function PrivacyForm({ initial, student }: { initial: NetworkPriv
           {RULES.map(([v, l]) => (
             <button key={v} type="button" role="radio" aria-checked={p.message === v}
               onClick={() => p.message !== v && save({ message: v }, { ...p, message: v })}
-              style={{ flex: 1, padding: '9px 4px', borderRadius: 8, border: 'none', cursor: 'pointer', fontWeight: 700, fontSize: 13, background: p.message === v ? '#fff' : 'transparent', color: p.message === v ? '#0B6FB8' : '#64748B' }}>
+              style={{ flex: 1, padding: '9px 4px', borderRadius: 8, border: 'none', cursor: 'pointer', fontWeight: 700, fontSize: 13, background: p.message === v ? '#fff' : 'transparent', color: p.message === v ? '#1877F2' : '#64748B' }}>
               {l}
             </button>
           ))}

@@ -54,7 +54,7 @@ export default function SiteHeader({ city, initialQuery, hideSearch = false, pat
       <style>{`
         .sh-header {
           --sh-navy: #0F172A; --sh-grey: #64748B; --sh-line: #E2E8F0; --sh-tint: #F1F5F9;
-          --sh-teal-bg: #D9EDFB; --sh-teal-ink: #095C99;
+          --sh-teal-bg: #D9EDFB; --sh-teal-ink: #1877F2;
           background: #fff;
           border-bottom: 1px solid var(--sh-line);
           position: sticky; top: 0; z-index: 100;
@@ -112,7 +112,7 @@ export default function SiteHeader({ city, initialQuery, hideSearch = false, pat
           align-items: center; justify-content: center; cursor: pointer; padding: 0;
         }
         .hm-login:focus-visible, .hm-burger:focus-visible, .hm-cta:focus-visible, .sh-link:focus-visible, .hm-opt:focus-visible {
-          outline: 2px solid #0B6FB8; outline-offset: 2px;
+          outline: 2px solid #1877F2; outline-offset: 2px;
         }
 
         /* Desktop chooser: dropdown under the Log in button. */

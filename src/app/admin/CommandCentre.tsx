@@ -11,7 +11,7 @@ import { CITY_CONFIGS } from '@/config/cities'
 
 const C = {
   navy: '#0F172A', text: '#0F172A', muted: '#475569', border: '#E2E8F0', soft: '#F8FAFC',
-  teal: '#0B6FB8', tealDark: '#095C99', green: '#15803D', red: '#B91C1C', amber: '#B45309',
+  teal: '#1877F2', tealDark: '#1877F2', green: '#15803D', red: '#B91C1C', amber: '#B45309',
 }
 
 const card: React.CSSProperties = {
@@ -67,7 +67,7 @@ function Bar({ pct, color = C.teal }: { pct: number; color?: string }) {
 function heat(v: number | null): React.CSSProperties {
   const base: React.CSSProperties = { height: 30, borderRadius: 6, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: 12 }
   if (v === null) return { ...base, background: C.soft, color: C.muted }
-  const bg = v >= 60 ? '#095C99' : v >= 40 ? '#0B6FB8' : v >= 25 ? '#B9DDF6' : '#D9EDFB'
+  const bg = v >= 60 ? '#1877F2' : v >= 40 ? '#1877F2' : v >= 25 ? '#B9DDF6' : '#D9EDFB'
   return { ...base, background: bg, color: v >= 40 ? '#fff' : C.text }
 }
 

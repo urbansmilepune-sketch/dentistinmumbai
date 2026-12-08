@@ -68,7 +68,7 @@ export default async function JobPage({ params }: { params: Promise<{ slug: stri
           <div>
             <div style={{ fontWeight: 700, fontSize: 16 }}>
               {job.clinicName}
-              {job.poster.verified && <span style={{ marginLeft: 6, fontSize: 11, fontWeight: 700, background: '#D9EDFB', color: '#095C99', borderRadius: 6, padding: '1px 6px' }}>Verified</span>}
+              {job.poster.verified && <span style={{ marginLeft: 6, fontSize: 11, fontWeight: 700, background: '#D9EDFB', color: '#1877F2', borderRadius: 6, padding: '1px 6px' }}>Verified</span>}
             </div>
             <div style={{ fontSize: 14, color: '#475569' }}>
               {job.place} · {job.poster.slug ? <Link href={`/professional/${job.poster.slug}`} style={{ color: '#1D4ED8' }}>{job.poster.name}</Link> : job.poster.name}

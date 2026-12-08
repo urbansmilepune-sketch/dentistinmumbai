@@ -281,7 +281,7 @@ export default function Contests() {
       <Card style={{ gap: 10 }}>
         <Text style={st.rulesTitle}>How It Works</Text>
         {[
-          ['document-text', '#0B6FB8', 'Post a case or photo', `Any one from this month. Up to ${data.rules.maxEntries ?? 5} entries.`],
+          ['document-text', '#1877F2', 'Post a case or photo', `Any one from this month. Up to ${data.rules.maxEntries ?? 5} entries.`],
           ['heart', GOLD, 'Collect likes', 'Share on your WhatsApp as often as you like. Only verified dentists’ likes count.'],
           ['trophy', GREEN, 'Win on the 2nd', 'Winners go live on the 2nd of next month at 8 PM, with a share card.'],
         ].map(([icon, col, t, d], i) => (
@@ -305,7 +305,7 @@ export default function Contests() {
       <Text style={st.section}>What You Can Win</Text>
       {[
         ['1', '#C98E12', 'Popular Winner', data.type?.reward_text || 'Cash, dental materials or equipment.'],
-        ['★', '#0B6FB8', 'Clinical Excellence', 'Picked by dentistIN for result, records, write-up and teaching value.'],
+        ['★', '#1877F2', 'Clinical Excellence', 'Picked by dentistIN for result, records, write-up and teaching value.'],
         ['3', '#8EA0B2', 'Top 3 in each list', `Featured page, certificate and a rank share card. Lists with ${data.rules.minTrackEntries}+ entries are awarded.`],
       ].map(([m, col, t, d]) => (
         <Card key={t} style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start' }}>

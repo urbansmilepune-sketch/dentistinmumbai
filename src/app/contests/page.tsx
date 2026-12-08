@@ -127,7 +127,7 @@ export default async function ContestsPage({ searchParams }: { searchParams: Pro
           <p className="ct-lead">Three steps. No judges for the Popular Winner, only likes from verified dentists.</p>
           <div className="ct-3">
             <div className="ct-step">
-              <svg viewBox="0 0 56 56" width="56" height="56" aria-hidden="true"><rect width="56" height="56" rx="14" fill="#E6F1FB" /><rect x="14" y="12" width="28" height="34" rx="4" fill="#0B6FB8" /><path d="M20 22h16M20 29h16M20 36h10" stroke="#fff" strokeWidth="3" strokeLinecap="round" /></svg>
+              <svg viewBox="0 0 56 56" width="56" height="56" aria-hidden="true"><rect width="56" height="56" rx="14" fill="#E6F1FB" /><rect x="14" y="12" width="28" height="34" rx="4" fill="#1877F2" /><path d="M20 22h16M20 29h16M20 36h10" stroke="#fff" strokeWidth="3" strokeLinecap="round" /></svg>
               <div><h3>1. {isCase ? 'Post a case' : 'Post a photo'}</h3><p>{isCase ? 'Any case you posted this month, with before and after photos.' : 'Any dental photo you took this month.'} Up to {MAX_ENTRIES_PER_CONTEST} entries.</p></div>
             </div>
             <div className="ct-step">
@@ -161,7 +161,7 @@ export default async function ContestsPage({ searchParams }: { searchParams: Pro
                         {r.photo
                           // eslint-disable-next-line @next/next/no-img-element -- Cloudinary thumbnails
                           ? <img src={r.photo} alt="" className="ct-av" />
-                          : <span className="ct-av" style={{ background: '#0B6FB8' }}>{initials(r.name)}</span>}
+                          : <span className="ct-av" style={{ background: '#1877F2' }}>{initials(r.name)}</span>}
                         <span className="ct-nm">{r.mine ? 'You' : r.name}</span>
                         <span className="ct-lk">{r.likes} {r.likes === 1 ? 'like' : 'likes'}</span>
                       </Link>
@@ -197,7 +197,7 @@ export default async function ContestsPage({ searchParams }: { searchParams: Pro
                       <span style={{ fontSize: 15, fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{r.title}</span>
                       <span style={{ fontSize: 13, color: '#475569', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                         {r.mine ? 'You' : r.name}{r.cityName ? ` · ${r.cityName}` : ''}
-                        {r.qualified ? '' : <span style={{ color: '#0B6FB8', fontWeight: 700 }}>{` · Race to ${MIN_FOLLOWERS}`}</span>}
+                        {r.qualified ? '' : <span style={{ color: '#1877F2', fontWeight: 700 }}>{` · Race to ${MIN_FOLLOWERS}`}</span>}
                       </span>
                     </span>
                     <span style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
@@ -234,7 +234,7 @@ export default async function ContestsPage({ searchParams }: { searchParams: Pro
                     <>
                       <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14 }}><span>Your followers</span><b>{el.followers} / {MIN_FOLLOWERS}</b></div>
                       <div style={{ height: 10, background: '#E2E8F0', borderRadius: 5, overflow: 'hidden' }}>
-                        <div style={{ width: `${Math.min(100, Math.round(el.followers / MIN_FOLLOWERS * 100))}%`, height: '100%', background: '#0B6FB8' }} />
+                        <div style={{ width: `${Math.min(100, Math.round(el.followers / MIN_FOLLOWERS * 100))}%`, height: '100%', background: '#1877F2' }} />
                       </div>
                     </>
                   )}
@@ -266,7 +266,7 @@ export default async function ContestsPage({ searchParams }: { searchParams: Pro
           <p className="ct-lead">Every list with {MIN_TRACK_ENTRIES} or more entries gets its own winners.</p>
           <div className="ct-3">
             <div className="ct-pz"><span className="ct-med" style={{ background: '#C98E12' }}>1</span><h3>Popular Winner</h3><p>{type.reward_text || 'Cash, dental materials or equipment.'}</p></div>
-            <div className="ct-pz"><span className="ct-med" style={{ background: '#0B6FB8' }}>★</span><h3>Clinical Excellence</h3><p>Picked by DentistIn for clinical result, clear records, clear write-up and teaching value.</p></div>
+            <div className="ct-pz"><span className="ct-med" style={{ background: '#1877F2' }}>★</span><h3>Clinical Excellence</h3><p>Picked by DentistIn for clinical result, clear records, clear write-up and teaching value.</p></div>
             <div className="ct-pz"><span className="ct-med" style={{ background: '#8EA0B2' }}>3</span><h3>Top 3 in each list</h3><p>Featured page and certificate, plus a share card of your rank for WhatsApp and Instagram.</p></div>
           </div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 14 }}>

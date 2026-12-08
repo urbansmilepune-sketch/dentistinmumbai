@@ -47,7 +47,7 @@ export default async function WaCaseLinkPage({ params, searchParams }: {
   const loginDest = consultants ? 'consultants/requests' : messages ? (chat ? `messages/${chat}` : 'messages') : myJobs ? (chat ? `jobs/mine/${chat}` : 'jobs/mine') : dest
 
   const card: React.CSSProperties = { maxWidth: 440, margin: '48px auto', padding: '28px 24px', background: '#fff', border: '1px solid #E2E8F0', borderRadius: 16, textAlign: 'center' }
-  const btn: React.CSSProperties = { display: 'block', width: '100%', padding: '14px 18px', borderRadius: 12, border: 0, background: '#095C99', color: '#fff', fontSize: 16, fontWeight: 700, cursor: 'pointer', textDecoration: 'none' }
+  const btn: React.CSSProperties = { display: 'block', width: '100%', padding: '14px 18px', borderRadius: 12, border: 0, background: '#1877F2', color: '#fff', fontSize: 16, fontWeight: 700, cursor: 'pointer', textDecoration: 'none' }
 
   return (
     <NationalShell badge={communities ? 'Communities' : jobs ? 'Jobs' : messages ? 'Messages' : consultants ? 'Consultants' : week ? 'Your Week' : firstCase ? 'Post a Case' : alerts ? 'Alerts' : 'Post a Case'}>

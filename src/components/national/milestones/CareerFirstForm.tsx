@@ -64,7 +64,7 @@ export default function CareerFirstForm({ today, dentistId, student = false, pre
           {types.map(x => (
             <button key={x.key} type="button" aria-pressed={type === x.key} onClick={() => { setType(x.key); setErr('') }}
               style={{ minHeight: 44, padding: '0 14px', borderRadius: 999, fontSize: 13.5, fontWeight: 700, cursor: 'pointer', fontFamily: 'var(--font-body)',
-                border: type === x.key ? '1px solid #0B6FB8' : '1px solid #CBD5E1', background: type === x.key ? '#0B6FB8' : '#fff', color: type === x.key ? '#fff' : '#0F1923' }}>
+                border: type === x.key ? '1px solid #1877F2' : '1px solid #CBD5E1', background: type === x.key ? '#1877F2' : '#fff', color: type === x.key ? '#fff' : '#0F1923' }}>
               {x.label}
             </button>
           ))}
@@ -89,11 +89,11 @@ export default function CareerFirstForm({ today, dentistId, student = false, pre
               style={{ ...input, padding: '10px 12px', lineHeight: 1.45, resize: 'vertical' }} />
           </label>
           <div style={{ background: '#EEF4FB', borderRadius: 12, padding: '10px 12px', fontSize: 14, color: '#0F1923' }}>
-            <span style={{ fontSize: 12, fontWeight: 700, color: '#0B6FB8', display: 'block' }}>Your Post</span>
+            <span style={{ fontSize: 12, fontWeight: 700, color: '#1877F2', display: 'block' }}>Your Post</span>
             {title || 'Fill in the details above'}
           </div>
           <button type="submit" disabled={busy || !title}
-            style={{ minHeight: 48, borderRadius: 12, border: 'none', background: '#0B6FB8', color: '#fff', fontWeight: 800, fontSize: 15, cursor: 'pointer', opacity: busy || !title ? 0.6 : 1, fontFamily: 'var(--font-body)' }}>
+            style={{ minHeight: 48, borderRadius: 12, border: 'none', background: '#1877F2', color: '#fff', fontWeight: 800, fontSize: 15, cursor: 'pointer', opacity: busy || !title ? 0.6 : 1, fontFamily: 'var(--font-body)' }}>
             Post Milestone
           </button>
           <div style={{ fontSize: 12.5, color: '#64748B' }}>Shown on your profile, so patients can see it too. One milestone a day.</div>

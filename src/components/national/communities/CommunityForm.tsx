@@ -61,8 +61,8 @@ export default function CommunityForm({ kinds, privacy, city, initial, community
         {privacy.map(p => {
           const on = v.privacy === p.slug
           return (
-            <label key={p.slug} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', padding: 12, borderRadius: 10, border: on ? '2px solid #0B6FB8' : '1px solid #CBD5E1', cursor: 'pointer', background: on ? '#F0F7FD' : '#fff' }}>
-              <input type="radio" name="privacy" checked={on} onChange={() => set('privacy', p.slug)} style={{ marginTop: 3, width: 18, height: 18, accentColor: '#0B6FB8' }} />
+            <label key={p.slug} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', padding: 12, borderRadius: 10, border: on ? '2px solid #1877F2' : '1px solid #CBD5E1', cursor: 'pointer', background: on ? '#F0F7FD' : '#fff' }}>
+              <input type="radio" name="privacy" checked={on} onChange={() => set('privacy', p.slug)} style={{ marginTop: 3, width: 18, height: 18, accentColor: '#1877F2' }} />
               <span><span style={{ display: 'block', fontWeight: 700, fontSize: 14.5, color: '#0F1923' }}>{p.label}</span><span style={{ fontSize: 13, color: '#475569' }}>{p.line}</span></span>
             </label>
           )

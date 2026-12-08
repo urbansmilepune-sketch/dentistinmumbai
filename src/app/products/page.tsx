@@ -99,7 +99,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
                     <div style={{ fontWeight: 700, fontSize: 15.5 }}>{p.name}</div>
                     <div style={{ fontSize: 13, color: '#64748B' }}>{[p.brand, categoryLabel(p.category)].filter(Boolean).join(' · ')}</div>
                   </div>
-                  {s.mine && <span style={ui.pill('#EAF6FF', '#095C99')}>You Recommend</span>}
+                  {s.mine && <span style={ui.pill('#EAF6FF', '#1877F2')}>You Recommend</span>}
                 </div>
                 {s.count > 0 ? <RecSummaryLine s={s} /> : <div style={{ fontSize: 13, color: '#64748B' }}>No recommendations yet</div>}
               </Link>

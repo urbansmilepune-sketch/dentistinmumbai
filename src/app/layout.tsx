@@ -39,7 +39,7 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   maximumScale: 5,
-  themeColor: '#0B6FB8',
+  themeColor: '#1877F2',
 }
 
 export async function generateMetadata(): Promise<Metadata> {

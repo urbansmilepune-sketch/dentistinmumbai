@@ -537,7 +537,7 @@ export default async function HomePage() {
           color: #F1F5F9; font-weight: 600; font-size: 14px; text-decoration: none; white-space: nowrap;
           transition: border-color .15s, background .15s;
         }
-        .hm-chip:hover { border-color: ${TEAL}; background: rgba(11,111,184,0.12); }
+        .hm-chip:hover { border-color: ${TEAL}; background: rgba(24,119,242,0.12); }
 
         .hm-sec { padding: 48px 20px; }
         .hm-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
@@ -667,7 +667,7 @@ function Chevron() {
 
 function ShieldIcon() {
   return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#095C99" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1877F2" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M12 3 4 6v6c0 5 3.4 8.3 8 9 4.6-.7 8-4 8-9V6z" /><path d="m9 12 2 2 4-4" />
     </svg>
   )
@@ -675,7 +675,7 @@ function ShieldIcon() {
 
 function PinIcon() {
   return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#095C99" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1877F2" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" />
     </svg>
   )
@@ -702,7 +702,7 @@ function shortName(name: string | null): string {
 
 function RupeeIcon() {
   return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#095C99" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1877F2" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M7 5h10M7 9h10M13 19 7.5 13H10a4 4 0 0 0 0-8" />
     </svg>
   )

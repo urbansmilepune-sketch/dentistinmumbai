@@ -68,13 +68,13 @@ export default function ProgressBar({ listedCount, spotsLeft, pct, showButton, o
           onClick={onClaim}
           style={{
             marginTop: 20, width: '100%', padding: '14px',
-            background: '#FF6135', color: '#fff', border: 'none',
+            background: '#EF8232', color: '#fff', border: 'none',
             borderRadius: 12, fontFamily: 'var(--font-body)',
             fontWeight: 700, fontSize: 16, cursor: 'pointer',
             transition: 'background 0.2s, transform 0.1s',
           }}
           onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = '#E5522A' }}
-          onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = '#FF6135' }}
+          onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = '#EF8232' }}
         >
           🏅 Claim My Founding Spot →
         </button>

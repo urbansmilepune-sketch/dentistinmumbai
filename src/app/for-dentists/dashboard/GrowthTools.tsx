@@ -87,7 +87,7 @@ export default function GrowthTools({
           gradient, prominent but not overwhelming. */}
       <div
         style={{
-          background: `linear-gradient(135deg, ${NAVY} 0%, #084A7C 55%, #0B6FB8 100%)`,
+          background: `linear-gradient(135deg, ${NAVY} 0%, #084A7C 55%, #1877F2 100%)`,
           color: '#fff',
           borderRadius: 14,
           padding: '16px 20px',

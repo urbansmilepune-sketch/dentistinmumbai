@@ -52,7 +52,7 @@ export default async function MilestonePage({ params }: { params: Promise<{ id: 
   return (
     <NationalShell>
       <main style={{ maxWidth: 560, margin: '0 auto', padding: '20px 16px 64px', display: 'flex', flexDirection: 'column', gap: 16 }}>
-        <section style={{ background: '#0B6FB8', color: '#fff', borderRadius: 18, padding: '24px 20px', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: 10 }}>
+        <section style={{ background: '#1877F2', color: '#fff', borderRadius: 18, padding: '24px 20px', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: 10 }}>
           <div style={{ fontSize: 12, fontWeight: 800, letterSpacing: '.1em', color: '#FFD27A' }}>CELEBRATING</div>
           {m.years ? <div style={{ fontFamily: 'var(--font-heading)', fontSize: 64, fontWeight: 800, lineHeight: 1 }}>{m.years}</div> : null}
           <h1 style={{ margin: 0, fontFamily: 'var(--font-heading)', fontSize: 22, lineHeight: 1.25 }}>{m.kind === 'birthday' ? `${name}'s Birthday` : m.title}</h1>

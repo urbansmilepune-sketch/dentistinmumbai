@@ -11,7 +11,7 @@ import { drawSheet, canvasJpeg, canvasPdf, downloadBlob, shareFile, type SheetCl
 type Saved = Record<string, { title: string | null; intro: string | null; points: string[]; call: string | null }>
 
 const btn: React.CSSProperties = { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 42, padding: '0 16px', borderRadius: 10, border: '1px solid #CBD5E1', background: '#fff', color: '#0F1923', fontWeight: 700, fontSize: 14, cursor: 'pointer', fontFamily: 'var(--font-body)', textDecoration: 'none' }
-const primary: React.CSSProperties = { ...btn, background: '#0B6FB8', color: '#fff', border: '1px solid #0B6FB8' }
+const primary: React.CSSProperties = { ...btn, background: '#1877F2', color: '#fff', border: '1px solid #1877F2' }
 const green: React.CSSProperties = { ...btn, background: '#16A34A', color: '#fff', border: '1px solid #16A34A' }
 const field: React.CSSProperties = { width: '100%', boxSizing: 'border-box', border: '1px solid #CBD5E1', borderRadius: 10, padding: '10px 12px', fontSize: 14, fontFamily: 'var(--font-body)', background: '#fff', color: '#0F1923' }
 const label: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: 4, fontSize: 13, fontWeight: 700, color: '#334155' }
@@ -101,7 +101,7 @@ export default function LeafletsClient({ saved, canSave, clinic }: { saved: Save
             const on = l.code === lang
             return (
               <button key={l.code} type="button" role="radio" aria-checked={on} onClick={() => pickLang(l.code)}
-                style={{ ...btn, minHeight: 36, padding: '0 12px', borderRadius: 999, fontWeight: 600, ...(on ? { background: '#EFF6FF', border: '2px solid #0B6FB8', color: '#0B6FB8' } : {}) }}>
+                style={{ ...btn, minHeight: 36, padding: '0 12px', borderRadius: 999, fontWeight: 600, ...(on ? { background: '#EFF6FF', border: '2px solid #1877F2', color: '#1877F2' } : {}) }}>
                 {l.code === 'en' ? 'English' : `${l.native} · ${l.label}`}
               </button>
             )
@@ -117,10 +117,10 @@ export default function LeafletsClient({ saved, canSave, clinic }: { saved: Save
             const t = leafletText(l.key, lang, mine)
             return (
               <button key={l.key} type="button" onClick={() => pick(l.key)} aria-pressed={on}
-                style={{ textAlign: 'left', padding: '12px 12px', borderRadius: 12, border: on ? '2px solid #0B6FB8' : '1px solid #E2E8F0', background: on ? '#EFF6FF' : '#fff', cursor: 'pointer', fontFamily: 'var(--font-body)', display: 'flex', flexDirection: 'column', gap: 4 }}>
+                style={{ textAlign: 'left', padding: '12px 12px', borderRadius: 12, border: on ? '2px solid #1877F2' : '1px solid #E2E8F0', background: on ? '#EFF6FF' : '#fff', cursor: 'pointer', fontFamily: 'var(--font-body)', display: 'flex', flexDirection: 'column', gap: 4 }}>
                 <span aria-hidden="true" style={{ fontSize: 20 }}>{l.emoji}</span>
                 <span style={{ fontSize: 13.5, fontWeight: 700, color: '#0F1923', lineHeight: 1.3 }}>{t?.title || l.title}</span>
-                {mine && <span style={{ fontSize: 11.5, fontWeight: 700, color: '#0B6FB8' }}>Your Version</span>}
+                {mine && <span style={{ fontSize: 11.5, fontWeight: 700, color: '#1877F2' }}>Your Version</span>}
               </button>
             )
           })}

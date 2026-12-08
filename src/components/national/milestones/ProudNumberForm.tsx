@@ -67,8 +67,8 @@ export default function ProudNumberForm({ today }: { today: string }) {
 
   const lbl: React.CSSProperties = { fontSize: 14, fontWeight: 700, color: '#0F1923' }
   const input: React.CSSProperties = { minHeight: 46, border: '1px solid #CBD5E1', borderRadius: 10, padding: '0 12px', fontSize: 15, fontFamily: 'var(--font-body)', color: '#0F1923', background: '#fff', width: '100%', boxSizing: 'border-box' }
-  const chip = (on: boolean): React.CSSProperties => ({ minHeight: 44, padding: '0 14px', borderRadius: 999, fontSize: 13.5, fontWeight: 700, cursor: 'pointer', fontFamily: 'var(--font-body)', border: on ? '1px solid #0B6FB8' : '1px solid #CBD5E1', background: on ? '#0B6FB8' : '#fff', color: on ? '#fff' : '#0F1923' })
-  const radio = (on: boolean): React.CSSProperties => ({ display: 'flex', gap: 10, alignItems: 'flex-start', padding: '10px 12px', borderRadius: 12, border: on ? '2px solid #0B6FB8' : '1px solid #CBD5E1', background: '#fff', cursor: 'pointer' })
+  const chip = (on: boolean): React.CSSProperties => ({ minHeight: 44, padding: '0 14px', borderRadius: 999, fontSize: 13.5, fontWeight: 700, cursor: 'pointer', fontFamily: 'var(--font-body)', border: on ? '1px solid #1877F2' : '1px solid #CBD5E1', background: on ? '#1877F2' : '#fff', color: on ? '#fff' : '#0F1923' })
+  const radio = (on: boolean): React.CSSProperties => ({ display: 'flex', gap: 10, alignItems: 'flex-start', padding: '10px 12px', borderRadius: 12, border: on ? '2px solid #1877F2' : '1px solid #CBD5E1', background: '#fff', cursor: 'pointer' })
   return (
     <form onSubmit={post} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
       <fieldset style={{ border: 'none', padding: 0, margin: 0 }}>
@@ -117,14 +117,14 @@ export default function ProudNumberForm({ today }: { today: string }) {
             <textarea value={note} onChange={e => setNote(e.target.value)} maxLength={FIRST_NOTE_MAX} rows={2} placeholder="Thank the colleagues who referred cases" style={{ ...input, padding: '10px 12px', lineHeight: 1.45, resize: 'vertical' }} />
           </label>
           <div style={{ background: '#EEF4FB', borderRadius: 12, padding: '10px 12px', fontSize: 14, color: '#0F1923' }}>
-            <span style={{ fontSize: 12, fontWeight: 700, color: '#0B6FB8', display: 'block' }}>Your Post</span>
+            <span style={{ fontSize: 12, fontWeight: 700, color: '#1877F2', display: 'block' }}>Your Post</span>
             {title || `Type a number from 1 to ${PROUD_MAX.toLocaleString('en-IN')}`}
           </div>
           <div style={{ fontSize: 12.5, color: '#23486B', background: '#F1F7FD', borderRadius: 10, padding: '8px 10px', lineHeight: 1.45 }}>
             Seen by dentists only. Treatment numbers stay off patient pages and city sites, to keep clear of Dental Council advertising rules.
           </div>
           <button type="submit" disabled={busy || !title}
-            style={{ minHeight: 48, borderRadius: 12, border: 'none', background: '#0B6FB8', color: '#fff', fontWeight: 800, fontSize: 15, cursor: 'pointer', opacity: busy || !title ? 0.6 : 1, fontFamily: 'var(--font-body)' }}>
+            style={{ minHeight: 48, borderRadius: 12, border: 'none', background: '#1877F2', color: '#fff', fontWeight: 800, fontSize: 15, cursor: 'pointer', opacity: busy || !title ? 0.6 : 1, fontFamily: 'var(--font-body)' }}>
             Post Milestone
           </button>
         </>

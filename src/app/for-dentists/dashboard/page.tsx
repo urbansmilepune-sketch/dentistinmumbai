@@ -357,7 +357,7 @@ export default async function DashboardPage() {
       </div>
       {nextAppt ? (
         <div style={{ background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.14)', borderRadius: 12, padding: '10px 12px', display: 'flex', gap: 12, alignItems: 'center' }}>
-          <div style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 17, color: '#38B6FF', whiteSpace: 'nowrap' }}>{formatTimeLabel(nextAppt.time_slot)}</div>
+          <div style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 17, color: '#1877F2', whiteSpace: 'nowrap' }}>{formatTimeLabel(nextAppt.time_slot)}</div>
           <div style={{ fontSize: 13, minWidth: 0 }}>
             <div style={{ fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>Next: {nextAppt.patient_name || 'Patient'}</div>
             {nextAppt.treatments?.name && <div style={{ opacity: 0.7, fontSize: 12 }}>{nextAppt.treatments.name}</div>}

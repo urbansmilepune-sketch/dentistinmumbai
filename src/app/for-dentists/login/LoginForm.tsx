@@ -283,10 +283,10 @@ async function handleGoogle() {
   return (
     <div style={{ minHeight: '100vh', display: 'flex' }}>
       {/* Left brand panel */}
-      <div style={{ display: 'none', width: '40%', flexDirection: 'column', justifyContent: 'space-between', padding: '40px', background: 'linear-gradient(145deg, #095C99, #0B6FB8)' }} className="login-panel">
+      <div style={{ display: 'none', width: '40%', flexDirection: 'column', justifyContent: 'space-between', padding: '40px', background: 'linear-gradient(145deg, #1877F2, #1877F2)' }} className="login-panel">
         <div>
           <Link href="/" style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 22, color: '#fff', textDecoration: 'none' }}>
-            DentistIn<span style={{ color: '#FF6135' }}>{brandCityChunk}</span>{brandTld}
+            DentistIn<span style={{ color: '#EF8232' }}>{brandCityChunk}</span>{brandTld}
           </Link>
         </div>
         <div>
@@ -314,7 +314,7 @@ async function handleGoogle() {
           {/* Mobile logo */}
           <div style={{ marginBottom: 32, textAlign: 'center' }}>
             <Link href="/" style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 22, color: 'var(--blue)', textDecoration: 'none' }}>
-              DentistIn<span style={{ color: '#FF6135' }}>{brandCityChunk}</span>{brandTld}
+              DentistIn<span style={{ color: '#EF8232' }}>{brandCityChunk}</span>{brandTld}
             </Link>
           </div>
 

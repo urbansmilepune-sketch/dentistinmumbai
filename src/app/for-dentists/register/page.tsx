@@ -380,7 +380,7 @@ export default function RegisterPage() {
 
                   <button
                     onClick={handleSubmit} disabled={submitting}
-                    style={{ width: '100%', padding: '14px', background: '#FF6135', color: '#fff', border: 'none', borderRadius: 12, fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: 16, cursor: submitting ? 'not-allowed' : 'pointer', opacity: submitting ? 0.7 : 1 }}
+                    style={{ width: '100%', padding: '14px', background: '#EF8232', color: '#fff', border: 'none', borderRadius: 12, fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: 16, cursor: submitting ? 'not-allowed' : 'pointer', opacity: submitting ? 0.7 : 1 }}
                   >{submitting ? 'Submitting...' : '🏅 Claim My Free Listing →'}</button>
 
                   <p style={{ textAlign: 'center', fontSize: 12, color: 'var(--muted)' }}>

@@ -155,7 +155,7 @@ const wrapStyle: React.CSSProperties = {
 const triggerStyle: React.CSSProperties = {
   display: 'inline-flex', alignItems: 'center', gap: 10,
   padding: '12px 20px', minHeight: 52,
-  background: '#095C99', color: '#fff',
+  background: '#1877F2', color: '#fff',
   border: 'none', borderRadius: 50,
   fontFamily: 'var(--font-body)',
   cursor: 'pointer',

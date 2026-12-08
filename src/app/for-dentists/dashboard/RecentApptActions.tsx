@@ -58,7 +58,7 @@ export default function RecentApptActions({ appointmentId, status, variant = 'co
             {busy === 'cancel' ? 'Declining…' : 'Decline'}
           </button>
           <button onClick={() => patch('confirmed')} disabled={busy !== null}
-            style={{ ...btn, background: '#0B6FB8', color: '#fff', border: '1.5px solid #0B6FB8' }}>
+            style={{ ...btn, background: '#1877F2', color: '#fff', border: '1.5px solid #1877F2' }}>
             {busy === 'confirm' ? 'Confirming…' : 'Confirm'}
           </button>
         </div>

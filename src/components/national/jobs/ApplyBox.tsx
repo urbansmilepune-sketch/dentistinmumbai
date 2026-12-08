@@ -13,7 +13,7 @@ type State =
   | { kind: 'applied'; conversationId: string | null }
   | { kind: 'apply'; jobId: string; clinic: string }
 
-const btn: React.CSSProperties = { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minHeight: 46, padding: '0 18px', borderRadius: 10, background: '#0B6FB8', color: '#fff', fontWeight: 700, fontSize: 15, textDecoration: 'none', border: 'none', cursor: 'pointer', fontFamily: 'var(--font-body)' }
+const btn: React.CSSProperties = { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minHeight: 46, padding: '0 18px', borderRadius: 10, background: '#1877F2', color: '#fff', fontWeight: 700, fontSize: 15, textDecoration: 'none', border: 'none', cursor: 'pointer', fontFamily: 'var(--font-body)' }
 const ghost: React.CSSProperties = { ...btn, background: '#fff', color: '#0F1923', border: '1px solid #CBD5E1' }
 
 export default function ApplyBox({ initial }: { initial: State }) {

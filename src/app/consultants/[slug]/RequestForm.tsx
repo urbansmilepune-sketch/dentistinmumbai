@@ -194,7 +194,7 @@ export default function RequestForm({ consultantId, consultantName, takesReferra
             ))}
             <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>Visit Charge</span><b>{visitCharge == null ? 'None' : asking ? <><s style={{ color: '#94A3B8', fontWeight: 500 }}>{inr(visitCharge)}</s> {visitAskN ? inr(visitAskN) : 'Waive'}</> : inr(visitCharge)}</b></div>
             <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px solid #E2E8F0', paddingTop: 6, marginTop: 2, fontWeight: 700 }}><span>{asking ? 'Their Fee' : 'Estimate'}</span><span>{inr(listed)}{plusAsk}</span></div>
-            {asking && <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700, color: '#095C99', fontSize: 15 }}><span>You&apos;d like</span><span>{inr(asked)}{plusAsk}</span></div>}
+            {asking && <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700, color: '#1877F2', fontSize: 15 }}><span>You&apos;d like</span><span>{inr(asked)}{plusAsk}</span></div>}
             <span style={{ fontSize: 12.5, color: '#64748B' }}>
               {asking
                 ? `${listed > asked ? `${inr(listed - asked)} below their fee. ` : ''}${consultantName} accepts it or offers you a new price. The visit is confirmed only once you both agree.`

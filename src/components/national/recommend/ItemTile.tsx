@@ -1,7 +1,7 @@
 // Shared by server pages and the client feed: keep it free of server imports.
 
 const TILES = {
-  course: { bg: '#095C99', t: 'CRS' },
+  course: { bg: '#1877F2', t: 'CRS' },
   event: { bg: '#0369A1', t: 'EVT' },
   consultant: { bg: '#7C3AED', t: 'DR' },
   product: { bg: '#475569', t: 'PRD' },

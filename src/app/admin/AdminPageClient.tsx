@@ -2038,7 +2038,7 @@ export default function AdminPageClient({ stats, dentists, registrations, appoin
                       // appointment, a link the dentist sent by hand, or the
                       // open OTP form on the profile.
                       const src = (r as any).verified_visit
-                        ? { label: 'Verified Visit (Appointment or Saved Visit)', color: '#095C99' }
+                        ? { label: 'Verified Visit (Appointment or Saved Visit)', color: '#1877F2' }
                         : (r as any).review_request_id
                           ? { label: 'Link sent by the dentist, no appointment', color: '#B45309' }
                           : { label: 'Phone OTP on profile, no booking found', color: '#B45309' }

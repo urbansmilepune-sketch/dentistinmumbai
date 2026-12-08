@@ -6,7 +6,7 @@ import { C, R, TAP } from '../lib/theme'
 
 export function tap() { Haptics.selectionAsync().catch(() => {}) }
 
-const AVATAR_COLORS = ['#095C99', '#7C3AED', '#0891B2', '#DB2777', '#B45309', '#1D4ED8']
+const AVATAR_COLORS = ['#1877F2', '#7C3AED', '#0891B2', '#DB2777', '#B45309', '#1D4ED8']
 export function Avatar({ name, photo, size = 40 }: { name: string; photo: string | null; size?: number }) {
   const initials = name.replace(/^Dr\.?\s*/i, '').replace(/\(.*?\)/g, '').split(/\s+/).filter(w => /^[A-Za-z\u00C0-\u024F\u0900-\u097F]/.test(w)).slice(0, 2).map(w => w[0]?.toUpperCase()).join('') || 'D'
   const bg = AVATAR_COLORS[(name.charCodeAt(0) + name.length) % AVATAR_COLORS.length]

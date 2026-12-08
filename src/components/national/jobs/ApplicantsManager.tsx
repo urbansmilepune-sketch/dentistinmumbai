@@ -13,7 +13,7 @@ const CLOSE = [
   { slug: 'filled_elsewhere', label: 'Filled elsewhere' },
   { slug: 'not_hiring', label: 'No longer hiring' },
 ]
-const btn: React.CSSProperties = { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minHeight: 44, padding: '0 14px', borderRadius: 10, background: '#0B6FB8', color: '#fff', fontWeight: 700, fontSize: 14, textDecoration: 'none', border: 'none', cursor: 'pointer', fontFamily: 'var(--font-body)' }
+const btn: React.CSSProperties = { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minHeight: 44, padding: '0 14px', borderRadius: 10, background: '#1877F2', color: '#fff', fontWeight: 700, fontSize: 14, textDecoration: 'none', border: 'none', cursor: 'pointer', fontFamily: 'var(--font-body)' }
 const ghost: React.CSSProperties = { ...btn, background: '#fff', color: '#0F1923', border: '1px solid #CBD5E1' }
 const tab = (on: boolean): React.CSSProperties => ({ minHeight: 40, padding: '0 14px', borderRadius: 999, fontSize: 14, fontWeight: 700, cursor: 'pointer', border: `1px solid ${on ? '#0F172A' : '#E2E8F0'}`, background: on ? '#0F172A' : '#fff', color: on ? '#fff' : '#0F1923', fontFamily: 'var(--font-body)' })
 
@@ -88,7 +88,7 @@ export default function ApplicantsManager({ job: initialJob, applicants: initial
       </section>
 
       {closing && (
-        <section role="dialog" aria-label="Close this job" style={{ background: '#fff', border: '2px solid #0B6FB8', borderRadius: 14, padding: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <section role="dialog" aria-label="Close this job" style={{ background: '#fff', border: '2px solid #1877F2', borderRadius: 14, padding: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>
           <div style={{ fontWeight: 800, fontSize: 16 }}>Close this job</div>
           <div style={{ fontSize: 14, color: '#475569' }}>{waiting} applicant{waiting === 1 ? '' : 's'} still waiting will get a polite note that the job is closed.</div>
           {CLOSE.map(c => (
@@ -131,7 +131,7 @@ export default function ApplicantsManager({ job: initialJob, applicants: initial
             </div>
             <div style={{ flex: 1, minWidth: 0 }}>
               <Link href={`/professional/${a.dentist.slug}`} style={{ fontWeight: 800, color: '#0F1923' }}>{a.dentist.name}</Link>
-              {a.dentist.verified && <span style={{ marginLeft: 6, fontSize: 11, fontWeight: 700, background: '#D9EDFB', color: '#095C99', borderRadius: 6, padding: '1px 6px' }}>Reg. Verified</span>}
+              {a.dentist.verified && <span style={{ marginLeft: 6, fontSize: 11, fontWeight: 700, background: '#D9EDFB', color: '#1877F2', borderRadius: 6, padding: '1px 6px' }}>Reg. Verified</span>}
               <div style={{ fontSize: 13, color: '#475569' }}>{a.dentist.line || 'Dentist'} · applied {a.ago.toLowerCase()}</div>
             </div>
             {a.status === 'hired' && <span style={{ fontSize: 12, fontWeight: 700, color: '#166534' }}>Joined</span>}

@@ -1,7 +1,7 @@
 // Shared inline styles for the community pages (inline styles only, per repo rules).
 import type { CSSProperties } from 'react'
 
-export const BLUE = '#0B6FB8'
+export const BLUE = '#1877F2'
 export const c = {
   card: { background: '#fff', border: '1px solid #E2E8F0', borderRadius: 14, padding: 16 } as CSSProperties,
   btn: { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minHeight: 44, padding: '0 18px', borderRadius: 10, background: BLUE, color: '#fff', fontWeight: 700, fontSize: 15, textDecoration: 'none', border: 'none', cursor: 'pointer', fontFamily: 'var(--font-body)' } as CSSProperties,

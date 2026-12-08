@@ -107,12 +107,11 @@ export default function Login() {
   }
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: C.navy }} edges={['top']}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: C.teal }} edges={['top']}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">
           <View style={st.hero}>
-            <Image source={require('../../assets/icon.png')} style={st.logo} accessibilityLabel="dentistIN" />
-            <Text style={st.brand}>dentistIN</Text>
+            <Image source={require('../../assets/wordmark-white.png')} style={st.logo} resizeMode="contain" accessibilityLabel="dentistIN" />
             <Text style={st.tag}>Your clinic and India&apos;s dentists, in one app</Text>
           </View>
 
@@ -182,9 +181,8 @@ export default function Login() {
 
 const st = StyleSheet.create({
   hero: { paddingHorizontal: 24, paddingTop: 36, paddingBottom: 32 },
-  logo: { width: 56, height: 56, borderRadius: 16 },
-  brand: { color: '#fff', fontSize: 32, fontWeight: '800', marginTop: 16, letterSpacing: -0.6 },
-  tag: { color: '#CBD5E1', fontSize: 16, marginTop: 4 },
+  logo: { width: 200, height: 40, marginTop: 8 },
+  tag: { color: 'rgba(255,255,255,0.92)', fontSize: 16, marginTop: 12 },
   sheet: { flex: 1, backgroundColor: '#fff', borderTopLeftRadius: 26, borderTopRightRadius: 26, padding: 24, paddingBottom: 32 },
   h: { fontSize: 22, fontWeight: '800', color: C.ink, letterSpacing: -0.3 },
   note: { fontSize: 14.5, color: C.mute, marginTop: 4 },

@@ -20,7 +20,7 @@ export interface TodayCard {
   congrats: number
 }
 
-const BLUE = '#0B6FB8'
+const BLUE = '#1877F2'
 
 function when(daysAgo: number): string {
   return daysAgo === 0 ? 'Today' : daysAgo === 1 ? 'Yesterday' : `${daysAgo} days ago`

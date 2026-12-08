@@ -49,7 +49,7 @@ function toContent(input: ConsentSheetInput) {
 const btn: React.CSSProperties = {
   padding: '9px 14px', minHeight: 40, borderRadius: 10, fontWeight: 700, fontSize: 13,
   fontFamily: 'var(--font-body)', cursor: 'pointer', border: '1px solid #BFDBFE',
-  background: '#EFF6FF', color: '#0B6FB8', whiteSpace: 'nowrap',
+  background: '#EFF6FF', color: '#1877F2', whiteSpace: 'nowrap',
 }
 
 export default function BrandedConsentShare({ input, disabled, aiNote }: { input: ConsentSheetInput; disabled?: boolean; aiNote?: string | null }) {

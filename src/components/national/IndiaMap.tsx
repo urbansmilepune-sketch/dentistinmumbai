@@ -100,10 +100,10 @@ export default function IndiaMap({ statePaths, liveDots, soonDots, dentistCountB
 
         {liveDots.map(d => (
           <g key={'l-' + d.slug} style={{ cursor: 'pointer' }}>
-            <circle cx={d.x} cy={d.y} r={8} fill="#0B6FB8" className="india-pulse" />
+            <circle cx={d.x} cy={d.y} r={8} fill="#1877F2" className="india-pulse" />
             <circle
               cx={d.x} cy={d.y} r={8}
-              fill="#0B6FB8" stroke="#fff" strokeWidth={2}
+              fill="#1877F2" stroke="#fff" strokeWidth={2}
               onMouseEnter={e => handleMove(e, d)}
               onMouseMove={e => handleMove(e, d)}
               onMouseLeave={() => setHover(null)}
@@ -149,7 +149,7 @@ export default function IndiaMap({ statePaths, liveDots, soonDots, dentistCountB
           projection (live = CITY_CONFIGS, soon = COMING_SOON_CITIES). */}
       <div style={{ display: 'flex', justifyContent: 'center', gap: 24, marginTop: 16, fontSize: 13, color: '#475569' }}>
         <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <span style={{ width: 12, height: 12, borderRadius: '50%', background: '#0B6FB8', boxShadow: '0 0 0 4px rgba(0, 87, 168, 0.22)' }} />
+          <span style={{ width: 12, height: 12, borderRadius: '50%', background: '#1877F2', boxShadow: '0 0 0 4px rgba(0, 87, 168, 0.22)' }} />
           <span><strong style={{ color: '#0F1923' }}>{liveDots.length}</strong> cities live</span>
         </span>
         <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
