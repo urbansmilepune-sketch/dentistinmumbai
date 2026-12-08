@@ -149,20 +149,33 @@ function Tiles({ data }: { data: HomeData }) {
   )
 }
 
+// The post box (8 Dec 2026, Ashish picked option B of the mockup): one bright
+// blue card so it stands out on Home and invites dentists to post.
 function Composer({ data }: { data: HomeData }) {
   const go = (params?: Record<string, string>) => { tap(); router.push({ pathname: '/update', params }) }
+  const tools: Array<{ label: string; icon: keyof typeof Ionicons.glyphMap; params: Record<string, string> }> = [
+    { label: 'Photo', icon: 'image-outline', params: { photo: '1' } },
+    { label: 'Poll', icon: 'stats-chart-outline', params: { poll: '1' } },
+    { label: 'Digital', icon: 'hardware-chip-outline', params: { topic: 'digital' } },
+  ]
   return (
-    <View style={st.block}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-        <Avatar name={data.me.name} photo={data.me.photo} size={38} />
+    <View style={st.compWrap}>
+      <View style={st.comp}>
+        <Text style={st.compTitle} maxFontSizeMultiplier={1.3}>Ask or Share with Dentists</Text>
+        <Text style={st.compSub} maxFontSizeMultiplier={1.3}>A case, a product, lab work, anything.</Text>
         <Pressable style={st.field} onPress={() => go()} accessibilityRole="button" accessibilityLabel="Ask or share something with dentists">
-          <Text style={st.fieldText}>Ask or share something with dentists</Text>
+          <Avatar name={data.me.name} photo={data.me.photo} size={34} />
+          <Text style={st.fieldText} numberOfLines={1}>Write something…</Text>
+          <View style={st.postBtn}><Text style={st.postBtnText}>Post</Text></View>
         </Pressable>
-      </View>
-      <View style={st.tools}>
-        <Pressable style={st.tool} onPress={() => go({ photo: '1' })} hitSlop={6}><Ionicons name="image-outline" size={19} color={C.tealDark} /><Text style={st.toolText}>Photo</Text></Pressable>
-        <Pressable style={st.tool} onPress={() => go({ poll: '1' })} hitSlop={6}><Ionicons name="stats-chart-outline" size={18} color="#B45309" /><Text style={st.toolText}>Poll</Text></Pressable>
-        <Pressable style={st.tool} onPress={() => go({ topic: 'digital' })} hitSlop={6}><Ionicons name="hardware-chip-outline" size={19} color="#4338CA" /><Text style={st.toolText}>Digital</Text></Pressable>
+        <View style={st.tools}>
+          {tools.map(x => (
+            <Pressable key={x.label} style={st.tool} onPress={() => go(x.params)} accessibilityRole="button" accessibilityLabel={x.label}>
+              <Ionicons name={x.icon} size={18} color="#fff" />
+              <Text style={st.toolText} maxFontSizeMultiplier={1.2}>{x.label}</Text>
+            </Pressable>
+          ))}
+        </View>
       </View>
     </View>
   )
@@ -417,11 +430,17 @@ const st = StyleSheet.create({
   tileNum: { fontSize: 19, fontWeight: '800', color: C.ink },
   tileLabel: { fontSize: 12, fontWeight: '600', color: C.body },
   block: { backgroundColor: '#fff', paddingHorizontal: 16, paddingVertical: 14 },
-  field: { flex: 1, height: 42, borderRadius: 21, borderWidth: 1, borderColor: '#CBD5E1', justifyContent: 'center', paddingHorizontal: 16 },
-  fieldText: { fontSize: 14.5, color: C.mute },
-  tools: { flexDirection: 'row', justifyContent: 'space-around', marginTop: 12 },
-  tool: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 4, paddingHorizontal: 8 },
-  toolText: { fontSize: 13.5, fontWeight: '600', color: C.body },
+  compWrap: { paddingHorizontal: 12, paddingTop: 12, paddingBottom: 12 },
+  comp: { backgroundColor: C.teal, borderRadius: 18, padding: 16, shadowColor: C.teal, shadowOpacity: 0.28, shadowRadius: 12, shadowOffset: { width: 0, height: 6 }, elevation: 5 },
+  compTitle: { fontSize: 19, fontWeight: '800', color: '#fff' },
+  compSub: { fontSize: 13.5, color: 'rgba(255,255,255,0.88)', marginTop: 2, marginBottom: 12 },
+  field: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 54, borderRadius: 14, backgroundColor: '#fff', paddingLeft: 10, paddingRight: 8 },
+  fieldText: { flex: 1, fontSize: 15, color: C.mute },
+  postBtn: { backgroundColor: C.orange, borderRadius: 10, paddingVertical: 9, paddingHorizontal: 14 },
+  postBtnText: { color: '#fff', fontWeight: '800', fontSize: 14 },
+  tools: { flexDirection: 'row', gap: 8, marginTop: 12 },
+  tool: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 48, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.16)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.35)' },
+  toolText: { fontSize: 14.5, fontWeight: '700', color: '#fff' },
   tabsBar: { backgroundColor: '#fff', borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: C.line, marginTop: 8, marginBottom: 8, flexGrow: 0 },
   tabBtn: { paddingVertical: 12, borderBottomWidth: 2, borderBottomColor: 'transparent' },
   tabOn: { borderBottomColor: C.tealDark },
