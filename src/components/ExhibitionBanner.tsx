@@ -37,7 +37,7 @@ export default function ExhibitionBanner() {
       className="exhibition-banner"
       style={{
         width: '100%',
-        background: '#FF6135',
+        background: '#EF8232',
         color: '#fff',
         display: 'flex',
         alignItems: 'center',

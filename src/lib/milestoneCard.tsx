@@ -1,7 +1,7 @@
 // Milestone status card picture (6 Dec 2026), drawn by next/og like the
 // other share cards (every <div> with more than one child needs display:
 // flex). Kept apart from shareCards.tsx so other work on that file doesn't
-// clash. Deep Blue #0B6FB8, made to sit on a WhatsApp status or Instagram
+// clash. Deep Blue #1877F2, made to sit on a WhatsApp status or Instagram
 // story, with the clinic's booking link at the bottom.
 
 import { readFile } from 'node:fs/promises'
@@ -10,7 +10,7 @@ import { ImageResponse } from 'next/og'
 import { CARD_SIZE, type CardFormat } from '@/lib/shareCards'
 import { initialsOf } from '@/lib/national'
 
-const BLUE = '#0B6FB8'
+const BLUE = '#1877F2'
 const GOLD = '#FFD27A'
 const SOFT = '#CFE4F6'
 

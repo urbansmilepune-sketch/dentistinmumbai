@@ -766,7 +766,7 @@ export default async function DentistProfilePage({ params }: Props) {
         }
         .profile-treatment-row:hover {
           border-color: ${TEAL};
-          box-shadow: 0 2px 8px rgba(11,111,184,0.12);
+          box-shadow: 0 2px 8px rgba(24,119,242,0.12);
           transform: translateY(-1px);
         }
         .profile-treatment-cta {

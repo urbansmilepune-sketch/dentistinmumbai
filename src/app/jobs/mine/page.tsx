@@ -43,7 +43,7 @@ export default async function MyJobsPage() {
               </div>
               <div style={{ fontSize: 14, color: '#475569' }}>{j.payLine} · {j.timeLine}</div>
               <div style={{ fontSize: 14, color: '#334155' }}>
-                {j.applicants} applicant{j.applicants === 1 ? '' : 's'}{j.newApplicants ? <b style={{ color: '#0B6FB8' }}> · {j.newApplicants} new</b> : null} · posted {j.postedAgo.toLowerCase()}
+                {j.applicants} applicant{j.applicants === 1 ? '' : 's'}{j.newApplicants ? <b style={{ color: '#1877F2' }}> · {j.newApplicants} new</b> : null} · posted {j.postedAgo.toLowerCase()}
               </div>
             </Link>
           )

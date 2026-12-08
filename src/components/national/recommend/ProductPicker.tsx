@@ -30,7 +30,7 @@ export default function ProductPicker({ category, value, onChange }: { category:
 
   if (value) {
     return (
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 10px', border: '1px solid #095C99', background: '#EAF6FF', borderRadius: 10, fontSize: 14 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 10px', border: '1px solid #1877F2', background: '#EAF6FF', borderRadius: 10, fontSize: 14 }}>
         <span style={{ flex: 1, minWidth: 0 }}><b>{value.name}</b>{value.brand ? ` · ${value.brand}` : ''}</span>
         <button type="button" onClick={() => onChange(null)} style={{ border: 'none', background: 'none', color: '#475569', cursor: 'pointer', fontSize: 13, fontFamily: 'var(--font-body)' }}>Change</button>
       </div>

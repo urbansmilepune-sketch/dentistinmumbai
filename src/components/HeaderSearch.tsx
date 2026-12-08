@@ -62,7 +62,7 @@ export default function HeaderSearch({ initialQuery = '', placeholder = 'Search 
         }
         .hs:focus-within {
           border-color: ${TEAL};
-          box-shadow: 0 0 0 3px rgba(11,111,184,0.12);
+          box-shadow: 0 0 0 3px rgba(24,119,242,0.12);
         }
         .hs-icon { display: inline-flex; flex-shrink: 0; }
         .hs-input {

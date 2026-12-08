@@ -8,8 +8,8 @@ import { savePortalSession, loadPortalSession, takeIdleLogoutNotice, type Portal
 
 // Patient app login. Same navy/teal as the dentist app.
 const NAVY = '#0F172A'
-const TEAL = '#0B6FB8'
-const TEAL_DARK = '#095C99'
+const TEAL = '#1877F2'
+const TEAL_DARK = '#1877F2'
 const TEAL_LIGHT = '#D9EDFB'
 
 type Step = 'phone' | 'otp' | 'clinic'

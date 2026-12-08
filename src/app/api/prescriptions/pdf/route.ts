@@ -147,7 +147,7 @@ function generatePrescriptionHTML(rx: any, opts: { autoPrint?: boolean; stampDat
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body { font-family: Arial, sans-serif; color: #1a1a1a; background: #fff; }
-  .header { background: #0B6FB8; color: white; padding: 20px 28px; display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+  .header { background: #1877F2; color: white; padding: 20px 28px; display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
   .header h1 { font-size: 22px; font-weight: 800; line-height: 1.2; }
   .header .degree { font-size: 12px; opacity: 0.9; margin-top: 2px; font-weight: 600; }
   .header .clinic { font-size: 13px; opacity: 0.95; margin-top: 6px; font-weight: 700; }
@@ -155,13 +155,13 @@ function generatePrescriptionHTML(rx: any, opts: { autoPrint?: boolean; stampDat
   .header .reg { font-size: 11px; opacity: 0.85; margin-top: 4px; }
   .header-right { text-align: right; font-size: 12px; opacity: 0.95; flex-shrink: 0; }
   .body { padding: 24px 28px; }
-  .rx-symbol { font-size: 36px; color: #0B6FB8; font-weight: 900; margin-bottom: 4px; }
+  .rx-symbol { font-size: 36px; color: #1877F2; font-weight: 900; margin-bottom: 4px; }
   .patient-box { background: #f0f7ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 14px 16px; margin-bottom: 16px; display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 10px; }
   .patient-box .field label { font-size: 10px; color: #64748b; font-weight: 600; text-transform: uppercase; }
   .patient-box .field p { font-size: 13px; font-weight: 600; margin-top: 1px; }
   .allergy-box { background: #FEE2E2; border: 2px solid #DC2626; border-radius: 6px; padding: 10px 14px; margin-bottom: 16px; font-size: 13px; color: #991B1B; font-weight: 700; }
   table { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
-  table th { background: #0B6FB8; color: white; padding: 8px 10px; text-align: left; font-size: 11px; }
+  table th { background: #1877F2; color: white; padding: 8px 10px; text-align: left; font-size: 11px; }
   table td { padding: 9px 10px; border-bottom: 1px solid #e2e8f0; font-size: 12.5px; vertical-align: top; }
   table tr:nth-child(even) td { background: #f8faff; }
   .instructions { background: #fffbeb; border: 1px solid #fde68a; border-radius: 6px; padding: 10px 14px; font-size: 13px; margin-bottom: 20px; }

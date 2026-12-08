@@ -16,11 +16,11 @@ import type { AlertItem } from '../lib/types'
 const ICON: Record<AlertItem['kind'], { name: keyof typeof Ionicons.glyphMap; color: string }> = {
   follow: { name: 'person-add', color: '#1D4ED8' },
   case_like: { name: 'heart', color: '#DC2626' },
-  case_comment: { name: 'chatbubble', color: '#095C99' },
-  post_reply: { name: 'chatbubbles', color: '#095C99' },
+  case_comment: { name: 'chatbubble', color: '#1877F2' },
+  post_reply: { name: 'chatbubbles', color: '#1877F2' },
   helpful: { name: 'thumbs-up', color: '#166534' },
   opinion_request: { name: 'people', color: '#B45309' },
-  recommended: { name: 'checkmark-circle', color: '#095C99' },
+  recommended: { name: 'checkmark-circle', color: '#1877F2' },
   contest_ask: { name: 'trophy', color: '#9A6700' },
 }
 

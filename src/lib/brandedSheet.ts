@@ -28,7 +28,7 @@ export interface SheetContent {
 const W = 1080
 const PAD = 72
 const INK = '#0F1923'
-const BLUE = '#0B6FB8'
+const BLUE = '#1877F2'
 const FONT_BASE = '/fonts/leaflet'
 
 const loaded = new Map<string, Promise<void>>()

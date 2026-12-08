@@ -172,7 +172,7 @@ export default function RequestActions({ id, side, status, suggestedDay, rating,
         <div style={row}>
           {[['good', 'Good'], ['okay', 'Okay'], ['problem', 'Problem']].map(([v, l]) => (
             <button key={v} type="button" disabled={busy} aria-pressed={rated === v} onClick={() => act('rate', { rating: v })}
-              style={{ ...btn(false), ...(rated === v ? { background: '#E6F6F4', borderColor: '#095C99', color: '#095C99' } : {}) }}>{l}</button>
+              style={{ ...btn(false), ...(rated === v ? { background: '#E6F6F4', borderColor: '#1877F2', color: '#1877F2' } : {}) }}>{l}</button>
           ))}
           <button type="button" disabled={busy} onClick={() => act('cancel')} style={{ ...btn(false), color: '#991B1B' }}>Cancel Visit</button>
         </div>

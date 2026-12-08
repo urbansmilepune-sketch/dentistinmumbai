@@ -19,7 +19,7 @@ function htmlResponse(title: string, message: string, ok: boolean, dashboardHref
         <div style="width: 56px; height: 56px; border-radius: 50%; background: ${color}; color: #fff; font-size: 30px; line-height: 56px; margin: 0 auto 18px;">${icon}</div>
         <h1 style="font-size: 22px; color: #0F1923; margin: 0 0 12px;">${title}</h1>
         <p style="color: #475569; font-size: 15px; line-height: 1.6; margin: 0 0 24px;">${message}</p>
-        <a href="${dashboardHref}" style="display: inline-block; background: #0B6FB8; color: #fff; padding: 10px 22px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 14px;">Back to dashboard</a>
+        <a href="${dashboardHref}" style="display: inline-block; background: #1877F2; color: #fff; padding: 10px 22px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 14px;">Back to dashboard</a>
       </div>
     </body></html>`,
     { status: 200, headers: { 'content-type': 'text/html; charset=utf-8' } },

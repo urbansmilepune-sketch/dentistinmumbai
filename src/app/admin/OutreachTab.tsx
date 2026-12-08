@@ -86,7 +86,7 @@ const inputStyle: React.CSSProperties = {
 }
 const labelStyle: React.CSSProperties = { fontSize: 12, fontWeight: 600, color: '#475569', display: 'block', marginBottom: 6 }
 const btnPrimary: React.CSSProperties = {
-  padding: '9px 18px', minHeight: 38, background: '#0B6FB8', color: '#fff', border: 'none',
+  padding: '9px 18px', minHeight: 38, background: '#1877F2', color: '#fff', border: 'none',
   borderRadius: 8, fontFamily: 'var(--font-body)', fontSize: 13, fontWeight: 700, cursor: 'pointer',
 }
 const btnGhost: React.CSSProperties = {
@@ -603,7 +603,7 @@ export default function OutreachTab() {
                       {sent}/{total}
                       {progress?.active && (
                         <div style={{ height: 4, background: '#F1F5F9', borderRadius: 2, marginTop: 4, width: 80 }}>
-                          <div style={{ height: '100%', width: `${pct}%`, background: '#0B6FB8', borderRadius: 2 }} />
+                          <div style={{ height: '100%', width: `${pct}%`, background: '#1877F2', borderRadius: 2 }} />
                         </div>
                       )}
                     </td>
@@ -673,7 +673,7 @@ export default function OutreachTab() {
 
 const th: React.CSSProperties = { padding: '10px 12px', textAlign: 'left', fontSize: 11, fontWeight: 600, color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.05em', whiteSpace: 'nowrap' }
 const td: React.CSSProperties = { padding: '10px 12px', fontSize: 13, color: '#0F1923', verticalAlign: 'middle' }
-const smallBtnPrimary: React.CSSProperties = { padding: '5px 10px', minHeight: 28, background: '#0B6FB8', color: '#fff', border: 'none', borderRadius: 6, fontSize: 12, fontWeight: 700, cursor: 'pointer' }
+const smallBtnPrimary: React.CSSProperties = { padding: '5px 10px', minHeight: 28, background: '#1877F2', color: '#fff', border: 'none', borderRadius: 6, fontSize: 12, fontWeight: 700, cursor: 'pointer' }
 const smallBtnGhost: React.CSSProperties = { padding: '5px 10px', minHeight: 28, background: '#fff', color: '#475569', border: '1px solid #E2E8F0', borderRadius: 6, fontSize: 12, fontWeight: 600, cursor: 'pointer' }
 
 function CampaignStatusBadge({ status }: { status: Campaign['status'] }) {

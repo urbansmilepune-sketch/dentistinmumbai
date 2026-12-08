@@ -23,13 +23,13 @@ export default function ErrorScreen({ error, onRetry }: { error: Error & { diges
         <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
           <button
             onClick={() => onRetry()}
-            style={{ background: '#0B6FB8', color: '#fff', border: 'none', borderRadius: 10, padding: '12px 20px', fontSize: 15, fontWeight: 600, cursor: 'pointer' }}
+            style={{ background: '#1877F2', color: '#fff', border: 'none', borderRadius: 10, padding: '12px 20px', fontSize: 15, fontWeight: 600, cursor: 'pointer' }}
           >
             Try Again
           </button>
           <Link
             href="/"
-            style={{ background: '#fff', color: '#0B6FB8', border: '1px solid #0B6FB8', borderRadius: 10, padding: '11px 20px', fontSize: 15, fontWeight: 600, textDecoration: 'none' }}
+            style={{ background: '#fff', color: '#1877F2', border: '1px solid #1877F2', borderRadius: 10, padding: '11px 20px', fontSize: 15, fontWeight: 600, textDecoration: 'none' }}
           >
             Go To Home
           </Link>

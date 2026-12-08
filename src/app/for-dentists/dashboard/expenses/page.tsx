@@ -24,7 +24,7 @@ const MONTHS = [
 ]
 
 const CATEGORIES = [
-  { key: 'rent_emi',      label: 'Rent/EMI',      icon: '🏠', color: '#0B6FB8' },
+  { key: 'rent_emi',      label: 'Rent/EMI',      icon: '🏠', color: '#1877F2' },
   { key: 'utilities',     label: 'Utilities',     icon: '💡', color: '#0EA5E9' },
   { key: 'marketing',     label: 'Marketing',     icon: '📣', color: '#F59E0B' },
   { key: 'equipment',     label: 'Equipment',     icon: '🛠️', color: '#92400E' },

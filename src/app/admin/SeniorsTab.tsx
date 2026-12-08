@@ -9,7 +9,7 @@
 import { useEffect, useState } from 'react'
 import type { Senior } from '@/lib/seniors'
 
-const C = { text: '#0F172A', muted: '#475569', border: '#E2E8F0', soft: '#F8FAFC', blue: '#0B6FB8', green: '#15803D', red: '#B91C1C', amber: '#B45309' }
+const C = { text: '#0F172A', muted: '#475569', border: '#E2E8F0', soft: '#F8FAFC', blue: '#1877F2', green: '#15803D', red: '#B91C1C', amber: '#B45309' }
 const input = { padding: '9px 11px', border: `1px solid ${C.border}`, borderRadius: 10, fontSize: 14, minWidth: 0 } as const
 const btn = { padding: '9px 14px', borderRadius: 10, border: `1px solid ${C.border}`, background: '#fff', fontWeight: 700, fontSize: 13, cursor: 'pointer', color: C.text, textDecoration: 'none' } as const
 

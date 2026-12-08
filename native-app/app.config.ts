@@ -27,7 +27,7 @@ const config: ExpoConfig = {
     versionCode,
     googleServicesFile,
     adaptiveIcon: {
-      backgroundColor: '#0B6FB8',
+      backgroundColor: '#1877F2',
       foregroundImage: './assets/android-icon-foreground.png',
     },
     predictiveBackGestureEnabled: false,
@@ -43,9 +43,9 @@ const config: ExpoConfig = {
     'expo-router',
     'expo-secure-store',
     'expo-image',
-    ['expo-splash-screen', { image: './assets/splash-icon.png', imageWidth: 120, backgroundColor: '#0B6FB8' }],
+    ['expo-splash-screen', { image: './assets/splash-icon.png', imageWidth: 120, backgroundColor: '#1877F2' }],
     '@react-native-google-signin/google-signin',
-    ['expo-notifications', { icon: './assets/notification-icon.png', color: '#0B6FB8', defaultChannel: 'default' }],
+    ['expo-notifications', { icon: './assets/notification-icon.png', color: '#1877F2', defaultChannel: 'default' }],
     ['expo-image-picker', {
       photosPermission: 'dentistIN uses your photos to add case pictures and X-rays.',
       cameraPermission: 'dentistIN uses the camera to take case photos.',

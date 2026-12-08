@@ -7,7 +7,7 @@ export const PAY_GREEN = '#166534'
 
 export function ClinicMark({ name, photo, size = 44 }: { name: string; photo: string | null; size?: number }) {
   return (
-    <div aria-hidden style={{ width: size, height: size, borderRadius: 12, background: '#0B6FB8', color: '#fff', display: 'grid', placeItems: 'center', fontWeight: 800, fontSize: size * 0.32, flex: 'none', overflow: 'hidden' }}>
+    <div aria-hidden style={{ width: size, height: size, borderRadius: 12, background: '#1877F2', color: '#fff', display: 'grid', placeItems: 'center', fontWeight: 800, fontSize: size * 0.32, flex: 'none', overflow: 'hidden' }}>
       {photo ? <img src={photo} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : initialsOf(name)}
     </div>
   )
@@ -21,10 +21,10 @@ export default function JobCard({ job, isNew }: { job: JobView; isNew?: boolean 
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ fontWeight: 800, fontSize: 16 }}>{job.title}</div>
           <div style={{ fontSize: 13, color: '#475569' }}>
-            {job.clinicName}{job.poster.verified && <span style={{ marginLeft: 6, fontSize: 11, fontWeight: 700, background: '#D9EDFB', color: '#095C99', borderRadius: 6, padding: '1px 6px' }}>Verified</span>} · {job.place}
+            {job.clinicName}{job.poster.verified && <span style={{ marginLeft: 6, fontSize: 11, fontWeight: 700, background: '#D9EDFB', color: '#1877F2', borderRadius: 6, padding: '1px 6px' }}>Verified</span>} · {job.place}
           </div>
         </div>
-        {isNew && <span style={{ fontSize: 11, fontWeight: 700, background: '#D9EDFB', color: '#095C99', borderRadius: 999, padding: '2px 8px', whiteSpace: 'nowrap' }}>New</span>}
+        {isNew && <span style={{ fontSize: 11, fontWeight: 700, background: '#D9EDFB', color: '#1877F2', borderRadius: 999, padding: '2px 8px', whiteSpace: 'nowrap' }}>New</span>}
       </div>
       <div style={{ fontWeight: 800, color: PAY_GREEN, fontSize: 14 }}>{job.payLine}</div>
       <div style={{ fontSize: 13, color: '#334155', display: 'flex', flexWrap: 'wrap', gap: '2px 12px' }}>

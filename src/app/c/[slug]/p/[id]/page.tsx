@@ -35,7 +35,7 @@ export default async function CommunityPostPage({ params }: { params: Promise<{ 
   return (
     <NationalShell badge="Communities">
       <main style={{ maxWidth: 760, margin: '0 auto', padding: '16px 16px 64px', display: 'flex', flexDirection: 'column', gap: 12 }}>
-        <Link href={`/c/${comm.slug}`} style={{ color: '#0B6FB8', fontWeight: 700, fontSize: 14, textDecoration: 'none', minHeight: 36, display: 'inline-flex', alignItems: 'center' }}>← {comm.name}</Link>
+        <Link href={`/c/${comm.slug}`} style={{ color: '#1877F2', fontWeight: 700, fontSize: 14, textDecoration: 'none', minHeight: 36, display: 'inline-flex', alignItems: 'center' }}>← {comm.name}</Link>
         <PostCard post={post} slug={comm.slug} role={role} full />
         <h2 style={{ margin: '6px 0 0', ...c.section }}>{replies.length} {isCase ? `Opinion${replies.length === 1 ? '' : 's'}` : `Repl${replies.length === 1 ? 'y' : 'ies'}`}</h2>
         {isCase && post.mine && replies.some(r => !r.mine) && (

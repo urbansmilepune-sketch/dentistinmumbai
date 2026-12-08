@@ -63,7 +63,7 @@ export default function PostCard({ post, slug, role, full }: { post: PostView; s
         <div style={{ display: 'flex', gap: 14, alignItems: 'center', fontSize: 13, color: '#475569', borderTop: '1px solid #EEF1F5', paddingTop: 10, flexWrap: 'wrap' }}>
           <span>{post.replies} {post.kind === 'case' || post.kind === 'question' ? 'Opinion' : 'Repl'}{post.kind === 'case' || post.kind === 'question' ? (post.replies === 1 ? '' : 's') : (post.replies === 1 ? 'y' : 'ies')}</span>
           {post.helpful > 0 && <span>{post.helpful} Marked Helpful</span>}
-          <Link href={href} style={{ marginLeft: 'auto', color: '#0B6FB8', fontWeight: 700, textDecoration: 'none', minHeight: 32, display: 'inline-flex', alignItems: 'center' }}>
+          <Link href={href} style={{ marginLeft: 'auto', color: '#1877F2', fontWeight: 700, textDecoration: 'none', minHeight: 32, display: 'inline-flex', alignItems: 'center' }}>
             {post.kind === 'case' || post.kind === 'question' ? 'Give Opinion' : 'Reply'}
           </Link>
         </div>

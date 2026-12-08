@@ -32,7 +32,7 @@ export default async function ManageCommunityPage({ params, searchParams }: { pa
   return (
     <NationalShell badge="Communities">
       <main style={{ maxWidth: 700, margin: '0 auto', padding: '16px 16px 64px', display: 'flex', flexDirection: 'column', gap: 14 }}>
-        <Link href={`/c/${comm.slug}`} style={{ color: '#0B6FB8', fontWeight: 700, fontSize: 14, textDecoration: 'none', minHeight: 36, display: 'inline-flex', alignItems: 'center' }}>← {comm.name}</Link>
+        <Link href={`/c/${comm.slug}`} style={{ color: '#1877F2', fontWeight: 700, fontSize: 14, textDecoration: 'none', minHeight: 36, display: 'inline-flex', alignItems: 'center' }}>← {comm.name}</Link>
         <div>
           <h1 style={{ margin: 0, fontSize: 24, fontWeight: 800, color: '#0F1923', fontFamily: 'var(--font-heading)' }}>Manage Community</h1>
           <p style={{ margin: '4px 0 0', ...c.muted }}>You are {role === 'admin' ? 'the admin' : 'a moderator'} · {comm.member_count} member{comm.member_count === 1 ? '' : 's'}</p>

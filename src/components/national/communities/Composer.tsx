@@ -140,7 +140,7 @@ export default function Composer({ communityId, canPostEvents }: { communityId: 
             )}
             {photos.length > 0 && (
               <label style={{ display: 'flex', gap: 8, alignItems: 'flex-start', fontSize: 13.5, color: '#334155', lineHeight: 1.45 }}>
-                <input type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)} style={{ width: 18, height: 18, marginTop: 2, accentColor: '#0B6FB8' }} />
+                <input type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)} style={{ width: 18, height: 18, marginTop: 2, accentColor: '#1877F2' }} />
                 The patient agreed to share these for teaching. No face, name or number is visible.
               </label>
             )}

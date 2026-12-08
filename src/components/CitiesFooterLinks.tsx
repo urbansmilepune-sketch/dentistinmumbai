@@ -77,7 +77,7 @@ export default function CitiesFooterLinks({ currentSlug }: Props) {
             href={NATIONAL_ORIGIN}
             style={{
               fontSize: 13,
-              color: '#0B6FB8',
+              color: '#1877F2',
               fontWeight: 700,
               textDecoration: 'none',
             }}

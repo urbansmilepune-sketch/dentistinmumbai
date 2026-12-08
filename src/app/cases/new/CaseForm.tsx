@@ -443,7 +443,7 @@ export default function CaseForm({ dentistName, isVerified, isStudent = false, i
               <input id="case-dept" value={guideDept} onChange={e => setGuideDept(e.target.value)} maxLength={120}
                 placeholder="e.g. Conservative Dentistry and Endodontics" style={inputStyle} />
             </div>
-            <p style={{ gridColumn: '1 / -1', fontSize: 12, color: '#095C99', background: '#EAF6FF', borderRadius: 8, padding: '8px 10px', margin: 0 }}>
+            <p style={{ gridColumn: '1 / -1', fontSize: 12, color: '#1877F2', background: '#EAF6FF', borderRadius: 8, padding: '8px 10px', margin: 0 }}>
               Students name the faculty member who supervised the treatment. It shows on the case as &ldquo;Guided by&rdquo;.
             </p>
           </div>

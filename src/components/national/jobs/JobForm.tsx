@@ -21,7 +21,7 @@ const chip = (on: boolean): React.CSSProperties => ({
 })
 const lbl: React.CSSProperties = { fontSize: 13, fontWeight: 700, color: '#334155' }
 const input: React.CSSProperties = { minHeight: 46, padding: '8px 12px', fontSize: 16, borderRadius: 10, border: '1.5px solid #CBD5E1', fontFamily: 'var(--font-body)', width: '100%', background: '#fff' }
-const btn: React.CSSProperties = { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minHeight: 48, padding: '0 20px', borderRadius: 10, background: '#0B6FB8', color: '#fff', fontWeight: 700, fontSize: 16, border: 'none', cursor: 'pointer', fontFamily: 'var(--font-body)' }
+const btn: React.CSSProperties = { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minHeight: 48, padding: '0 20px', borderRadius: 10, background: '#1877F2', color: '#fff', fontWeight: 700, fontSize: 16, border: 'none', cursor: 'pointer', fontFamily: 'var(--font-body)' }
 
 export default function JobForm({ options, clinicLine, initial, jobId, openSeekers }: {
   options: { roles: Opt[]; specialties: Opt[]; experience: Opt[]; jobTypes: Opt[]; payUnits: Opt[] }

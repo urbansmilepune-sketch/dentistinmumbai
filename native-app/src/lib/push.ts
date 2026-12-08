@@ -19,7 +19,7 @@ export async function registerPush(ask = true): Promise<'on' | 'denied' | 'unava
   try {
     if (Platform.OS === 'android') {
       await Notifications.setNotificationChannelAsync('default', {
-        name: 'Alerts', importance: Notifications.AndroidImportance.HIGH, lightColor: '#0B6FB8', vibrationPattern: [0, 200, 120, 200],
+        name: 'Alerts', importance: Notifications.AndroidImportance.HIGH, lightColor: '#1877F2', vibrationPattern: [0, 200, 120, 200],
       })
     }
     let perm = await Notifications.getPermissionsAsync()

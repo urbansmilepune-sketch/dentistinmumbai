@@ -130,7 +130,7 @@ export async function GET(request: NextRequest, ctx: { params: Promise<{ id: str
     question: (row.question as string) || null,
     specialty: row.specialty as string,
     specialtyLabel: spec?.label || null,
-    specialtyColor: spec?.color || '#095C99',
+    specialtyColor: spec?.color || '#1877F2',
     specialtyBg: spec?.bg || '#D9EDFB',
     complexity: Number(row.complexity || 1),
     createdAt: row.created_at as string,

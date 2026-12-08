@@ -9,8 +9,8 @@ import {
   type PushPrefs,
 } from '@/lib/pushClient'
 
-const TEAL = '#0B6FB8'
-const TEAL_DARK = '#095C99'
+const TEAL = '#1877F2'
+const TEAL_DARK = '#1877F2'
 
 type View = 'loading' | 'unsupported' | 'install_first' | 'not_ready' | 'blocked' | 'off' | 'on'
 

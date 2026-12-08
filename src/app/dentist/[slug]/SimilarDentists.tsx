@@ -69,7 +69,7 @@ export default function SimilarDentists({ dentists }: { dentists: SimilarDentist
         }
         .profile-similar-card:hover {
           border-color: ${TEAL};
-          box-shadow: 0 4px 14px rgba(11,111,184,0.12);
+          box-shadow: 0 4px 14px rgba(24,119,242,0.12);
           transform: translateY(-2px);
         }
         .profile-similar-cta {

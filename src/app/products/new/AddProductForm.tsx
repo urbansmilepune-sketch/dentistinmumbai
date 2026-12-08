@@ -77,7 +77,7 @@ export default function AddProductForm({ categories }: { categories: Array<{ key
         </select>
       </div>
       {err && <div role="alert" style={{ fontSize: 13.5, color: '#991B1B' }}>{err}</div>}
-      <button type="submit" disabled={busy} style={{ minHeight: 48, borderRadius: 10, border: 'none', background: '#095C99', color: '#fff', fontWeight: 700, fontSize: 15.5, cursor: busy ? 'wait' : 'pointer', fontFamily: 'var(--font-body)', opacity: busy ? 0.7 : 1 }}>
+      <button type="submit" disabled={busy} style={{ minHeight: 48, borderRadius: 10, border: 'none', background: '#1877F2', color: '#fff', fontWeight: 700, fontSize: 15.5, cursor: busy ? 'wait' : 'pointer', fontFamily: 'var(--font-body)', opacity: busy ? 0.7 : 1 }}>
         {busy ? 'Adding…' : 'Next: Write Your Recommendation'}
       </button>
     </form>

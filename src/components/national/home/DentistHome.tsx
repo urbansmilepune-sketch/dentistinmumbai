@@ -91,7 +91,7 @@ export default async function DentistHome({ data }: { data: DentistHomeData }) {
           <Link key={n.href} href={n.href} style={{ display: 'inline-flex', alignItems: 'center', minHeight: 44, padding: '0 10px', fontSize: 14, fontWeight: 600, color: '#334155', textDecoration: 'none' }}>{n.l}</Link>
         ))}
       </nav>
-      <ClinicLink page="home" label="Manage My Clinic" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, minHeight: 40, padding: '0 12px', borderRadius: 10, background: '#EAF6FF', color: '#095C99', border: '1px solid #B9DDF6', fontWeight: 700, fontSize: 13.5, whiteSpace: 'nowrap' }}>
+      <ClinicLink page="home" label="Manage My Clinic" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, minHeight: 40, padding: '0 12px', borderRadius: 10, background: '#EAF6FF', color: '#1877F2', border: '1px solid #B9DDF6', fontWeight: 700, fontSize: 13.5, whiteSpace: 'nowrap' }}>
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M3 21V9l9-6 9 6v12" /><path d="M10 21v-5h4v5M12 8v4M10 10h4" /></svg>
         My Clinic
       </ClinicLink>
@@ -206,7 +206,7 @@ export default async function DentistHome({ data }: { data: DentistHomeData }) {
       {me.graduated && !myMilestone && (
         <Link href="/milestones?first=internship#first" style={{ display: 'flex', alignItems: 'center', gap: 12, background: '#fff', border: '1px dashed #B9CDE3', borderRadius: 14, padding: '14px 16px', textDecoration: 'none', color: '#0F1923' }}>
           <span style={{ flex: 1, minWidth: 0, fontSize: 13.5, lineHeight: 1.45, color: '#475569' }}><strong style={{ color: '#0F1923' }}>Finished internship?</strong> Tell your colleagues you are a dentist now. Your teachers and seniors can congratulate you.</span>
-          <span style={{ fontSize: 13, fontWeight: 800, padding: '10px 12px', borderRadius: 10, background: '#EEF4FB', color: '#0B6FB8', whiteSpace: 'nowrap' }}>Add Milestone</span>
+          <span style={{ fontSize: 13, fontWeight: 800, padding: '10px 12px', borderRadius: 10, background: '#EEF4FB', color: '#1877F2', whiteSpace: 'nowrap' }}>Add Milestone</span>
         </Link>
       )}
       {brief && <BriefCard brief={brief} dentistId={me.id} />}
@@ -245,7 +245,7 @@ export default async function DentistHome({ data }: { data: DentistHomeData }) {
   const right = (
     <>
       {me.student ? (
-      <section style={{ ...card, background: 'linear-gradient(160deg, #095C99 0%, #084A7C 100%)', border: 'none', color: '#fff' }}>
+      <section style={{ ...card, background: 'linear-gradient(160deg, #1877F2 0%, #084A7C 100%)', border: 'none', color: '#fff' }}>
         <div>
           <h2 style={{ ...h4, color: '#fff', fontSize: 16 }}>{me.graduated ? 'Graduated? Switch to Practising' : 'Student Profile'}</h2>
           <p style={{ ...sub, color: '#D9EDFB' }}>
@@ -254,20 +254,20 @@ export default async function DentistHome({ data }: { data: DentistHomeData }) {
               : 'Your profile is on DentistIn India only, not on patient sites. When you graduate, switch to practising in one step.'}
           </p>
         </div>
-        <Link href="/professional/me/switch" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 46, borderRadius: 10, background: '#fff', color: '#095C99', fontWeight: 800, fontSize: 15, textDecoration: 'none' }}>
+        <Link href="/professional/me/switch" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 46, borderRadius: 10, background: '#fff', color: '#1877F2', fontWeight: 800, fontSize: 15, textDecoration: 'none' }}>
           Switch to Practising
         </Link>
       </section>
       ) : me.noClinic ? (
       <>
-      <section style={{ ...card, background: 'linear-gradient(160deg, #095C99 0%, #084A7C 100%)', border: 'none', color: '#fff' }}>
+      <section style={{ ...card, background: 'linear-gradient(160deg, #1877F2 0%, #084A7C 100%)', border: 'none', color: '#fff' }}>
         <div>
           <h2 style={{ ...h4, color: '#fff', fontSize: 16 }}>No Clinic Yet</h2>
           <p style={{ ...sub, color: '#D9EDFB' }}>
             Your profile is on DentistIn India only, not on patient sites. When you start practising, add your clinic and patients can book you.
           </p>
         </div>
-        <Link href="/professional/me/switch" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 46, borderRadius: 10, background: '#fff', color: '#095C99', fontWeight: 800, fontSize: 15, textDecoration: 'none' }}>
+        <Link href="/professional/me/switch" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 46, borderRadius: 10, background: '#fff', color: '#1877F2', fontWeight: 800, fontSize: 15, textDecoration: 'none' }}>
           Add Your Clinic
         </Link>
       </section>
@@ -275,7 +275,7 @@ export default async function DentistHome({ data }: { data: DentistHomeData }) {
         initialVisibility={me.openToWork.visibility} initialHideCurrent={me.openToWork.hideCurrent} initialAlerts={me.openToWork.alerts} />
       </>
       ) : (
-      <section style={{ ...card, background: 'linear-gradient(160deg, #095C99 0%, #084A7C 100%)', border: 'none', color: '#fff' }}>
+      <section style={{ ...card, background: 'linear-gradient(160deg, #1877F2 0%, #084A7C 100%)', border: 'none', color: '#fff' }}>
         <div>
           <h2 style={{ ...h4, color: '#fff', fontSize: 16 }}>Manage My Clinic</h2>
           <p style={{ ...sub, color: '#D9EDFB' }}>{clinic.domain ? `Your dashboard on ${clinic.domain}` : 'Your Clinic Dashboard'}</p>
@@ -291,7 +291,7 @@ export default async function DentistHome({ data }: { data: DentistHomeData }) {
           <ClinicLink page="billing" style={quick}>Billing</ClinicLink>
           <ClinicLink page="calendar" style={quick}>Calendar</ClinicLink>
         </div>
-        <ClinicLink page="home" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 8, minHeight: 46, borderRadius: 10, background: '#fff', color: '#095C99', fontWeight: 800, fontSize: 15, border: 'none', width: '100%' }}>
+        <ClinicLink page="home" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 8, minHeight: 46, borderRadius: 10, background: '#fff', color: '#1877F2', fontWeight: 800, fontSize: 15, border: 'none', width: '100%' }}>
           Clinic Dashboard
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg>
         </ClinicLink>
@@ -299,7 +299,7 @@ export default async function DentistHome({ data }: { data: DentistHomeData }) {
       </section>
       )}
 
-      <section style={{ ...card, borderTop: '3px solid #095C99' }}>
+      <section style={{ ...card, borderTop: '3px solid #1877F2' }}>
         <div>
           <h2 style={h4}>Community Suggestions</h2>
           <p style={sub}>{me.cityName ? `Dentists in ${me.cityName} you may know` : 'Dentists you may know'}</p>
@@ -360,7 +360,7 @@ export default async function DentistHome({ data }: { data: DentistHomeData }) {
         <Link href="/together" style={{ fontSize: 13.5, fontWeight: 700, color: '#1D4ED8', textDecoration: 'none', paddingTop: 8, borderTop: '1px solid #F1F5F9' }}>All Together Features →</Link>
       </section>
 
-      {!me.student && !me.noClinic && <section style={{ ...card, borderTop: '3px solid #095C99', gap: 4 }}>
+      {!me.student && !me.noClinic && <section style={{ ...card, borderTop: '3px solid #1877F2', gap: 4 }}>
         <h2 style={h4}>Your Clinic Website</h2>
         <p style={{ ...sub, marginBottom: 6 }}>{clinic.domain ? `Your page on ${clinic.domain}, where patients book` : 'Your Page Where Patients Book'}</p>
         {row('Profile Page', statusPill(clinic.live ? 'Live' : 'Hidden', clinic.live ? 'ok' : 'todo'), true)}

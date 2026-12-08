@@ -24,7 +24,7 @@ type Sel = { kind: 'chat'; id: string } | { kind: 'to'; slug: string } | null
 const msgsKey = (ms: Msg[]) => ms.map(m => `${m.id}:${m.deleted ? 'x' : m.edited ? 'e' : ''}:${m.body}`).join('|')
 
 const BLUE = '#1D4ED8', INK = '#0F1923', MUTE = '#64748B', LINE = '#E2E8F0'
-const COLORS = ['#1D4ED8', '#7C3AED', '#0891B2', '#DB2777', '#B45309', '#095C99']
+const COLORS = ['#1D4ED8', '#7C3AED', '#0891B2', '#DB2777', '#B45309', '#1877F2']
 const PHONE_RE = /(?:\+?91[\s-]?)?[6-9]\d{2}[\s-]?\d{3}[\s-]?\d{4}\b|\b\d{10}\b/
 const PATIENT_RE = /\bpatient'?s?\s+(?:name|number|phone|mobile|contact|address)\b/i
 const REASONS = ['Spam or selling', 'Asking for patient details', 'Rude or harassing', 'Not a real dentist', 'Something else']

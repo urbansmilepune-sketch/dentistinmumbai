@@ -34,7 +34,7 @@ export default function BrandLogo({ height = 28, fontSize, className, style }: P
         style={{
           fontFamily: 'var(--font-heading)', fontWeight: 400,
           fontSize: fontSize ?? Math.round(height * 0.72),
-          color: '#0B6FB8', lineHeight: 1, whiteSpace: 'nowrap',
+          color: '#1877F2', lineHeight: 1, whiteSpace: 'nowrap',
           ...style,
         }}
       >

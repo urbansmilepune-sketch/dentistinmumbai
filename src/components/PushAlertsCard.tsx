@@ -14,7 +14,7 @@ import { usePathname } from 'next/navigation'
 import { ALERTS_PAGE, currentSubscription, fetchStatus, isStandalone, pushSupported, saveSubscription, turnOnAlerts } from '@/lib/pushClient'
 
 const NAVY = '#0F172A'
-const TEAL = '#0B6FB8'
+const TEAL = '#1877F2'
 const LATER_KEY = 'din_push_later_at'
 const SYNC_KEY = 'din_push_synced'
 const LATER_DAYS = 7
@@ -99,7 +99,7 @@ export default function PushAlertsCard() {
     <div role="region" aria-label="Booking alerts"
       style={{ background: NAVY, color: '#fff', borderRadius: 16, padding: 16, display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 16, boxShadow: '0 10px 24px rgba(15,23,42,.18)', fontFamily: 'var(--font-body)' }}>
       <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
-        <span style={{ width: 40, height: 40, borderRadius: 12, background: 'rgba(11,111,184,.18)', display: 'grid', placeItems: 'center', flexShrink: 0 }}><BellIcon /></span>
+        <span style={{ width: 40, height: 40, borderRadius: 12, background: 'rgba(24,119,242,.18)', display: 'grid', placeItems: 'center', flexShrink: 0 }}><BellIcon /></span>
         <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
           {mode === 'done' ? (
             <>

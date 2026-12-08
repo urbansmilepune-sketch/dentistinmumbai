@@ -53,7 +53,7 @@ export default function SpecialDatesForm({ initial }: {
         <input type="checkbox" checked={birthdayShow && !!birthday} disabled={!birthday} onChange={e => setShow(e.target.checked)} style={{ width: 20, height: 20, marginTop: 1 }} />
         <span>Let colleagues who follow me wish me on my birthday. <span style={help}>Your birthday and age are never shown on your profile or to patients.</span></span>
       </label>
-      <button type="submit" disabled={busy} style={{ minHeight: 48, borderRadius: 12, border: 'none', background: '#0B6FB8', color: '#fff', fontWeight: 800, fontSize: 15, cursor: 'pointer', opacity: busy ? 0.6 : 1, fontFamily: 'var(--font-body)' }}>
+      <button type="submit" disabled={busy} style={{ minHeight: 48, borderRadius: 12, border: 'none', background: '#1877F2', color: '#fff', fontWeight: 800, fontSize: 15, cursor: 'pointer', opacity: busy ? 0.6 : 1, fontFamily: 'var(--font-body)' }}>
         Save My Dates
       </button>
       {msg && <div role={msg.ok ? 'status' : 'alert'} style={{ fontSize: 14, color: msg.ok ? '#047857' : '#991B1B' }}>{msg.text}</div>}
