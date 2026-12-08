@@ -3,7 +3,7 @@
 // 2-minute brief, and a row of tiles into the Together screens.
 import { useCallback, useEffect, useState } from 'react'
 import AsyncStorage from '@react-native-async-storage/async-storage'
-import { Pressable, ScrollView, Text, View } from 'react-native'
+import { AppState, Pressable, ScrollView, Text, View } from 'react-native'
 import { router, useFocusEffect } from 'expo-router'
 import { Avatar, Card, tap } from './ui'
 import { t } from './Screen'
@@ -48,7 +48,11 @@ export const TILES = (d: Pick<Together, 'communities' | 'student'> | null) => [
 const BRIEF_SHOWN = 'din-brief-home-shown'
 
 /** The brief shows in full on Home only the first time Home opens each day
- * (7 Dec 2026, Ashish). After that the 2-Minute Brief tile opens it. */
+ * (7 Dec 2026, Ashish). After that the 2-Minute Brief tile opens it.
+ * 8 Dec 2026 fix: Home stays mounted all day (tabs never unmount and the app
+ * resumes from the background), so a plain "show" flag stayed on until the
+ * app was killed. Now it turns off as soon as Home loses focus or the app
+ * goes to the background, so the full card is seen once, then only the tile. */
 function useBriefOnHome(date: string | undefined): boolean {
   const [show, setShow] = useState(false)
   useEffect(() => {
@@ -61,6 +65,13 @@ function useBriefOnHome(date: string | undefined): boolean {
     }).catch(() => {})
     return () => { live = false }
   }, [date])
+  // Leaving Home (opening a case, another tab) ends today's showing.
+  useFocusEffect(useCallback(() => () => setShow(false), []))
+  // So does sending the app to the background.
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', s => { if (s !== 'active') setShow(false) })
+    return () => sub.remove()
+  }, [])
   return show
 }
 
