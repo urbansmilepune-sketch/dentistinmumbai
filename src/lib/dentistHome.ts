@@ -11,6 +11,7 @@
 // Tables added later (network_posts) are optional: a missing table just
 // leaves those items out.
 
+import { loadTags, type TagPerson } from '@/lib/tags'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { adminDb, AFTER_KINDS, cityNameOf, cityDomainOf, isFoundingDentist, EVENT_KIND_LABEL } from '@/lib/national'
 import { loadExpertStats, expertHeadline } from '@/lib/expertProfile'
@@ -42,6 +43,8 @@ export interface PostReply {
   thanked?: boolean
   /** Changed by its author after posting (7 Dec 2026). */
   edited?: boolean
+  /** @mentioned colleagues (Tag Colleagues, 9 Dec 2026). */
+  mentions?: TagPerson[]
 }
 
 export type FeedItem =
@@ -66,6 +69,8 @@ export type FeedItem =
       topic: string | null; topicLabel: string | null; photos: string[]; poll: string[] | null; likes: number
       /** The author's first ever post or case (6 Dec 2026): welcome them. */
       firstPost?: boolean
+      /** Tagged colleagues (Tag Colleagues, 9 Dec 2026). */
+      tags?: TagPerson[]
     }
   | {
       /** A colleague recommends a course, event or consultant (3 Dec 2026). */
@@ -206,6 +211,14 @@ async function loadFeed(db: SupabaseClient, viewer: FeedViewer): Promise<{ items
     }
   }
 
+  // Tag Colleagues (9 Dec 2026): tagged people on posts, @mentions in replies.
+  const allReplyIds = Array.from(replies.values()).flat().map(r => r.id)
+  const [postTags, replyTags] = await Promise.all([
+    loadTags(db, 'post', posts.map(p => p.id as string), viewer.id),
+    loadTags(db, 'post_reply', allReplyIds, viewer.id),
+  ])
+  for (const list of replies.values()) for (const r of list) { const m = replyTags.get(r.id); if (m) r.mentions = m }
+
   const items: FeedItem[] = [
     ...cases.map((c): FeedItem => {
       const spec = getSpecialty(c.specialty)
@@ -233,6 +246,7 @@ async function loadFeed(db: SupabaseClient, viewer: FeedViewer): Promise<{ items
       poll: Array.isArray(p.poll_options) && p.poll_options.length >= 2 ? p.poll_options : null,
       likes: p.like_count || 0,
       firstPost: firstPosts.has(p.id),
+      tags: postTags.get(p.id),
     })),
     ...recs.filter(r => !blocked.has(r.by.id)).map((r): FeedItem => ({
       type: 'rec', id: r.id, createdAt: r.createdAt,
@@ -274,7 +288,13 @@ export async function loadOnePost(postId: string, viewerId: string, db: Supabase
     const done = await viewerThanked(viewerId, { postReplyIds: others }, db)
     for (const r of replies) if (done.has(r.id)) r.thanked = true
   }
+  const [postTags, replyTags] = await Promise.all([
+    loadTags(db, 'post', [p.id], viewerId),
+    loadTags(db, 'post_reply', replies.map(r => r.id), viewerId),
+  ])
+  for (const r of replies) { const m = replyTags.get(r.id); if (m) r.mentions = m }
   return {
+    tags: postTags.get(p.id),
     type: 'post', id: p.id, kind: p.kind === 'update' ? 'update' : 'question', body: p.body,
     author: author(p.dentists), createdAt: p.created_at, replyCount: p.reply_count || 0, replies,
     productCategory: p.product_category || null,

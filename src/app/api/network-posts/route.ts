@@ -4,10 +4,11 @@
 // and patient consent). Posts go live straight away; the team can hide one
 // by setting network_posts.status = 'hidden'. Table added by
 // supabase/migrations/20261127090000_national_home.sql.
-import { NextRequest, NextResponse } from 'next/server'
+import { NextRequest, NextResponse, after } from 'next/server'
 import { adminDb, getViewerDentist, isMissingColumnError } from '@/lib/national'
 import { isCategory } from '@/lib/products'
 import { cleanPoll, cleanPostPhotos, isPostTopic } from '@/lib/postTopics'
+import { cleanTagIds, saveTags } from '@/lib/tags'
 
 const DAILY_LIMIT = 10
 
@@ -15,7 +16,7 @@ export async function POST(request: NextRequest) {
   const viewer = await getViewerDentist()
   if (!viewer || !viewer.is_active) return NextResponse.json({ error: 'Please sign in again.' }, { status: 401 })
 
-  const json = await request.json().catch(() => null) as { kind?: string; body?: string; productCategory?: string; topic?: string; photos?: unknown; poll?: unknown } | null
+  const json = await request.json().catch(() => null) as { kind?: string; body?: string; productCategory?: string; topic?: string; photos?: unknown; poll?: unknown; tagged_ids?: unknown } | null
   const kind = json?.kind === 'question' || json?.kind === 'update' ? json.kind : null
   const body = String(json?.body || '').replace(/\r\n/g, '\n').trim()
   if (!kind) return NextResponse.json({ error: 'Pick Question or Update.' }, { status: 400 })
@@ -60,5 +61,11 @@ export async function POST(request: NextRequest) {
     ;({ data, error } = await db.from('network_posts').insert(row).select('id').single())
   }
   if (error || !data) return NextResponse.json({ error: 'Could not post. Please try again.' }, { status: 500 })
+  // Tag Colleagues (9 Dec 2026).
+  const tagIds = cleanTagIds(json?.tagged_ids, viewer.id)
+  if (tagIds.length) {
+    const postId = data.id as string
+    after(() => saveTags({ taggerId: viewer.id, target: 'post', targetId: postId, postId, ids: tagIds, snippet: body }))
+  }
   return NextResponse.json({ ok: true, id: data.id })
 }

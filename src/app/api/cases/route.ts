@@ -5,13 +5,14 @@
 // 'approved' on the spot if the dentist already has ≥3 approved cases
 // (the "first three need admin review, then auto-approve" rule).
 
-import { NextRequest, NextResponse } from 'next/server'
+import { NextRequest, NextResponse, after } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { SPECIALTIES } from '@/lib/dentalSpecialties'
 import { ALL_MATERIALS } from '@/lib/dentalMaterials'
 import { getCityBySlug } from '@/config/cities'
 import { sendAdminNewCaseAlert } from '@/lib/email'
 import { adminDb } from '@/lib/national'
+import { cleanTagIds, saveTags } from '@/lib/tags'
 
 const SPECIALTY_SLUGS = new Set(SPECIALTIES.map(s => s.slug))
 const ALLOWED_KINDS = new Set(['before', 'after', 'xray_before', 'xray_after'])
@@ -233,6 +234,13 @@ export async function POST(request: NextRequest) {
       caseTitle: title,
       caseId: caseRow.id,
     }).catch(console.error)
+  }
+
+  // Tag Colleagues (9 Dec 2026): alerts go out after the reply is sent.
+  const tagIds = cleanTagIds(payload?.tagged_ids, dentist.id)
+  if (tagIds.length) {
+    const caseId = caseRow.id as string
+    after(() => saveTags({ taggerId: dentist.id, target: 'case', targetId: caseId, caseId, ids: tagIds }))
   }
 
   return NextResponse.json({ success: true, case_id: caseRow.id, status: caseRow.status })

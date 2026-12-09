@@ -26,6 +26,8 @@ export function openLink(href: string) {
   if (postMatch) return router.push({ pathname: '/post-view/[id]', params: { id: postMatch[1] } })
   if (/^\/professional\/me\/switch/.test(path)) return router.push('/switch-practising')
   if (/^\/professional\/me\/edit/.test(path)) return router.push('/edit-about' as never)
+  // Tag Colleagues (9 Dec 2026).
+  if (/^\/professional\/me\/tags/.test(path)) return router.push('/tag-settings' as never)
   const caseMatch = /^\/cases\/([^/?#]+)\/?(?:[?#].*)?$/.exec(path)
   if (caseMatch && !['new', 'drafts', 'saved'].includes(caseMatch[1])) {
     return router.push({ pathname: '/case/[id]', params: { id: decodeURIComponent(caseMatch[1]) } })

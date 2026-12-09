@@ -4,8 +4,8 @@
 import { useCallback, useState } from 'react'
 import { Alert, ScrollView, StyleSheet, Switch, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { useFocusEffect } from 'expo-router'
-import { Button, Card, Skeleton, tap } from '../components/ui'
+import { router, useFocusEffect } from 'expo-router'
+import { Button, Card, Row, Skeleton, tap } from '../components/ui'
 import { TopBar } from '../components/TopBar'
 import { api, send } from '../lib/api'
 import { C, R } from '../lib/theme'
@@ -21,6 +21,7 @@ const GROUPS: Array<{ title: string; rows: Array<[string, string, string]> }> = 
     ['push_replies', 'Replies and Comments', 'Right away, at most 1 per case per hour'],
     ['push_summary', 'Likes and New Followers', 'One summary at 7 PM'],
     ['push_messages', 'Private Messages', 'Right away. You can also mute one chat'],
+    ['push_tags', 'Tags and Mentions', 'Right away when a colleague tags or @mentions you'],
   ] },
   { title: 'WhatsApp', rows: [
     ['whatsapp_summary', 'Activity Summary', 'At most twice a week, only if you missed something'],
@@ -70,6 +71,11 @@ export default function AlertSettings() {
               ))}
             </Card>
           ))}
+        {prefs && (
+          <Card style={{ paddingVertical: 4 }}>
+            <Row label="Tag Settings" value="Who can tag you" onPress={() => router.push('/tag-settings' as never)} last />
+          </Card>
+        )}
       </ScrollView>
     </SafeAreaView>
   )

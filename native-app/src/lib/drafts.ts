@@ -22,6 +22,8 @@ export interface Draft {
   /** Dental students: the faculty member who guided the case (3 Dec 2026). */
   guidedBy?: string
   guideDept?: string
+  /** Tag Colleagues (9 Dec 2026): colleagues tagged on the case. */
+  tagged?: Array<{ id: string; name: string; slug?: string }>
 }
 
 const KEY = 'dentistin.drafts.v1'
@@ -124,6 +126,7 @@ export async function publishDraft(d: Draft, onProgress: (text: string) => void)
       ...(d.guidedBy ? { guided_by: d.guidedBy.trim(), guide_department: (d.guideDept || '').trim() } : {}),
       discussion_enabled: d.discussion,
       patient_consent: d.consent,
+      tagged_ids: (d.tagged || []).map(p => p.id),
       complexity: 1,
       photos: photos.map((p, i) => ({ url: p.url, kind: p.kind, display_order: i })),
     }),

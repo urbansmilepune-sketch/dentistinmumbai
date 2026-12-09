@@ -10,6 +10,8 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import Avatar from './Avatar'
 import { POST_TOPICS } from '@/lib/postTopics'
+import MentionTextarea from '@/components/national/tags/MentionTextarea'
+import { liveTagIds, type TaggedPerson } from '@/components/national/tags/useTagSearch'
 
 type Kind = 'case' | 'question' | 'update' | 'poll'
 
@@ -26,6 +28,7 @@ export default function PostComposer({ me, enabled }: { me: { name: string; phot
   const router = useRouter()
   const [kind, setKind] = useState<Kind>('case')
   const [text, setText] = useState('')
+  const [tagged, setTagged] = useState<TaggedPerson[]>([])
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
   const [topic, setTopic] = useState<string | null>(null)
@@ -62,11 +65,12 @@ export default function PostComposer({ me, enabled }: { me: { name: string; phot
           kind: kind === 'update' ? 'update' : 'question', body: text,
           topic: topic ?? undefined, photos: photos.length ? photos : undefined,
           poll: kind === 'poll' ? pollOpts : undefined,
+          tagged_ids: liveTagIds(text, tagged),
         }),
       })
       const data = await res.json().catch(() => ({}))
       if (!res.ok) { setMsg({ ok: false, text: data?.error || 'Could not post. Please try again.' }); return }
-      setText(''); setPhotos([]); setTopic(null); setOptions(['', ''])
+      setText(''); setTagged([]); setPhotos([]); setTopic(null); setOptions(['', ''])
       setMsg({ ok: true, text: 'Posted to dentists across India.' })
       router.refresh()
     } catch {
@@ -116,10 +120,12 @@ export default function PostComposer({ me, enabled }: { me: { name: string; phot
           <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
             <Avatar name={me.name} photo={me.photo} size={42} />
             <label htmlFor="dh-post" style={{ position: 'absolute', left: -9999 }}>{kind === 'question' ? 'Your Question' : 'Your Update'}</label>
-            <textarea
+            <MentionTextarea
               id="dh-post"
               value={text}
-              onChange={e => setText(e.target.value)}
+              onChange={setText}
+              people={tagged}
+              onPeople={setTagged}
               maxLength={2000}
               placeholder={PLACEHOLDER[kind]}
               style={{ flex: 1, minWidth: 0, minHeight: 90, border: '1px solid #E2E8F0', borderRadius: 12, padding: '12px 14px', resize: 'vertical', background: '#F8FAFC', fontSize: 15, fontFamily: 'var(--font-body)', color: '#0F1923' }}

@@ -19,6 +19,8 @@ import { MATERIAL_GROUPS } from '@/lib/dentalMaterials'
 import AiHelper, { type Result as AiResult } from './AiHelper'
 import type { CaseDraftData } from '@/lib/caseDraft'
 import { shrinkImage } from '@/lib/shrinkImage'
+import TagPicker from '@/components/national/tags/TagPicker'
+import type { TaggedPerson } from '@/components/national/tags/useTagSearch'
 
 type Kind = 'before' | 'after' | 'xray_before' | 'xray_after'
 
@@ -87,6 +89,7 @@ export default function CaseForm({ dentistName, isVerified, isStudent = false, i
   const [guidedBy, setGuidedBy]                 = useState('')
   const [guideDept, setGuideDept]               = useState('')
   const [consent, setConsent]                   = useState(false)
+  const [tagged, setTagged]                     = useState<TaggedPerson[]>([])
 
   // Section 1 — Patient introduction (no name/contact for privacy)
   const [patientAge, setPatientAge]             = useState(d?.patientAge ?? '')
@@ -297,6 +300,7 @@ export default function CaseForm({ dentistName, isVerified, isStudent = false, i
           photos: photos.map((p, i) => ({ url: p.url, kind: p.kind, caption: p.caption, display_order: i })),
           whatsapp_draft_ids: whatsappDraftIds,
           case_draft_id: draftId || null,
+          tagged_ids: tagged.map(p => p.id),
         }),
       })
       const data = await res.json().catch(() => ({}))
@@ -621,6 +625,11 @@ export default function CaseForm({ dentistName, isVerified, isStudent = false, i
           <input type="checkbox" checked={discussionEnabled} onChange={e => setDiscussionEnabled(e.target.checked)} />
           Allow Other Verified Dentists to Reply
         </label>
+      </section>
+
+      {/* Tag Colleagues (9 Dec 2026): who treated or planned it with you. */}
+      <section style={sectionStyle}>
+        <TagPicker people={tagged} onPeople={setTagged} />
       </section>
 
       <label style={{ display: 'flex', gap: 10, alignItems: 'flex-start', padding: 14, borderRadius: 12, background: '#ECFDF5', border: '1px solid #A7F3D0', fontSize: 14, lineHeight: 1.5, color: '#065F46', marginBottom: 14 }}>

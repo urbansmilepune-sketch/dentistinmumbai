@@ -34,6 +34,8 @@ import { loadAskedFor } from '@/lib/opinions'
 import AskColleagues from '@/components/national/AskColleagues'
 import CaseNightLive from '@/components/national/love2/CaseNightLive'
 import { nightForCase } from '@/lib/caseNights'
+import { loadTags } from '@/lib/tags'
+import TaggedBar from '@/components/national/tags/TaggedBar'
 
 export const dynamic = 'force-dynamic'
 
@@ -301,6 +303,13 @@ export default async function CaseDetailPage({ params }: { params: Promise<{ id:
     .map(n => ({ id: n.question_id as string, q: n.ask_questions?.question as string, status: n.ask_questions?.status as string, a: n.ask_questions?.answer as AskAnswer | null }))
     .filter(n => n.status === 'answered' && n.a?.short)
 
+  // Tag Colleagues (9 Dec 2026): who is tagged on the case, @mentions in replies.
+  const [caseTags, mentionTags] = await Promise.all([
+    loadTags(adminClient, 'case', [data.row.id], viewer.id),
+    loadTags(adminClient, 'case_comment', commentIds, viewer.id),
+  ])
+  const tagsHere = caseTags.get(data.row.id) || []
+
   const comments = visibleRows.map((c: any) => {
     const who = helpfulBy.get(c.id) || []
     const d = c.dentist
@@ -318,6 +327,7 @@ export default async function CaseDetailPage({ params }: { params: Promise<{ id:
       viewer_marked: who.includes(viewer.id),
       viewer_thanked: thankedIds.has(c.id),
       asker_marked: who.includes(data.row.dentist_id),
+      mentions: mentionTags.get(c.id) || [],
     }
   })
 
@@ -435,6 +445,11 @@ export default async function CaseDetailPage({ params }: { params: Promise<{ id:
                   )}
                 </span>
               )}
+            </div>
+          )}
+          {tagsHere.length > 0 && (
+            <div style={{ marginBottom: 16 }}>
+              <TaggedBar tags={tagsHere} meId={viewer.id} byName={drName(data.row.dentists?.name)} what="case" />
             </div>
           )}
           {data.row.guided_by && (

@@ -2,13 +2,14 @@
 import { NextRequest, NextResponse, after } from 'next/server'
 import { adminDb, getViewerDentist } from '@/lib/national'
 import { addAlert } from '@/lib/networkAlerts'
+import { cleanTagIds, saveTags } from '@/lib/tags'
 
 export async function POST(request: NextRequest, ctx: { params: Promise<{ id: string }> }) {
   const { id } = await ctx.params
   const viewer = await getViewerDentist()
   if (!viewer || !viewer.is_active) return NextResponse.json({ error: 'Please sign in again.' }, { status: 401 })
 
-  const json = await request.json().catch(() => null) as { body?: string; productId?: string } | null
+  const json = await request.json().catch(() => null) as { body?: string; productId?: string; tagged_ids?: unknown } | null
   const body = String(json?.body || '').replace(/\r\n/g, '\n').trim()
   if (body.length < 2) return NextResponse.json({ error: 'Write a reply first.' }, { status: 400 })
   if (body.length > 1000) return NextResponse.json({ error: 'Keep replies under 1,000 characters.' }, { status: 400 })
@@ -31,6 +32,13 @@ export async function POST(request: NextRequest, ctx: { params: Promise<{ id: st
   // Recount instead of +1 so two replies at once can't drift the number.
   const { count } = await db.from('network_post_replies').select('id', { count: 'exact', head: true }).eq('post_id', id)
   await db.from('network_posts').update({ reply_count: count ?? (post.reply_count || 0) + 1 }).eq('id', id)
-  after(() => addAlert({ recipientId: post.dentist_id, actorId: viewer.id, kind: 'post_reply', postId: id, commentId: data.id, snippet: body }))
+  // @mentions (Tag Colleagues, 9 Dec 2026): a mentioned author gets "mentioned you" instead of "replied".
+  const tagIds = cleanTagIds(json?.tagged_ids, viewer.id)
+  after(async () => {
+    const mentioned = tagIds.length
+      ? await saveTags({ taggerId: viewer.id, target: 'post_reply', targetId: data.id, postId: id, ids: tagIds, snippet: body })
+      : []
+    if (!mentioned.includes(post.dentist_id)) await addAlert({ recipientId: post.dentist_id, actorId: viewer.id, kind: 'post_reply', postId: id, commentId: data.id, snippet: body })
+  })
   return NextResponse.json({ ok: true, id: data.id, created_at: data.created_at })
 }

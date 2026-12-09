@@ -14,6 +14,7 @@ import { Ionicons } from '@expo/vector-icons'
 import { Button, Chip, tap } from '../components/ui'
 import { TopBar } from '../components/TopBar'
 import { showActions } from '../components/ActionSheet'
+import { TagPicker } from '../components/Tagging'
 import { ApiError } from '../lib/api'
 import { deleteDraft, getDraft, isEmpty, keepPhoto, newDraft, publishDraft, removePhotoFile, saveDraft, type Draft, type PhotoKind } from '../lib/drafts'
 import { homeChanged, homeSnapshot } from '../lib/useHome'
@@ -221,6 +222,8 @@ export default function PostCase() {
             </View>
             <Switch value={d.discussion} onValueChange={v => set({ discussion: v })} trackColor={{ true: C.teal, false: C.line }} thumbColor="#fff" />
           </View>
+
+          <TagPicker people={d.tagged || []} onPeople={tagged => set({ tagged })} />
 
           <Pressable style={st.consent} onPress={() => { tap(); set({ consent: !d.consent }) }}>
             <Ionicons name={d.consent ? 'checkbox' : 'square-outline'} size={24} color={d.consent ? C.tealDark : C.mute} />

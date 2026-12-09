@@ -25,6 +25,7 @@ import ProfileRecs from '@/components/national/recommend/ProfileRecs'
 import { profileCredit } from '@/lib/communities'
 import ProfileMilestones from '@/components/national/milestones/ProfileMilestones'
 import { loadProfileMilestones } from '@/lib/milestones'
+import { loadTaggedIn } from '@/lib/tags'
 import { getOrCreateInviteCode, loadInviteStats, type InviteStats } from '@/lib/invites'
 import {
   adminDb, getViewerDentist, cityNameOf, cityDomainOf, initialsOf, ui,
@@ -123,6 +124,8 @@ export default async function ExpertProfilePage({ params }: { params: Promise<{ 
     }
   }
   const articles = await getDentistPublishedArticles(d.id).catch(() => [])
+  // Tag Colleagues (9 Dec 2026): cases and posts colleagues tagged this dentist in.
+  const taggedIn = viewer && !iBlocked ? await loadTaggedIn(adminDb(), d.id, { own: isOwner, limit: 12 }) : []
   const teacherTags = viewer && !iBlocked ? await loadTeacherTags(d.id).catch(() => ({ enabled: false, myTeachers: [], trained: [] })) : { enabled: false, myTeachers: [], trained: [] }
 
   // Invite a colleague: owner only. Hidden until the invite SQL has run.
@@ -311,6 +314,30 @@ export default async function ExpertProfilePage({ params }: { params: Promise<{ 
               </>
             )}
             {isOwner && <Link href="/batch#teachers" style={{ ...ui.btnGhost, alignSelf: 'flex-start' }}>{teacherTags.myTeachers.length ? 'Edit My Teachers' : 'Tag a Teacher Who Trained You'}</Link>}
+          </section>
+        )}
+
+        {viewer && (taggedIn.length > 0 || isOwner) && (
+          <section id="tagged" style={{ scrollMarginTop: 80, display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
+              <h2 style={{ ...ui.h2, margin: 0 }}>Tagged</h2>
+              {isOwner && <Link href="/professional/me/tags" style={{ fontSize: 14, fontWeight: 700, color: '#1877F2', textDecoration: 'none' }}>Tag Settings</Link>}
+            </div>
+            {taggedIn.length === 0 ? (
+              <p style={{ ...ui.sub, margin: 0 }}>When a colleague tags you in a case or post, it shows here.</p>
+            ) : (
+              <div style={{ ...ui.card, padding: 0 }}>
+                {taggedIn.map((t, i) => (
+                  <Link key={t.tagId} href={t.href} style={{ display: 'flex', flexDirection: 'column', gap: 2, padding: 14, borderTop: i ? '1px solid #E2E8F0' : 'none', textDecoration: 'none', color: '#0F172A' }}>
+                    <span style={{ fontSize: 15, fontWeight: 600 }}>{t.title}</span>
+                    <span style={{ fontSize: 13, color: '#475569' }}>
+                      {t.kind === 'case' ? 'Case' : 'Post'} by {t.by.name}
+                      {isOwner && t.pending ? ' · Waiting for your OK' : isOwner && t.hidden ? ' · Hidden from your profile' : ''}
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            )}
           </section>
         )}
 

@@ -19,6 +19,10 @@ import SayThanks from '@/components/national/SayThanks'
 import ItemTile from '@/components/national/recommend/ItemTile'
 import ProductPicker, { type PickedProduct } from '@/components/national/recommend/ProductPicker'
 import type { FeedItem, HomeEvent } from '@/lib/dentistHome'
+import MentionTextarea from '@/components/national/tags/MentionTextarea'
+import MentionText from '@/components/national/tags/MentionText'
+import TaggedBar from '@/components/national/tags/TaggedBar'
+import { liveTagIds, type TaggedPerson } from '@/components/national/tags/useTagSearch'
 
 interface Props {
   items: FeedItem[]
@@ -227,6 +231,7 @@ export function PostCard({ it, meId, startOpen = false }: { it: Extract<FeedItem
   const router = useRouter()
   const [open, setOpen] = useState(startOpen)
   const [reply, setReply] = useState('')
+  const [tagged, setTagged] = useState<TaggedPerson[]>([])
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
   const [gone, setGone] = useState(false)
@@ -247,10 +252,10 @@ export function PostCard({ it, meId, startOpen = false }: { it: Extract<FeedItem
     if (busy || text.trim().length < 2) return
     setBusy(true); setErr('')
     try {
-      const res = await fetch(`/api/network-posts/${it.id}/replies`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ body: text, productId: product?.id }) })
+      const res = await fetch(`/api/network-posts/${it.id}/replies`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ body: text, productId: product?.id, tagged_ids: liveTagIds(text, tagged) }) })
       const data = await res.json().catch(() => ({}))
       if (!res.ok) { setErr(data?.error || 'Could not reply. Please try again.'); return }
-      setReply(''); setProduct(null)
+      setReply(''); setTagged([]); setProduct(null)
       router.refresh()
     } catch { setErr('Network error. Please try again.') } finally { setBusy(false) }
   }
@@ -297,7 +302,8 @@ export function PostCard({ it, meId, startOpen = false }: { it: Extract<FeedItem
         it.firstPost ? <span style={{ fontSize: 11.5, fontWeight: 700, padding: '3px 9px', borderRadius: 999, background: '#FEF3C7', color: '#78350F' }}>👋 First Post</span> :
         <span style={{ fontSize: 11.5, fontWeight: 700, padding: '3px 9px', borderRadius: 999, background: it.productCategory ? '#EAF6FF' : isQ ? '#EFF6FF' : '#F1F5F9', color: it.productCategory ? '#1877F2' : isQ ? '#1E3A8A' : '#334155' }}>{it.productCategory ? `Which product? · ${it.productCategoryLabel}` : [it.topicLabel, it.poll ? 'Poll' : isQ ? 'Question' : 'Update'].filter(Boolean).join(' · ')}</span>
       } />
-      <p style={{ margin: 0, fontSize: 15, color: '#0F1923', lineHeight: 1.6, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{it.body}</p>
+      <p style={{ margin: 0, fontSize: 15, color: '#0F1923', lineHeight: 1.6, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}><MentionText text={it.body} people={it.tags} /></p>
+      {it.tags && it.tags.length > 0 && <TaggedBar tags={it.tags} meId={meId} byName={it.author.name} what="post" />}
       {(it.photos || []).length > 0 && (
         <div style={{ display: 'grid', gridTemplateColumns: it.photos.length === 1 ? '1fr' : '1fr 1fr', gap: 6 }}>
           {it.photos.map(u => (
@@ -328,7 +334,7 @@ export function PostCard({ it, meId, startOpen = false }: { it: Extract<FeedItem
                     </div>
                   </div>
                 ) : (
-                  <p style={{ margin: '2px 0 0', fontSize: 13.5, color: '#334155', lineHeight: 1.5, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{edits[r.id] ?? r.body}</p>
+                  <p style={{ margin: '2px 0 0', fontSize: 13.5, color: '#334155', lineHeight: 1.5, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{edits[r.id] ?? <MentionText text={r.body} people={r.mentions} />}</p>
                 )}
                 {r.author.id === meId && editing?.id !== r.id && (
                   <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', marginTop: 2, fontSize: 12.5 }}>
@@ -381,7 +387,7 @@ export function PostCard({ it, meId, startOpen = false }: { it: Extract<FeedItem
       {open && (
         <div style={{ display: 'flex', gap: 8, alignItems: 'flex-end' }}>
           <label htmlFor={`r-${it.id}`} style={{ position: 'absolute', left: -9999 }}>Your Reply</label>
-          <textarea id={`r-${it.id}`} value={reply} onChange={e => setReply(e.target.value)} maxLength={1000} placeholder={isQ ? 'Share Your Answer' : 'Write a Reply'}
+          <MentionTextarea id={`r-${it.id}`} value={reply} onChange={setReply} people={tagged} onPeople={setTagged} maxLength={1000} placeholder={isQ ? 'Share Your Answer (type @ to tag a colleague)' : 'Write a Reply (type @ to tag a colleague)'}
             style={{ flex: 1, minWidth: 0, minHeight: 60, border: '1px solid #E2E8F0', borderRadius: 10, padding: '10px 12px', resize: 'vertical', fontSize: 14, fontFamily: 'var(--font-body)', background: '#F8FAFC', color: '#0F1923' }} />
           <button type="button" onClick={send} disabled={busy || reply.trim().length < 2}
             style={{ minHeight: 40, padding: '0 14px', borderRadius: 10, border: 'none', background: '#1D4ED8', color: '#fff', fontWeight: 700, fontSize: 14, cursor: 'pointer', opacity: busy || reply.trim().length < 2 ? 0.55 : 1, fontFamily: 'var(--font-body)' }}>

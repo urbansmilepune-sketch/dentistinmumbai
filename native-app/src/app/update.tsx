@@ -12,6 +12,7 @@ import { Ionicons } from '@expo/vector-icons'
 import { Button, Chip, tap } from '../components/ui'
 import { TopBar } from '../components/TopBar'
 import { showActions } from '../components/ActionSheet'
+import { useMentions } from '../components/Tagging'
 import { api, send } from '../lib/api'
 import { pickPhoto } from '../lib/photo'
 import { TOPICS } from '../lib/topics'
@@ -40,6 +41,8 @@ export default function NewPost() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const asked = useRef(false)
+  // Type @ to tag a colleague (9 Dec 2026).
+  const mention = useMentions(body, setBody)
 
   function addPhoto() {
     if (photos.length >= MAX_PHOTOS) return Alert.alert('Up to 4 photos', 'Remove one to add another.')
@@ -86,6 +89,7 @@ export default function NewPost() {
         topic: topic ?? undefined,
         photos: urls.length ? urls : undefined,
         poll: kind === 'poll' ? pollOpts : undefined,
+        tagged_ids: mention.ids(),
       })
       homeChanged()
       router.back()
@@ -121,6 +125,7 @@ export default function NewPost() {
             placeholder={kind === 'poll' ? 'Your poll question, e.g. How do you remind patients before a visit?' : PLACEHOLDER[topic ?? 'other']}
             placeholderTextColor={C.faint} style={st.input}
           />
+          {mention.list}
           {kind === 'poll' && (
             <View style={{ gap: 8 }}>
               {options.map((o, i) => (
@@ -157,7 +162,7 @@ export default function NewPost() {
               </Pressable>
             )}
           </View>
-          <Text style={st.hint}>Only dentists see posts. No patient names, faces or phone numbers.</Text>
+          <Text style={st.hint}>Only dentists see posts. Type @ to tag a colleague. No patient names, faces or phone numbers.</Text>
           {error && <Text style={st.err}>{error}</Text>}
           <Button label="Post" busy={busy} onPress={post} disabled={!ready} />
         </ScrollView>
