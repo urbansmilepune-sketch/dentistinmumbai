@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { Stack } from 'expo-router'
+import { Stack, usePathname } from 'expo-router'
 import * as Notifications from 'expo-notifications'
 import * as SplashScreen from 'expo-splash-screen'
 import { StatusBar } from 'expo-status-bar'
@@ -7,7 +7,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context'
 import { loadSession, useAuth } from '../lib/auth'
 import { C } from '../lib/theme'
 import { registerPush, urlOf } from '../lib/push'
-import { startActivity, stopActivity } from '../lib/activity'
+import { reportScreen, startActivity, stopActivity } from '../lib/activity'
 import { openLink } from '../lib/links'
 import { clearHomeMemory } from '../lib/useHome'
 import { ActionSheetHost } from '../components/ActionSheet'
@@ -28,6 +28,9 @@ export default function RootLayout() {
     if (signedIn) startActivity()
     else stopActivity()
   }, [loaded, signedIn])
+  // Which screen is open, for the admin's feature-use numbers (9 Dec 2026).
+  const pathname = usePathname()
+  useEffect(() => { if (loaded && signedIn) reportScreen(pathname) }, [loaded, signedIn, pathname])
   // Signed out (by hand or because the session ran out): drop the last
   // dentist's screens so the next sign-in never shows them.
   useEffect(() => { if (loaded && !signedIn) clearHomeMemory() }, [loaded, signedIn])

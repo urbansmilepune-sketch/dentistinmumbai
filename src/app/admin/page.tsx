@@ -8,6 +8,7 @@ import { loadCommandCentre, normalizePeriod } from '@/lib/adminCommandCentre'
 import { CITY_CONFIGS, type CitySlug } from '@/config/cities'
 import { completionPct, type CompletionFields } from '@/lib/profileCompletion'
 import { dentistTypeOf } from '@/lib/dentistType'
+import { loadDentistListExtras } from '@/lib/adminCeo'
 
 export const dynamic = 'force-dynamic'
 
@@ -183,7 +184,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     // headroom and stays well under PostgREST's max-rows ceiling (≥2000 here;
     // see healthDentists below). Both tabs filter client-side, so a proper
     // pagination UI only becomes worthwhile if either list outgrows 500.
-    applyCity(adminClient.from('dentists').select('id, slug, name, clinic_name, email, qualifications, mci_number, phone, whatsapp, tier, is_verified, is_active, city, account_type, student_place, college, open_to_work, created_at, areas(name, slug)').order('created_at', { ascending: false }).limit(500)),
+    applyCity(adminClient.from('dentists').select('id, slug, name, clinic_name, email, qualifications, mci_number, phone, whatsapp, tier, is_verified, is_active, city, account_type, student_place, college, open_to_work, created_at, ref, network_claimed_at, areas(name, slug)').order('created_at', { ascending: false }).limit(500)),
     applyCity(adminClient.from('dentist_registrations').select('*').order('created_at', { ascending: false }).limit(500)),
     applyApptCity(adminClient.from('appointments').select('*, treatments(name)').order('created_at', { ascending: false }).limit(50)),
     applyCity(adminClient.from('enquiries').select('*, dentists!inner(name, city)').order('created_at', { ascending: false }).limit(50)),
@@ -883,8 +884,15 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     return null
   })
 
+  // CEO admin (9 Dec 2026): last seen + app per dentist for the Dentists list.
+  const listExtras = await loadDentistListExtras(adminClient).catch((err: unknown) => {
+    console.error('[admin] dentist list extras failed', err)
+    return { lastActive: {}, app: [] as string[] }
+  })
+
   return (
     <AdminPageClient
+      listExtras={listExtras}
       stats={stats}
       dentists={dentists || []}
       registrations={registrationsForClient}
