@@ -153,9 +153,10 @@ function CaseCard({ it, meId }: { it: Extract<FeedItem, { type: 'case' }>; meId:
         {it.summary && <p style={{ margin: 0, fontSize: 14, color: '#334155', lineHeight: 1.55 }}>{it.summary}</p>}
         {it.photos.length > 0 && (
           <div style={{ display: 'grid', gridTemplateColumns: `repeat(${Math.max(2, it.photos.length)}, minmax(0, 1fr))`, gap: 6 }}>
-            {it.photos.map(src => (
-              <div key={src} style={{ aspectRatio: '4 / 3', borderRadius: 10, overflow: 'hidden', background: '#1E293B' }}>
+            {it.photos.map((src, i) => (
+              <div key={src} style={{ position: 'relative', aspectRatio: '4 / 3', borderRadius: 10, overflow: 'hidden', background: '#1E293B' }}>
                 <ProtectedPhoto src={src} alt="" loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                {it.hasVideo && i === 0 && <span style={{ position: 'absolute', left: 8, bottom: 8, background: '#0F172A', color: '#fff', fontSize: 12, fontWeight: 700, padding: '4px 10px', borderRadius: 999 }}>▶ Video</span>}
               </div>
             ))}
           </div>

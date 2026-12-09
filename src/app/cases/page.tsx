@@ -12,6 +12,7 @@ import { NATIONAL_ORIGIN } from '@/config/cities'
 import Avatar from '@/components/national/home/Avatar'
 import { alertWhen } from '@/components/national/AlertLine'
 import { loadBlockedIds } from '@/lib/blocks'
+import { loadVideoCaseIds } from '@/lib/caseVideo'
 
 export const dynamic = 'force-dynamic'
 
@@ -69,7 +70,7 @@ export default async function CaseLibraryPage({ searchParams }: { searchParams: 
   const specialty = SPECIALTIES.some(s => s.slug === sp.s) ? sp.s! : null
   if (!viewer) return <PublicCaseLibrary specialty={specialty} page={pageNum(sp.p)} />
 
-  const filter = sp.f === 'open' || sp.f === 'followup' || sp.f === 'following' || sp.f === 'discussed' ? sp.f : null
+  const filter = sp.f === 'open' || sp.f === 'followup' || sp.f === 'following' || sp.f === 'discussed' || sp.f === 'video' ? sp.f : null
   const keyword = (sp.q || '').trim().slice(0, 80)
 
   const db = adminDb()
@@ -157,6 +158,9 @@ export default async function CaseLibraryPage({ searchParams }: { searchParams: 
       .sort((a, b) => Date.parse(talk.get(b.id)!.last) - Date.parse(talk.get(a.id)!.last))
   }
   if (filter === 'followup') cases = cases.filter(c => followed.has(c.id))
+  // Video links (9 Dec 2026): which cases have one. Empty before the SQL runs.
+  const withVideo = await loadVideoCaseIds(db, cases.map(c => c.id as string))
+  if (filter === 'video') cases = cases.filter(c => withVideo.has(c.id))
 
   const link = (patch: Partial<SP>) => {
     const next = { ...sp, ...patch }
@@ -207,6 +211,7 @@ export default async function CaseLibraryPage({ searchParams }: { searchParams: 
           <Link href={link({ f: filter === 'discussed' ? undefined : 'discussed' })} style={ui.chip(filter === 'discussed')}>Being discussed</Link>
           <Link href={link({ f: filter === 'open' ? undefined : 'open' })} style={ui.chip(filter === 'open')}>Needs an Answer</Link>
           <Link href={link({ f: filter === 'followup' ? undefined : 'followup' })} style={ui.chip(filter === 'followup')}>Has follow-up</Link>
+          {(withVideo.size > 0 || filter === 'video') && <Link href={link({ f: filter === 'video' ? undefined : 'video' })} style={ui.chip(filter === 'video')}>▶ With Video</Link>}
           {byDentist && <Link href={link({ by: undefined })} style={ui.chip(true)}>{personName(byDentist.name, byDentist)} ✕</Link>}
         </div>
 
@@ -232,8 +237,9 @@ export default async function CaseLibraryPage({ searchParams }: { searchParams: 
               return (
                 <Link key={c.id} href={casePath({ id: c.id, title: c.title, city: c.dentists?.city })} style={{ ...ui.card, padding: 12, display: 'flex', flexDirection: 'column', gap: 10, textDecoration: 'none', color: '#0F1923' }}>
                   <div style={{ display: 'flex', gap: 12 }}>
-                    <div style={{ width: 84, height: 84, flexShrink: 0, borderRadius: 10, overflow: 'hidden', background: '#1E293B' }}>
+                    <div style={{ position: 'relative', width: 84, height: 84, flexShrink: 0, borderRadius: 10, overflow: 'hidden', background: '#1E293B' }}>
                       {thumb && <img src={thumb} alt="" loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
+                      {withVideo.has(c.id) && <span style={{ position: 'absolute', left: 4, bottom: 4, background: '#0F172A', color: '#fff', fontSize: 10.5, fontWeight: 700, padding: '3px 7px', borderRadius: 999 }}>▶ Video</span>}
                     </div>
                     <div style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
                       {spec && <span style={{ ...ui.pill(spec.bg, spec.color), alignSelf: 'flex-start', fontSize: 11, padding: '2px 8px' }}>{spec.label}</span>}

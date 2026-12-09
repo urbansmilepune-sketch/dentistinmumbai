@@ -27,7 +27,7 @@ export default function Cases() {
     return [...seen.entries()]
   }, [cases])
   const following = useMemo(() => new Set(data?.followingIds ?? []), [data])
-  const shown = cases.filter(c => filter === 'all' ? true : filter === 'following' ? following.has(c.author.id) : c.specialty === filter)
+  const shown = cases.filter(c => filter === 'all' ? true : filter === 'following' ? following.has(c.author.id) : filter === 'video' ? !!c.hasVideo : c.specialty === filter)
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }} edges={['top']}>
@@ -39,6 +39,7 @@ export default function Cases() {
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={st.chips}>
           <Chip label="Following" on={filter === 'following'} onPress={() => setFilter('following')} />
           <Chip label="All India" on={filter === 'all'} onPress={() => setFilter('all')} />
+          {(cases.some(c => c.hasVideo) || filter === 'video') && <Chip label="▶ With Video" on={filter === 'video'} onPress={() => setFilter('video')} />}
           {specialties.map(([slug, label]) => <Chip key={slug} label={label} on={filter === slug} onPress={() => setFilter(slug)} />)}
         </ScrollView>
       </View>

@@ -24,6 +24,7 @@ import { recordCaseView } from '@/lib/weeklyActivity'
 import { NATIONAL_ORIGIN } from '@/config/cities'
 import { shownPhoto } from '@/lib/networkPrivacy'
 import { loadTags } from '@/lib/tags'
+import { parseCaseVideo } from '@/lib/caseVideo'
 
 export const dynamic = 'force-dynamic'
 
@@ -188,6 +189,8 @@ export async function GET(request: NextRequest, ctx: { params: Promise<{ id: str
       id: p.id as string, url: p.url as string, kind: p.kind as string,
       caption: (p.caption as string) || null, monthsAfter: (p.months_after as number) || null,
     })),
+    // Video link (9 Dec 2026): null when none, or before its SQL runs.
+    video: parseCaseVideo(row.video_url),
     comments,
     tags: (caseTags.get(row.id) || []).filter(t => t.status === 'live'),
     // The viewer's own tag on this case, for Approve / Remove Me / Hide / Stop.

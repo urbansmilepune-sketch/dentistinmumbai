@@ -13,6 +13,7 @@ import { getCityBySlug } from '@/config/cities'
 import { sendAdminNewCaseAlert } from '@/lib/email'
 import { adminDb } from '@/lib/national'
 import { cleanTagIds, saveTags } from '@/lib/tags'
+import { checkCaseVideo, parseCaseVideo, saveCaseVideo, VIDEO_LINK_HELP } from '@/lib/caseVideo'
 
 const SPECIALTY_SLUGS = new Set(SPECIALTIES.map(s => s.slug))
 const ALLOWED_KINDS = new Set(['before', 'after', 'xray_before', 'xray_after'])
@@ -122,6 +123,18 @@ export async function POST(request: NextRequest) {
   })).filter(p => p.url && ALLOWED_KINDS.has(p.kind))
   if (photos.length === 0) return NextResponse.json({ error: 'No valid photos' }, { status: 400 })
 
+  // Video link (9 Dec 2026): optional YouTube / Instagram Reel link.
+  const rawVideo = typeof payload.video_url === 'string' ? payload.video_url.trim() : ''
+  const video = rawVideo ? parseCaseVideo(rawVideo) : null
+  if (rawVideo && !video) return NextResponse.json({ error: VIDEO_LINK_HELP }, { status: 400 })
+  if (video) {
+    if (payload.video_consent !== true) {
+      return NextResponse.json({ error: 'Please confirm no patient face, name or voice can be identified in the video, or that you have the patient\'s written consent' }, { status: 400 })
+    }
+    const check = await checkCaseVideo(video)
+    if (!check.ok) return NextResponse.json({ error: check.error }, { status: 400 })
+  }
+
   // ── Auto-approve threshold check ─────────────────────────────────────
   const { count: approvedCount } = await supabase
     .from('cases')
@@ -206,6 +219,10 @@ export async function POST(request: NextRequest) {
   if (photoErr) {
     return NextResponse.json({ error: `Case saved but photos failed: ${photoErr.message}`, case_id: caseRow.id }, { status: 500 })
   }
+
+  // Video link: its own update so a missing column (SQL not run yet)
+  // never stops the case from saving.
+  if (video) await saveCaseVideo(adminDb(), caseRow.id, video.url).catch(() => false)
 
   // WhatsApp drafts (v2) that fed this case: mark them used so the
   // "photos from WhatsApp" banner doesn't offer them again. Best-effort.

@@ -16,6 +16,7 @@ import { MentionText, TaggedBar, useMentions } from '../../components/Tagging'
 import { openDentist } from '../../lib/links'
 import { BarIcon, TopBar } from '../../components/TopBar'
 import { PhotoViewer } from '../../components/PhotoViewer'
+import { CaseVideo } from '../../components/CaseVideo'
 import { reportOrBlock } from '../../components/ReportBlock'
 import { timeAgo } from '../../components/FeedCard'
 import { api, send } from '../../lib/api'
@@ -303,6 +304,8 @@ export default function CaseScreen() {
                   ))}
                 </ScrollView>
               )}
+
+              {data.video ? <CaseVideo caseId={data.id} video={data.video} /> : null}
 
               <View style={st.actions}>
                 <Action icon={data.liked ? 'heart' : 'heart-outline'} color={data.liked ? C.red : C.body} label={data.likes ? String(data.likes) : 'Like'} onPress={like} disabled={data.isAuthor} />

@@ -24,6 +24,9 @@ export interface Draft {
   guideDept?: string
   /** Tag Colleagues (9 Dec 2026): colleagues tagged on the case. */
   tagged?: Array<{ id: string; name: string; slug?: string }>
+  /** Video link (9 Dec 2026): YouTube / Instagram Reel, and its privacy tick. */
+  videoUrl?: string
+  videoConsent?: boolean
 }
 
 const KEY = 'dentistin.drafts.v1'
@@ -127,6 +130,7 @@ export async function publishDraft(d: Draft, onProgress: (text: string) => void)
       discussion_enabled: d.discussion,
       patient_consent: d.consent,
       tagged_ids: (d.tagged || []).map(p => p.id),
+      ...((d.videoUrl || '').trim() ? { video_url: (d.videoUrl || '').trim(), video_consent: !!d.videoConsent } : {}),
       complexity: 1,
       photos: photos.map((p, i) => ({ url: p.url, kind: p.kind, display_order: i })),
     }),

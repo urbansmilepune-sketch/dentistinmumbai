@@ -18,6 +18,7 @@ import RememberRef from '@/components/RememberRef'
 import { getOrCreateInviteCode } from '@/lib/invites'
 import { NATIONAL_ORIGIN } from '@/config/cities'
 import DentistsOnly from '@/components/national/DentistsOnly'
+import CaseVideo from './CaseVideo'
 import BeforeAfter from './BeforeAfter'
 import FollowUpAdder from './FollowUpAdder'
 import ReplacePhotos from './ReplacePhotos'
@@ -541,6 +542,10 @@ export default async function CaseDetailPage({ params }: { params: Promise<{ id:
         <DiagnosisCard row={data.row} />
         <PhotoGroup title="After Treatment — Clinical Photos" rows={after.filter(p => !p.months_after)} />
         <PhotoGroup title="Post-Treatment X-Ray / OPG" rows={xrayAfter.filter(p => !p.months_after)} />
+        {/* Video link (9 Dec 2026). video_url is there once case-video SQL has run. */}
+        {'video_url' in data.row && (data.row.status === 'approved' || inReview || isOwner) && (
+          <CaseVideo caseId={data.row.id} url={(data.row as { video_url?: string | null }).video_url ?? null} isOwner={!!isOwner} />
+        )}
         <ConclusionCard row={data.row} />
 
         {evidenceNotes.map(n => (
