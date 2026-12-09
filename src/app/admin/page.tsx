@@ -7,6 +7,7 @@ import { loadFirstCaseAdmin } from '@/lib/firstCase'
 import { loadCommandCentre, normalizePeriod } from '@/lib/adminCommandCentre'
 import { CITY_CONFIGS, type CitySlug } from '@/config/cities'
 import { completionPct, type CompletionFields } from '@/lib/profileCompletion'
+import { dentistTypeOf } from '@/lib/dentistType'
 
 export const dynamic = 'force-dynamic'
 
@@ -182,7 +183,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     // headroom and stays well under PostgREST's max-rows ceiling (≥2000 here;
     // see healthDentists below). Both tabs filter client-side, so a proper
     // pagination UI only becomes worthwhile if either list outgrows 500.
-    applyCity(adminClient.from('dentists').select('id, slug, name, clinic_name, email, qualifications, mci_number, phone, tier, is_verified, is_active, city, areas(name, slug)').order('created_at', { ascending: false }).limit(500)),
+    applyCity(adminClient.from('dentists').select('id, slug, name, clinic_name, email, qualifications, mci_number, phone, whatsapp, tier, is_verified, is_active, city, account_type, student_place, college, open_to_work, created_at, areas(name, slug)').order('created_at', { ascending: false }).limit(500)),
     applyCity(adminClient.from('dentist_registrations').select('*').order('created_at', { ascending: false }).limit(500)),
     applyApptCity(adminClient.from('appointments').select('*, treatments(name)').order('created_at', { ascending: false }).limit(50)),
     applyCity(adminClient.from('enquiries').select('*, dentists!inner(name, city)').order('created_at', { ascending: false }).limit(50)),
@@ -800,14 +801,60 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   for (const d of (dentists || []) as { email?: string | null; mci_number?: string | null; qualifications?: string | null }[]) {
     if (d.email) dentistByEmail.set(d.email.toLowerCase(), d)
   }
-  const registrationsForClient = (registrations || []).map((r: any) => {
-    const live = r.email ? dentistByEmail.get(String(r.email).toLowerCase()) : undefined
+  const regRows = (registrations || []).map((r: any) => {
+    const live = r.email ? dentistByEmail.get(String(r.email).toLowerCase()) as any : undefined
     return {
       ...r,
       mci_registration: r.mci_registration || live?.mci_number || '',
       qualification: r.qualification || live?.qualifications || '',
+      dentist_type: live ? dentistTypeOf(live) : 'practising',
     }
   })
+
+  // No Clinic Yet + Student sign-ups (dentistinindia.in /join and the app)
+  // only create a dentists row, never a dentist_registrations row, so they
+  // never reached this list (9 Dec 2026: Dr Richa Ahlawat). Add them here as
+  // already-live rows. Their city is pinned to 'no-clinic' / 'student', so a
+  // city filter matches on the place they typed instead.
+  const { data: offSiteRaw } = await adminClient
+    .from('dentists')
+    .select('id, slug, name, email, phone, qualifications, mci_number, account_type, city, student_place, college, student_course, open_to_work, ref, created_at')
+    .in('account_type', ['no_clinic', 'student'])
+    .order('created_at', { ascending: false })
+    .limit(500)
+  const regEmails = new Set(regRows.map((r: any) => String(r.email || '').toLowerCase()).filter(Boolean))
+  const cityName = cityFilter ? String((CITY_CONFIGS as any)[cityFilter]?.cityName || cityFilter).toLowerCase() : null
+  const offSiteRegs = ((offSiteRaw || []) as any[])
+    .filter(d => !d.email || !regEmails.has(String(d.email).toLowerCase()))
+    .filter(d => !cityName || String(d.student_place || '').toLowerCase().includes(cityName))
+    .map(d => {
+      const type = dentistTypeOf(d)
+      return {
+        id: `dentist-${d.id}`,
+        dentist_id: d.id,
+        dentist_slug: d.slug,
+        ref_no: null,
+        ref_code: d.ref || null,
+        name: d.name,
+        email: d.email,
+        phone: d.phone,
+        clinic_name: type === 'student' ? (d.college || '') : '',
+        city: d.city,
+        place: d.student_place || '',
+        area: '',
+        qualification: type === 'student' ? (d.student_course ? `${d.student_course} (student)` : 'Student') : (d.qualifications || ''),
+        mci_registration: d.mci_number || '',
+        founding_number: null,
+        status: 'approved',
+        auto_approved: true,
+        open_to_work: !!d.open_to_work,
+        created_at: d.created_at,
+        dentist_type: type,
+        source: 'dentistinindia.in',
+      }
+    })
+  const registrationsForClient = [...regRows, ...offSiteRegs]
+    .sort((a: any, b: any) => String(b.created_at || '').localeCompare(String(a.created_at || '')))
 
   // New dentists' first cases (27 Nov 2026): flagged in the review queue,
   // plus a "First cases" list so the team can welcome them fast.

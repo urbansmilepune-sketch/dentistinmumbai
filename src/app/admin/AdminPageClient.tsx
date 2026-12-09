@@ -25,7 +25,8 @@ import SendBackModal from './SendBackModal'
 import type { CommandCentre as CommandCentreData } from '@/lib/adminCommandCentre'
 import AutoRefresh from '@/components/AutoRefresh'
 import type { VideoAdminData } from '@/lib/caseVideo'
-import { CITY_CONFIGS, cityOrigin, getCityBySlug } from '@/config/cities'
+import { CITY_CONFIGS, cityOrigin, getCityBySlug, NATIONAL_HOST } from '@/config/cities'
+import { DENTIST_TYPES, DENTIST_TYPE_LABEL, DENTIST_TYPE_STYLE, dentistTypeOf, type DentistType } from '@/lib/dentistType'
 
 // Shared style tokens. Inline-styled cards reach for these so spacing,
 // borders, and the SaaS-flat shadow stack stay consistent across tabs.
@@ -330,6 +331,32 @@ function CityBadge({ slug }: { slug: string | null | undefined }) {
       border: '1px solid #BFDBFE', textTransform: 'uppercase', letterSpacing: '0.04em',
       whiteSpace: 'nowrap',
     }}>{cfg.cityName}</span>
+  )
+}
+
+function TypeBadge({ type }: { type: DentistType }) {
+  const st = DENTIST_TYPE_STYLE[type]
+  return (
+    <span style={{ display: 'inline-block', padding: '2px 8px', borderRadius: 12, fontSize: 11, fontWeight: 700, background: st.bg, color: st.color, border: `1px solid ${st.border}`, whiteSpace: 'nowrap' }}>
+      {DENTIST_TYPE_LABEL[type]}
+    </span>
+  )
+}
+
+/** "All 300 · Practising 296 · No Clinic Yet 3 · Student 1" filter chips. */
+function TypeFilterChips({ value, onChange, counts }: { value: DentistType | 'all'; onChange: (v: DentistType | 'all') => void; counts: Record<DentistType | 'all', number> }) {
+  const opts: (DentistType | 'all')[] = ['all', ...DENTIST_TYPES]
+  return (
+    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', margin: '0 0 16px' }}>
+      {opts.map(o => {
+        const on = value === o
+        return (
+          <button key={o} onClick={() => onChange(o)} style={{ padding: '7px 14px', borderRadius: 999, border: `1px solid ${on ? '#1877F2' : 'var(--border)'}`, background: on ? '#1877F2' : '#fff', color: on ? '#fff' : '#0F172A', fontSize: 13, fontWeight: 600, cursor: 'pointer', fontFamily: 'var(--font-body)' }}>
+            {o === 'all' ? 'All' : DENTIST_TYPE_LABEL[o]} <span style={{ opacity: 0.75, marginLeft: 4 }}>{counts[o]}</span>
+          </button>
+        )
+      })}
+    </div>
   )
 }
 
@@ -1124,6 +1151,8 @@ export default function AdminPageClient({ stats, dentists, registrations, appoin
   const [reviewList, setReviewList] = useState(reviews)
   const [regList, setRegList] = useState(registrations)
   const [search, setSearch] = useState('')
+  const [regType, setRegType] = useState<DentistType | 'all'>('all')
+  const [dentType, setDentType] = useState<DentistType | 'all'>('all')
   const [actionLoading, setActionLoading] = useState<string | null>(null)
   const [reviewFilter, setReviewFilter] = useState<'pending' | 'approved' | 'rejected'>('pending')
   // Per-dentist transient state for the "Login Link" action. Keyed by
@@ -1319,9 +1348,19 @@ export default function AdminPageClient({ stats, dentists, registrations, appoin
   const tableHeaderStyle = { padding: '10px 16px', textAlign: 'left' as const, fontSize: 12, fontWeight: 600, color: 'var(--muted)', background: 'var(--bg)', whiteSpace: 'nowrap' as const }
   const tableCellStyle = { padding: '12px 16px', fontSize: 13, borderTop: '1px solid var(--border)', verticalAlign: 'middle' as const }
 
-  const filteredDentists = dentistList.filter(d =>
+  const countTypes = (rows: any[], typeOf: (r: any) => DentistType) => {
+    const c: Record<DentistType | 'all', number> = { all: rows.length, practising: 0, no_clinic: 0, student: 0 }
+    for (const r of rows) c[typeOf(r)]++
+    return c
+  }
+  const regTypeOf = (r: any): DentistType => (r.dentist_type as DentistType) || 'practising'
+  const regTypeCounts = countTypes(regList, regTypeOf)
+  const shownRegs = regType === 'all' ? regList : regList.filter(r => regTypeOf(r) === regType)
+  const searchedDentists = dentistList.filter(d =>
     !search || d.name?.toLowerCase().includes(search.toLowerCase()) || d.clinic_name?.toLowerCase().includes(search.toLowerCase())
   )
+  const dentTypeCounts = countTypes(searchedDentists, dentistTypeOf)
+  const filteredDentists = dentType === 'all' ? searchedDentists : searchedDentists.filter(d => dentistTypeOf(d) === dentType)
 
   return (
     <div className="admin-root" style={{ display: 'flex', minHeight: '100vh', background: '#FFFFFF' }}>
@@ -1832,22 +1871,28 @@ export default function AdminPageClient({ stats, dentists, registrations, appoin
           <div>
             <PageHeader title="Dentist Registrations" subtitle="Review incoming sign-ups, verify their State Dental Council numbers, and approve or decline with a reason." />
             <CityFilterBar cityFilter={cityFilter} />
+            <TypeFilterChips value={regType} onChange={setRegType} counts={regTypeCounts} />
             <div style={{ background: '#fff', border: `1px solid ${CARD_BORDER}`, borderRadius: 16, boxShadow: CARD_SHADOW, overflow: 'auto' }}>
               <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 900 }}>
-                <thead><tr>{['Ref', 'Referred By', 'Name', 'Clinic', 'City', 'Area', 'Phone', 'Qualification', 'State Dental Council No.', 'Spot #', 'Status', 'Actions'].map(h => <th key={h} style={tableHeaderStyle}>{h}</th>)}</tr></thead>
+                <thead><tr>{['Ref', 'Signed Up', 'Type', 'Referred By', 'Name', 'Clinic', 'City', 'Area', 'Phone', 'Qualification', 'State Dental Council No.', 'Spot #', 'Status', 'Actions'].map(h => <th key={h} style={tableHeaderStyle}>{h}</th>)}</tr></thead>
                 <tbody>
-                  {regList.map(r => (
+                  {shownRegs.map(r => (
                     <tr key={r.id}>
-                      <td style={tableCellStyle}><span style={{ fontFamily: 'monospace', fontSize: 11, color: 'var(--muted)' }}>{r.ref_no}</span></td>
+                      <td style={tableCellStyle}>{r.ref_no ? <span style={{ fontFamily: 'monospace', fontSize: 11, color: 'var(--muted)' }}>{r.ref_no}</span> : <span style={{ fontSize: 11, color: 'var(--muted)' }}>{r.source || '—'}</span>}</td>
+                      <td style={{ ...tableCellStyle, whiteSpace: 'nowrap' }}>{r.created_at ? new Date(r.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'}</td>
+                      <td style={tableCellStyle}>
+                        <TypeBadge type={regTypeOf(r)} />
+                        {r.open_to_work && <div style={{ fontSize: 11, color: '#B4561A', fontWeight: 600, marginTop: 4 }}>Open to Work</div>}
+                      </td>
                       <td style={tableCellStyle}>{r.ref_code ? <span style={{ display: 'inline-block', padding: '2px 8px', background: '#EDE9FE', color: '#5B21B6', borderRadius: 6, fontSize: 11, fontWeight: 700 }}>{r.ref_code}</span> : <span style={{ color: 'var(--muted)' }}>—</span>}</td>
                       <td style={tableCellStyle}><div style={{ fontWeight: 600 }}>{r.name}</div><div style={{ fontSize: 11, color: 'var(--muted)' }}>{r.email}</div></td>
-                      <td style={tableCellStyle}>{r.clinic_name}</td>
-                      <td style={tableCellStyle}><CityBadge slug={r.city} /></td>
-                      <td style={tableCellStyle}>{r.area}</td>
+                      <td style={tableCellStyle}>{r.clinic_name || (regTypeOf(r) === 'no_clinic' ? <span style={{ color: 'var(--muted)' }}>No clinic yet</span> : '')}</td>
+                      <td style={tableCellStyle}>{(CITY_CONFIGS as any)[r.city] ? <CityBadge slug={r.city} /> : <span>{r.place || '—'}</span>}</td>
+                      <td style={tableCellStyle}>{r.area || '—'}</td>
                       <td style={tableCellStyle}><a href={`tel:${r.phone}`} style={{ color: 'var(--blue)' }}>{r.phone}</a></td>
                       <td style={tableCellStyle}>{r.qualification}</td>
                       <td style={tableCellStyle}>{r.mci_registration}</td>
-                      <td style={tableCellStyle}><span style={{ fontWeight: 700, color: '#F59E0B' }}>#{r.founding_number}</span></td>
+                      <td style={tableCellStyle}>{r.founding_number ? <span style={{ fontWeight: 700, color: '#F59E0B' }}>#{r.founding_number}</span> : <span style={{ color: 'var(--muted)' }}>—</span>}</td>
                       <td style={tableCellStyle}>
                         <div style={{ display: 'flex', flexDirection: 'column', gap: 4, alignItems: 'flex-start' }}>
                           <Badge status={r.status} />
@@ -1864,7 +1909,7 @@ export default function AdminPageClient({ stats, dentists, registrations, appoin
                       </td>
                     </tr>
                   ))}
-                  {regList.length === 0 && <tr><td colSpan={12} style={{ ...tableCellStyle, textAlign: 'center', color: 'var(--muted)', padding: '40px' }}>No registrations yet</td></tr>}
+                  {shownRegs.length === 0 && <tr><td colSpan={14} style={{ ...tableCellStyle, textAlign: 'center', color: 'var(--muted)', padding: '40px' }}>No registrations yet</td></tr>}
                 </tbody>
               </table>
             </div>
@@ -1887,15 +1932,20 @@ export default function AdminPageClient({ stats, dentists, registrations, appoin
               }
             />
             <CityFilterBar cityFilter={cityFilter} />
+            <TypeFilterChips value={dentType} onChange={setDentType} counts={dentTypeCounts} />
             <div style={{ background: '#fff', border: `1px solid ${CARD_BORDER}`, borderRadius: 16, boxShadow: CARD_SHADOW, overflow: 'auto' }}>
               <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 900 }}>
-                <thead><tr>{['Name', 'Clinic', 'City', 'Area', 'Phone', 'Tier', 'Verified', 'Actions'].map(h => <th key={h} style={tableHeaderStyle}>{h}</th>)}</tr></thead>
+                <thead><tr>{['Name', 'Type', 'Clinic', 'City', 'Area', 'Phone', 'Tier', 'Verified', 'Actions'].map(h => <th key={h} style={tableHeaderStyle}>{h}</th>)}</tr></thead>
                 <tbody>
                   {filteredDentists.map(d => (
                     <tr key={d.id}>
                       <td style={tableCellStyle}><div style={{ fontWeight: 600 }}>{d.name}</div><div style={{ fontSize: 11, color: 'var(--muted)' }}>{d.qualifications}</div></td>
-                      <td style={tableCellStyle}>{d.clinic_name}</td>
-                      <td style={tableCellStyle}><CityBadge slug={d.city} /></td>
+                      <td style={tableCellStyle}>
+                        <TypeBadge type={dentistTypeOf(d)} />
+                        {d.open_to_work && <div style={{ fontSize: 11, color: '#B4561A', fontWeight: 600, marginTop: 4 }}>Open to Work</div>}
+                      </td>
+                      <td style={tableCellStyle}>{d.clinic_name || (dentistTypeOf(d) === 'student' ? (d.college || '') : '')}</td>
+                      <td style={tableCellStyle}>{(CITY_CONFIGS as any)[d.city] ? <CityBadge slug={d.city} /> : <span>{d.student_place || '—'}</span>}</td>
                       <td style={tableCellStyle}>{(d.areas as any)?.name || '—'}</td>
                       <td style={tableCellStyle}><a href={`tel:${d.phone}`} style={{ color: 'var(--blue)' }}>{d.phone}</a></td>
                       <td style={tableCellStyle}>
@@ -1910,7 +1960,7 @@ export default function AdminPageClient({ stats, dentists, registrations, appoin
                       </td>
                       <td style={tableCellStyle}>
                         <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-                          <a href={`${cityOrigin(getCityBySlug(d.city))}/dentist/${d.slug}`} target="_blank" rel="noopener noreferrer" style={{ fontSize: 12, color: 'var(--blue)', fontWeight: 600 }}>View →</a>
+                          <a href={dentistTypeOf(d) === 'practising' ? `${cityOrigin(getCityBySlug(d.city))}/dentist/${d.slug}` : `https://${NATIONAL_HOST}/professional/${d.slug}`} target="_blank" rel="noopener noreferrer" style={{ fontSize: 12, color: 'var(--blue)', fontWeight: 600 }}>View →</a>
                           <a href={`/admin/dentists/${d.id}/edit`} style={{ padding: '4px 10px', background: '#EFF6FF', color: '#1D4ED8', border: '1px solid #BFDBFE', borderRadius: 6, fontSize: 11, fontWeight: 600, textDecoration: 'none', whiteSpace: 'nowrap' }}>✏️ Edit</a>
                           {(() => {
                             const status = linkStatus[d.id]
@@ -1964,7 +2014,7 @@ export default function AdminPageClient({ stats, dentists, registrations, appoin
                       </td>
                     </tr>
                   ))}
-                  {filteredDentists.length === 0 && <tr><td colSpan={8} style={{ ...tableCellStyle, textAlign: 'center', color: 'var(--muted)', padding: '40px' }}>No dentists found</td></tr>}
+                  {filteredDentists.length === 0 && <tr><td colSpan={9} style={{ ...tableCellStyle, textAlign: 'center', color: 'var(--muted)', padding: '40px' }}>No dentists found</td></tr>}
                 </tbody>
               </table>
             </div>
