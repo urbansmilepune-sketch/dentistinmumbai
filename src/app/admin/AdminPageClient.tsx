@@ -4,8 +4,7 @@ import type { FirstCaseAdminRow } from '@/lib/firstCase'
 import { useEffect, useMemo, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import AdminShell from './AdminShell'
-import CommunicationsTab from './CommunicationsTab'
-import OutreachTab from './OutreachTab'
+import MessagesTab from './MessagesTab'
 import VisitLogsTab from './VisitLogsTab'
 import ArticlesTab from './ArticlesTab'
 import EventsTab from './EventsTab'
@@ -2225,14 +2224,9 @@ export default function AdminPageClient({ listExtras, stats, dentists, registrat
           </div>
         )}
 
-        {/* COMMUNICATIONS */}
-        {section === 'communications' && (
-          <CommunicationsTab dentists={commsDentists} />
-        )}
-
-        {/* OUTREACH — cold-email funnel against CSV-imported prospect lists. */}
-        {section === 'outreach' && (
-          <OutreachTab />
+        {/* MESSAGES — WhatsApp / Email / SMS to dentists + Outreach prospects (9 Dec 2026). */}
+        {(section === 'communications' || section === 'outreach') && (
+          <MessagesTab initialView={section === 'outreach' ? 'prospects' : 'send'} />
         )}
 
         {/* VISIT LOGS — read-only admin view of field visits logged by

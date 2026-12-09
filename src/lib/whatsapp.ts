@@ -90,6 +90,18 @@ export type WhatsAppTemplate =
   | 'job_alert_new'
   | 'job_new_applicant'
   | 'community_weekly'
+  // Admin > Messages templates (9 Dec 2026, src/lib/adminMessages.ts)
+  | 'dentist_welcome'
+  | 'profile_needs_attention'
+  | 'profile_reg_number'
+  | 'profile_verified_live'
+  | 'monthly_profile_stats'
+  | 'dentist_comeback'
+  | 'feature_announcement'
+  | 'contest_announcement'
+  | 'app_download_invite'
+  | 'colleague_invite_nudge'
+  | 'festival_greeting'
 
 /** Number of {{n}} values each template expects. */
 export const TEMPLATE_VALUE_COUNT: Record<WhatsAppTemplate, number> = {
@@ -121,6 +133,17 @@ export const TEMPLATE_VALUE_COUNT: Record<WhatsAppTemplate, number> = {
   job_alert_new: 3,
   job_new_applicant: 3,
   community_weekly: 3,
+  dentist_welcome: 3,
+  profile_needs_attention: 4,
+  profile_reg_number: 2,
+  profile_verified_live: 2,
+  monthly_profile_stats: 4,
+  dentist_comeback: 3,
+  feature_announcement: 4,
+  contest_announcement: 5,
+  app_download_invite: 2,
+  colleague_invite_nudge: 2,
+  festival_greeting: 2,
 }
 
 export type WhatsAppResult =
