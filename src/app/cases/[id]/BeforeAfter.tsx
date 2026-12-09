@@ -11,9 +11,9 @@ export default function BeforeAfter({ before, after, afterLabel }: { before: str
     <section style={{ background: '#fff', border: '1px solid #E2E8F0', borderRadius: 14, padding: 16, marginBottom: 18 }}>
       <h2 style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 16, color: '#0F1923', margin: '0 0 12px' }}>Before and After</h2>
       <div style={{ position: 'relative', width: '100%', aspectRatio: '4 / 3', borderRadius: 10, overflow: 'hidden', background: '#0F1923' }}>
-        <img src={after} alt={afterLabel} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'contain' }} />
+        <img src={after} alt={afterLabel} draggable={false} onContextMenu={e => e.preventDefault()} style={{ WebkitTouchCallout: 'none', userSelect: 'none', position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'contain' }} />
         <div style={{ position: 'absolute', top: 0, bottom: 0, left: 0, width: `${pct}%`, overflow: 'hidden' }}>
-          <img src={before} alt="Before treatment" style={{ position: 'absolute', top: 0, left: 0, height: '100%', width: `${10000 / Math.max(pct, 1)}%`, maxWidth: 'none', objectFit: 'contain' }} />
+          <img src={before} alt="Before treatment" draggable={false} onContextMenu={e => e.preventDefault()} style={{ WebkitTouchCallout: 'none', userSelect: 'none', position: 'absolute', top: 0, left: 0, height: '100%', width: `${10000 / Math.max(pct, 1)}%`, maxWidth: 'none', objectFit: 'contain' }} />
         </div>
         <div style={{ position: 'absolute', top: 0, bottom: 0, left: `calc(${pct}% - 1px)`, width: 2, background: '#fff' }} />
         <span style={{ position: 'absolute', top: 8, left: 8, fontSize: 12, fontWeight: 700, color: '#fff', background: 'rgba(15,25,35,0.7)', padding: '3px 8px', borderRadius: 6 }}>Before</span>
