@@ -17,6 +17,8 @@ interface Data {
   types: Array<{ slug: string; name: string; submission: 'case' | 'photo' }>
   type: { slug: string; name: string; submission: 'case' | 'photo'; reward: string | null }
   month: string | null; entriesOpen: boolean
+  /** After the 25th (weekly challenge on): the entry counts for this week only. */
+  weekOnly?: boolean
   eligibility: { verified: boolean; followers: number; canEnter: boolean; prizeReady?: boolean; gender: string | null; missing: string | null }
   cases: Array<{ id: string; title: string }>
   genders: Array<{ slug: string; label: string }>
@@ -96,6 +98,11 @@ export default function ContestEnter() {
             <Text style={st.body}>Entries for this month are closed. The next contest opens on the 1st.</Text>
           ) : (
             <>
+              {data.weekOnly ? (
+                <Card style={{ backgroundColor: '#FDF0E6', borderColor: C.orange }}>
+                  <Text style={st.body}>Entries for this month are closed. If you enter now, it counts for this week’s {data.type.name.replace(/of the Month/i, 'of the Week')} only.</Text>
+                </Card>
+              ) : null}
               {data.type.submission === 'case' ? (
                 data.cases.length === 0 ? (
                   <Card><Text style={st.body}>None of your approved cases from this month can enter yet. Post a case; once it’s approved you can enter it here.</Text></Card>

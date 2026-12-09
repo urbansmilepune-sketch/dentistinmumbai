@@ -34,9 +34,15 @@ import { NATIONAL_ORIGIN } from '@/config/cities'
 import { casePath } from '@/lib/caseSlug'
 import { drName } from '@/lib/dentistName'
 import { addAlert } from '@/lib/networkAlerts'
+import { shownPhoto } from '@/lib/networkPrivacy'
 
 export function contestsEnabled(): boolean {
   return process.env.CONTESTS_ENABLED === 'true'
+}
+
+/** Weekly challenge (9 Dec 2026): on with WEEKLY_CHALLENGE_ENABLED=true, after weekly-challenge/1-run-in-supabase.sql. */
+export function weeklyEnabled(): boolean {
+  return contestsEnabled() && process.env.WEEKLY_CHALLENGE_ENABLED === 'true'
 }
 
 export const MIN_FOLLOWERS = 100
@@ -49,6 +55,10 @@ export const CAPTION_MAX = 200
 /** Winners go live at a fixed time each month: the 2nd, 8 PM India time. */
 export const ANNOUNCE_DAY = 2
 export const ANNOUNCE_HOUR_IST = 20
+/** The week's #1 wins Week's Best once the week has this many entries. */
+export const MIN_WEEK_ENTRIES = 3
+/** Weeks end on Sunday at this hour, India time. */
+export const WEEK_END_HOUR_IST = 20
 
 export type TrackKey = 'national' | 'city' | 'endo' | 'prostho' | 'ortho' | 'implant' | 'female' | 'male' | 'student'
 export const TRACK_LABELS: Record<TrackKey, string> = {
@@ -102,6 +112,13 @@ export function entriesOpen(c: { entries_close_at: string } | null): boolean {
   return !!c && Date.now() <= new Date(c.entries_close_at).getTime()
 }
 
+/** Can a dentist enter now? After the 25th, with the weekly challenge on, yes, for the week only. */
+export function entryOpenness(c: { entries_close_at: string; likes_close_at: string } | null): { open: boolean; weekOnly: boolean } {
+  if (entriesOpen(c)) return { open: true, weekOnly: false }
+  const late = !!c && weeklyEnabled() && Date.now() <= new Date(c.likes_close_at).getTime()
+  return { open: late, weekOnly: late }
+}
+
 export function monthLabel(month: string): string {
   const [y, m] = month.split('-').map(Number)
   return new Date(Date.UTC(y, m - 1, 1)).toLocaleDateString('en-IN', { month: 'long', year: 'numeric', timeZone: 'UTC' })
@@ -113,8 +130,8 @@ export function announceAt(month: string): string {
 }
 
 export interface Countdown {
-  /** likes = this month's likes are open; winners = last month's results are due. */
-  kind: 'likes' | 'winners'
+  /** likes = this month's likes are open; winners = last month's results are due; week = this week's challenge ends. */
+  kind: 'likes' | 'winners' | 'week'
   label: string
   at: string
 }
@@ -130,6 +147,28 @@ export function contestCountdown(likesCloseAt: string, now = Date.now()): Countd
   const lastAt = announceAt(last)
   if (now < new Date(lastAt).getTime()) return { kind: 'winners', label: `${monthLabel(last)} winners announced in`, at: lastAt }
   return { kind: 'likes', label: 'Likes close in', at: likesCloseAt }
+}
+
+// ── Week maths (Weekly challenge, 9 Dec 2026) ────────────────────────────
+// A week runs from Sunday 8 PM to the next Sunday 8 PM, India time, so the
+// weeks follow each other with no gap. Shown as Monday to Sunday.
+export interface WeekWindow { start: string; end: string; label: string }
+const DAY_MS = 86_400_000
+export function weekWindow(now = Date.now()): WeekWindow {
+  const d = new Date(now + IST_MS)
+  const sunday = istMidnight(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - d.getUTCDay()).getTime() + WEEK_END_HOUR_IST * 3_600_000
+  const end = now < sunday ? sunday : sunday + 7 * DAY_MS
+  const start = end - 7 * DAY_MS
+  return { start: new Date(start).toISOString(), end: new Date(end).toISOString(), label: weekLabel(start + 4 * 3_600_000, end) }
+}
+function weekLabel(monday: number, sunday: number): string {
+  const f = (t: number, o: Intl.DateTimeFormatOptions) => new Date(t).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', ...o })
+  const sameMonth = f(monday, { month: 'short' }) === f(sunday, { month: 'short' })
+  return sameMonth ? `${f(monday, { day: 'numeric' })}–${f(sunday, { day: 'numeric', month: 'short' })}` : `${f(monday, { day: 'numeric', month: 'short' })} – ${f(sunday, { day: 'numeric', month: 'short' })}`
+}
+/** "Case of the Month" -> "Case of the Week". */
+export function weekName(typeName: string): string {
+  return typeName.replace(/of the Month/i, 'of the Week')
 }
 
 function daysLeft(until: string, now = Date.now()): number {
@@ -250,6 +289,10 @@ export interface Board {
   prizeLeaderId: string | null
   /** Clinical Excellence pick for this track, once DentistIn has made it. */
   excellence: { entryId: string; title: string; name: string; reason: string | null } | null
+  /** Weekly challenge is switched on (shows the This Week / This Month tabs). */
+  weeklyOn: boolean
+  /** Set on the week view: this week's dates, how many entries it needs, last week's winner. */
+  week: { label: string; name: string; start: string; end: string; minEntries: number; lastWinner: WeekWinner | null } | null
 }
 
 interface EntryRow {
@@ -325,6 +368,107 @@ const RANK_TTL_MS = 60_000
 const rankCache = new Map<string, { at: number; list: Promise<Ranked[]> }>()
 export function forgetRanking(contestId: string | null | undefined): void {
   if (contestId) rankCache.delete(contestId)
+  // A like or entry can change any week's board of the type: drop them all.
+  weekCache.clear()
+}
+
+// Week boards, kept the same way (60s per instance), by type and week.
+const weekCache = new Map<string, { at: number; list: Promise<Ranked[]> }>()
+function rankedWeek(typeSlug: string, w: WeekWindow, db: SupabaseClient): Promise<Ranked[]> {
+  const key = `${typeSlug}:${w.start}`
+  const hit = weekCache.get(key)
+  if (hit && Date.now() - hit.at < RANK_TTL_MS) return hit.list
+  const list = computeWeekRanking(typeSlug, w, db)
+  weekCache.set(key, { at: Date.now(), list })
+  list.catch(() => weekCache.delete(key))
+  if (weekCache.size > 50) weekCache.delete(weekCache.keys().next().value as string)
+  return list
+}
+
+/** Entries of one type made in the week, ranked by verified likes given in the week. No follower minimum. */
+async function computeWeekRanking(typeSlug: string, w: WeekWindow, db: SupabaseClient): Promise<Ranked[]> {
+  const [entries, counts] = await Promise.all([
+    readAll<EntryRow>((a, b) => db.from('contest_entries')
+      .select('id, dentist_id, case_id, photo_url, caption, department, city, gender, student, created_at, contests!inner(type_slug)')
+      .eq('contests.type_slug', typeSlug).eq('status', 'active')
+      .gte('created_at', w.start).lt('created_at', w.end).order('id').range(a, b)),
+    readAll<{ entry_id: string; likes: number; reached_at: string | null }>((a, b) =>
+      db.rpc('contest_week_standings', { p_type: typeSlug, p_from: w.start, p_to: w.end }).range(a, b)),
+  ])
+  const by = new Map<string, { likes: number; reached_at: string | null }>()
+  for (const c of counts) by.set(c.entry_id, { likes: c.likes ?? 0, reached_at: c.reached_at })
+  const list: Ranked[] = entries.map(e => {
+    const { contests: _t, ...row } = e as EntryRow & { contests?: unknown }
+    void _t
+    return { ...row, likes: by.get(e.id)?.likes ?? 0, reached: by.get(e.id)?.reached_at ?? null, followers: 0, qualified: true }
+  })
+  list.sort((a, b) =>
+    b.likes - a.likes
+    || (a.reached && b.reached ? a.reached.localeCompare(b.reached) : 0)
+    || a.created_at.localeCompare(b.created_at))
+  return list
+}
+
+// ── Week's Best winners ───────────────────────────────────────────────────
+export interface WeekWinner {
+  typeSlug: string; typeName: string; weekLabel: string
+  entryId: string; dentistId: string; name: string; slug: string | null; cityName: string | null
+  photo: string | null; title: string; likes: number; href: string; caseHref: string | null
+}
+
+/**
+ * The winner of a finished week, saved the first time anyone asks after
+ * Sunday 8 PM. Needs MIN_WEEK_ENTRIES entries and at least one like.
+ * Null while the week is running, when nobody won, or before the SQL is run.
+ */
+export function settleWeek(type: ContestType, w: WeekWindow, db: SupabaseClient = adminDb()): Promise<WeekWinner | null> {
+  if (Date.now() < new Date(w.end).getTime()) return Promise.resolve(null)
+  return memo(`weekwin:${type.slug}:${w.start}`, async () => {
+    const sel = 'entry_id, dentist_id, likes'
+    let row = (await db.from('contest_week_winners').select(sel).eq('type_slug', type.slug).eq('week_start', w.start).maybeSingle()).data as any
+    if (!row) {
+      const list = await computeWeekRanking(type.slug, w, db)
+      const top = list[0]
+      if (!top || list.length < MIN_WEEK_ENTRIES || top.likes <= 0) return null
+      await db.from('contest_week_winners').upsert({
+        type_slug: type.slug, week_start: w.start, week_end: w.end, entry_id: top.id, dentist_id: top.dentist_id, likes: top.likes, entries: list.length,
+      }, { onConflict: 'type_slug,week_start', ignoreDuplicates: true })
+      row = (await db.from('contest_week_winners').select(sel).eq('type_slug', type.slug).eq('week_start', w.start).maybeSingle()).data as any
+      if (!row) return null
+    }
+    const [{ data: d }, { data: e }] = await Promise.all([
+      db.from('dentists').select('name, slug, city, profile_photo, network_privacy').eq('id', row.dentist_id).maybeSingle(),
+      db.from('contest_entries').select('case_id, caption').eq('id', row.entry_id).maybeSingle(),
+    ])
+    const c = (e as any)?.case_id ? (await db.from('cases').select('id, title').eq('id', (e as any).case_id).maybeSingle()).data as any : null
+    const dd = d as any
+    return {
+      typeSlug: type.slug, typeName: type.name, weekLabel: w.label,
+      entryId: row.entry_id, dentistId: row.dentist_id,
+      name: drName(dd?.name, 'Dentist'), slug: dd?.slug ?? null, cityName: cityNameOf(dd?.city),
+      photo: dd ? shownPhoto(dd) : null,
+      title: c?.title || (e as any)?.caption || 'Dental photo',
+      likes: row.likes ?? 0,
+      href: `/contests/e/${row.entry_id}`,
+      caseHref: c ? casePath({ id: c.id, title: c.title, city: dd?.city }) : null,
+    } as WeekWinner
+  }, v => !!v).catch(() => null)
+}
+
+/** Last week's winners (one per contest type): shown on Home for the 7 days after. */
+export async function lastWeekWinners(db: SupabaseClient = adminDb()): Promise<WeekWinner[]> {
+  if (!weeklyEnabled()) return []
+  const { ready, types } = await contestTypes(db)
+  if (!ready) return []
+  const last = weekWindow(Date.now() - 7 * DAY_MS)
+  const got = await Promise.all(types.map(t => settleWeek(t, last, db)))
+  return got.filter(Boolean) as WeekWinner[]
+}
+
+/** How many weeks this dentist has won (profile badge). 0 before the SQL is run. */
+export async function weekBestCount(dentistId: string, db: SupabaseClient = adminDb()): Promise<number> {
+  const { count, error } = await db.from('contest_week_winners').select('id', { count: 'exact', head: true }).eq('dentist_id', dentistId)
+  return error ? 0 : count ?? 0
 }
 
 /** Ranked entries of one contest (all tracks), with counted likes. */
@@ -340,9 +484,13 @@ async function rankedEntries(contestId: string, db: SupabaseClient): Promise<Ran
 
 async function computeRanking(contestId: string, db: SupabaseClient): Promise<Ranked[]> {
   const [entries, counts] = await Promise.all([
-    readAll<EntryRow>((a, b) => db.from('contest_entries')
-      .select('id, dentist_id, case_id, photo_url, caption, department, city, gender, student, created_at')
-      .eq('contest_id', contestId).eq('status', 'active').order('id').range(a, b)),
+    readAll<EntryRow>((a, b) => {
+      const q = db.from('contest_entries')
+        .select('id, dentist_id, case_id, photo_url, caption, department, city, gender, student, created_at')
+        .eq('contest_id', contestId).eq('status', 'active')
+      // Entries made after the 25th count for their week only (9 Dec 2026).
+      return (weeklyEnabled() ? q.eq('weekly_only', false) : q).order('id').range(a, b)
+    }),
     readAll<{ entry_id: string; likes: number; reached_at: string | null }>((a, b) =>
       db.rpc('contest_standings', { p_contest: contestId }).range(a, b)),
   ])
@@ -363,8 +511,10 @@ async function computeRanking(contestId: string, db: SupabaseClient): Promise<Ra
 
 export async function contestBoard(opts: {
   type?: string | null; track?: string | null; city?: string | null; viewerId?: string | null; limit?: number
+  /** week = this week's challenge board (9 Dec 2026); anything else = the month. */
+  view?: string | null
 }, db: SupabaseClient = adminDb()): Promise<Board> {
-  const empty: Board = { ready: false, types: [], type: null, contest: null, tracks: [], track: 'national', cityName: null, rows: [], total: 0, awarded: false, me: null, excellence: null, countdown: null, prizeLeaderId: null }
+  const empty: Board = { ready: false, types: [], type: null, contest: null, tracks: [], track: 'national', cityName: null, rows: [], total: 0, awarded: false, me: null, excellence: null, countdown: null, prizeLeaderId: null, week: null, weeklyOn: weeklyEnabled() }
   const { ready, types } = await contestTypes(db)
   if (!ready || types.length === 0) return empty
   const type = types.find(t => t.slug === opts.type) || types[0]
@@ -381,7 +531,12 @@ export async function contestBoard(opts: {
   const tracks = type.tracks.filter(k => k in TRACK_LABELS && (k !== 'city' || !!city))
   const track = (tracks.includes(opts.track as TrackKey) ? opts.track : 'national') as TrackKey
 
-  const all = await rankedEntries(contest.id, db)
+  const weekView = opts.view === 'week' && weeklyEnabled()
+  const w = weekView ? weekWindow() : null
+  const [all, lastWinner] = await Promise.all([
+    w ? rankedWeek(type.slug, w, db) : rankedEntries(contest.id, db),
+    w ? settleWeek(type, weekWindow(Date.now() - 7 * DAY_MS), db) : Promise.resolve(null),
+  ])
   const inThis = all.filter(e => inTrack(e, track, city))
   const limit = opts.limit ?? 50
   const shown = inThis.slice(0, limit)
@@ -456,7 +611,7 @@ export async function contestBoard(opts: {
 
   // Clinical Excellence for this track (missing table = SQL not run yet).
   const awardTrack = track === 'city' ? `city:${city}` : track
-  const excellence: Board['excellence'] = await memo(`excellence:${contest.id}:${awardTrack}`, async () => {
+  const excellence: Board['excellence'] = w ? null : await memo(`excellence:${contest.id}:${awardTrack}`, async () => {
     const aw = await db.from('contest_awards').select('entry_id, reason').eq('contest_id', contest.id).eq('track', awardTrack).eq('title', 'excellence').maybeSingle()
     if (!aw.data) return null
     const e = await loadEntry((aw.data as any).entry_id, null, db)
@@ -474,16 +629,18 @@ export async function contestBoard(opts: {
       likesOpen: now <= new Date(contest.likes_close_at).getTime(),
       announceAt: announceAt(contest.month),
     },
-    countdown: contestCountdown(contest.likes_close_at, now),
+    countdown: w ? { kind: 'week', label: `${weekName(type.name)} picked in`, at: w.end } : contestCountdown(contest.likes_close_at, now),
     tracks: tracks.map(k => ({ key: k, label: k === 'city' ? (cityNameOf(city) || 'City') : TRACK_LABELS[k] })),
     track,
     cityName: cityNameOf(city),
     rows,
     total: inThis.length,
-    awarded: inThis.length >= MIN_TRACK_ENTRIES,
+    awarded: inThis.length >= (w ? MIN_WEEK_ENTRIES : MIN_TRACK_ENTRIES),
     me,
     excellence,
     prizeLeaderId: inThis.find(e => e.qualified)?.id ?? null,
+    weeklyOn: weeklyEnabled(),
+    week: w ? { label: w.label, name: weekName(type.name), start: w.start, end: w.end, minEntries: MIN_WEEK_ENTRIES, lastWinner } : null,
   }
 }
 
@@ -509,7 +666,10 @@ export async function enterContest(dentistId: string, input: {
   if (!type) return { ok: false, status: 404, error: 'This contest is not open.' }
   const contest = await currentContest(type.slug, db)
   if (!contest) return { ok: false, status: 503, error: 'This contest is not open yet.' }
-  if (Date.now() > new Date(contest.entries_close_at).getTime()) return { ok: false, status: 400, error: `Entries for ${monthLabel(contest.month)} are closed. Next month opens on the 1st.` }
+  const how = entryOpenness(contest)
+  if (!how.open) return { ok: false, status: 400, error: `Entries for ${monthLabel(contest.month)} are closed. Next month opens on the 1st.` }
+  // After the 25th the entry counts for this week's challenge only (9 Dec 2026).
+  const weekOnly = how.weekOnly ? { weekly_only: true } : {}
 
   const el = await eligibilityOf(dentistId, db)
   if (!el.canEnter) return { ok: false, status: 403, error: el.missing || 'You can’t enter yet.' }
@@ -536,7 +696,7 @@ export async function enterContest(dentistId: string, input: {
     if (!c || (c as any).dentist_id !== dentistId) return { ok: false, status: 404, error: 'Case not found.' }
     if ((c as any).status !== 'approved') return { ok: false, status: 400, error: 'Only approved cases can enter. This one is still in review.' }
     if (new Date((c as any).created_at).getTime() < new Date(contest.opens_at).getTime()) return { ok: false, status: 400, error: 'Only cases posted this month can enter.' }
-    const ins = await db.from('contest_entries').insert({ ...base, case_id: c.id, department: DEPARTMENT_OF[(c as any).specialty] || null }).select('id').single()
+    const ins = await db.from('contest_entries').insert({ ...base, ...weekOnly, case_id: c.id, department: DEPARTMENT_OF[(c as any).specialty] || null }).select('id').single()
     if (ins.error) return { ok: false, status: ins.error.code === '23505' ? 400 : 500, error: ins.error.code === '23505' ? 'This case is already entered.' : 'Could not save. Please try again.' }
     forgetRanking(contest.id)
     return { ok: true, entryId: ins.data.id }
@@ -547,7 +707,7 @@ export async function enterContest(dentistId: string, input: {
   if (!input.consent) return { ok: false, status: 400, error: 'Please confirm you took this photo and have consent for anyone in it.' }
   const caption = (input.caption || '').trim().slice(0, CAPTION_MAX)
   if (!caption) return { ok: false, status: 400, error: 'Add a short title for your photo.' }
-  const ins = await db.from('contest_entries').insert({ ...base, photo_url: url, caption }).select('id').single()
+  const ins = await db.from('contest_entries').insert({ ...base, ...weekOnly, photo_url: url, caption }).select('id').single()
   if (ins.error) return { ok: false, status: 500, error: 'Could not save. Please try again.' }
   forgetRanking(contest.id)
   return { ok: true, entryId: ins.data.id }

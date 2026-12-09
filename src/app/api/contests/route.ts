@@ -1,4 +1,4 @@
-// GET /api/contests?type=&track=&city=  this month's leaderboard + my place
+// GET /api/contests?type=&track=&city=&view=week  this month's (or this week's) leaderboard + my place
 // DentistIn Contests (5 Dec 2026, src/lib/contests.ts). Public read: others
 // see only name, city, entry and like count. Works with the website cookie
 // session and the app's Bearer token (getViewerDentist).
@@ -6,7 +6,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { adminDb, getViewerDentist } from '@/lib/national'
 import { NATIONAL_ORIGIN } from '@/config/cities'
 import { getOrCreateInviteCode } from '@/lib/invites'
-import { contestBoard, contestsEnabled, eligibilityOf, MAX_ASKS, MAX_ENTRIES_PER_CONTEST, MIN_FOLLOWERS, MIN_TRACK_ENTRIES } from '@/lib/contests'
+import { contestBoard, contestsEnabled, eligibilityOf, entryOpenness, MAX_ASKS, MAX_ENTRIES_PER_CONTEST, MIN_FOLLOWERS, MIN_TRACK_ENTRIES, MIN_WEEK_ENTRIES } from '@/lib/contests'
 
 export const dynamic = 'force-dynamic'
 const NO_STORE = { 'Cache-Control': 'no-store' }
@@ -17,7 +17,7 @@ export async function GET(request: NextRequest) {
   const viewer = await getViewerDentist()
   const db = adminDb()
   const [board, eligibility, inviteCode] = await Promise.all([
-    contestBoard({ type: sp.get('type'), track: sp.get('track'), city: sp.get('city'), viewerId: viewer?.id || null }, db),
+    contestBoard({ type: sp.get('type'), track: sp.get('track'), city: sp.get('city'), view: sp.get('view'), viewerId: viewer?.id || null }, db),
     viewer ? eligibilityOf(viewer.id, db) : Promise.resolve(null),
     viewer ? getOrCreateInviteCode(viewer.id).catch(() => null) : Promise.resolve(null),
   ])
@@ -25,6 +25,8 @@ export async function GET(request: NextRequest) {
   const inviteLink = viewer ? (inviteCode ? `${NATIONAL_ORIGIN}/invite/${inviteCode}` : `${NATIONAL_ORIGIN}/join?ref=CONTEST-INVITE`) : null
   return NextResponse.json({
     enabled: board.ready, ...board, signedIn: !!viewer, eligibility, inviteLink,
-    rules: { minFollowers: MIN_FOLLOWERS, maxAsks: MAX_ASKS, minTrackEntries: MIN_TRACK_ENTRIES, maxEntries: MAX_ENTRIES_PER_CONTEST },
+    // Weekly challenge: after the 25th new entries count for their week only.
+    entry: board.contest ? entryOpenness(board.contest) : null,
+    rules: { minFollowers: MIN_FOLLOWERS, maxAsks: MAX_ASKS, minTrackEntries: MIN_TRACK_ENTRIES, maxEntries: MAX_ENTRIES_PER_CONTEST, minWeekEntries: MIN_WEEK_ENTRIES },
   }, { headers: NO_STORE })
 }

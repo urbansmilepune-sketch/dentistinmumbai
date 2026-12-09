@@ -23,6 +23,39 @@ export interface Together {
   yearCard: number | null
   communities: boolean
   contests: boolean
+  /** Weekly challenge (9 Dec 2026): last week's winners, 7 days on Home. */
+  weekBest?: WeekBest[]
+}
+
+export interface WeekBest {
+  entryId: string; typeName: string; weekLabel: string; name: string; slug: string | null
+  cityName: string | null; photo: string | null; title: string; likes: number; mine: boolean; caseId: string | null
+}
+
+/** Week's Best on Home: last week's winners of the weekly challenge. */
+function WeekBestCard({ list }: { list: WeekBest[] }) {
+  return (
+    <View style={{ backgroundColor: '#fff', borderRadius: 16, borderWidth: 2, borderColor: C.orange, overflow: 'hidden' }} accessibilityLabel="Week's Best">
+      <View style={{ backgroundColor: C.orange, paddingHorizontal: 14, paddingVertical: 8 }}>
+        <Text style={{ fontSize: 13.5, fontWeight: '800', color: C.navy }}>★ Week's Best · {list[0].weekLabel}</Text>
+      </View>
+      {list.map((w, i) => (
+        <Pressable key={w.entryId} onPress={() => { tap(); if (w.caseId) router.push(`/case/${w.caseId}`); else router.push('/contests') }}
+          style={[t.row, { padding: 12, borderTopWidth: i ? 1 : 0, borderTopColor: C.line }]} accessibilityRole="button">
+          <Avatar name={w.name} photo={w.photo} size={44} />
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <Text style={t.small}>{w.typeName}</Text>
+            <Text style={{ fontSize: 15, fontWeight: '800', color: C.ink }} numberOfLines={1}>{w.mine ? 'You won!' : w.name}{w.cityName ? ` · ${w.cityName}` : ''}</Text>
+            <Text style={{ fontSize: 13.5, color: C.body }} numberOfLines={1}>{w.title} · {w.likes} likes</Text>
+          </View>
+          <Text style={t.link}>{w.caseId ? 'See Case' : 'See'}</Text>
+        </Pressable>
+      ))}
+      <Pressable onPress={() => { tap(); router.push({ pathname: '/contests', params: { view: 'week' } }) }} style={{ borderTopWidth: 1, borderTopColor: C.line, padding: 12, minHeight: 44 }} accessibilityRole="button">
+        <Text style={t.link}>Enter This Week's Challenge</Text>
+      </Pressable>
+    </View>
+  )
 }
 
 export function useTogether() {
@@ -97,6 +130,7 @@ export function TogetherCards() {
           ))}
         </Card>
       )}
+      {d.weekBest && d.weekBest.length > 0 && <WeekBestCard list={d.weekBest} />}
       {due.map(c => <TodayMilestone key={`${c.due.kind}-${c.due.occurredOn}`} card={c} />)}
       {d.caseNight && <NightCard n={d.caseNight} />}
       {d.brief && showBrief && <BriefCard brief={d.brief} />}

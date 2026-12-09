@@ -4,7 +4,7 @@ import { notFound, redirect } from 'next/navigation'
 import NationalShell from '@/components/national/NationalShell'
 import EnterForm from '@/components/national/contests/EnterForm'
 import { adminDb, getViewerDentist, isNationalRequest, ui } from '@/lib/national'
-import { contestsEnabled, contestTypes, currentContest, eligibilityOf, enterableCases, entriesOpen, GENDERS, monthLabel } from '@/lib/contests'
+import { contestsEnabled, contestTypes, currentContest, eligibilityOf, enterableCases, entryOpenness, GENDERS, monthLabel, weekName } from '@/lib/contests'
 
 export const dynamic = 'force-dynamic'
 export const metadata: Metadata = { title: 'Enter a contest | DentistIn India', robots: { index: false, follow: false } }
@@ -26,7 +26,7 @@ export default async function EnterPage({ searchParams }: { searchParams: Promis
     eligibilityOf(viewer.id, db),
     contest && type.submission === 'case' ? enterableCases(viewer.id, contest, db) : Promise.resolve([]),
   ])
-  const open = entriesOpen(contest)
+  const { open, weekOnly } = entryOpenness(contest)
   const check = (ok: boolean, text: string) => (
     <li style={{ display: 'flex', gap: 10, alignItems: 'flex-start', fontSize: 15 }}>
       <span aria-hidden style={{ fontWeight: 800, color: ok ? '#15803D' : '#B45309' }}>{ok ? '✓' : '○'}</span>
@@ -48,6 +48,7 @@ export default async function EnterPage({ searchParams }: { searchParams: Promis
         </ul>
         {!el.verified && <Link href="/verify?next=/contests/enter" style={ui.btn}>Get Verified</Link>}
         {el.verified && !el.canEnter && <p style={ui.sub}>{el.missing}</p>}
+        {weekOnly && <p style={{ ...ui.sub, background: '#FDF0E6', borderRadius: 10, padding: '10px 12px', color: '#0F172A' }}>Entries for this month are closed. If you enter now, it counts for this week&apos;s {weekName(type.name)} only.</p>}
         {!open && <p style={ui.sub}>Entries for this month are closed. The next contest opens on the 1st.</p>}
         {open && el.canEnter && (
           <EnterForm type={{ slug: type.slug, submission: type.submission }} cases={cases} genders={GENDERS.map(g => ({ ...g }))} gender={el.gender} />
