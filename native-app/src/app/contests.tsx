@@ -121,7 +121,7 @@ function Race({ followers, min }: { followers: number; min: number }) {
       <View style={{ height: 8, backgroundColor: C.line, borderRadius: 4, overflow: 'hidden' }}>
         <View style={{ width: `${Math.min(100, Math.round(followers / min * 100))}%`, height: '100%', backgroundColor: C.tealDark }} />
       </View>
-      <Text style={st.hint}>Reach {min} followers before the month ends and your entry can win a prize.</Text>
+      <Text style={st.hint}>Reach {min} verified followers before the month ends and your entry can win a prize.</Text>
     </View>
   )
 }
@@ -329,7 +329,7 @@ export default function Contests() {
       ]} />
       <Fold title="Who can enter and win" lines={[
         'To enter: the verification badge.',
-        `To win a prize: ${data.rules.minFollowers} followers by the time likes close (Race to ${data.rules.minFollowers}).`,
+        `To win a prize: ${data.rules.minFollowers} verified followers by the time likes close (Race to ${data.rules.minFollowers}).`,
         `Only entries posted this month count. Up to ${data.rules.maxEntries ?? 5} entries a month.`,
       ]} />
       <Fold title="Likes and fair play" lines={[

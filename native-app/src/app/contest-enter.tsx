@@ -86,7 +86,7 @@ export default function ContestEnter() {
           <Text style={st.h1}>{data.type.name}{data.month ? ` · ${data.month}` : ''}</Text>
           <Card style={{ gap: 10 }}>
             <Check ok={!!el?.verified} text={el?.verified ? 'Verification badge' : 'Verification badge: not yet'} />
-            <Check ok={(el?.followers ?? 0) >= 100} text={(el?.followers ?? 0) >= 100 ? `${el?.followers} followers: prize-ready` : `Race to 100: ${el?.followers ?? 0} of 100 followers (to win a prize, not to enter)`} />
+            <Check ok={(el?.followers ?? 0) >= 100} text={(el?.followers ?? 0) >= 100 ? `${el?.followers} verified followers: prize-ready` : `Race to 100: ${el?.followers ?? 0} of 100 verified followers (to win a prize, not to enter)`} />
           </Card>
           {!el?.verified ? (
             <Button label="Get Verified" onPress={() => router.push({ pathname: '/verify', params: { next: '/contests' } })} />

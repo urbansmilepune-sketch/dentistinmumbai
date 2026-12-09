@@ -31,7 +31,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const city = getCityBySlug(h.get('x-city-slug'))
   const { count } = await supabase
     .from('dentists')
-    .select('*', { count: 'exact', head: true })
+    .select('id', { count: 'exact', head: true })
     .eq('is_active', true)
     .eq('city', city.citySlug)
   const listedCount = count || 0
@@ -64,7 +64,7 @@ export default async function ForDentistsPage() {
   const city = getCityBySlug(h.get('x-city-slug'))
 
   const [{ count }, { data: areas }] = await Promise.all([
-    supabase.from('dentists').select('*', { count: 'exact', head: true }).eq('is_active', true).eq('city', city.citySlug),
+    supabase.from('dentists').select('id', { count: 'exact', head: true }).eq('is_active', true).eq('city', city.citySlug),
     supabase.from('areas').select('name').eq('city', city.citySlug).order('name'),
   ])
 
