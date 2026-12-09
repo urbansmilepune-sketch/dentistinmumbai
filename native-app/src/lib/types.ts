@@ -116,7 +116,7 @@ export interface CaseComment {
 export interface CasePhoto { id: string; url: string; kind: string; caption: string | null; monthsAfter: number | null }
 export interface CaseDetail {
   hidden?: false
-  id: string; slug: string; shareUrl: string; status: string; sentBack: boolean; rejectedReason?: string | null
+  id: string; slug: string; shareUrl: string; cardUrl?: string; status: string; sentBack: boolean; rejectedReason?: string | null
   title: string; question: string | null
   specialty: string; specialtyLabel: string | null; specialtyColor: string; specialtyBg: string
   complexity: number; createdAt: string

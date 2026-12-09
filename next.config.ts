@@ -38,7 +38,9 @@ const nextConfig: NextConfig = {
   // Share card pictures (src/lib/shareCards.tsx) read the Inter font files
   // from disk; make sure they ship with those functions.
   outputFileTracingIncludes: {
-    '/api/og/**': ['./src/assets/fonts/**/*'],
+    '/api/og/**': ['./src/assets/fonts/**/*', './public/brand/dentistin-logo-on-dark.png'],
+    '/api/photo-mark': ['./src/assets/fonts/**/*', './public/brand/dentistin-logo-on-dark.png'],
+    '/api/app/photo-mark': ['./src/assets/fonts/**/*', './public/brand/dentistin-logo-on-dark.png'],
   },
 
   // Build assets carry no content worth indexing, and robots.txt doesn't

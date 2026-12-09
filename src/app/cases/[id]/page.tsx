@@ -12,6 +12,10 @@ import ContentMenu from '@/components/national/ContentMenu'
 import { loadBlockedIds } from '@/lib/blocks'
 import Comments from './Comments'
 import ShareButton from '@/components/national/ShareButton'
+import MarkedPhotoButton from '@/components/national/MarkedPhotoButton'
+import ProtectedPhoto from '@/components/national/ProtectedPhoto'
+import RememberRef from '@/components/RememberRef'
+import { getOrCreateInviteCode } from '@/lib/invites'
 import { NATIONAL_ORIGIN } from '@/config/cities'
 import DentistsOnly from '@/components/national/DentistsOnly'
 import CaseVideo from './CaseVideo'
@@ -366,6 +370,9 @@ export default async function CaseDetailPage({ params }: { params: Promise<{ id:
   const asked = canAskColleagues ? await loadAskedFor(viewer.id, { caseId: data.row.id }) : null
   // Case Night (6 Dec 2026, round 2): a night for this case live now or within 24 hours.
   const night = data.row.status === 'approved' ? await nightForCase(data.row.id, adminClient).catch(() => null) : null
+  // The viewer's invite code goes on the link they share, so a dentist who
+  // joins from it counts for them (9 Dec 2026).
+  const myInviteCode = data.row.status === 'approved' ? await getOrCreateInviteCode(viewer.id).catch(() => null) : null
 
   const spec = getSpecialty(data.row.specialty)
   const before    = data.photos.filter(p => p.kind === 'before')
@@ -390,6 +397,7 @@ export default async function CaseDetailPage({ params }: { params: Promise<{ id:
 
   return (
     <NationalShell badge="Case">
+      <RememberRef />
       <main style={{ maxWidth: 980, margin: '0 auto', padding: '32px 20px 64px' }}>
         {/* Status banner for owner-only views */}
         {/* Sent back by admin for new photos (1 Dec 2026): reason + replace. */}
@@ -470,6 +478,7 @@ export default async function CaseDetailPage({ params }: { params: Promise<{ id:
                 dentistName={data.row.dentists?.name || ''}
                 caseCity={data.row.dentists?.city}
                 dentistId={data.row.dentist_id}
+                refCode={myInviteCode}
               />}
             </div>
           )}
@@ -518,7 +527,7 @@ export default async function CaseDetailPage({ params }: { params: Promise<{ id:
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: 10 }}>
                 {followUps.map(p => (
                   <figure key={p.id} style={{ margin: 0 }}>
-                    <img src={p.url} alt={`${p.months_after}-month follow-up`} style={{ width: '100%', aspectRatio: '4 / 3', objectFit: 'cover', borderRadius: 10, border: '1px solid #E2E8F0' }} />
+                    <ProtectedPhoto src={p.url} alt={`${p.months_after}-month follow-up`} style={{ width: '100%', aspectRatio: '4 / 3', objectFit: 'cover', borderRadius: 10, border: '1px solid #E2E8F0' }} />
                     <figcaption style={{ fontSize: 13, fontWeight: 700, color: '#0F1923', marginTop: 4 }}>{p.months_after} months</figcaption>
                   </figure>
                 ))}
@@ -640,7 +649,8 @@ const templateHeadingStyle: React.CSSProperties = {
 }
 
 // A single photo group (one kind), rendered only when it has photos. Each
-// image shows its caption underneath.
+// image shows its caption underneath. Saving goes through "Save or Share
+// Photo", which gives the copy with the dentistIN mark (9 Dec 2026).
 function PhotoGroup({ title, rows }: { title: string; rows: PhotoRow[] }) {
   if (rows.length === 0) return null
   return (
@@ -649,8 +659,9 @@ function PhotoGroup({ title, rows }: { title: string; rows: PhotoRow[] }) {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: 16 }}>
         {rows.map(r => (
           <figure key={r.id} style={{ margin: 0 }}>
-            <img src={r.url} alt={r.caption || title} style={{ width: '100%', height: 'auto', display: 'block', borderRadius: 10, border: '1px solid #E2E8F0' }} />
+            <ProtectedPhoto src={r.url} alt={r.caption || title} style={{ width: '100%', height: 'auto', display: 'block', borderRadius: 10, border: '1px solid #E2E8F0' }} />
             {r.caption && <figcaption style={{ fontSize: 12, color: '#64748B', marginTop: 6, lineHeight: 1.5 }}>{r.caption}</figcaption>}
+            <MarkedPhotoButton src={`case:${r.id}`} />
           </figure>
         ))}
       </div>
@@ -777,6 +788,7 @@ function PublicCaseSummary({ row, slug, photoCount }: { row: CaseRow; slug: stri
   }
   return (
     <NationalShell badge="Case">
+      <RememberRef />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
       <main style={{ maxWidth: 720, margin: '0 auto', padding: '32px 16px 64px' }}>
         <nav style={{ fontSize: 13, color: '#64748B', marginBottom: 16 }}>

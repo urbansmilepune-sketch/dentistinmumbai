@@ -11,9 +11,13 @@
 // specialty, city and the dentist's name. A profile card uses only the
 // dentist's own profile photo and the public counts from their profile.
 
+import { readFileSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
+import { cloneElement } from 'react'
 import { ImageResponse } from 'next/og'
+import QRCode from 'qrcode'
+import { NATIONAL_ORIGIN } from '@/config/cities'
 import { getSpecialty } from '@/lib/dentalSpecialties'
 import { drName } from '@/lib/dentistName'
 import { adminDb, cityNameOf, initialsOf, isFoundingDentist } from '@/lib/national'
@@ -34,21 +38,88 @@ export function cardFormat(req: Request): CardFormat {
 // cost tiny and still picks up new counts.
 const CACHE = 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800'
 
-const INK = '#0F1923'
+// Brand colours (Ashish, 8 Dec 2026): only #1877F2, #EF8232 and #0F172A,
+// plus white and greys.
+const INK = '#0F172A'
 const PANEL = '#1E293B'
 const SOFT = '#CBD5E1'
-const BLUE = '#1D4ED8'
+const BLUE = '#1877F2'
+
+/** dentistinindia.in, without https://, for links printed on a card. */
+export const SHORT_HOST = NATIONAL_ORIGIN.replace(/^https?:\/\//, '')
 
 function clip(s: string, max: number): string {
   const t = s.replace(/\s+/g, ' ').trim()
   return t.length > max ? t.slice(0, max - 1).trimEnd() + '…' : t
 }
 
-function Brand({ size }: { size: number }) {
+// The real dentistIN wordmark (white with the orange i), read once per
+// server instance. If the file is missing the card falls back to text.
+let logoData: string | null | undefined
+function logoSrc(): string | null {
+  if (logoData === undefined) {
+    try {
+      logoData = 'data:image/png;base64,' + readFileSync(join(process.cwd(), 'public/brand/dentistin-logo-on-dark.png')).toString('base64')
+    } catch (e) {
+      console.warn('[shareCards] logo not found, using text', e)
+      logoData = null
+    }
+  }
+  return logoData
+}
+
+/** The dentistIN wordmark for a dark or blue background. size = cap height in px. */
+export function Brand({ size }: { size: number }) {
+  const src = logoSrc()
+  const h = Math.round(size * 1.3)
+  if (src) {
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img src={src} width={h * 5} height={h} alt="dentistIN" style={{ width: h * 5, height: h }} />
+  }
   return (
     <div style={{ display: 'flex', fontSize: size, fontWeight: 800, color: '#fff' }}>
-      <span>DentistIn</span>
-      <span style={{ color: '#93C5FD', marginLeft: size * 0.25 }}>India</span>
+      <span>dentist</span>
+      <span style={{ color: '#EF8232' }}>IN</span>
+    </div>
+  )
+}
+
+// ── Link strip (9 Dec 2026) ────────────────────────────────────────────
+// Every card ends in a blue strip with a short link and a QR code, so a
+// picture forwarded on its own (WhatsApp status, Instagram story, a saved
+// image) still leads back to dentistIN. Same idea as the TikTok watermark.
+
+export interface CardLink {
+  /** Printed without https://, e.g. dentistinindia.in/c/a1bab95a */
+  link: string
+  /** Small line above the link. */
+  label: string
+}
+
+async function qrSrc(link: string): Promise<string | null> {
+  try {
+    return await QRCode.toDataURL(`https://${link}`, { margin: 1, width: 320, color: { dark: '#0F172A', light: '#FFFFFF' } })
+  } catch {
+    return null
+  }
+}
+
+function LinkStrip({ link, label, qr, story }: CardLink & { qr: string | null; story: boolean }) {
+  const k = story ? 1.5 : 1
+  // The longest links (profiles) get smaller type so the QR always fits.
+  const linkSize = story
+    ? (link.length > 44 ? 19 : link.length > 26 ? 24 : 30) * k
+    : (link.length > 44 ? 24 : link.length > 32 ? 30 : 32)
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 24, flexShrink: 0, background: BLUE, color: '#fff', padding: `${16 * k}px ${story ? 96 : 56}px` }}>
+      <div style={{ display: 'flex', flexDirection: 'column', flexShrink: 1, minWidth: 0 }}>
+        <div style={{ display: 'flex', fontSize: 20 * k, color: '#fff' }}>{label}</div>
+        <div style={{ display: 'flex', fontSize: linkSize, fontWeight: 800, marginTop: 2 }}>{link}</div>
+      </div>
+      {qr && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={qr} width={78 * k} height={78 * k} alt="" style={{ width: 78 * k, height: 78 * k, borderRadius: 8 * k, flexShrink: 0 }} />
+      )}
     </div>
   )
 }
@@ -78,7 +149,8 @@ function Avatar({ photo, initials, size }: { photo: string | null; initials: str
 // built-in font, just without bold.
 type Font = { name: string; data: Buffer; weight: 400 | 800; style: 'normal' }
 let fontsPromise: Promise<Font[]> | null = null
-function loadFonts(): Promise<Font[]> {
+/** Inter for any next/og picture (cards, marked case photos). */
+export function loadFonts(): Promise<Font[]> {
   if (!fontsPromise) {
     const dir = join(process.cwd(), 'src/assets/fonts')
     fontsPromise = Promise.all([
@@ -97,9 +169,23 @@ function loadFonts(): Promise<Font[]> {
   return fontsPromise
 }
 
-async function respond(el: React.ReactElement, format: CardFormat): Promise<ImageResponse> {
-  const fonts = await loadFonts()
-  return new ImageResponse(el, {
+// The card body grows to fill what the link strip leaves. Satori fails on a
+// style key set to undefined, so height is left out rather than cleared.
+function withoutHeight(style: React.CSSProperties | undefined): React.CSSProperties {
+  const rest = { ...(style || {}) }
+  delete rest.height
+  return rest
+}
+
+async function respond(el: React.ReactElement<{ style?: React.CSSProperties }>, format: CardFormat, strip?: CardLink): Promise<ImageResponse> {
+  const [fonts, qr] = await Promise.all([loadFonts(), strip ? qrSrc(strip.link) : Promise.resolve(null)])
+  const body = strip ? (
+    <div style={{ display: 'flex', flexDirection: 'column', width: '100%', height: '100%' }}>
+      {cloneElement(el, { style: { ...withoutHeight(el.props.style), flexGrow: 1, minHeight: 0, overflow: 'hidden' } })}
+      <LinkStrip {...strip} qr={qr} story={format === 'story'} />
+    </div>
+  ) : el
+  return new ImageResponse(body, {
     ...CARD_SIZE[format],
     ...(fonts.length ? { fonts } : {}),
     headers: { 'Cache-Control': CACHE },
@@ -115,12 +201,15 @@ export function brandCard(format: CardFormat): Promise<ImageResponse> {
       <div style={{ display: 'flex', fontSize: story ? 44 : 34, color: SOFT }}>Real cases and second opinions from dentists across India</div>
     </div>,
     format,
+    { link: SHORT_HOST, label: 'Free for dentists across India' },
   )
 }
 
 // ── Case card ──────────────────────────────────────────────────────────
 
 interface ShareCase {
+  /** dentistinindia.in/case/<first 8 of the case id>, see src/app/case/[code]. */
+  shortLink: string
   title: string
   specialtyLabel: string | null
   city: string | null
@@ -155,6 +244,7 @@ export async function loadCaseForShare(idOrSlug: string): Promise<ShareCase | nu
   if (!row || row.status !== 'approved') return null
   const d = row.dentists
   return {
+    shortLink: `${SHORT_HOST}/case/${row.id.replace(/-/g, '').slice(0, 8).toLowerCase()}`,
     title: row.title,
     specialtyLabel: getSpecialty(row.specialty)?.label ?? null,
     city: cityNameOf(d?.city),
@@ -171,20 +261,20 @@ export function caseCard(c: ShareCase, format: CardFormat): Promise<ImageRespons
   const k = story ? 1.5 : 1
   const sub = [c.founding ? 'Founding Dentist' : null, c.verified ? 'Registration Verified' : null].filter(Boolean).join(' · ')
   return respond(
-    <div style={{ display: 'flex', flexDirection: 'column', width: '100%', height: '100%', background: INK, color: '#fff', padding: story ? 96 : 64 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', width: '100%', height: '100%', background: INK, color: '#fff', padding: story ? 96 : '44px 56px 36px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <Brand size={34 * k} />
         <div style={{ display: 'flex', fontSize: 22 * k, color: SOFT }}>Clinical Case</div>
       </div>
-      <div style={{ display: 'flex', gap: 12, marginTop: story ? 220 : 48 }}>
+      <div style={{ display: 'flex', gap: 12, marginTop: story ? 220 : 34 }}>
         {c.specialtyLabel && <Pill text={c.specialtyLabel} bg={BLUE} color="#fff" size={22 * k} />}
         {c.city && <Pill text={c.city} bg="#334155" color="#fff" size={22 * k} />}
       </div>
-      <div style={{ display: 'flex', fontSize: (c.title.length > 70 ? 50 : 60) * k, fontWeight: 800, lineHeight: 1.15, marginTop: 28 }}>
+      <div style={{ display: 'flex', fontSize: (c.title.length > 70 ? 46 : 54) * k, fontWeight: 800, lineHeight: 1.15, marginTop: 22 }}>
         {clip(c.title, story ? 120 : 95)}
       </div>
       {c.replies > 0 && (
-        <div style={{ display: 'flex', fontSize: 26 * k, color: SOFT, marginTop: 20 }}>
+        <div style={{ display: 'flex', fontSize: 26 * k, color: SOFT, marginTop: 14 }}>
           {`${c.replies} ${c.replies === 1 ? 'reply' : 'replies'} from dentists`}
         </div>
       )}
@@ -193,14 +283,12 @@ export function caseCard(c: ShareCase, format: CardFormat): Promise<ImageRespons
         <Avatar photo={c.photo} initials={initialsOf(c.dentistName)} size={76 * k} />
         <div style={{ display: 'flex', flexDirection: 'column' }}>
           <div style={{ display: 'flex', fontSize: 32 * k, fontWeight: 800 }}>{clip(c.dentistName, 40)}</div>
-          <div style={{ display: 'flex', fontSize: 22 * k, color: SOFT, marginTop: 4 }}>{sub || 'dentistinindia.in'}</div>
+          <div style={{ display: 'flex', fontSize: 22 * k, color: SOFT, marginTop: 4 }}>{sub || 'Dentist on dentistIN'}</div>
         </div>
       </div>
-      {story && (
-        <div style={{ display: 'flex', fontSize: 34, color: SOFT, marginTop: 72 }}>See the case at dentistinindia.in</div>
-      )}
     </div>,
     format,
+    { link: c.shortLink, label: 'See the full case free on dentistIN' },
   )
 }
 
@@ -222,13 +310,13 @@ export function profileCard(p: ShareProfile, format: CardFormat): Promise<ImageR
   // Zero counts are left off so a new dentist's card never says "0 cases".
   const stats = p.stats.filter(s => s.n > 0).slice(0, 3)
   return respond(
-    <div style={{ display: 'flex', flexDirection: 'column', width: '100%', height: '100%', background: INK, color: '#fff', padding: story ? 96 : 64 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', width: '100%', height: '100%', background: INK, color: '#fff', padding: story ? 96 : '44px 56px 32px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <Brand size={34 * k} />
         <div style={{ display: 'flex', fontSize: 22 * k, color: SOFT }}>Expert Profile</div>
       </div>
-      <div style={{ display: 'flex', flexDirection: story ? 'column' : 'row', alignItems: story ? 'flex-start' : 'center', gap: 32, marginTop: story ? 200 : 44 }}>
-        <Avatar photo={p.photo} initials={initialsOf(p.name)} size={150 * k} />
+      <div style={{ display: 'flex', flexDirection: story ? 'column' : 'row', alignItems: story ? 'flex-start' : 'center', gap: 32, marginTop: story ? 200 : 30 }}>
+        <Avatar photo={p.photo} initials={initialsOf(p.name)} size={(story ? 150 : 124) * k} />
         <div style={{ display: 'flex', flexDirection: 'column' }}>
           <div style={{ display: 'flex', fontSize: (p.name.length > 24 ? 50 : 58) * k, fontWeight: 800, lineHeight: 1.1 }}>{clip(p.name, 40)}</div>
           <div style={{ display: 'flex', fontSize: 28 * k, color: SOFT, marginTop: 10 }}>
@@ -237,10 +325,10 @@ export function profileCard(p: ShareProfile, format: CardFormat): Promise<ImageR
         </div>
       </div>
       {stats.length > 0 && (
-        <div style={{ display: 'flex', gap: 20, marginTop: 40 }}>
+        <div style={{ display: 'flex', gap: 20, marginTop: story ? 40 : 26 }}>
           {stats.map(s => (
-            <div key={s.label} style={{ display: 'flex', flexDirection: 'column', flexGrow: 1, flexBasis: 0, background: PANEL, borderRadius: 20, padding: `${20 * k}px ${24 * k}px` }}>
-              <div style={{ display: 'flex', fontSize: 48 * k, fontWeight: 800 }}>{String(s.n)}</div>
+            <div key={s.label} style={{ display: 'flex', flexDirection: 'column', flexGrow: 1, flexBasis: 0, background: PANEL, borderRadius: 20, padding: `${(story ? 20 : 14) * k}px ${24 * k}px` }}>
+              <div style={{ display: 'flex', fontSize: (story ? 48 : 42) * k, fontWeight: 800 }}>{String(s.n)}</div>
               <div style={{ display: 'flex', fontSize: 22 * k, color: SOFT }}>{s.label}</div>
             </div>
           ))}
@@ -253,13 +341,10 @@ export function profileCard(p: ShareProfile, format: CardFormat): Promise<ImageR
             <Pill key={b} text={b} bg={b === 'Founding Dentist' ? '#FEF3C7' : '#ECFDF5'} color={b === 'Founding Dentist' ? '#78350F' : '#065F46'} size={22 * k} />
           ))}
         </div>
-        {!story && <div style={{ display: 'flex', fontSize: 22, color: SOFT }}>dentistinindia.in</div>}
       </div>
-      {story && (
-        <div style={{ display: 'flex', fontSize: 34, color: SOFT, marginTop: 72 }}>{`dentistinindia.in/professional/${p.slug}`}</div>
-      )}
     </div>,
     format,
+    { link: `${SHORT_HOST}/professional/${p.slug}`, label: 'See the full profile on dentistIN' },
   )
 }
 
@@ -292,19 +377,19 @@ export async function safePhoto(url: string | null | undefined): Promise<string 
 
 // ── Invite card ────────────────────────────────────────────────────────
 
-export function inviteCard(p: { name: string; photo: string | null; line: string | null }, format: CardFormat): Promise<ImageResponse> {
+export function inviteCard(p: { name: string; photo: string | null; line: string | null; code: string }, format: CardFormat): Promise<ImageResponse> {
   const story = format === 'story'
   const k = story ? 1.5 : 1
   return respond(
-    <div style={{ display: 'flex', flexDirection: 'column', width: '100%', height: '100%', background: INK, color: '#fff', padding: story ? 96 : 64 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', width: '100%', height: '100%', background: INK, color: '#fff', padding: story ? 96 : '48px 56px 36px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <Brand size={34 * k} />
-        <div style={{ display: 'flex', fontSize: 22 * k, color: '#93C5FD', fontWeight: 800 }}>YOU&apos;RE INVITED</div>
+        <div style={{ display: 'flex', fontSize: 22 * k, color: '#fff', fontWeight: 800 }}>YOU&apos;RE INVITED</div>
       </div>
-      <div style={{ display: 'flex', flexDirection: story ? 'column' : 'row', alignItems: story ? 'flex-start' : 'center', gap: 32, marginTop: story ? 220 : 56 }}>
+      <div style={{ display: 'flex', flexDirection: story ? 'column' : 'row', alignItems: story ? 'flex-start' : 'center', gap: 32, marginTop: story ? 220 : 40 }}>
         <Avatar photo={p.photo} initials={initialsOf(p.name)} size={130 * k} />
-        <div style={{ display: 'flex', flexDirection: 'column' }}>
-          <div style={{ display: 'flex', fontSize: 54 * k, fontWeight: 800, lineHeight: 1.15 }}>{clip(`${p.name} invited you to DentistIn India`, 70)}</div>
+        <div style={{ display: 'flex', flexDirection: 'column', flexShrink: 1, minWidth: 0 }}>
+          <div style={{ display: 'flex', fontSize: (story ? 54 : 46) * k, fontWeight: 800, lineHeight: 1.15 }}>{clip(`${p.name} invited you to dentistIN`, 70)}</div>
           {p.line && <div style={{ display: 'flex', fontSize: 26 * k, color: SOFT, marginTop: 12 }}>{clip(p.line, 60)}</div>}
         </div>
       </div>
@@ -312,6 +397,7 @@ export function inviteCard(p: { name: string; photo: string | null; line: string
       <div style={{ display: 'flex', fontSize: 28 * k, color: SOFT }}>Real cases and second opinions from dentists across India. Free.</div>
     </div>,
     format,
+    { link: `${SHORT_HOST}/invite/${p.code}`, label: 'Join free' },
   )
 }
 
@@ -363,17 +449,17 @@ export function askCard(c: ShareAsk, format: CardFormat): Promise<ImageResponse>
   const k = story ? 1.5 : 1
   const answer = c.answered ? c.short : 'No strong evidence found. Colleagues weigh in instead.'
   return respond(
-    <div style={{ display: 'flex', flexDirection: 'column', width: '100%', height: '100%', background: INK, color: '#fff', padding: story ? 96 : 56 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', width: '100%', height: '100%', background: INK, color: '#fff', padding: story ? 96 : '40px 56px 28px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <Brand size={32 * k} />
-        <Pill text="Ask DentistIn" bg={BLUE} color="#fff" size={20 * k} />
+        <Pill text="Ask dentistIN" bg={BLUE} color="#fff" size={20 * k} />
       </div>
-      <div style={{ display: 'flex', fontSize: (c.question.length > 90 ? 38 : 46) * k, fontWeight: 800, lineHeight: 1.18, marginTop: story ? 200 : 34 }}>
+      <div style={{ display: 'flex', fontSize: (c.question.length > 90 ? 38 : 46) * k, fontWeight: 800, lineHeight: 1.18, marginTop: story ? 200 : 24 }}>
         {clip(c.question, story ? 160 : 120)}
       </div>
-      <div style={{ display: 'flex', flexDirection: 'column', background: PANEL, borderRadius: 18, padding: `${20 * k}px ${24 * k}px`, marginTop: 24 * k, borderLeft: `${6 * k}px solid #93C5FD` }}>
-        <div style={{ display: 'flex', fontSize: 18 * k, color: '#93C5FD', fontWeight: 800 }}>{c.answered ? `RESEARCH ANSWER · ${c.sources} PUBMED SOURCE${c.sources === 1 ? '' : 'S'}` : 'RESEARCH ANSWER'}</div>
-        <div style={{ display: 'flex', fontSize: 27 * k, lineHeight: 1.35, marginTop: 8 }}>{clipWords(answer, story ? 280 : 175)}</div>
+      <div style={{ display: 'flex', flexDirection: 'column', background: PANEL, borderRadius: 18, padding: `${18 * k}px ${24 * k}px`, marginTop: 20 * k, borderLeft: `${6 * k}px solid ${BLUE}` }}>
+        <div style={{ display: 'flex', fontSize: 18 * k, color: SOFT, fontWeight: 800 }}>{c.answered ? `RESEARCH ANSWER · ${c.sources} PUBMED SOURCE${c.sources === 1 ? '' : 'S'}` : 'RESEARCH ANSWER'}</div>
+        <div style={{ display: 'flex', fontSize: 26 * k, lineHeight: 1.35, marginTop: 8 }}>{clipWords(answer, story ? 280 : 130)}</div>
       </div>
       <div style={{ display: 'flex', flexGrow: 1 }} />
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 20 }}>
@@ -383,23 +469,22 @@ export function askCard(c: ShareAsk, format: CardFormat): Promise<ImageResponse>
             <div style={{ display: 'flex', flexDirection: 'column' }}>
               <div style={{ display: 'flex', fontSize: 26 * k, fontWeight: 800 }}>{clip(`Shared by ${c.sharer.name}`, 40)}</div>
               {c.sharer.verified ? (
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8 * k, fontSize: 20 * k, color: '#93C5FD', marginTop: 4 }}>
-                  <svg width={22 * k} height={22 * k} viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#3B82F6" /><path d="M6.5 12.5l3.5 3.5 7.5-8" stroke="#fff" strokeWidth="2.6" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 * k, fontSize: 20 * k, color: '#fff', marginTop: 4 }}>
+                  <svg width={22 * k} height={22 * k} viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill={BLUE} /><path d="M6.5 12.5l3.5 3.5 7.5-8" stroke="#fff" strokeWidth="2.6" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
                   <span>Verified Dentist</span>
                 </div>
               ) : (
-                <div style={{ display: 'flex', fontSize: 20 * k, color: SOFT, marginTop: 2 }}>dentistinindia.in</div>
+                <div style={{ display: 'flex', fontSize: 20 * k, color: SOFT, marginTop: 2 }}>Dentist on dentistIN</div>
               )}
             </div>
           </div>
         ) : (
           <div style={{ display: 'flex', fontSize: 22 * k, color: SOFT }}>Cited Answers for Verified Dentists</div>
         )}
-        {!story && <div style={{ display: 'flex', fontSize: 20, color: SOFT }}>Free · dentistinindia.in/ask</div>}
       </div>
-      {story && <div style={{ display: 'flex', fontSize: 32, color: SOFT, marginTop: 64 }}>Ask your own at dentistinindia.in/ask</div>}
     </div>,
     format,
+    { link: `${SHORT_HOST}/ask`, label: 'Ask your own question free' },
   )
 }
 
@@ -420,25 +505,25 @@ export function yearCard(p: ShareYear, format: CardFormat): Promise<ImageRespons
   const k = story ? 1.5 : 1
   const stats = p.stats.slice(0, story ? 4 : 3)
   return respond(
-    <div style={{ display: 'flex', flexDirection: 'column', width: '100%', height: '100%', background: INK, color: '#fff', padding: story ? 96 : 60 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', width: '100%', height: '100%', background: INK, color: '#fff', padding: story ? 96 : '44px 56px 32px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <Brand size={32 * k} />
         <Pill text={`My ${p.year}`} bg="#FEF3C7" color="#78350F" size={24 * k} />
       </div>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 28, marginTop: story ? 160 : 36 }}>
-        <Avatar photo={p.photo} initials={initialsOf(p.name)} size={120 * k} />
+      <div style={{ display: 'flex', alignItems: 'center', gap: 28, marginTop: story ? 160 : 26 }}>
+        <Avatar photo={p.photo} initials={initialsOf(p.name)} size={(story ? 120 : 104) * k} />
         <div style={{ display: 'flex', flexDirection: 'column' }}>
-          <div style={{ display: 'flex', fontSize: 26 * k, color: '#FCD34D', fontWeight: 800 }}>
-            {p.firstYear ? `My first year on DentistIn` : `My ${p.year} on DentistIn`}
+          <div style={{ display: 'flex', fontSize: 26 * k, color: '#EF8232', fontWeight: 800 }}>
+            {p.firstYear ? `My first year on dentistIN` : `My ${p.year} on dentistIN`}
           </div>
           <div style={{ display: 'flex', fontSize: (p.name.length > 24 ? 46 : 54) * k, fontWeight: 800, lineHeight: 1.1, marginTop: 6 }}>{clip(p.name, 40)}</div>
         </div>
       </div>
       {stats.length > 0 ? (
-        <div style={{ display: 'flex', flexDirection: story ? 'column' : 'row', gap: 20, marginTop: story ? 80 : 40 }}>
+        <div style={{ display: 'flex', flexDirection: story ? 'column' : 'row', gap: 20, marginTop: story ? 80 : 28 }}>
           {stats.map(s => (
-            <div key={s.label} style={{ display: 'flex', flexDirection: 'column', flexGrow: 1, flexBasis: 0, background: PANEL, borderRadius: 20, padding: `${20 * k}px ${24 * k}px` }}>
-              <div style={{ display: 'flex', fontSize: 56 * k, fontWeight: 800, color: '#fff' }}>{String(s.n)}</div>
+            <div key={s.label} style={{ display: 'flex', flexDirection: 'column', flexGrow: story ? 0 : 1, flexBasis: story ? 'auto' : 0, flexShrink: 0, background: PANEL, borderRadius: 20, padding: `${(story ? 20 : 14) * k}px ${24 * k}px` }}>
+              <div style={{ display: 'flex', fontSize: (story ? 56 : 48) * k, fontWeight: 800, color: '#fff' }}>{String(s.n)}</div>
               <div style={{ display: 'flex', fontSize: 22 * k, color: SOFT }}>{s.label}</div>
             </div>
           ))}
@@ -446,10 +531,9 @@ export function yearCard(p: ShareYear, format: CardFormat): Promise<ImageRespons
       ) : (
         <div style={{ display: 'flex', fontSize: 34 * k, color: SOFT, marginTop: 40 }}>Learning and sharing with dentists across India</div>
       )}
-      <div style={{ display: 'flex', flexGrow: 1 }} />
-      <div style={{ display: 'flex', fontSize: 22 * k, color: SOFT }}>{story ? `dentistinindia.in/year/${p.slug}` : 'dentistinindia.in'}</div>
     </div>,
     format,
+    { link: `${SHORT_HOST}/year/${p.slug}`, label: 'See my year on dentistIN' },
   )
 }
 
@@ -468,36 +552,39 @@ export interface ShareContestRank {
 export function contestRankCard(c: ShareContestRank, format: CardFormat): Promise<ImageResponse> {
   const story = format === 'story'
   const k = story ? 1.5 : 1
-  const GOLD = '#E5C36A'
+  const GOLD = '#EF8232'
   const kicker = c.stage === 'winner' ? 'POPULAR WINNER' : c.stage === 'entered' ? 'I HAVE ENTERED' : c.stage === 'final' ? 'FINISHED' : 'RANKED'
   const big = c.stage === 'entered' ? c.typeName : `#${c.rank}`
   const line = c.stage === 'entered' ? c.trackLabel : `in ${c.trackLabel}`
   const foot = c.stage === 'entered'
-    ? 'Verified dentists: like it on DentistIn'
+    ? 'Just entered. Every verified like counts.'
     : `${c.likes} verified ${c.likes === 1 ? 'like' : 'likes'} · ${c.total} ${c.total === 1 ? 'entry' : 'entries'}`
   return respond(
-    <div style={{ display: 'flex', flexDirection: 'column', width: '100%', height: '100%', background: '#0B3B63', color: '#fff', padding: story ? 96 : 60 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', width: '100%', height: '100%', background: INK, color: '#fff', padding: story ? 96 : '40px 56px 28px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <Brand size={34 * k} />
-        <div style={{ display: 'flex', fontSize: 22 * k, color: SOFT }}>{`${c.typeName} · ${c.monthLabel}`}</div>
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', fontSize: 22 * k, color: SOFT, marginLeft: 24 }}>
+          <span>{c.typeName}</span>
+          <span>{c.monthLabel}</span>
+        </div>
       </div>
-      <div style={{ display: 'flex', fontSize: 30 * k, color: GOLD, fontWeight: 800, marginTop: story ? 240 : 40, letterSpacing: 2 }}>{kicker}</div>
-      <div style={{ display: 'flex', fontSize: (c.stage === 'entered' ? 72 : 150) * k, fontWeight: 800, lineHeight: 1.05, marginTop: 8 }}>{clip(big, 30)}</div>
-      <div style={{ display: 'flex', fontSize: 46 * k, fontWeight: 800, marginTop: 6 }}>{clip(line, 40)}</div>
-      <div style={{ display: 'flex', fontSize: 28 * k, color: '#DCEBFA', marginTop: 20 }}>{clip(`“${c.title}”`, story ? 110 : 80)}</div>
+      <div style={{ display: 'flex', fontSize: 30 * k, color: GOLD, fontWeight: 800, marginTop: story ? 240 : 24, letterSpacing: 2 }}>{kicker}</div>
+      <div style={{ display: 'flex', fontSize: (c.stage === 'entered' ? 66 : story ? 150 : 110) * k, fontWeight: 800, lineHeight: 1.05, marginTop: 6 }}>{clip(big, 30)}</div>
+      <div style={{ display: 'flex', fontSize: (story ? 46 : 40) * k, fontWeight: 800, marginTop: 4 }}>{clip(line, 40)}</div>
+      <div style={{ display: 'flex', fontSize: 26 * k, color: SOFT, marginTop: story ? 20 : 12 }}>{clip(`“${c.title}”`, story ? 110 : 80)}</div>
       <div style={{ display: 'flex', flexGrow: 1 }} />
       <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
-        <Avatar photo={c.photo} initials={initialsOf(c.name)} size={84 * k} />
+        <Avatar photo={c.photo} initials={initialsOf(c.name)} size={(story ? 84 : 64) * k} />
         <div style={{ display: 'flex', flexDirection: 'column' }}>
           <div style={{ display: 'flex', fontSize: 32 * k, fontWeight: 800 }}>{clip(c.name, 40)}</div>
           <div style={{ display: 'flex', fontSize: 22 * k, color: SOFT, marginTop: 4 }}>{[c.cityName, c.verified ? 'Verified Dentist' : null].filter(Boolean).join(' · ') || 'dentistinindia.in'}</div>
         </div>
       </div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '2px solid rgba(255,255,255,0.25)', paddingTop: 18 * k, marginTop: 28 * k, fontSize: 22 * k, color: '#DCEBFA' }}>
+      <div style={{ display: 'flex', borderTop: '2px solid rgba(255,255,255,0.25)', paddingTop: (story ? 18 : 12) * k, marginTop: (story ? 28 : 16) * k, fontSize: 22 * k, color: SOFT }}>
         <span>{foot}</span>
-        <span>dentistinindia.in/contests</span>
       </div>
     </div>,
     format,
+    { link: `${SHORT_HOST}/contests`, label: 'Verified dentists: like it on dentistIN' },
   )
 }

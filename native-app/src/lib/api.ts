@@ -91,6 +91,14 @@ async function refresh(): Promise<Session | null> {
   return refreshing
 }
 
+/** Bearer header for a signed-in download (File.downloadFileAsync), refreshed if close to expiry. */
+export async function authHeaders(): Promise<Record<string, string>> {
+  let s = getSession()
+  if (!s) throw new ApiError('Please sign in again.', 401)
+  if (s.expiresAt - 60 < Date.now() / 1000) s = (await refresh()) ?? s
+  return { Authorization: `Bearer ${s.accessToken}`, 'X-DentistIn-App': 'native' }
+}
+
 /** Signed-in request. Throws ApiError with a message fit to show. */
 export async function api<T>(path: string, init: RequestInit = {}, timeoutMs = init.body instanceof FormData ? 120_000 : TIMEOUT_MS): Promise<T> {
   let s = getSession()

@@ -20,6 +20,7 @@ import { CaseVideo } from '../../components/CaseVideo'
 import { reportOrBlock } from '../../components/ReportBlock'
 import { timeAgo } from '../../components/FeedCard'
 import { api, send } from '../../lib/api'
+import { shareCardPicture, shareMarkedPhoto } from '../../lib/markedPhoto'
 import { homeSnapshot, patchFeedCase } from '../../lib/useHome'
 import { PHOTO_KINDS } from '../../lib/specialties'
 import { C, R } from '../../lib/theme'
@@ -115,7 +116,15 @@ export default function CaseScreen() {
       Alert.alert('Not yet', 'You can share this case once our team has checked it, usually the same day.')
       return
     }
-    Share.share({ message: `${data.title}\n${data.shareUrl}` }).catch(() => {})
+    const link = () => Share.share({ message: `${data.title}\n${data.shareUrl}` }).catch(() => {})
+    if (!data.cardUrl) { link(); return }
+    // The card picture carries the dentistIN logo, the case link and a QR code,
+    // so it still leads back when forwarded on its own (9 Dec 2026).
+    Alert.alert('Share This Case', 'The picture has the dentistIN link and QR code on it.', [
+      { text: 'Share Picture', onPress: async () => { if (!(await shareCardPicture(data.cardUrl!, `dentistin-case-${data.id.slice(0, 8)}`))) link() } },
+      { text: 'Share Link', onPress: link },
+      { text: 'Cancel', style: 'cancel' },
+    ])
   }
 
   async function helpful(c: CaseComment) {
@@ -395,6 +404,7 @@ export default function CaseScreen() {
           photos={data.photos.map(p => ({ url: p.url, label: photoLabel(p.kind, p.monthsAfter), caption: p.caption }))}
           index={viewer}
           onClose={() => setViewer(null)}
+          onSave={i => shareMarkedPhoto(`case:${data.photos[i].id}`)}
         />
       )}
     </SafeAreaView>

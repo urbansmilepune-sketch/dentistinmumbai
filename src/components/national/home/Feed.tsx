@@ -11,6 +11,7 @@
 // specialty one, where it still has to match). Cases still in admin review
 // show an "In review" label.
 
+import ProtectedPhoto from '@/components/national/ProtectedPhoto'
 import { useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -154,8 +155,7 @@ function CaseCard({ it, meId }: { it: Extract<FeedItem, { type: 'case' }>; meId:
           <div style={{ display: 'grid', gridTemplateColumns: `repeat(${Math.max(2, it.photos.length)}, minmax(0, 1fr))`, gap: 6 }}>
             {it.photos.map((src, i) => (
               <div key={src} style={{ position: 'relative', aspectRatio: '4 / 3', borderRadius: 10, overflow: 'hidden', background: '#1E293B' }}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={src} alt="" loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                <ProtectedPhoto src={src} alt="" loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                 {it.hasVideo && i === 0 && <span style={{ position: 'absolute', left: 8, bottom: 8, background: '#0F172A', color: '#fff', fontSize: 12, fontWeight: 700, padding: '4px 10px', borderRadius: 999 }}>▶ Video</span>}
               </div>
             ))}
@@ -307,9 +307,9 @@ export function PostCard({ it, meId, startOpen = false }: { it: Extract<FeedItem
       {it.tags && it.tags.length > 0 && <TaggedBar tags={it.tags} meId={meId} byName={it.author.name} what="post" />}
       {(it.photos || []).length > 0 && (
         <div style={{ display: 'grid', gridTemplateColumns: it.photos.length === 1 ? '1fr' : '1fr 1fr', gap: 6 }}>
-          {it.photos.map(u => (
-            // eslint-disable-next-line @next/next/no-img-element -- Cloudinary photo, already sized
-            <a key={u} href={u} target="_blank" rel="noreferrer"><img src={u} alt="" loading="lazy" style={{ width: '100%', aspectRatio: it.photos.length === 1 ? '16 / 10' : '1', objectFit: 'cover', borderRadius: 10, display: 'block' }} /></a>
+          {it.photos.map((u, i) => (
+            // Full size opens the copy with the dentistIN mark (9 Dec 2026).
+            <a key={u} href={`/api/photo-mark?src=post:${it.id}:${i}`} target="_blank" rel="noreferrer"><ProtectedPhoto src={u} alt="" loading="lazy" style={{ width: '100%', aspectRatio: it.photos.length === 1 ? '16 / 10' : '1', objectFit: 'cover', borderRadius: 10, display: 'block' }} /></a>
           ))}
         </div>
       )}

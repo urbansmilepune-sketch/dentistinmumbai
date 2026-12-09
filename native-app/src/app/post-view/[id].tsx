@@ -14,6 +14,7 @@ import { MentionText, TaggedBar, useMentions } from '../../components/Tagging'
 import { Poll, topicLine } from '../../components/PostCard'
 import { PhotoViewer } from '../../components/PhotoViewer'
 import { api, send } from '../../lib/api'
+import { shareMarkedPhoto } from '../../lib/markedPhoto'
 import { webUrl } from '../../lib/config'
 import { timeAgo } from '../../lib/format'
 import { openDentist } from '../../lib/links'
@@ -184,7 +185,7 @@ export default function PostView() {
           </View>
         )}
       </KeyboardAvoidingView>
-      {data && viewer !== null && <PhotoViewer photos={data.photos.map(u => ({ url: u }))} index={viewer} onClose={() => setViewer(null)} />}
+      {data && viewer !== null && <PhotoViewer photos={data.photos.map(u => ({ url: u }))} index={viewer} onClose={() => setViewer(null)} onSave={i => shareMarkedPhoto(`post:${data.id}:${i}`)} />}
     </SafeAreaView>
   )
 }
