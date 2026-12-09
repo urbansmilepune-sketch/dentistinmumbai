@@ -9,7 +9,7 @@
 //   - No judges. Most likes from verified dentists (dentists.verified_at)
 //     in the month wins; a tie goes to the entry that got there first.
 //     Top 3 are recognised.
-//   - To enter: the verification badge + at least 100 followers (students,
+//   - To enter: the verification badge + at least 100 VERIFIED followers (students,
 //     practising and non-practising dentists all count). No upper limit.
 //   - To like: the verification badge, follower or not. One like per
 //     dentist per entry, none on your own. Unverified dentists can't like.
@@ -173,11 +173,13 @@ export interface Eligibility {
 export async function eligibilityOf(dentistId: string, db: SupabaseClient = adminDb()): Promise<Eligibility> {
   const [me, fol] = await Promise.all([
     db.from('dentists').select('verified_at, gender, city, account_type').eq('id', dentistId).maybeSingle(),
-    db.from('dentist_follows').select('follower_id', { count: 'exact', head: true }).eq('following_id', dentistId),
+    verifiedFollowerCounts([dentistId], db),
   ])
   const row = me.data as any
   const verified = !!row?.verified_at
-  const followers = fol.count ?? 0
+  // Only followers with the verification badge count (Ashish, 9 Dec 2026):
+  // fake sign-ups can follow, so they must not push anyone to 100.
+  const followers = fol.get(dentistId) ?? 0
   // Race to 100 (Ashish, 5 Dec 2026: "build up and contest goes hand in
   // hand"): any verified dentist enters now and collects likes; the entry
   // counts for prizes once they have 100 followers by the time likes close.
@@ -186,7 +188,7 @@ export async function eligibilityOf(dentistId: string, db: SupabaseClient = admi
     : null
   const prizeReady = followers >= MIN_FOLLOWERS
   const race = prizeReady ? null
-    : `Race to ${MIN_FOLLOWERS}: you have ${followers} followers. Reach ${MIN_FOLLOWERS} before the month ends and your entry can win a prize. Ask colleagues to follow you.`
+    : `Race to ${MIN_FOLLOWERS}: you have ${followers} verified followers. Reach ${MIN_FOLLOWERS} before the month ends and your entry can win a prize. Ask verified colleagues to follow you.`
   return {
     verified, followers, canEnter: verified, canLike: verified, prizeReady, race,
     gender: row?.gender ?? null, city: row?.city ?? null, student: row?.account_type === 'student', missing,
@@ -249,22 +251,35 @@ async function readAll<T>(page: (from: number, to: number) => PromiseLike<{ data
   return out
 }
 
-/** Follower counts of the contest's entrants: one grouped SQL call, else paged rows. */
+/** Verified-follower counts of the contest's entrants: one grouped SQL call, else paged rows. */
 async function entrantFollowers(contestId: string, owners: string[], db: SupabaseClient): Promise<Map<string, number>> {
-  const fol = new Map<string, number>()
-  if (!owners.length) return fol
-  const rpc = await readAll<{ dentist_id: string; followers: number }>((a, b) =>
+  if (!owners.length) return new Map()
+  // contest_follower_counts counts verified followers only once
+  // security-check-dec5/3-run-in-supabase.sql has run (it adds `verified_only`).
+  const rpc = await readAll<{ dentist_id: string; followers: number; verified_only?: boolean }>((a, b) =>
     db.rpc('contest_follower_counts', { p_contest: contestId }).range(a, b))
-  if (rpc.length) {
+  if (rpc.length && rpc[0].verified_only === true) {
+    const fol = new Map<string, number>()
     for (const r of rpc) fol.set(r.dentist_id, Number(r.followers) || 0)
     return fol
   }
-  // contests/3 SQL not run yet: count follow rows in pages of entrants.
+  return verifiedFollowerCounts(owners, db)
+}
+
+/** How many followers with the verification badge each dentist has. */
+async function verifiedFollowerCounts(owners: string[], db: SupabaseClient): Promise<Map<string, number>> {
+  const fol = new Map<string, number>()
   for (let i = 0; i < owners.length; i += 200) {
     const ids = owners.slice(i, i + 200)
-    const rows = await readAll<{ following_id: string }>((a, b) =>
-      db.from('dentist_follows').select('following_id').in('following_id', ids).order('following_id').range(a, b))
-    for (const r of rows) fol.set(r.following_id, (fol.get(r.following_id) ?? 0) + 1)
+    const rows = await readAll<{ follower_id: string; following_id: string }>((a, b) =>
+      db.from('dentist_follows').select('follower_id, following_id').in('following_id', ids).order('following_id').order('follower_id').range(a, b))
+    const followerIds = [...new Set(rows.map(r => r.follower_id))]
+    const verified = new Set<string>()
+    for (let j = 0; j < followerIds.length; j += 200) {
+      const { data } = await db.from('dentists').select('id').in('id', followerIds.slice(j, j + 200)).not('verified_at', 'is', null)
+      for (const d of (data || []) as Array<{ id: string }>) verified.add(d.id)
+    }
+    for (const r of rows) if (verified.has(r.follower_id)) fol.set(r.following_id, (fol.get(r.following_id) ?? 0) + 1)
   }
   return fol
 }

@@ -1,5 +1,6 @@
 import { unstable_cache } from 'next/cache'
 import { createAnonClient } from '@/lib/supabase/anon'
+import { PUBLIC_DENTIST_COLUMNS } from '@/lib/publicDentistColumns'
 import { completionPct } from '@/lib/profileCompletion'
 
 // Cached data fetchers for the two public-facing pages that don't need
@@ -133,13 +134,13 @@ export function getCityHomeData(citySlug: string): Promise<CityHomeData> {
         supabase.from('treatments').select('id, name, slug, icon').order('sort_order'),
         supabase
           .from('dentists')
-          .select('*', { count: 'exact', head: true })
+          .select('id', { count: 'exact', head: true })
           .eq('is_active', true)
           .eq('city', citySlug)
           .in('tier', ['gold', 'featured']),
         supabase
           .from('dentists')
-          .select('*', { count: 'exact', head: true })
+          .select('id', { count: 'exact', head: true })
           .eq('is_active', true)
           .eq('city', citySlug),
         supabase
@@ -200,7 +201,7 @@ export const getDentistProfileData = unstable_cache(
     const { data: dentist } = await supabase
       .from('dentists')
       .select(
-        '*, areas(name, slug), dentist_treatments(fee_from, fee_to, treatments(id, name, slug, icon)), gallery_photos(id, url, caption, category)',
+        `${PUBLIC_DENTIST_COLUMNS}, areas(name, slug), dentist_treatments(fee_from, fee_to, treatments(id, name, slug, icon)), gallery_photos(id, url, caption, category)`,
       )
       .eq('slug', slug)
       .eq('is_active', true)

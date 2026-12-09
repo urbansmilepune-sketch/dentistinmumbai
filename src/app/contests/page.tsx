@@ -232,13 +232,13 @@ export default async function ContestsPage({ searchParams }: { searchParams: Pro
                   <h3>Race to {MIN_FOLLOWERS} Followers</h3>
                   {el && (
                     <>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14 }}><span>Your followers</span><b>{el.followers} / {MIN_FOLLOWERS}</b></div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14 }}><span>Your verified followers</span><b>{el.followers} / {MIN_FOLLOWERS}</b></div>
                       <div style={{ height: 10, background: '#E2E8F0', borderRadius: 5, overflow: 'hidden' }}>
                         <div style={{ width: `${Math.min(100, Math.round(el.followers / MIN_FOLLOWERS * 100))}%`, height: '100%', background: '#1877F2' }} />
                       </div>
                     </>
                   )}
-                  <span style={{ fontSize: 14, color: '#475569', lineHeight: 1.5 }}>Enter now and collect likes. Reach {MIN_FOLLOWERS} followers by {likesDay} and your entry can win a prize.</span>
+                  <span style={{ fontSize: 14, color: '#475569', lineHeight: 1.5 }}>Enter now and collect likes. Reach {MIN_FOLLOWERS} verified followers by {likesDay} and your entry can win a prize.</span>
                 </section>
               )}
               {board.excellence ? (
@@ -292,7 +292,7 @@ export default async function ContestsPage({ searchParams }: { searchParams: Pro
           </ul></details>
           <details className="ct-det"><summary>Who can enter and win</summary><ul>
             <li>To enter: the verification badge.</li>
-            <li>To win a prize: at least {MIN_FOLLOWERS} followers by the time likes close (Race to {MIN_FOLLOWERS}). The top entry that has reached {MIN_FOLLOWERS} wins.</li>
+            <li>To win a prize: at least {MIN_FOLLOWERS} verified followers (with the badge) by the time likes close (Race to {MIN_FOLLOWERS}). The top entry that has reached {MIN_FOLLOWERS} wins.</li>
             <li>Only entries posted this month can win. Up to {MAX_ENTRIES_PER_CONTEST} entries a month.</li>
           </ul></details>
           <details className="ct-det"><summary>Likes and fair play</summary><ul>
