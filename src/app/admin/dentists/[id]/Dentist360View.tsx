@@ -4,6 +4,7 @@ import type { Dentist360 } from '@/lib/adminCeo'
 import { NATIONAL_HOST, cityOrigin, getCityBySlug } from '@/config/cities'
 import { DENTIST_TYPE_LABEL, DENTIST_TYPE_STYLE } from '@/lib/dentistType'
 import { C, Card, ago, card, grid, num } from '../../ceoUi'
+import OpenClinicPanel from './OpenClinicPanel'
 
 function waNumber(input: string | null | undefined): string | null {
   const digits = (input || '').replace(/\D/g, '')
@@ -15,7 +16,7 @@ const SHADES = ['#F1F5F9', '#BFD6FB', '#6FA6F6', '#1877F2']
 const fmt = (v: string) => new Date(v).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' })
 const fmtShort = (v: string) => new Date(v).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' })
 
-export default function Dentist360View({ data }: { data: Dentist360 }) {
+export default function Dentist360View({ data, canOpenPanel = false }: { data: Dentist360; canOpenPanel?: boolean }) {
   const d = data.dentist
   const st = DENTIST_TYPE_STYLE[d.type]
   const profileUrl = d.type === 'practising' ? `${cityOrigin(getCityBySlug(d.city || 'mumbai'))}/dentist/${d.slug}` : `https://${NATIONAL_HOST}/professional/${d.slug}`
@@ -43,6 +44,7 @@ export default function Dentist360View({ data }: { data: Dentist360 }) {
           </div>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             {wa && <a href={`https://wa.me/${wa}?text=${nudge}`} target="_blank" rel="noopener noreferrer" style={btn(true)}>WhatsApp Nudge</a>}
+            {canOpenPanel && d.type === 'practising' && <OpenClinicPanel dentistId={d.id} name={d.name} style={btn(false)} />}
             <a href={profileUrl} target="_blank" rel="noopener noreferrer" style={btn(false)}>See Profile</a>
             <a href={`/admin/dentists/${d.id}/edit`} style={btn(false)}>Edit</a>
           </div>

@@ -22,6 +22,7 @@ const NAV_GROUPS: { title: string; items: { id: string; label: string; icon: str
     { id: 'dashboard',      label: 'Trends & Site Health', icon: '🧭' },
     { id: 'analytics',      label: 'Patients & Bookings', icon: '📈' },
     { id: 'dentist-health', label: 'Dentist Health',   icon: '🩺' },
+    { id: 'clinic-access',  label: 'Clinic Access Log', icon: '🔐' },
   ] },
   { title: 'Dentists', items: [
     { id: 'dentists',       label: 'All Dentists',   icon: '🦷' },

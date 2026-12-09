@@ -36,3 +36,12 @@ export async function requireAdmin(): Promise<SupabaseClient | null> {
   if (!admin) return null
   return admin_db
 }
+
+/** The signed-in admin's role ('superadmin' = owner), or null if not an admin. */
+export async function adminRole(): Promise<string | null> {
+  const userClient = await createUserClient()
+  const { data: { user } } = await userClient.auth.getUser()
+  if (!user?.email) return null
+  const { data } = await serviceClient().from('admin_users').select('role').ilike('email', user.email).maybeSingle()
+  return data ? String(data.role || 'admin') : null
+}

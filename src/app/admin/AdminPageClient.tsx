@@ -23,6 +23,7 @@ import CommandCentre from './CommandCentre'
 import CeoHomeTab from './CeoHomeTab'
 import UsageTab from './UsageTab'
 import SponsorTab from './SponsorTab'
+import ClinicAccessTab from './ClinicAccessTab'
 import type { ListFilter } from '@/lib/adminCeo'
 import CoverEyesModal, { type CoverPhoto } from './CoverEyesModal'
 import SendBackModal from './SendBackModal'
@@ -1417,6 +1418,7 @@ export default function AdminPageClient({ listExtras, stats, dentists, registrat
           </>
         )}
         {section === 'sponsor' && <SponsorTab />}
+        {section === 'clinic-access' && <ClinicAccessTab />}
 
         {/* DASHBOARD: Command centre (1 Dec 2026) */}
         {section === 'dashboard' && (

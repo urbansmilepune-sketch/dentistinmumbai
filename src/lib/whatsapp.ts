@@ -57,6 +57,7 @@
 //
 // Callers treat a failed send as "fall back to SMS". The helper never throws.
 
+import { adminViewMessagesOff } from '@/lib/adminView'
 const ENDPOINT = 'https://api.msg91.com/api/v5/whatsapp/whatsapp-outbound-message/bulk/'
 const DEFAULT_NUMBER = '917719013232'
 const DEFAULT_NAMESPACE = 'a850f4ce_542d_40b1_b34d_e08383aa117f'
@@ -179,6 +180,10 @@ export async function sendWhatsAppTemplate(
 ): Promise<WhatsAppResult> {
   if (!opts.force && !whatsAppEnabled()) {
     return { success: false, error: 'WHATSAPP_ENABLED is not "true"' }
+  }
+  if (await adminViewMessagesOff()) {
+    console.log('[WhatsApp] admin is inside a clinic panel; not sending', template)
+    return { success: false, error: 'admin view: messages off' }
   }
   const authKey = process.env.MSG91_WHATSAPP_AUTH_KEY || process.env.MSG91_AUTH_KEY
   if (!authKey) {
@@ -360,6 +365,7 @@ export function sendEventAlertWhatsApp(p: { dentistPhone: string; kind: 'live' |
  */
 export async function sendWhatsAppText(phone: string | null | undefined, text: string): Promise<WhatsAppResult> {
   if (!whatsAppEnabled()) return { success: false, error: 'WHATSAPP_ENABLED is not "true"' }
+  if (await adminViewMessagesOff()) return { success: false, error: 'admin view: messages off' }
   const authKey = process.env.MSG91_WHATSAPP_AUTH_KEY || process.env.MSG91_AUTH_KEY
   if (!authKey) return { success: false, error: 'MSG91 auth key not configured' }
   const to = toWhatsAppNumber(phone)
