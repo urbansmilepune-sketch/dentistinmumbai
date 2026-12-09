@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import ProtectedPhoto from '@/components/national/ProtectedPhoto'
 import Avatar from '@/components/national/home/Avatar'
 import VerifiedBadge from '@/components/national/VerifiedBadge'
 import { isManager, isMember, type PostView, type Role } from '@/lib/communities'
@@ -44,10 +45,10 @@ export default function PostCard({ post, slug, role, full }: { post: PostView; s
       <p style={{ margin: 0, fontSize: 14.5, lineHeight: 1.55, color: '#1E293B', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{body}</p>
       {post.photos.length > 0 && (
         <div style={{ display: 'grid', gridTemplateColumns: `repeat(${Math.min(post.photos.length, 2)}, minmax(0, 1fr))`, gap: 6 }}>
-          {post.photos.map(u => (
-            <a key={u} href={u} target="_blank" rel="noopener noreferrer">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={u} alt="Case photo" loading="lazy" style={{ width: '100%', height: full ? 260 : 150, objectFit: 'cover', borderRadius: 8, background: '#1E293B' }} />
+          {post.photos.map((u, i) => (
+            // Full size opens the copy with the dentistIN mark (9 Dec 2026).
+            <a key={u} href={`/api/photo-mark?src=cpost:${post.id}:${i}`} target="_blank" rel="noopener noreferrer">
+              <ProtectedPhoto src={u} alt="Case photo" loading="lazy" style={{ width: '100%', height: full ? 260 : 150, objectFit: 'cover', borderRadius: 8, background: '#1E293B' }} />
             </a>
           ))}
         </div>

@@ -7,7 +7,7 @@
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { ImageResponse } from 'next/og'
-import { CARD_SIZE, type CardFormat } from '@/lib/shareCards'
+import { Brand, CARD_SIZE, type CardFormat } from '@/lib/shareCards'
 import { initialsOf } from '@/lib/national'
 
 const BLUE = '#1877F2'
@@ -58,7 +58,7 @@ export async function milestoneCard(p: ShareMilestone, format: CardFormat): Prom
   return new ImageResponse(
     <div style={{ display: 'flex', flexDirection: 'column', width: '100%', height: '100%', background: BLUE, color: '#fff', padding: story ? 96 : 56, position: 'relative' }}>
       <div style={{ display: 'flex', position: 'absolute', width: 520 * k, height: 520 * k, borderRadius: 520 * k, border: `${70 * k}px solid #1580CC`, top: -260 * k, right: -240 * k }} />
-      <div style={{ display: 'flex', fontSize: 30 * k, fontWeight: 800 }}>DentistIn</div>
+      <Brand size={30 * k} />
       <div style={{ display: 'flex', flexGrow: 1 }} />
       <div style={{ display: 'flex', flexDirection: story ? 'column' : 'row', alignItems: story ? 'center' : 'flex-end', gap: story ? 24 : 40, textAlign: story ? 'center' : 'left' }}>
         {p.years ? (

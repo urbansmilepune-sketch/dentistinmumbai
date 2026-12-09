@@ -1,4 +1,6 @@
 import type { Metadata } from 'next'
+import ProtectedPhoto from '@/components/national/ProtectedPhoto'
+import MarkedPhotoButton from '@/components/national/MarkedPhotoButton'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import NationalShell from '@/components/national/NationalShell'
@@ -36,13 +38,13 @@ export default async function EntryPage({ params }: { params: Promise<{ id: stri
         <Link href={`/contests?type=${entry.typeSlug}`} style={{ fontSize: 14, color: '#1D4ED8' }}>← {typeName} leaderboard</Link>
         <article style={{ ...ui.card, padding: 0, overflow: 'hidden' }}>
           {entry.photo && (
-            // eslint-disable-next-line @next/next/no-img-element -- Cloudinary photo
-            <img src={entry.photo} alt={entry.title} style={{ width: '100%', maxHeight: 420, objectFit: 'cover', display: 'block' }} />
+            <ProtectedPhoto src={entry.photo} alt={entry.title} style={{ width: '100%', maxHeight: 420, objectFit: 'cover', display: 'block' }} />
           )}
           <div style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>
             <h1 style={{ ...ui.h1, fontSize: 22, margin: 0 }}>{entry.title}</h1>
             <span style={{ fontSize: 14, color: '#475569' }}>{entry.name}{entry.cityName ? ` · ${entry.cityName}` : ''} · {entry.likes} verified likes</span>
             {entry.caseHref && <Link href={entry.caseHref} style={ui.btnGhost}>See The Full Case</Link>}
+            {viewer && entry.photo && !entry.caseHref && <MarkedPhotoButton src={`contest:${entry.id}`} />}
 
             {entry.mine ? (
               <>

@@ -12,6 +12,7 @@
 import { NextRequest, NextResponse, after } from 'next/server'
 import { viewerThanked } from '@/lib/thanks'
 import { appDentist, fail, serviceDb } from '@/lib/appApi'
+import { getOrCreateInviteCode } from '@/lib/invites'
 import { caseSlug, isCaseUuid, shortIdFromSlug, uuidRangeForShortId } from '@/lib/caseSlug'
 import { loadBlockedIds } from '@/lib/blocks'
 import { getSpecialty } from '@/lib/dentalSpecialties'
@@ -124,11 +125,16 @@ export async function GET(request: NextRequest, ctx: { params: Promise<{ id: str
   const spec = getSpecialty(row.specialty)
   const a = row.dentists
   const slug = caseSlug({ id: row.id, title: row.title, city: a?.city })
+  const shortCase = String(row.id).replace(/-/g, '').slice(0, 8).toLowerCase()
+  const inviteCode = row.status === 'approved' ? await getOrCreateInviteCode(me.id).catch(() => null) : null
   const showNotes = !row.is_private_notes || isAuthor
   return NextResponse.json({
     id: row.id as string,
     slug,
-    shareUrl: `${NATIONAL_ORIGIN}/cases/${slug}`,
+    // Short link with the viewer's invite code (9 Dec 2026), and the share
+    // card picture, which carries the dentistIN logo, link and QR code.
+    shareUrl: `${NATIONAL_ORIGIN}/case/${shortCase}${inviteCode ? `?ref=${encodeURIComponent(inviteCode)}` : ''}`,
+    cardUrl: `${NATIONAL_ORIGIN}/api/og/case/${slug}?format=story`,
     status: row.status as string,
     sentBack: row.status === 'rejected' && !!row.sent_back_at,
     // Why our team sent it back: shown to the author only.
