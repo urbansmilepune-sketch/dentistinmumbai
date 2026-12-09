@@ -12,6 +12,7 @@ import { Image } from 'expo-image'
 import { Ionicons } from '@expo/vector-icons'
 import { Avatar, Button, Card, Skeleton, tap } from '../../components/ui'
 import { SayThanks } from '../../components/SayThanks'
+import { MentionText, TaggedBar, useMentions } from '../../components/Tagging'
 import { openDentist } from '../../lib/links'
 import { BarIcon, TopBar } from '../../components/TopBar'
 import { PhotoViewer } from '../../components/PhotoViewer'
@@ -46,6 +47,8 @@ export default function CaseScreen() {
   const [editing, setEditing] = useState<CaseComment | null>(null)
   const [posting, setPosting] = useState(false)
   const input = useRef<TextInput>(null)
+  // Type @ to tag a colleague (9 Dec 2026).
+  const mention = useMentions(draft, setDraft)
   const scroller = useRef<ScrollView>(null)
 
   const load = useCallback(async () => {
@@ -168,8 +171,9 @@ export default function CaseScreen() {
       return
     }
     try {
-      await send(`/api/cases/${data.id}/comments`, { content: text, kind: 'comment', parent_id: replyTo?.id })
+      await send(`/api/cases/${data.id}/comments`, { content: text, kind: 'comment', parent_id: replyTo?.id, tagged_ids: mention.ids() })
       setDraft('')
+      mention.reset()
       setReplyTo(null)
       await load()
       setTimeout(() => scroller.current?.scrollToEnd({ animated: true }), 200)
@@ -259,6 +263,11 @@ export default function CaseScreen() {
 
               <View style={{ paddingHorizontal: 16 }}>
                 <Text style={st.title}>{data.title}</Text>
+                {(!!data.tags?.length || !!data.myTag) && (
+                  <View style={{ marginTop: 8 }}>
+                    <TaggedBar tags={data.tags} myTag={data.myTag} byName={data.author.name} what="case" onChanged={load} />
+                  </View>
+                )}
                 {data.guidedBy ? (
                   <Text style={{ fontSize: 14, color: C.body, marginTop: 6 }}>Guided by <Text style={{ fontWeight: '700', color: C.ink }}>{data.guidedBy}</Text>{data.guideDepartment ? `, ${data.guideDepartment}` : ''}</Text>
                 ) : null}
@@ -358,10 +367,11 @@ export default function CaseScreen() {
                 <Pressable hitSlop={10} onPress={() => setReplyTo(null)}><Ionicons name="close" size={18} color={C.mute} /></Pressable>
               </View>
             )}
+            {!editing && mention.list}
             <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8 }}>
               <TextInput
                 ref={input} value={draft} onChangeText={setDraft} multiline maxLength={4000}
-                placeholder={editing ? 'Edit your reply' : replyTo ? 'Write your answer' : 'Share your view or ask a question'}
+                placeholder={editing ? 'Edit your reply' : replyTo ? 'Write your answer' : 'Share your view. Type @ to tag'}
                 placeholderTextColor={C.faint} style={st.input}
               />
               <Pressable onPress={post} disabled={!draft.trim() || posting} style={[st.sendBtn, (!draft.trim() || posting) && { opacity: 0.45 }]} accessibilityLabel={editing ? 'Save reply' : 'Send reply'}>
@@ -406,7 +416,7 @@ function Comment({ c, onHelpful, onReply, onDelete, onEdit, onReport, canReply, 
         </Text>
         {!!c.author.line && <Text style={st.cLine} numberOfLines={1}>{c.author.line}</Text>}
         {c.markedByAuthor && <Text style={st.bestTag}>Marked helpful by the author</Text>}
-        <Text style={st.cBody}>{c.body}</Text>
+        <MentionText text={c.body} people={c.mentions} style={st.cBody} />
         <View style={st.cActs}>
           <Text style={st.cTime}>{timeAgo(c.createdAt)}{c.edited ? ' · Edited' : ''}</Text>
           {!c.mine && (

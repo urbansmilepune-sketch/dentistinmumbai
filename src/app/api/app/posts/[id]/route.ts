@@ -12,6 +12,7 @@ import { pollCounts, viewerPostState } from '@/lib/postExtras'
 import { categoryLabel } from '@/lib/products'
 import { shownPhoto } from '@/lib/networkPrivacy'
 import { viewerThanked } from '@/lib/thanks'
+import { loadTags } from '@/lib/tags'
 
 export const dynamic = 'force-dynamic'
 
@@ -43,6 +44,11 @@ export async function GET(request: NextRequest, ctx: { params: Promise<{ id: str
   // Say Thanks (7 Dec 2026): which replies I already thanked.
   const replyRows = ((r.data || []) as any[]).filter(x => !blocked.has(x.dentist_id))
   const thanked = await viewerThanked(me.id, { postReplyIds: replyRows.filter(x => x.dentist_id !== me.id).map(x => x.id) }, db)
+  // Tag Colleagues (9 Dec 2026): tagged on the post, @mentions in replies.
+  const [postTags, replyTags] = await Promise.all([
+    loadTags(db, 'post', [id], me.id),
+    loadTags(db, 'post_reply', replyRows.map(x => x.id as string), me.id),
+  ])
 
   return NextResponse.json({
     id: p.id, kind: p.kind, body: p.body, createdAt: p.created_at,
@@ -53,7 +59,10 @@ export async function GET(request: NextRequest, ctx: { params: Promise<{ id: str
     myVote: state.votes.has(id) ? state.votes.get(id) : null,
     likes: p.like_count || 0, liked: state.liked.has(id), mine: p.dentist_id === me.id,
     author: author(p.dentists),
+    tags: (postTags.get(id) || []).filter(t => t.status === 'live'),
+    myTag: (postTags.get(id) || []).find(t => t.id === me.id) ?? null,
     replies: replyRows.map(x => ({
+      mentions: replyTags.get(x.id) || [],
       id: x.id, body: x.body, createdAt: x.created_at, author: author(x.dentists), mine: x.dentist_id === me.id,
       thankedByMe: thanked.has(x.id), edited: !!x.edited_at,
       product: x.products && x.products.status === 'live' ? { name: x.products.name, brand: x.products.brand || null } : null,

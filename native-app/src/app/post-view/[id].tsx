@@ -10,6 +10,7 @@ import { Ionicons } from '@expo/vector-icons'
 import { TopBar } from '../../components/TopBar'
 import { Avatar, Button, Card, Skeleton, tap } from '../../components/ui'
 import { SayThanks } from '../../components/SayThanks'
+import { MentionText, TaggedBar, useMentions } from '../../components/Tagging'
 import { Poll, topicLine } from '../../components/PostCard'
 import { PhotoViewer } from '../../components/PhotoViewer'
 import { api, send } from '../../lib/api'
@@ -30,6 +31,8 @@ export default function PostView() {
   // Editing your own reply (7 Dec 2026): its text goes into the box below.
   const [editingId, setEditingId] = useState<string | null>(null)
   const [viewer, setViewer] = useState<number | null>(null)
+  // Type @ to tag a colleague (9 Dec 2026).
+  const mention = useMentions(reply, setReply)
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -72,8 +75,9 @@ export default function PostView() {
       return
     }
     try {
-      await send(`/api/network-posts/${data.id}/replies`, { body })
+      await send(`/api/network-posts/${data.id}/replies`, { body, tagged_ids: mention.ids() })
       setReply('')
+      mention.reset()
       patchFeedPost(data.id, { replyCount: data.replies.length + 1 })
       await load()
     } catch (e) {
@@ -126,7 +130,8 @@ export default function PostView() {
                   </View>
                 </Pressable>
                 {!!topicLine(data) && <Text style={st.topic}>{topicLine(data)}</Text>}
-                <Text style={st.body} selectable>{data.body}</Text>
+                <MentionText text={data.body} people={data.tags} style={st.body} />
+                <TaggedBar tags={data.tags} myTag={data.myTag} byName={data.author.name} what="post" onChanged={load} />
                 {data.photos.map((p, i) => (
                   <Pressable key={p} onPress={() => { tap(); setViewer(i) }}>
                     <Image source={p} style={st.photo} contentFit="cover" transition={150} />
@@ -151,7 +156,7 @@ export default function PostView() {
                   <View style={st.bubble}>
                     <Text style={st.replyName}>{r.author.name} <Text style={st.meta}>· {timeAgo(r.createdAt)}{r.edited ? ' · Edited' : ''}</Text></Text>
                     {r.product && <Text style={st.product}>{[r.product.brand, r.product.name].filter(Boolean).join(' ')}</Text>}
-                    <Text style={st.replyBody} selectable>{r.body}</Text>
+                    <MentionText text={r.body} people={r.mentions} style={st.replyBody} />
                     {!r.mine && <SayThanks replyId={r.id} thanked={r.thankedByMe} style={{ marginTop: 6 }} />}
                     {r.mine && (
                       <View style={st.ownActs}>
@@ -171,9 +176,10 @@ export default function PostView() {
             <Pressable hitSlop={10} onPress={() => { setEditingId(null); setReply('') }} accessibilityLabel="Cancel editing"><Ionicons name="close" size={18} color={C.mute} /></Pressable>
           </View>
         )}
+        {data && !editingId && mention.list && <View style={{ paddingHorizontal: 12, paddingBottom: 6 }}>{mention.list}</View>}
         {data && (
           <View style={st.box}>
-            <TextInput value={reply} onChangeText={setReply} placeholder={editingId ? 'Edit your reply' : 'Write a reply'} placeholderTextColor={C.faint} multiline maxLength={1000} style={st.input} />
+            <TextInput value={reply} onChangeText={setReply} placeholder={editingId ? 'Edit your reply' : 'Write a reply. Type @ to tag'} placeholderTextColor={C.faint} multiline maxLength={1000} style={st.input} />
             <Button label={editingId ? 'Save' : 'Reply'} busy={busy} disabled={reply.trim().length < 2} onPress={sendReply} style={{ minHeight: 44 }} />
           </View>
         )}

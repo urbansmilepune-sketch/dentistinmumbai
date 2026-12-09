@@ -16,6 +16,7 @@ import { createClient as createServiceClient } from '@supabase/supabase-js'
 import { isMissingColumnError } from '@/lib/national'
 import { alertCaseComment } from '@/lib/networkAlerts'
 import { firstReplyWhatsApp } from '@/lib/firstCase'
+import { cleanTagIds, saveTags } from '@/lib/tags'
 
 const admin = createServiceClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -131,8 +132,14 @@ export async function POST(request: NextRequest, ctx: { params: Promise<{ id: st
 
   const newCount = await recountAndPersist(caseId)
   const commentId = (row as any).id as string
+  // @mentions (Tag Colleagues, 9 Dec 2026): a mentioned dentist gets the
+  // "mentioned you" alert instead of the plain "replied" one.
+  const tagIds = cleanTagIds(payload.tagged_ids, dentist.id)
   after(async () => {
-    await alertCaseComment(caseId, dentist.id, commentId, content, (row as any).parent_id || null)
+    const mentioned = tagIds.length
+      ? await saveTags({ taggerId: dentist.id, target: 'case_comment', targetId: commentId, caseId, ids: tagIds, snippet: content })
+      : []
+    await alertCaseComment(caseId, dentist.id, commentId, content, (row as any).parent_id || null, new Set(mentioned))
     await firstReplyWhatsApp(caseId, dentist.id, commentId)
   })
   return NextResponse.json({ success: true, comment: row, comment_count: newCount })

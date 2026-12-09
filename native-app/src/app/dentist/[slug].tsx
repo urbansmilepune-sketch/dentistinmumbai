@@ -50,6 +50,8 @@ interface More {
   articles: Array<{ title: string; url: string }>
   publications: string | null
   hospitalAffiliations: string | null
+  /** Tag Colleagues (9 Dec 2026): cases and posts colleagues tagged them in. */
+  tagged?: Array<{ tagId: string; kind: 'case' | 'post'; id: string; title: string; by: string; pending: boolean; hidden: boolean }>
 }
 
 export default function DentistProfile() {
@@ -288,6 +290,19 @@ function MoreSections({ m, self, student }: { m: More; self: boolean; student: b
           <Text style={st.h}>{self ? 'Teachers Who Trained You' : 'Trained By'}</Text>
           {m.teachers.map(t => <PersonRow key={t.id} p={t} />)}
           {self ? <Button label={m.teachers.length ? 'Edit My Teachers' : 'Tag a Teacher Who Trained You'} kind="ghost" onPress={() => router.push('/batch')} /> : null}
+        </Card>
+      ) : null}
+      {m.tagged?.length || self ? (
+        <Card style={{ gap: 10 }}>
+          <Text style={st.h}>Tagged</Text>
+          {!m.tagged?.length ? <Text style={st.sub}>When a colleague tags you in a case or post, it shows here.</Text>
+            : m.tagged.map(t => (
+              <Pressable key={t.tagId} onPress={() => { tap(); router.push(t.kind === 'case' ? { pathname: '/case/[id]', params: { id: t.id } } : { pathname: '/post-view/[id]', params: { id: t.id } }) }}>
+                <Text style={{ fontSize: 14.5, fontWeight: '700', color: C.ink }}>{t.title}</Text>
+                <Text style={st.sub}>{t.kind === 'case' ? 'Case' : 'Post'} by {t.by}{self && t.pending ? ' · Waiting for your OK' : self && t.hidden ? ' · Hidden from your profile' : ''}</Text>
+              </Pressable>
+            ))}
+          {self ? <Button label="Tag Settings" kind="ghost" onPress={() => router.push('/tag-settings' as never)} /> : null}
         </Card>
       ) : null}
       {m.doesMost.length ? (

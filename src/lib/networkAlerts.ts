@@ -27,9 +27,12 @@ import { notifyNetwork } from '@/lib/push'
 export type AlertKind = 'follow' | 'case_like' | 'case_comment' | 'post_reply' | 'helpful' | 'opinion_request' | 'recommended' | 'thanks' | 'welcome'
   | 'mentor_request' | 'mentor_accepted' | 'corner_reply' | 'help_offer' | 'help_accepted' | 'teacher_tag'
   | 'milestone_congrats' | 'contest_ask'
+  // Tag Colleagues (9 Dec 2026, src/lib/tags.ts): tagged on a case or post / @mentioned in a reply.
+  | 'tag' | 'mention'
 const ONCE_PER_PERSON: AlertKind[] = ['follow', 'case_like', 'helpful', 'thanks', 'welcome', 'teacher_tag']
 // milestone_congrats is one per person per milestone already (milestone_congrats table).
 export const REPLY_KINDS: AlertKind[] = ['case_comment', 'post_reply']
+export const TAG_KINDS: AlertKind[] = ['tag', 'mention']
 
 export interface AlertPrefs {
   push_replies: boolean
@@ -51,8 +54,12 @@ export interface AlertPrefs {
   whatsapp_messages: boolean
   /** Welcome Squad (6 Dec 2026): tell me when a new dentist posts for the first time. Off unless switched on. */
   welcome_squad: boolean
+  /** Tag Colleagues (9 Dec 2026): phone alert when someone tags or mentions me. */
+  push_tags: boolean
+  /** Tagged cases show on my profile only after I approve them. Off unless switched on. */
+  tag_review: boolean
 }
-export const PREF_KEYS: (keyof AlertPrefs)[] = ['push_replies', 'push_summary', 'whatsapp_summary', 'whatsapp_digest', 'whatsapp_week', 'show_my_views', 'app_booking', 'app_change', 'app_review', 'push_messages', 'whatsapp_messages', 'welcome_squad']
+export const PREF_KEYS: (keyof AlertPrefs)[] = ['push_replies', 'push_summary', 'whatsapp_summary', 'whatsapp_digest', 'whatsapp_week', 'show_my_views', 'app_booking', 'app_change', 'app_review', 'push_messages', 'whatsapp_messages', 'welcome_squad', 'push_tags', 'tag_review']
 
 export function readPrefs(raw: unknown): AlertPrefs {
   const p = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>
@@ -69,6 +76,8 @@ export function readPrefs(raw: unknown): AlertPrefs {
     push_messages: p.push_messages !== false,
     whatsapp_messages: p.whatsapp_messages !== false,
     welcome_squad: p.welcome_squad === true,
+    push_tags: p.push_tags !== false,
+    tag_review: p.tag_review === true,
   }
 }
 
@@ -125,6 +134,7 @@ export async function addAlert(a: NewAlert, db: SupabaseClient = adminDb()): Pro
     })
     if (error) return false
     if (REPLY_KINDS.includes(a.kind)) await pushReplyNow(db, a)
+    if (TAG_KINDS.includes(a.kind)) await pushTagNow(db, a)
     return true
   } catch (err: any) {
     console.error('[alerts] addAlert failed', err?.message)
@@ -146,7 +156,7 @@ export async function removeAlert(a: Omit<NewAlert, 'snippet' | 'postId'>, db: S
 }
 
 /** New comment on a case: tell the author and everyone already in the discussion. */
-export async function alertCaseComment(caseId: string, actorId: string, commentId: string, content: string, parentId: string | null = null): Promise<void> {
+export async function alertCaseComment(caseId: string, actorId: string, commentId: string, content: string, parentId: string | null = null, skip: Set<string> = new Set()): Promise<void> {
   try {
     const db = adminDb()
     const { data: c } = await db.from('cases').select('dentist_id').eq('id', caseId).maybeSingle()
@@ -161,6 +171,7 @@ export async function alertCaseComment(caseId: string, actorId: string, commentI
     }
     for (const r of (earlier || []) as Array<{ dentist_id: string }>) if (r.dentist_id) recipients.add(r.dentist_id)
     recipients.delete(actorId)
+    for (const id of skip) recipients.delete(id) // already told: "mentioned you"
     for (const rid of recipients) {
       await addAlert({ recipientId: rid, actorId, kind: 'case_comment', caseId, commentId, snippet: content }, db)
     }
@@ -210,12 +221,42 @@ async function pushReplyNow(db: SupabaseClient, a: NewAlert): Promise<void> {
   if (sent) await markPushed()
 }
 
+// Tagged or mentioned: a phone alert right away (Tag Alerts switch, 8 AM-9 PM IST).
+async function pushTagNow(db: SupabaseClient, a: NewAlert): Promise<void> {
+  try {
+    if (inQuietHours()) return // waits for the next 7 PM summary
+    const { data: d } = await db.from('dentists').select('network_alert_prefs').eq('id', a.recipientId!).maybeSingle()
+    if (!readPrefs((d as any)?.network_alert_prefs).push_tags) return
+    const { data: actor } = await db.from('dentists').select('name').eq('id', a.actorId).maybeSingle()
+    const who = drName((actor as any)?.name, 'A dentist')
+    let body = ''
+    if (a.caseId) {
+      const { data: c } = await db.from('cases').select('title').eq('id', a.caseId).maybeSingle()
+      body = `"${clip((c as any)?.title, 70)}"`
+    } else if (a.snippet) {
+      body = `"${clip(a.snippet, 70)}"`
+    }
+    const sent = await notifyNetwork(a.recipientId!, {
+      title: a.kind === 'mention' ? `${who} mentioned you` : `${who} tagged you in a ${a.caseId ? 'case' : 'post'}`,
+      body: body || 'Open dentistIN to see it',
+      url: PUSH_ALERTS_URL,
+      tag: `din-tag-${a.caseId || a.postId}`,
+    })
+    if (sent) {
+      let q = db.from('network_alerts').update({ pushed_at: new Date().toISOString() })
+        .eq('recipient_id', a.recipientId!).eq('actor_id', a.actorId).eq('kind', a.kind).is('pushed_at', null)
+      q = a.caseId ? q.eq('case_id', a.caseId) : q.eq('post_id', a.postId || '')
+      await q
+    }
+  } catch { /* best effort */ }
+}
+
 // ── Reading alerts ───────────────────────────────────────────────────
 export interface AlertActor { id: string; name: string; slug: string; photo: string | null }
 export interface AlertItem {
   key: string
   /** Newer kinds go out as an older one (see APP_KIND), so app builds that don't know them still show them. */
-  kind: Exclude<AlertKind, 'thanks' | 'welcome' | 'mentor_request' | 'mentor_accepted' | 'corner_reply' | 'help_offer' | 'help_accepted' | 'teacher_tag' | 'milestone_congrats'>
+  kind: Exclude<AlertKind, 'thanks' | 'welcome' | 'mentor_request' | 'mentor_accepted' | 'corner_reply' | 'help_offer' | 'help_accepted' | 'teacher_tag' | 'milestone_congrats' | 'tag' | 'mention'>
   actors: AlertActor[]
   /** Total people in a grouped line, e.g. 5 for "Dr A and 4 others liked". */
   count: number
@@ -235,7 +276,7 @@ interface Row {
 const APP_KIND: Partial<Record<AlertKind, AlertItem['kind']>> = {
   thanks: 'helpful', welcome: 'case_comment', mentor_request: 'opinion_request', mentor_accepted: 'follow',
   corner_reply: 'post_reply', help_offer: 'opinion_request', help_accepted: 'follow', teacher_tag: 'follow',
-  milestone_congrats: 'case_like',
+  milestone_congrats: 'case_like', tag: 'case_comment', mention: 'case_comment',
 }
 
 export async function unseenCount(dentistId: string, db: SupabaseClient = adminDb()): Promise<number> {
@@ -415,6 +456,17 @@ export async function loadAlerts(dentistId: string, limit = 80, db: SupabaseClie
         href = '/milestones'
         break
       }
+      case 'tag':
+      case 'mention': {
+        // Tag Colleagues (9 Dec 2026).
+        const p = first.post_id ? postMap.get(first.post_id) : null
+        const what = c ? `a case ${title}` : p ? `a post "${clip(p.body, 60)}"` : 'a post'
+        text = first.kind === 'tag' ? `${who} tagged you in ${what}`
+          : `${who} mentioned you in a reply on ${c ? title : p ? `"${clip(p.body, 60)}"` : 'a post'}`
+        href = c ? (first.kind === 'mention' && first.comment_id ? `${caseHref}#reply-${first.comment_id}` : caseHref)
+          : p ? `/posts/${p.id}` : '/'
+        break
+      }
       case 'post_reply': {
         const p = first.post_id ? postMap.get(first.post_id) : null
         text = `${who} replied to your ${p?.kind === 'update' ? 'update' : 'question'}${p ? ` "${clip(p.body, 60)}"` : ''}`
@@ -427,7 +479,7 @@ export async function loadAlerts(dentistId: string, limit = 80, db: SupabaseClie
     if (first.kind === 'corner_reply') actors.splice(0, actors.length, { id: 'colleague', name: 'A colleague', slug: '', photo: null })
     items.push({
       key, kind: APP_KIND[first.kind] ?? (first.kind as AlertItem['kind']), actors: actors.slice(0, 3), count: actors.length, text,
-      snippet: REPLY_KINDS.includes(first.kind) || ['recommended', 'thanks', 'corner_reply', 'help_offer', 'mentor_request', 'teacher_tag'].includes(first.kind) ? first.snippet : null,
+      snippet: REPLY_KINDS.includes(first.kind) || ['recommended', 'thanks', 'corner_reply', 'help_offer', 'mentor_request', 'teacher_tag', 'mention'].includes(first.kind) ? first.snippet : null,
       href, at: first.created_at, unseen: g.some(r => !r.seen_at),
     })
   }
@@ -443,7 +495,8 @@ export function summaryLine(rows: Array<{ kind: AlertKind; case_id: string | nul
   const follows = n(['follow']), likes = n(['case_like']), replies = n(['case_comment', 'post_reply']), helpful = n(['helpful'])
   const asks = n(['opinion_request']), recs = n(['recommended']), thanks = n(['thanks'])
   const parts: string[] = []
-  const welcomes = n(['welcome']), congrats = n(['milestone_congrats'])
+  const welcomes = n(['welcome']), congrats = n(['milestone_congrats']), tags = n(['tag', 'mention'])
+  if (tags) parts.push(`${tags} tag${tags === 1 ? '' : 's'} from colleagues`)
   if (congrats) parts.push(`${congrats} congratulation${congrats === 1 ? '' : 's'} from colleagues`)
   if (welcomes) parts.push(`${welcomes} new colleague${welcomes === 1 ? '' : 's'} to welcome`)
   if (thanks) parts.push(`${thanks} thank-you${thanks === 1 ? '' : 's'} from colleagues`)

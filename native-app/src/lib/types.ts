@@ -84,6 +84,9 @@ export interface DentistsResponse {
   sections: Array<{ key: string; title: string; items: DentistListItem[] }>
 }
 
+// Tag Colleagues (9 Dec 2026): a tagged dentist. status 'pending' only on my own tag.
+export interface TagPerson { tagId: string; id: string; name: string; slug: string; status: 'live' | 'pending'; hidden: boolean }
+
 // GET /api/app/posts/[id]
 export interface PostPerson { id: string; name: string; slug: string; city: string | null; photo: string | null; verified: boolean }
 export interface PostDetail {
@@ -91,7 +94,9 @@ export interface PostDetail {
   topic: string | null; topicLabel: string | null; productCategoryLabel: string | null
   photos: string[]; poll: string[] | null; pollCounts: number[] | null; myVote: number | null
   likes: number; liked: boolean; mine: boolean; author: PostPerson
-  replies: Array<{ id: string; body: string; createdAt: string; author: PostPerson; mine: boolean; product: { name: string; brand: string | null } | null; thankedByMe?: boolean; edited?: boolean }>
+  replies: Array<{ id: string; body: string; createdAt: string; author: PostPerson; mine: boolean; product: { name: string; brand: string | null } | null; thankedByMe?: boolean; edited?: boolean; mentions?: TagPerson[] }>
+  /** Tagged colleagues, and my own tag if I am one of them. */
+  tags?: TagPerson[]; myTag?: TagPerson | null
 }
 
 // GET /api/app/cases/[id]
@@ -102,6 +107,8 @@ export interface CaseComment {
   thankedByMe?: boolean
   /** Changed by its author after posting (7 Dec 2026). */
   edited?: boolean
+  /** @mentioned colleagues (9 Dec 2026). */
+  mentions?: TagPerson[]
   author: { id: string; name: string; slug: string; photo: string | null; verified: boolean; line: string }
 }
 export interface CasePhoto { id: string; url: string; kind: string; caption: string | null; monthsAfter: number | null }
@@ -119,6 +126,8 @@ export interface CaseDetail {
   sections: Array<{ label: string; body: string }>
   facts: string[]; materials: string[]
   photos: CasePhoto[]; comments: CaseComment[]
+  /** Tag Colleagues (9 Dec 2026): tagged colleagues, and my own tag if I am one of them. */
+  tags?: TagPerson[]; myTag?: TagPerson | null
 }
 export type CaseResponse = CaseDetail | { hidden: true; authorName: string }
 

@@ -21,6 +21,7 @@ import { loadTeacherTags } from '@/lib/batch'
 import { profileCredit } from '@/lib/communities'
 import { getDentistPublishedArticles } from '@/lib/publicArticles'
 import { cityDomainOf } from '@/lib/national'
+import { loadTaggedIn } from '@/lib/tags'
 
 export const dynamic = 'force-dynamic'
 
@@ -98,10 +99,12 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   // Fuller profile (7 Dec 2026), same sections as the website profile:
   // thank-you notes, teachers, communities, badges, what they do most,
   // articles for patients, publications and hospital affiliations.
-  const [community, teacherTags, articles] = await Promise.all([
+  const [community, teacherTags, articles, taggedIn] = await Promise.all([
     profileCredit(d.id).catch(() => null),
     loadTeacherTags(d.id).catch(() => ({ enabled: false, myTeachers: [], trained: [] })),
     student ? Promise.resolve([]) : getDentistPublishedArticles(d.id).catch(() => []),
+    // Tag Colleagues (9 Dec 2026): cases and posts colleagues tagged them in.
+    loadTaggedIn(db, d.id, { own: self, limit: 12 }),
   ])
   const helpfulAll = loaded.helpfulCount + (community?.helpful || 0)
   const badges = await profileBadges(d, loaded.topSpecialties, student, helpfulAll)
@@ -124,6 +127,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     articles: domain ? (articles as any[]).slice(0, 5).map(a => ({ title: a.title, url: `https://${domain}/dentist/${d.slug}/articles/${a.slug}` })) : [],
     publications: text(d.publications),
     hospitalAffiliations: text(d.hospital_affiliations),
+    tagged: taggedIn.map(t => ({ tagId: t.tagId, kind: t.kind, id: t.id, title: t.title, by: t.by.name, pending: t.pending, hidden: t.hidden })),
   }
 
   return NextResponse.json({

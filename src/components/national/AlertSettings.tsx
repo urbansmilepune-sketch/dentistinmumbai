@@ -2,14 +2,16 @@
 
 // Switches on dentistinindia.in/alerts. Each change saves straight away.
 import { useState } from 'react'
+import Link from 'next/link'
 
-type Prefs = { push_replies: boolean; push_summary: boolean; whatsapp_summary: boolean; whatsapp_digest: boolean; whatsapp_week: boolean; show_my_views: boolean; push_messages: boolean; whatsapp_messages: boolean; welcome_squad: boolean }
+type Prefs = { push_replies: boolean; push_summary: boolean; whatsapp_summary: boolean; whatsapp_digest: boolean; whatsapp_week: boolean; show_my_views: boolean; push_messages: boolean; whatsapp_messages: boolean; welcome_squad: boolean; push_tags: boolean }
 
 const GROUPS: { title: string; rows: { key: keyof Prefs; label: string; hint: string }[] }[] = [
   { title: 'Phone Alerts', rows: [
     { key: 'push_replies', label: 'Replies and Comments', hint: 'Right away, max 1 per case per hour' },
     { key: 'push_summary', label: 'Likes and New Followers', hint: 'One summary at 7 PM' },
     { key: 'push_messages', label: 'Private Messages', hint: 'Right away. You can also mute one chat' },
+    { key: 'push_tags', label: 'Tags and Mentions', hint: 'Right away when a colleague tags or @mentions you' },
   ] },
   { title: 'WhatsApp', rows: [
     { key: 'whatsapp_summary', label: 'Activity Summary', hint: 'At most twice a week, only if you missed something' },
@@ -71,6 +73,13 @@ export default function AlertSettings({ initial, highlight }: { initial: Prefs; 
           </div>
         </div>
       ))}
+      <Link href="/professional/me/tags" style={{ ...card, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, padding: '13px 14px', minHeight: 56, textDecoration: 'none', color: '#0F172A' }}>
+        <span>
+          <span style={{ display: 'block', fontWeight: 700, fontSize: 14 }}>Tag Settings</span>
+          <span style={{ display: 'block', fontSize: 12.5, color: '#64748B' }}>Who can tag you, review tags first, people you stopped</span>
+        </span>
+        <span aria-hidden="true" style={{ color: '#64748B', fontSize: 18 }}>›</span>
+      </Link>
       <p style={{ margin: 0, fontSize: 12.5, color: '#64748B' }}>
         Phone alerts come from the DentistIn dentist app on your phone. Turn them on in the app under More, Notifications. You can also reply STOP to any DentistIn India WhatsApp.
         {msg && <strong style={{ marginLeft: 6, color: msg === 'Saved' ? '#1877F2' : '#B91C1C' }}>{msg}</strong>}

@@ -15,6 +15,9 @@ import { cleanName, drName } from '@/lib/dentistName'
 import { STUDENT_TAG_STYLE } from '@/lib/student'
 import ContentMenu from '@/components/national/ContentMenu'
 import SayThanks from '@/components/national/SayThanks'
+import MentionTextarea from '@/components/national/tags/MentionTextarea'
+import MentionText, { type Mention } from '@/components/national/tags/MentionText'
+import { liveTagIds, type TaggedPerson } from '@/components/national/tags/useTagSearch'
 
 export interface CaseComment {
   id: string
@@ -30,6 +33,8 @@ export interface CaseComment {
   /** Say Thanks (6 Dec 2026): the viewer already thanked this reply. */
   viewer_thanked?: boolean
   asker_marked?: boolean
+  /** @mentioned colleagues (Tag Colleagues, 9 Dec 2026). */
+  mentions?: Mention[]
   dentist?: {
     name: string
     slug: string
@@ -80,6 +85,8 @@ export default function Comments({ caseId, caseAuthorId, caseAuthorName, initial
   const [comments, setComments] = useState<CaseComment[]>(initialComments)
   const [tab, setTab] = useState<Tab>('helpful')
   const [content, setContent] = useState('')
+  const [tagged, setTagged] = useState<TaggedPerson[]>([])
+  const [replyTagged, setReplyTagged] = useState<TaggedPerson[]>([])
   const [kind, setKind] = useState<'suggestion' | 'question' | 'comment'>('suggestion')
   const [posting, setPosting] = useState(false)
   const [err, setErr] = useState('')
@@ -159,15 +166,17 @@ export default function Comments({ caseId, caseAuthorId, caseAuthorName, initial
     }
   }
 
-  async function post(body: { content: string; kind: string; parent_id?: string }): Promise<CaseComment | null> {
+  async function post(body: { content: string; kind: string; parent_id?: string }, people: TaggedPerson[] = []): Promise<CaseComment | null> {
     setPosting(true); setErr('')
     try {
+      const ids = liveTagIds(body.content, people)
       const res = await fetch(`/api/cases/${caseId}/comments`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...body, tagged_ids: ids }),
       })
       const data = await res.json().catch(() => ({}))
       if (!res.ok || !data?.success) { setErr(data?.error || 'Could not post'); return null }
-      const row = mine({ ...data.comment, kind: data.comment.kind || body.kind })
+      const mentions = people.filter(p => ids.includes(p.id) && p.slug).map(p => ({ id: p.id, name: p.name, slug: p.slug! }))
+      const row = mine({ ...data.comment, kind: data.comment.kind || body.kind, mentions })
       setComments(prev => [...prev, row])
       return row
     } catch { setErr('Network error'); return null }
@@ -177,17 +186,17 @@ export default function Comments({ caseId, caseAuthorId, caseAuthorName, initial
   async function submit(e: React.FormEvent) {
     e.preventDefault()
     if (!content.trim()) return
-    const row = await post({ content, kind })
-    if (row) { setContent(''); setTab('all') }
+    const row = await post({ content, kind }, tagged)
+    if (row) { setContent(''); setTagged([]); setTab('all') }
   }
 
   async function submitReply(e: React.FormEvent) {
     e.preventDefault()
     if (!replyTo || !replyText.trim()) return
-    const row = await post({ content: replyText, kind: 'comment', parent_id: replyTo.id })
+    const row = await post({ content: replyText, kind: 'comment', parent_id: replyTo.id }, replyTagged)
     if (row) {
       setOpen(prev => new Set(prev).add(replyTo.topId))
-      setReplyTo(null); setReplyText('')
+      setReplyTo(null); setReplyText(''); setReplyTagged([])
     }
   }
 
@@ -309,7 +318,7 @@ export default function Comments({ caseId, caseAuthorId, caseAuthorName, initial
               </div>
             </div>
           ) : (
-            <p style={{ ...bubble, borderRadius: '4px 14px 14px 14px', padding: '9px 12px', margin: '6px 0 0', fontSize: 14.5, color: '#1E293B', lineHeight: 1.6, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{c.content}</p>
+            <p style={{ ...bubble, borderRadius: '4px 14px 14px 14px', padding: '9px 12px', margin: '6px 0 0', fontSize: 14.5, color: '#1E293B', lineHeight: 1.6, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}><MentionText text={c.content} people={c.mentions} /></p>
           )}
           {c.asker_marked && !isAuthor && (
             <div style={{ fontSize: 12, fontWeight: 700, color: '#047857', marginTop: 6 }}>✓ Marked helpful by {caseAuthorName}</div>
@@ -401,8 +410,8 @@ export default function Comments({ caseId, caseAuthorId, caseAuthorName, initial
                     {boxHere && (
                       <form onSubmit={submitReply} style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: '8px 0' }}>
                         <label htmlFor={`answer-${c.id}`} style={{ fontSize: 12.5, fontWeight: 700, color: '#475569' }}>Replying to {replyTo!.name}</label>
-                        <textarea id={`answer-${c.id}`} ref={replyBox} rows={2} value={replyText} onChange={e => setReplyText(e.target.value)}
-                          placeholder="Your answer"
+                        <MentionTextarea id={`answer-${c.id}`} boxRef={replyBox} rows={2} value={replyText} onChange={setReplyText} people={replyTagged} onPeople={setReplyTagged}
+                          placeholder="Your answer (type @ to tag a colleague)"
                           style={{ width: '100%', padding: '10px 12px', borderRadius: 10, border: '1px solid #1D4ED8', fontSize: 15, fontFamily: 'var(--font-body)', boxSizing: 'border-box', resize: 'vertical', minHeight: 70 }} />
                         <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
                           <button type="button" onClick={() => { setReplyTo(null); setReplyText('') }} style={{ ...act, minHeight: 40, padding: '0 12px' }}>Cancel</button>
@@ -446,8 +455,8 @@ export default function Comments({ caseId, caseAuthorId, caseAuthorName, initial
               </button>
             ))}
           </div>
-          <textarea id="new-comment" rows={3} value={content} onChange={e => setContent(e.target.value)}
-            placeholder={kind === 'question' ? 'What would you like to know about this case?' : 'What would you do? Clinical advice only, no promotion.'}
+          <MentionTextarea id="new-comment" rows={3} value={content} onChange={setContent} people={tagged} onPeople={setTagged}
+            placeholder={kind === 'question' ? 'What would you like to know about this case?' : 'What would you do? Clinical advice only, no promotion. Type @ to tag a colleague.'}
             style={{ width: '100%', padding: '11px 14px', borderRadius: 10, border: '1px solid #CBD5E1', fontSize: 15, fontFamily: 'var(--font-body)', boxSizing: 'border-box', resize: 'vertical', minHeight: 90 }} />
           <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
             <button type="submit" disabled={posting || !content.trim()}

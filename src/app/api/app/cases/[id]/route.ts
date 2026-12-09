@@ -22,6 +22,7 @@ import { expertHeadline } from '@/lib/expertProfile'
 import { recordCaseView } from '@/lib/weeklyActivity'
 import { NATIONAL_ORIGIN } from '@/config/cities'
 import { shownPhoto } from '@/lib/networkPrivacy'
+import { loadTags } from '@/lib/tags'
 
 export const dynamic = 'force-dynamic'
 
@@ -81,6 +82,11 @@ export async function GET(request: NextRequest, ctx: { params: Promise<{ id: str
   }
   // Say Thanks (7 Dec 2026): which replies I already thanked.
   const thanked = visible.length ? await viewerThanked(me.id, { caseCommentIds: visible.filter(c => c.dentist_id !== me.id).map(c => c.id as string) }, db) : new Set<string>()
+  // Tag Colleagues (9 Dec 2026): tagged on the case, @mentions in replies.
+  const [caseTags, mentionTags] = await Promise.all([
+    loadTags(db, 'case', [row.id], me.id),
+    loadTags(db, 'case_comment', visible.map(c => c.id as string), me.id),
+  ])
   const comments = visible.map(c => {
     const d = c.dentist
     const who = helpfulBy.get(c.id) || []
@@ -97,6 +103,7 @@ export async function GET(request: NextRequest, ctx: { params: Promise<{ id: str
       markedByMe: who.includes(me.id),
       markedByAuthor: who.includes(row.dentist_id),
       thankedByMe: thanked.has(c.id as string),
+      mentions: mentionTags.get(c.id as string) || [],
       author: {
         id: c.dentist_id as string,
         name: personName(d?.name, d),
@@ -176,5 +183,8 @@ export async function GET(request: NextRequest, ctx: { params: Promise<{ id: str
       caption: (p.caption as string) || null, monthsAfter: (p.months_after as number) || null,
     })),
     comments,
+    tags: (caseTags.get(row.id) || []).filter(t => t.status === 'live'),
+    // The viewer's own tag on this case, for Approve / Remove Me / Hide / Stop.
+    myTag: (caseTags.get(row.id) || []).find(t => t.id === me.id) ?? null,
   }, { headers: { 'Cache-Control': 'no-store' } })
 }
