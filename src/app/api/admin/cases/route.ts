@@ -57,6 +57,13 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ success: true })
   }
 
+  // ── Remove just the video link (9 Dec 2026) ──────────────────────────
+  if (payload.case_id && payload.action === 'remove_video') {
+    const { error } = await admin.from('cases').update({ video_url: null }).eq('id', String(payload.case_id))
+    if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+    return NextResponse.json({ success: true })
+  }
+
   // ── Send back for new photos ─────────────────────────────────────────
   // Hides the case from everyone but its author (status 'rejected') and
   // flags it as sent back, so the author sees "New photos needed" with a

@@ -24,6 +24,7 @@ import CoverEyesModal, { type CoverPhoto } from './CoverEyesModal'
 import SendBackModal from './SendBackModal'
 import type { CommandCentre as CommandCentreData } from '@/lib/adminCommandCentre'
 import AutoRefresh from '@/components/AutoRefresh'
+import type { VideoAdminData } from '@/lib/caseVideo'
 import { CITY_CONFIGS, cityOrigin, getCityBySlug } from '@/config/cities'
 
 // Shared style tokens. Inline-styled cards reach for these so spacing,
@@ -261,6 +262,8 @@ interface AdminPageClientProps {
   deletionRequests: any[]
   /** New dentists' first cases (27 Nov 2026). */
   firstCases: { pendingFirstIds: string[]; waiting: FirstCaseAdminRow[] }
+  /** Video links on cases (9 Dec 2026). Null before the SQL runs. */
+  videoAdmin?: VideoAdminData | null
 }
 
 // User-requested display order for the city dropdown — All Cities first,
@@ -772,10 +775,13 @@ interface CasesModerationProps {
   initialReports: any[]
   initialDeletions: any[]
   firstCases: { pendingFirstIds: string[]; waiting: FirstCaseAdminRow[] }
+  videoAdmin: VideoAdminData | null
   onToast: (variant: 'success' | 'error' | 'info', message: string) => void
 }
 
-function CasesModerationTab({ initialPending, initialLive, initialSentBack, initialReports, initialDeletions, firstCases, onToast }: CasesModerationProps) {
+function CasesModerationTab({ initialPending, initialLive, initialSentBack, initialReports, initialDeletions, firstCases, videoAdmin, onToast }: CasesModerationProps) {
+  // Video links (9 Dec 2026): which cases have one, so admin can watch or remove it.
+  const [videos, setVideos] = useState<Record<string, string>>(videoAdmin?.urls ?? {})
   // First cases go to the top of the review queue: a new dentist waiting on
   // their first case is the one most likely to give up.
   const firstIds = new Set(firstCases.pendingFirstIds)
@@ -814,6 +820,16 @@ function CasesModerationTab({ initialPending, initialLive, initialSentBack, init
     setCoverTarget((t: any) => (t && t.id === caseId ? { ...t, case_photos: (t.case_photos || []).map((p: any) => (p.id === photoId ? { ...p, url } : p)) } : t))
   }
 
+  async function removeVideo(caseId: string) {
+    if (!window.confirm('Remove the video from this case? The case itself stays.')) return
+    setBusy(caseId)
+    const res = await fetch('/api/admin/cases', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ case_id: caseId, action: 'remove_video' }) })
+    setBusy(null)
+    if (!res.ok) { onToast('error', 'Could not remove the video'); return }
+    setVideos(v => { const n = { ...v }; delete n[caseId]; return n })
+    onToast('success', 'Video removed')
+  }
+
   const actionBtn = (bg: string, fg: string, border: string, id: string): React.CSSProperties => ({ padding: '7px 12px', minHeight: 32, background: bg, color: fg, border: `1px solid ${border}`, borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: busy === id ? 'wait' : 'pointer', fontFamily: 'var(--font-body)' })
   function privacyButtons(c: any) {
     const hasPhotos = (c.case_photos || []).length > 0
@@ -821,6 +837,8 @@ function CasesModerationTab({ initialPending, initialLive, initialSentBack, init
       <>
         {hasPhotos && <button onClick={() => setCoverTarget(c)} disabled={busy === c.id} style={actionBtn('#0F172A', '#fff', '#0F172A', c.id)}>Cover Eyes</button>}
         <button onClick={() => setSendBackTarget(c)} disabled={busy === c.id} style={actionBtn('#FEE2E2', '#991B1B', '#FECACA', c.id)}>Send Back for New Photos</button>
+        {videos[c.id] && <a href={videos[c.id]} target="_blank" rel="noopener noreferrer" style={{ ...actionBtn('#fff', '#0F172A', '#CBD5E1', c.id), textDecoration: 'none' }}>▶ Watch Video</a>}
+        {videos[c.id] && <button onClick={() => removeVideo(c.id)} disabled={busy === c.id} style={actionBtn('#FFF7ED', '#9A4A0C', '#FED7AA', c.id)}>Remove Video</button>}
       </>
     )
   }
@@ -912,6 +930,22 @@ function CasesModerationTab({ initialPending, initialLive, initialSentBack, init
           )
         })}
       </div>
+
+      {videoAdmin && (
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'stretch', marginBottom: 20 }}>
+          <div style={{ fontSize: 13, fontWeight: 800, color: 'var(--text)', alignSelf: 'center', marginRight: 4 }}>▶ Video Links Test</div>
+          {[
+            [String(videoAdmin.withVideo), 'Cases with video'],
+            [videoAdmin.newCases30 ? `${Math.round((videoAdmin.newWithVideo30 / videoAdmin.newCases30) * 100)}%` : '0%', `Of new cases, 30 days (${videoAdmin.newWithVideo30} of ${videoAdmin.newCases30})`],
+            [String(videoAdmin.plays), 'Video plays'],
+          ].map(([n, l]) => (
+            <div key={l} style={{ background: '#fff', border: `1px solid ${CARD_BORDER}`, borderRadius: 12, padding: '8px 14px', minWidth: 120 }}>
+              <div style={{ fontSize: 20, fontWeight: 800, color: 'var(--text)' }}>{n}</div>
+              <div style={{ fontSize: 12, color: 'var(--muted)' }}>{l}</div>
+            </div>
+          ))}
+        </div>
+      )}
 
       <SectionTitle>
         Pending review <span style={{ fontSize: 12, color: 'var(--muted)', fontWeight: 500 }}>· {pending.length} {pending.length === 1 ? 'case' : 'cases'}</span>
@@ -1084,7 +1118,7 @@ function CasesModerationTab({ initialPending, initialLive, initialSentBack, init
   )
 }
 
-export default function AdminPageClient({ stats, dentists, registrations, appointments, enquiries, reviews, areas, foundingConfig, analytics, cityFilter, commsDentists, dentistHealth, dentistActivity, pendingCases, liveCases, sentBackCases, openReports, deletionRequests, firstCases, commandCentre }: AdminPageClientProps) {
+export default function AdminPageClient({ stats, dentists, registrations, appointments, enquiries, reviews, areas, foundingConfig, analytics, cityFilter, commsDentists, dentistHealth, dentistActivity, pendingCases, liveCases, sentBackCases, openReports, deletionRequests, firstCases, videoAdmin, commandCentre }: AdminPageClientProps) {
   const [section, setSection] = useState('dashboard')
   const [dentistList, setDentistList] = useState(dentists)
   const [reviewList, setReviewList] = useState(reviews)
@@ -1788,6 +1822,7 @@ export default function AdminPageClient({ stats, dentists, registrations, appoin
             initialReports={openReports}
             initialDeletions={deletionRequests || []}
             firstCases={firstCases}
+            videoAdmin={videoAdmin ?? null}
             onToast={pushToast}
           />
         )}

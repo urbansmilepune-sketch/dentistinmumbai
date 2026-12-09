@@ -7,6 +7,8 @@ export type FeedItem =
       specialty: string | null; specialtyLabel: string | null; specialtyColor: string; specialtyBg: string
       author: Author; createdAt: string; replies: number; likes: number; photos: string[]; hasFollowup: boolean
       inReview: boolean; firstCase: boolean; pinned: boolean
+      /** Has a YouTube / Instagram video link (9 Dec 2026). Older website builds don't send it. */
+      hasVideo?: boolean
       /** The viewer already liked / saved it; mine = the viewer posted it. */
       liked?: boolean; saved?: boolean; mine?: boolean
     }
@@ -128,6 +130,8 @@ export interface CaseDetail {
   photos: CasePhoto[]; comments: CaseComment[]
   /** Tag Colleagues (9 Dec 2026): tagged colleagues, and my own tag if I am one of them. */
   tags?: TagPerson[]; myTag?: TagPerson | null
+  /** Video link (9 Dec 2026). Older website builds don't send it. */
+  video?: { provider: 'youtube' | 'instagram'; id: string; url: string; embedUrl: string; thumb: string | null; label: string } | null
 }
 export type CaseResponse = CaseDetail | { hidden: true; authorName: string }
 

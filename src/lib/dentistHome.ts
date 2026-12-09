@@ -31,6 +31,7 @@ import { detailLine, loadRecentRecs } from '@/lib/recommendations'
 import { categoryLabel } from '@/lib/products'
 import { shownPhoto } from '@/lib/networkPrivacy'
 import { viewerThanked } from '@/lib/thanks'
+import { loadVideoCaseIds } from './caseVideo'
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -58,6 +59,8 @@ export type FeedItem =
       firstCase: boolean
       /** First case from the viewer's city or specialty, under 2 days old: top of the feed. */
       pinned: boolean
+      /** Has a YouTube / Instagram video link (9 Dec 2026). */
+      hasVideo?: boolean
     }
   | {
       type: 'post'; id: string; kind: 'question' | 'update'; body: string
@@ -154,6 +157,7 @@ async function loadFeed(db: SupabaseClient, viewer: FeedViewer): Promise<{ items
 
   const photos = new Map<string, string[]>()
   const followed = new Set<string>()
+  const withVideo = await loadVideoCaseIds(db, cases.map(c => c.id as string))
   if (cases.length) {
     const { data } = await db.from('case_photos').select('case_id, url, kind, display_order')
       .in('case_id', cases.map(c => c.id)).order('display_order')
@@ -232,7 +236,7 @@ async function loadFeed(db: SupabaseClient, viewer: FeedViewer): Promise<{ items
         specialtyColor: spec?.color ?? '#475569', specialtyBg: spec?.bg ?? '#F1F5F9',
         author: author(c.dentists), createdAt: c.created_at, replies: c.comment_count || 0, likes: c.like_count || 0,
         photos: photos.get(c.id) || [], hasFollowup: followed.has(c.id),
-        inReview: c.status === 'pending', firstCase, pinned,
+        inReview: c.status === 'pending', firstCase, pinned, hasVideo: withVideo.has(c.id),
       }
     }),
     ...posts.map((p): FeedItem => ({

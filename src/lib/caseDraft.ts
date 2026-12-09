@@ -29,6 +29,8 @@ export interface CaseDraftData {
   isPrivateNotes: boolean
   discussionEnabled: boolean
   photos: Array<{ url: string; kind: DraftPhotoKind; caption: string }>
+  /** YouTube / Instagram link (9 Dec 2026). Optional in older drafts. */
+  videoUrl?: string
 }
 
 const KINDS = new Set<string>(['before', 'after', 'xray_before', 'xray_after'])
@@ -69,6 +71,7 @@ export function cleanDraft(raw: unknown): CaseDraftData {
     isPrivateNotes: r.isPrivateNotes === true,
     discussionEnabled: r.discussionEnabled !== false,
     photos,
+    videoUrl: str(r.videoUrl, 500).trim(),
   }
 }
 

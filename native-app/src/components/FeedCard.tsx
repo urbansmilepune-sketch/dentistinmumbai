@@ -54,6 +54,12 @@ function CaseOrRec({ item, flat }: { item: Exclude<FeedItem, { type: 'post' }>; 
                 <Image key={p} source={p} style={[st.photo, item.photos.length === 1 && { aspectRatio: 16 / 10 }]} contentFit="cover" transition={150} recyclingKey={`${item.id}-${i}`} />
               ))}
               {item.photos.length > 2 && <Text style={st.more}>+{item.photos.length - 2}</Text>}
+              {item.hasVideo && (
+                <View style={st.video}>
+                  <Ionicons name="play" size={12} color="#fff" />
+                  <Text style={st.videoText}>Video</Text>
+                </View>
+              )}
             </View>
           )}
           {item.specialtyLabel && (
@@ -148,6 +154,8 @@ const st = StyleSheet.create({
   photos: { flexDirection: 'row', gap: 4, marginTop: 10 },
   photo: { flex: 1, aspectRatio: 1, borderRadius: 12, backgroundColor: C.line },
   more: { position: 'absolute', right: 8, bottom: 8, backgroundColor: 'rgba(15,23,42,0.75)', color: '#fff', fontWeight: '700', fontSize: 12, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8, overflow: 'hidden' },
+  video: { position: 'absolute', left: 8, bottom: 8, flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#0F172A', paddingHorizontal: 9, paddingVertical: 4, borderRadius: 999 },
+  videoText: { color: '#fff', fontWeight: '700', fontSize: 12 },
   spec: { alignSelf: 'flex-start', marginTop: 10, fontSize: 12, fontWeight: '700', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, overflow: 'hidden' },
   acts: { flexDirection: 'row', borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: C.line, marginTop: 12 },
   act: { flex: 1, height: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5 },

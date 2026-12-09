@@ -1,3 +1,4 @@
+import { loadVideoAdmin } from '@/lib/caseVideo'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { createClient as createServiceClient } from '@supabase/supabase-js'
@@ -822,6 +823,8 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     adminClient.from('cases').select(caseCols + ', sent_back_at').eq('status', 'rejected').not('sent_back_at', 'is', null).order('sent_back_at', { ascending: false }).limit(100),
   ])
   const sentBackCases = sentBackRes.error ? [] : (sentBackRes.data || [])
+  // Video links on cases (9 Dec 2026): links + test numbers. Null before the SQL.
+  const videoAdmin = await loadVideoAdmin(adminClient)
 
   // Command centre (admin home, 1 Dec 2026): needs-you-now, headline numbers
   // vs the previous period, dentist journey, retention, sources, WhatsApp,
@@ -854,6 +857,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       liveCases={liveCases || []}
       sentBackCases={sentBackCases}
       firstCases={firstCases}
+      videoAdmin={videoAdmin}
       commandCentre={commandCentre}
     />
   )

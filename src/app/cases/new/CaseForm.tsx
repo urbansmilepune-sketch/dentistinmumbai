@@ -13,6 +13,8 @@
 // gender, and clinical context.
 
 import { useEffect, useRef, useState } from 'react'
+import VideoLinkField from '@/components/national/VideoLinkField'
+import { parseCaseVideo, VIDEO_LINK_HELP } from '@/lib/caseVideo'
 import { useRouter } from 'next/navigation'
 import { SPECIALTIES } from '@/lib/dentalSpecialties'
 import { MATERIAL_GROUPS } from '@/lib/dentalMaterials'
@@ -90,6 +92,9 @@ export default function CaseForm({ dentistName, isVerified, isStudent = false, i
   const [guideDept, setGuideDept]               = useState('')
   const [consent, setConsent]                   = useState(false)
   const [tagged, setTagged]                     = useState<TaggedPerson[]>([])
+  // Video link (9 Dec 2026): YouTube / Instagram Reel, optional.
+  const [videoUrl, setVideoUrl]                 = useState(d?.videoUrl ?? '')
+  const [videoConsent, setVideoConsent]         = useState(false)
 
   // Section 1 — Patient introduction (no name/contact for privacy)
   const [patientAge, setPatientAge]             = useState(d?.patientAge ?? '')
@@ -181,6 +186,7 @@ export default function CaseForm({ dentistName, isVerified, isStudent = false, i
       materials: Array.from(materials), costMin, costMax, durationWeeks,
       clinicalNotes, isPrivateNotes, discussionEnabled,
       photos: photos.map(p => ({ url: p.url, kind: p.kind, caption: p.caption })),
+      videoUrl: videoUrl.trim(),
     }
   }
 
@@ -268,6 +274,8 @@ export default function CaseForm({ dentistName, isVerified, isStudent = false, i
     if (isStudent && guidedBy.trim().length < 3) return setSubmitErr('Add the name of the faculty member who guided this treatment')
     if (isStudent && !guideDept.trim()) return setSubmitErr('Add the department')
     if (!consent)                   return setSubmitErr('Tick the patient consent box before submitting')
+    if (videoUrl.trim() && !parseCaseVideo(videoUrl)) return setSubmitErr(VIDEO_LINK_HELP)
+    if (videoUrl.trim() && !videoConsent) return setSubmitErr('Tick the video privacy box, or remove the video link')
 
     setSubmitting(true)
     try {
@@ -301,6 +309,7 @@ export default function CaseForm({ dentistName, isVerified, isStudent = false, i
           whatsapp_draft_ids: whatsappDraftIds,
           case_draft_id: draftId || null,
           tagged_ids: tagged.map(p => p.id),
+          ...(videoUrl.trim() ? { video_url: videoUrl.trim(), video_consent: videoConsent } : {}),
         }),
       })
       const data = await res.json().catch(() => ({}))
@@ -545,6 +554,15 @@ export default function CaseForm({ dentistName, isVerified, isStudent = false, i
         <h2 style={sectionHeadingStyle}>Post-Treatment Photos</h2>
         {POST_KINDS.map(renderKindBlock)}
         {uploadErrIn(POST_KINDS)}
+      </section>
+
+      {/* Video link (9 Dec 2026): optional YouTube / Instagram Reel */}
+      <section style={{ ...sectionStyle, border: videoUrl.trim() ? '1.5px solid #1877F2' : sectionStyle.border }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+          <h2 style={{ ...sectionHeadingStyle, marginBottom: 0, flex: 1 }}>Add a Video Link</h2>
+          <span style={{ fontSize: 11, fontWeight: 700, color: '#0F172A', background: '#F1F5F9', padding: '3px 8px', borderRadius: 999 }}>Optional</span>
+        </div>
+        <VideoLinkField value={videoUrl} onChange={setVideoUrl} consent={videoConsent} onConsent={setVideoConsent} />
       </section>
 
       {/* Section 5 — Dentist conclusion */}

@@ -20,6 +20,7 @@ import { deleteDraft, getDraft, isEmpty, keepPhoto, newDraft, publishDraft, remo
 import { homeChanged, homeSnapshot } from '../lib/useHome'
 import { PHOTO_KINDS, SPECIALTIES } from '../lib/specialties'
 import { C, R } from '../lib/theme'
+import { parseCaseVideo, VIDEO_LINK_HELP } from '../lib/caseVideo'
 
 const MAX_PHOTOS = 12
 const KIND_LABEL = Object.fromEntries(PHOTO_KINDS.map(k => [k.kind, k.label])) as Record<PhotoKind, string>
@@ -100,6 +101,8 @@ export default function PostCase() {
     if (student && (x.guidedBy || '').trim().length < 3) return 'Add the name of the faculty member who guided this treatment.'
     if (student && !(x.guideDept || '').trim()) return 'Add the department.'
     if (!x.consent) return 'Please confirm the patient agreed and no face, name or phone number is visible.'
+    if ((x.videoUrl || '').trim() && !parseCaseVideo(x.videoUrl)) return VIDEO_LINK_HELP
+    if ((x.videoUrl || '').trim() && !x.videoConsent) return 'Tick the video privacy box, or remove the video link.'
     return null
   }
 
@@ -215,6 +218,8 @@ export default function PostCase() {
               placeholder="Diagnosis, treatment, materials, outcome" placeholderTextColor={C.faint} style={[st.input, { minHeight: 110 }]} />
           </View>
 
+          {!askMode && <VideoLink d={d} set={set} />}
+
           <View style={st.switchRow}>
             <View style={{ flex: 1 }}>
               <Text style={st.switchTitle}>Allow Replies</Text>
@@ -240,7 +245,54 @@ export default function PostCase() {
   )
 }
 
+// "Add a Video Link" (9 Dec 2026): paste a YouTube or Instagram Reel link.
+// Nothing is uploaded; the case page plays it from YouTube / Instagram.
+function VideoLink({ d, set }: { d: Draft; set: (p: Partial<Draft>) => void }) {
+  const url = (d.videoUrl || '').trim()
+  const v = url ? parseCaseVideo(url) : null
+  return (
+    <View style={[st.videoBox, url ? { borderColor: C.tealDark } : null]}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+        <Ionicons name="videocam-outline" size={20} color={C.tealDark} />
+        <Text style={[st.label, { flex: 1 }]}>Add a Video Link</Text>
+        <Text style={st.optional}>Optional</Text>
+      </View>
+      <Text style={st.hint}>Show how you did a step. Paste a YouTube or Instagram Reel link. We don't upload videos, so it stays light on your data.</Text>
+      <TextInput value={d.videoUrl || ''} onChangeText={t => set({ videoUrl: t })} maxLength={500}
+        autoCapitalize="none" autoCorrect={false} keyboardType="url" accessibilityLabel="Video Link"
+        placeholder="youtube.com/... or instagram.com/reel/..." placeholderTextColor={C.faint}
+        style={[st.input, url && !v ? { borderColor: '#EF8232' } : null]} />
+      {url && !v ? <Text style={st.videoErr}>{VIDEO_LINK_HELP}</Text> : null}
+      {v ? (
+        <View style={st.videoFound}>
+          <View style={st.videoThumb}>
+            {v.thumb ? <Image source={v.thumb} style={StyleSheet.absoluteFill} contentFit="cover" /> : null}
+            <Ionicons name="play-circle" size={30} color="#fff" />
+          </View>
+          <Text style={{ flex: 1, fontSize: 13.5, fontWeight: '700', color: C.ink }}>{v.provider === 'instagram' ? 'Instagram Reel' : 'YouTube'} · Video Found</Text>
+          <Pressable hitSlop={10} accessibilityLabel="Remove video" onPress={() => set({ videoUrl: '', videoConsent: false })} style={{ padding: 8 }}>
+            <Ionicons name="close" size={20} color={C.mute} />
+          </Pressable>
+        </View>
+      ) : null}
+      {url ? (
+        <Pressable style={st.videoConsent} onPress={() => { tap(); set({ videoConsent: !d.videoConsent }) }}>
+          <Ionicons name={d.videoConsent ? 'checkbox' : 'square-outline'} size={22} color={d.videoConsent ? C.tealDark : C.mute} />
+          <Text style={st.consentText}>No patient face, name or voice that can identify them is in this video, or I have the patient's written consent.</Text>
+        </Pressable>
+      ) : null}
+      <Text style={st.hint}>One video per case. Only public or unlisted YouTube videos and public Instagram Reels play here.</Text>
+    </View>
+  )
+}
+
 const st = StyleSheet.create({
+  videoBox: { gap: 8, borderWidth: 1.5, borderColor: C.line, borderRadius: 14, padding: 12 },
+  optional: { fontSize: 11, fontWeight: '700', color: C.ink, backgroundColor: C.bg, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999, overflow: 'hidden' },
+  videoErr: { fontSize: 13, fontWeight: '600', color: '#9A4A0C', lineHeight: 18 },
+  videoFound: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: C.bg, borderRadius: 10, padding: 8 },
+  videoThumb: { width: 88, height: 50, borderRadius: 8, backgroundColor: '#0F172A', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  videoConsent: { flexDirection: 'row', gap: 10, alignItems: 'flex-start', backgroundColor: '#FFF7ED', borderRadius: 10, padding: 10 },
   lead: { fontSize: 14.5, color: C.body, lineHeight: 20 },
   field: { gap: 8 },
   label: { fontSize: 14, fontWeight: '800', color: C.ink },
