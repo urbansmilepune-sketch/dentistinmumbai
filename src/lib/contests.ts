@@ -136,8 +136,35 @@ function daysLeft(until: string, now = Date.now()): number {
   return Math.max(0, Math.ceil((new Date(until).getTime() - now) / 86_400_000))
 }
 
+// ── Short-lived shared answers (9 Dec 2026) ───────────────────────────────
+// Contest pages are read far more often than they change, and the busiest
+// moment (the 8 PM results announcement) sends everyone at once. Each server
+// instance keeps these read-only answers for up to 60 seconds and shares one
+// database call between requests that arrive together. Failed or empty
+// answers are not kept, so a hiccup never sticks.
+const MEMO_TTL_MS = 60_000
+const memoStore = new Map<string, { at: number; value: Promise<unknown> }>()
+function memo<T>(key: string, make: () => Promise<T>, keep: (v: T) => boolean = () => true): Promise<T> {
+  const hit = memoStore.get(key)
+  if (hit && Date.now() - hit.at < MEMO_TTL_MS) return hit.value as Promise<T>
+  const value = make()
+  const slot = { at: Date.now(), value: value as Promise<unknown> }
+  memoStore.set(key, slot)
+  const drop = () => { if (memoStore.get(key) === slot) memoStore.delete(key) }
+  value.then(v => { if (!keep(v)) drop() }, drop)
+  if (memoStore.size > 500) memoStore.delete(memoStore.keys().next().value as string)
+  return value
+}
+function forgetMemo(prefix: string): void {
+  for (const k of [...memoStore.keys()]) if (k.startsWith(prefix)) memoStore.delete(k)
+}
+
 // ── Types and the current month's contest ─────────────────────────────────
-export async function contestTypes(db: SupabaseClient = adminDb()): Promise<{ ready: boolean; types: ContestType[] }> {
+export function contestTypes(db: SupabaseClient = adminDb()): Promise<{ ready: boolean; types: ContestType[] }> {
+  return memo('types', () => readContestTypes(db), v => v.ready)
+}
+
+async function readContestTypes(db: SupabaseClient): Promise<{ ready: boolean; types: ContestType[] }> {
   const { data, error } = await db.from('contest_types').select('slug, name, submission, tracks, reward_text').eq('active', true).order('sort')
   if (error) {
     if (!isMissingTable(error)) console.error('[contests] types', error.message)
@@ -147,8 +174,12 @@ export async function contestTypes(db: SupabaseClient = adminDb()): Promise<{ re
 }
 
 /** This month's contest of a type, made the first time anyone asks for it. */
-export async function currentContest(typeSlug: string, db: SupabaseClient = adminDb()): Promise<Contest | null> {
+export function currentContest(typeSlug: string, db: SupabaseClient = adminDb()): Promise<Contest | null> {
   const w = monthWindow()
+  return memo(`contest:${typeSlug}:${w.month}`, () => findOrMakeContest(typeSlug, w, db), v => !!v)
+}
+
+async function findOrMakeContest(typeSlug: string, w: ReturnType<typeof monthWindow>, db: SupabaseClient): Promise<Contest | null> {
   const sel = 'id, type_slug, month, opens_at, entries_close_at, likes_close_at, status'
   const found = await db.from('contests').select(sel).eq('type_slug', typeSlug).eq('month', w.month).maybeSingle()
   if (found.data) return found.data as Contest
@@ -363,10 +394,17 @@ export async function contestBoard(opts: {
   const photoEntryIds = shown.filter(e => !e.case_id).map(e => e.id)
   const vid = opts.viewerId
   const none = Promise.resolve({ data: [] as any[] })
-  const [dRes, cRes, pRes, myCaseLikes, myPhotoLikes] = await Promise.all([
-    dentistIds.length ? db.from('dentists').select('id, name, city').in('id', dentistIds) : Promise.resolve({ data: [] }),
-    caseIds.length ? db.from('cases').select('id, title').in('id', caseIds) : Promise.resolve({ data: [] }),
-    caseIds.length ? db.from('case_photos').select('case_id, url, kind, display_order').in('case_id', caseIds).order('display_order') : Promise.resolve({ data: [] }),
+  // Names, titles and photos are the same for every viewer: shared for 60s.
+  const decorKey = `decor:${contest.id}:${dentistIds.join(',')}|${caseIds.join(',')}`
+  const [[dRes, cRes, pRes], myCaseLikes, myPhotoLikes] = await Promise.all([
+    memo(decorKey, async () => {
+      const got = await Promise.all([
+        dentistIds.length ? db.from('dentists').select('id, name, city').in('id', dentistIds) : Promise.resolve({ data: [], error: null }),
+        caseIds.length ? db.from('cases').select('id, title').in('id', caseIds) : Promise.resolve({ data: [], error: null }),
+        caseIds.length ? db.from('case_photos').select('case_id, url, kind, display_order').in('case_id', caseIds).order('display_order') : Promise.resolve({ data: [], error: null }),
+      ])
+      return got.map(r => ({ data: (r.data || []) as any[], error: r.error }))
+    }, v => v.every(r => !r.error)),
     vid && caseIds.length ? db.from('case_likes').select('case_id').eq('dentist_id', vid).in('case_id', caseIds) : none,
     vid && photoEntryIds.length ? db.from('contest_likes').select('entry_id').eq('dentist_id', vid).in('entry_id', photoEntryIds) : none,
   ])
@@ -417,12 +455,13 @@ export async function contestBoard(opts: {
   }
 
   // Clinical Excellence for this track (missing table = SQL not run yet).
-  let excellence: Board['excellence'] = null
-  const aw = await db.from('contest_awards').select('entry_id, reason').eq('contest_id', contest.id).eq('track', track === 'city' ? `city:${city}` : track).eq('title', 'excellence').maybeSingle()
-  if (aw.data) {
+  const awardTrack = track === 'city' ? `city:${city}` : track
+  const excellence: Board['excellence'] = await memo(`excellence:${contest.id}:${awardTrack}`, async () => {
+    const aw = await db.from('contest_awards').select('entry_id, reason').eq('contest_id', contest.id).eq('track', awardTrack).eq('title', 'excellence').maybeSingle()
+    if (!aw.data) return null
     const e = await loadEntry((aw.data as any).entry_id, null, db)
-    if (e) excellence = { entryId: e.id, title: e.title, name: e.name, reason: (aw.data as any).reason ?? null }
-  }
+    return e ? { entryId: e.id, title: e.title, name: e.name, reason: (aw.data as any).reason ?? null } : null
+  })
 
   const now = Date.now()
   return {
@@ -521,13 +560,14 @@ export async function loadEntry(entryId: string, viewerId: string | null, db: Su
     .eq('id', entryId).maybeSingle()
   if (!e || (e as any).status !== 'active') return null
   const contest = (e as any).contests as Contest
-  const [d, c, counts, myLike] = await Promise.all([
+  const [d, c, ranked, myLike] = await Promise.all([
     db.from('dentists').select('name, city, slug').eq('id', (e as any).dentist_id).maybeSingle(),
     (e as any).case_id ? db.from('cases').select('id, title').eq('id', (e as any).case_id).maybeSingle() : Promise.resolve({ data: null }),
-    db.rpc('contest_standings', { p_contest: contest.id }),
+    // Like count from the shared 60s ranking instead of a full count per view.
+    rankedEntries(contest.id, db).catch(() => [] as Ranked[]),
     viewerId ? likedBy(e as any, viewerId, db) : Promise.resolve(false),
   ])
-  const likes = ((counts.data || []) as any[]).find(r => r.entry_id === entryId)?.likes ?? 0
+  const likes = ranked.find(r => r.id === entryId)?.likes ?? 0
   const caseRow = c.data as any
   return {
     id: entryId, contest, typeSlug: contest.type_slug,
@@ -692,11 +732,13 @@ export async function setExcellence(input: { contestId: string; entryId: string;
     contest_id: input.contestId, track: input.track.slice(0, 80), title: 'excellence', entry_id: input.entryId,
     reason: (input.reason || '').trim().slice(0, 300) || null, picked_by_email: input.by, created_at: new Date().toISOString(),
   }, { onConflict: 'contest_id,track,title' })
+  forgetMemo(`excellence:${input.contestId}:`)
   return error ? { ok: false, error: 'Could not save. Has contests/2-run-in-supabase.sql been run?' } : { ok: true }
 }
 
 export async function clearExcellence(contestId: string, track: string, db: SupabaseClient = adminDb()): Promise<void> {
   await db.from('contest_awards').delete().eq('contest_id', contestId).eq('track', track).eq('title', 'excellence')
+  forgetMemo(`excellence:${contestId}:`)
 }
 
 // ── Rank share card (5 Dec 2026) ──────────────────────────────────────────
