@@ -8,12 +8,12 @@ import RankCardShare from '@/components/national/contests/RankCardShare'
 import Trophy from '@/components/national/contests/Trophy'
 import { NATIONAL_ORIGIN } from '@/config/cities'
 import { adminDb, getViewerDentist, isNationalRequest, ui } from '@/lib/national'
-import { ANNOUNCE_DAY, contestBoard, contestsEnabled, eligibilityOf, MAX_ASKS, MAX_ENTRIES_PER_CONTEST, MIN_FOLLOWERS, MIN_TRACK_ENTRIES } from '@/lib/contests'
+import { ANNOUNCE_DAY, contestBoard, contestsEnabled, eligibilityOf, entryOpenness, MAX_ASKS, MAX_ENTRIES_PER_CONTEST, MIN_FOLLOWERS, MIN_TRACK_ENTRIES, MIN_WEEK_ENTRIES } from '@/lib/contests'
 import { getOrCreateInviteCode } from '@/lib/invites'
 
 export const dynamic = 'force-dynamic'
 
-type SP = { type?: string; track?: string; city?: string }
+type SP = { type?: string; track?: string; city?: string; view?: string }
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
@@ -48,7 +48,7 @@ export default async function ContestsPage({ searchParams }: { searchParams: Pro
 
   const db = adminDb()
   const [board, el, inviteCode] = await Promise.all([
-    contestBoard({ type: sp.type, track: sp.track, city: sp.city, viewerId: viewer?.id || null }, db),
+    contestBoard({ type: sp.type, track: sp.track, city: sp.city, view: sp.view, viewerId: viewer?.id || null }, db),
     viewer ? eligibilityOf(viewer.id, db) : Promise.resolve(null),
     viewer ? getOrCreateInviteCode(viewer.id).catch(() => null) : Promise.resolve(null),
   ])
@@ -63,16 +63,21 @@ export default async function ContestsPage({ searchParams }: { searchParams: Pro
   }
   const c = board.contest
   const type = board.type
+  // Weekly challenge (9 Dec 2026, mockup 4CPPop7jQqfzh9H7DZqTpQ): same
+  // contests and lists, a This Week board next to This Month.
+  const wk = board.week
+  const entry = entryOpenness(c)
+  const canEnter = wk ? entry.open : c.entriesOpen
   const href = (patch: Partial<SP>) => {
     const u = new URLSearchParams()
-    const next = { type: type.slug, track: board.track, city: sp.city, ...patch }
+    const next = { type: type.slug, track: board.track, city: sp.city, view: wk ? 'week' : undefined, ...patch }
     for (const [k, v] of Object.entries(next)) if (v) u.set(k, v)
     return `/contests?${u.toString()}`
   }
   const trackName = board.tracks.find(t => t.key === board.track)?.label || 'All India'
   const isCase = type.slug === 'case-of-the-month'
   const enterHref = viewer ? `/contests/enter?type=${type.slug}` : '/join?ref=CONTEST-WEB'
-  const enterLabel = viewer ? (isCase ? 'Enter Your Case' : 'Enter Your Photo') : 'Join Free To Enter'
+  const enterLabel = viewer ? (wk ? 'Enter This Week' : isCase ? 'Enter Your Case' : 'Enter Your Photo') : 'Join Free To Enter'
   const dateIn = (iso: string, opts: Intl.DateTimeFormatOptions) => new Date(iso).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', ...opts })
   const closeDay = dateIn(c.entries_close_at, { day: 'numeric', month: 'short' })
   const likesDay = dateIn(c.likes_close_at, { day: 'numeric', month: 'short' })
@@ -96,28 +101,44 @@ export default async function ContestsPage({ searchParams }: { searchParams: Pro
       <section className="ct-stage">
         <div className="ct-wrap ct-stagegrid">
           <div>
+            {board.weeklyOn && (
+              <nav aria-label="Week or month" className="ct-seg">
+                <Link href={`/contests?type=${type.slug}&view=week`} className={wk ? 'on' : ''} aria-current={wk ? 'page' : undefined}>This Week</Link>
+                <Link href={`/contests?type=${type.slug}`} className={wk ? '' : 'on'} aria-current={wk ? undefined : 'page'}>This Month</Link>
+              </nav>
+            )}
             <nav aria-label="Contest" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 18 }}>
-              {board.types.map(t => <Link key={t.slug} href={`/contests?type=${t.slug}`} className={`ct-tab${t.slug === type.slug ? ' on' : ''}`}>{t.name}</Link>)}
+              {board.types.map(t => <Link key={t.slug} href={`/contests?type=${t.slug}${wk ? '&view=week' : ''}`} className={`ct-tab${t.slug === type.slug ? ' on' : ''}`}>{wk ? t.name.replace(/of the Month/i, 'of the Week') : t.name}</Link>)}
             </nav>
-            <div style={{ color: '#F6D27A', fontWeight: 700, fontSize: 15 }}>{c.label} · All India</div>
-            <h1 className="ct-h1">{type.name}</h1>
-            <p style={{ fontSize: 17, color: '#DBE8F6', maxWidth: '34em', margin: '0 0 18px', lineHeight: 1.55 }}>
-              {isCase ? 'Post your best case.' : 'Post your best dental photo.'} Dentists across India like it.{' '}
-              <b style={{ color: '#fff' }}>Most likes from verified dentists wins.</b>
-              {type.reward_text ? ` ${type.reward_text}` : ''}
-            </p>
+            <div style={{ color: '#F6D27A', fontWeight: 700, fontSize: 15 }}>{wk ? `Weekly Challenge · ${wk.label}` : c.label} · All India</div>
+            <h1 className="ct-h1">{wk ? wk.name : type.name}</h1>
+            {wk ? (
+              <p style={{ fontSize: 17, color: '#DBE8F6', maxWidth: '34em', margin: '0 0 18px', lineHeight: 1.55 }}>
+                {isCase ? 'Post a case this week.' : 'Post a dental photo this week.'} No follower minimum.{' '}
+                <b style={{ color: '#fff' }}>Most likes from verified dentists by Sunday 8 PM wins Week&apos;s Best.</b>
+                {' '}Your entry stays in {type.name} too, with the same likes.
+              </p>
+            ) : (
+              <p style={{ fontSize: 17, color: '#DBE8F6', maxWidth: '34em', margin: '0 0 18px', lineHeight: 1.55 }}>
+                {isCase ? 'Post your best case.' : 'Post your best dental photo.'} Dentists across India like it.{' '}
+                <b style={{ color: '#fff' }}>Most likes from verified dentists wins.</b>
+                {type.reward_text ? ` ${type.reward_text}` : ''}
+              </p>
+            )}
             {board.countdown && <Countdown stage label={board.countdown.label} at={board.countdown.at} />}
             <p style={{ fontSize: 14, color: '#C4D6EA', margin: '8px 0 18px' }}>
-              {c.entriesOpen ? `Entries close ${closeDay} · likes close ${likesDay} · winners live ${announceDay}, 8 PM` : `Entries closed · winners live ${announceDay}, 8 PM`}
+              {wk
+                ? `Week's Best picked Sunday 8 PM, India time · needs ${MIN_WEEK_ENTRIES}+ entries${entry.weekOnly ? ` · ${c.label} entries closed, new entries count for this week only` : ''}`
+                : c.entriesOpen ? `Entries close ${closeDay} · likes close ${likesDay} · winners live ${announceDay}, 8 PM` : `Entries closed · winners live ${announceDay}, 8 PM`}
             </p>
             <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', paddingBottom: 28 }}>
-              {c.entriesOpen && <Link href={enterHref} className="ct-btn ct-gold">{enterLabel}</Link>}
+              {canEnter && <Link href={enterHref} className="ct-btn ct-gold">{enterLabel}</Link>}
               {viewer
                 ? <a href={waHref} target="_blank" rel="noopener noreferrer" className="ct-btn ct-ghost">Invite A Colleague</a>
                 : <Link href="/login?next=/contests" className="ct-btn ct-ghost">Log In</Link>}
             </div>
           </div>
-          <div className="ct-trophy"><Trophy month={c.label} /></div>
+          <div className="ct-trophy"><Trophy month={wk ? wk.label : c.label} /></div>
         </div>
       </section>
 
@@ -125,6 +146,13 @@ export default async function ContestsPage({ searchParams }: { searchParams: Pro
         <section aria-labelledby="ct-how" style={{ paddingTop: 32 }}>
           <h2 id="ct-how" className="ct-h2">How It Works</h2>
           <p className="ct-lead">Three steps. No judges for the Popular Winner, only likes from verified dentists.</p>
+          {wk ? (
+            <div className="ct-3">
+              <div className="ct-step"><span className="ct-num">1</span><div><h3>Post this week</h3><p>{isCase ? 'Enter a case you posted this month.' : 'Enter a dental photo.'} Entries made Monday to Sunday 8 PM count for this week.</p></div></div>
+              <div className="ct-step"><span className="ct-num">2</span><div><h3>Collect likes</h3><p>Only likes from verified dentists given this week count. No follower minimum for the week.</p></div></div>
+              <div className="ct-step"><span className="ct-num">3</span><div><h3>Week&apos;s Best, Sunday 8 PM</h3><p>A Week&apos;s Best badge on your profile and 7 days on everyone&apos;s Home. Your entry stays in {type.name}.</p></div></div>
+            </div>
+          ) : (
           <div className="ct-3">
             <div className="ct-step">
               <svg viewBox="0 0 56 56" width="56" height="56" aria-hidden="true"><rect width="56" height="56" rx="14" fill="#E6F1FB" /><rect x="14" y="12" width="28" height="34" rx="4" fill="#1877F2" /><path d="M20 22h16M20 29h16M20 36h10" stroke="#fff" strokeWidth="3" strokeLinecap="round" /></svg>
@@ -139,13 +167,14 @@ export default async function ContestsPage({ searchParams }: { searchParams: Pro
               <div><h3>3. Win on the {ANNOUNCE_DAY}nd</h3><p>Winners go live on the {ANNOUNCE_DAY}nd of next month at 8 PM, in the app and here, with a share card.</p></div>
             </div>
           </div>
+          )}
         </section>
 
         <section aria-labelledby="ct-lb" style={{ paddingTop: 16 }}>
           <h2 id="ct-lb" className="ct-h2">Leaderboard</h2>
           <p className="ct-lead">
             {trackName} · {board.total === 0 ? 'no entries yet' : `${board.total} ${board.total === 1 ? 'entry' : 'entries'}`}
-            {board.awarded ? ' · this list will be awarded' : ` · awarded once it has ${MIN_TRACK_ENTRIES} entries`}
+            {wk ? (board.awarded ? ' · Week\'s Best picked Sunday 8 PM' : ` · Week's Best needs ${MIN_WEEK_ENTRIES} entries`) : board.awarded ? ' · this list will be awarded' : ` · awarded once it has ${MIN_TRACK_ENTRIES} entries`}
           </p>
           <div className="ct-board">
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -180,8 +209,8 @@ export default async function ContestsPage({ searchParams }: { searchParams: Pro
               {board.rows.length === 0 && (
                 <div className="ct-emptycall">
                   <b>Be the first on the board</b>
-                  <span>The first entries get the most days to collect likes.{c.entriesOpen ? ` ${daysToEnter} ${daysToEnter === 1 ? 'day' : 'days'} left to enter.` : ''}</span>
-                  {c.entriesOpen && <Link href={enterHref} className="ct-btn ct-gold" style={{ alignSelf: 'center', marginTop: 8 }}>{enterLabel}</Link>}
+                  <span>{wk ? 'Nobody has entered this week yet. Enter early to collect the most likes.' : <>The first entries get the most days to collect likes.{c.entriesOpen ? ` ${daysToEnter} ${daysToEnter === 1 ? 'day' : 'days'} left to enter.` : ''}</>}</span>
+                  {canEnter && <Link href={enterHref} className="ct-btn ct-gold" style={{ alignSelf: 'center', marginTop: 8 }}>{enterLabel}</Link>}
                 </div>
               )}
 
@@ -227,7 +256,7 @@ export default async function ContestsPage({ searchParams }: { searchParams: Pro
               {viewer && el && !el.canEnter && (
                 <div className="ct-panel" style={{ background: '#FFF8E6', borderColor: '#F1C76B', fontSize: 14, color: '#5B4300', lineHeight: 1.5 }}>{el.missing}</div>
               )}
-              {(!viewer || (el && !el.prizeReady)) && (
+              {!wk && (!viewer || (el && !el.prizeReady)) && (
                 <section aria-label={`Race to ${MIN_FOLLOWERS}`} className="ct-panel" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                   <h3>Race to {MIN_FOLLOWERS} Followers</h3>
                   {el && (
@@ -241,7 +270,20 @@ export default async function ContestsPage({ searchParams }: { searchParams: Pro
                   <span style={{ fontSize: 14, color: '#475569', lineHeight: 1.5 }}>Enter now and collect likes. Reach {MIN_FOLLOWERS} verified followers by {likesDay} and your entry can win a prize.</span>
                 </section>
               )}
-              {board.excellence ? (
+              {wk ? (
+                wk.lastWinner ? (
+                  <Link href={wk.lastWinner.href} className="ct-panel" style={{ display: 'flex', flexDirection: 'column', gap: 4, textDecoration: 'none', color: '#0F172A', borderColor: '#EF8232', background: '#FDF0E6' }}>
+                    <span style={{ fontSize: 13, fontWeight: 700 }}>Last Week&apos;s Best · {wk.lastWinner.weekLabel}</span>
+                    <span style={{ fontSize: 16, fontWeight: 800 }}>{wk.lastWinner.title}</span>
+                    <span style={{ fontSize: 13, color: '#475569' }}>{wk.lastWinner.name}{wk.lastWinner.cityName ? ` · ${wk.lastWinner.cityName}` : ''} · {wk.lastWinner.likes} likes</span>
+                  </Link>
+                ) : (
+                  <section className="ct-panel" style={{ background: '#FDF0E6', borderColor: '#EF8232' }}>
+                    <h3>Week&apos;s Best</h3>
+                    <p style={{ margin: 0, fontSize: 14, color: '#475569', lineHeight: 1.5 }}>Picked every Sunday at 8 PM, India time, once the week has {MIN_WEEK_ENTRIES} entries. The winner is shown on everyone&apos;s Home for 7 days.</p>
+                  </section>
+                )
+              ) : board.excellence ? (
                 <Link href={`/contests/e/${board.excellence.entryId}`} className="ct-panel" style={{ display: 'flex', flexDirection: 'column', gap: 4, textDecoration: 'none', color: '#0F1923', borderColor: '#E8C46A', background: '#FFF6DF' }}>
                   <span style={{ fontSize: 13, fontWeight: 700, color: '#9A6700' }}>Clinical Excellence · picked by DentistIn</span>
                   <span style={{ fontSize: 16, fontWeight: 800 }}>{board.excellence.title}</span>
@@ -253,14 +295,15 @@ export default async function ContestsPage({ searchParams }: { searchParams: Pro
                   <p style={{ margin: 0, fontSize: 14, color: '#475569', lineHeight: 1.5 }}>One entry per list, picked by DentistIn for result, records, write-up and teaching value. Shown here after entries close on {closeDay}.</p>
                 </section>
               )}
-              <section className="ct-panel">
+              {!wk && <section className="ct-panel">
                 <h3>Winners night</h3>
                 <p style={{ margin: 0, fontSize: 14, color: '#475569', lineHeight: 1.5 }}>{c.label} winners go live on {announceDay} at 8 PM India time, in the app and here.</p>
-              </section>
+              </section>}
             </aside>
           </div>
         </section>
 
+        {!wk && (
         <section aria-labelledby="ct-win" style={{ paddingTop: 16 }}>
           <h2 id="ct-win" className="ct-h2">What You Can Win</h2>
           <p className="ct-lead">Every list with {MIN_TRACK_ENTRIES} or more entries gets its own winners.</p>
@@ -273,6 +316,7 @@ export default async function ContestsPage({ searchParams }: { searchParams: Pro
             {board.tracks.map(t => <span key={t.key} style={{ border: '1px solid #E2E8F0', borderRadius: 10, padding: '8px 12px', fontSize: 14 }}><b>{t.label}</b> · winner + top 3</span>)}
           </div>
         </section>
+        )}
 
         <section className="ct-invite">
           <div>
@@ -300,6 +344,13 @@ export default async function ContestsPage({ searchParams }: { searchParams: Pro
             <li>Share your entry on your own WhatsApp as often as you like. Inside DentistIn you can ask up to {MAX_ASKS} colleagues per entry each month.</li>
             <li>Like spikes and accounts that only like each other are checked before results.</li>
           </ul></details>
+          <details className="ct-det"><summary>Weekly challenge</summary><ul>
+            <li>Same contests and lists as the month. A week runs from Sunday 8 PM to the next Sunday 8 PM, India time.</li>
+            <li>Entries made in the week count. Only likes from verified dentists given in that week count for the week. The same like also counts for the month.</li>
+            <li>No follower minimum for the week. The week&apos;s #1 in All India wins Week&apos;s Best once the week has {MIN_WEEK_ENTRIES} or more entries and at least one like. A tie goes to the entry that got there first.</li>
+            <li>Week&apos;s Best is recognition only: a badge on your profile and 7 days on Home. No cash or goods.</li>
+            <li>A weekly entry is also your entry for the month and uses one of your {MAX_ENTRIES_PER_CONTEST} monthly entries. After the {'25th'} monthly entries close; entries made after that count for their week only.</li>
+          </ul></details>
           <details className="ct-det"><summary>Privacy</summary><ul>
             <li>Others see only name, city, entry and like count. Who liked, follower lists and contact details stay private. Share cards never show case photos.</li>
           </ul></details>
@@ -314,6 +365,10 @@ const CSS = `
 .ct-wrap{max-width:1040px;margin:0 auto;padding-left:max(16px,4vw);padding-right:max(16px,4vw);box-sizing:border-box;width:100%}
 .ct-stage{background:radial-gradient(ellipse 60% 90% at 78% 0%,#1f6fb8 0%,#0B3F73 55%,#082c52 100%);color:#fff;padding-top:28px;overflow:hidden}
 .ct-stagegrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:24px;align-items:end}
+.ct-seg{display:inline-grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:12px;background:rgba(255,255,255,.12);margin-bottom:14px}
+.ct-seg a{min-height:40px;padding:0 18px;display:flex;align-items:center;justify-content:center;border-radius:9px;color:#fff;font-weight:700;font-size:14px;text-decoration:none}
+.ct-seg a.on{background:#fff;color:#0F172A}
+.ct-num{width:40px;height:40px;border-radius:12px;background:#1877F2;color:#fff;display:grid;place-items:center;font-weight:800;font-size:18px}
 .ct-tab{border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:999px;padding:7px 14px;font-size:14px;font-weight:700;text-decoration:none}
 .ct-tab.on{background:#fff;color:#0B3F73;border-color:#fff}
 .ct-h1{font-family:var(--font-heading);font-size:clamp(32px,5.2vw,52px);line-height:1.08;letter-spacing:-.02em;margin:6px 0 10px;color:#fff}

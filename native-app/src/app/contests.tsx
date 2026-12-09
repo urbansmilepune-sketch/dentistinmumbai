@@ -7,7 +7,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Alert, FlatList, Image, Linking, Pressable, RefreshControl, ScrollView, Share, StyleSheet, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { router, useFocusEffect } from 'expo-router'
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'
 import { Button, Card, Chip, Skeleton, tap } from '../components/ui'
 import { TopBar } from '../components/TopBar'
@@ -47,7 +47,11 @@ interface Data {
   rows: Row[]; total: number; awarded: boolean
   me: { entryId: string; rank: number; likes: number; behind: number | null; asksLeft: number; followers?: number; prizeReady?: boolean } | null
   eligibility: { verified: boolean; followers: number; canEnter: boolean; canLike: boolean; prizeReady?: boolean; missing: string | null } | null
-  rules: { minFollowers: number; maxAsks: number; minTrackEntries: number; maxEntries?: number }
+  rules: { minFollowers: number; maxAsks: number; minTrackEntries: number; maxEntries?: number; minWeekEntries?: number }
+  /** Weekly challenge (9 Dec 2026): tabs show when on; week is set on the This Week board. */
+  weeklyOn?: boolean
+  week?: { label: string; name: string; end: string; minEntries: number; lastWinner: { entryId: string; title: string; name: string; cityName: string | null; likes: number; weekLabel: string } | null } | null
+  entry?: { open: boolean; weekOnly: boolean } | null
 }
 
 const GREEN = '#16A34A'
@@ -128,6 +132,9 @@ function Race({ followers, min }: { followers: number; min: number }) {
 interface Candidate { id: string; name: string; cityName: string | null }
 
 export default function Contests() {
+  const params = useLocalSearchParams<{ view?: string }>()
+  // This Week first (mockup 4CPPop7jQqfzh9H7DZqTpQ); the server ignores it while the weekly challenge is off.
+  const [view, setView] = useState<'week' | 'month'>(params.view === 'month' ? 'month' : 'week')
   const [type, setType] = useState<string | null>(null)
   const [track, setTrack] = useState<string | null>(null)
   const [data, setData] = useState<Data | null>(null)
@@ -137,16 +144,17 @@ export default function Contests() {
   const [liking, setLiking] = useState<string | null>(null)
   const [picker, setPicker] = useState<{ people: Candidate[] | null; picked: string[] } | null>(null)
 
-  const load = useCallback(async (ty: string | null, tr: string | null) => {
+  const load = useCallback(async (ty: string | null, tr: string | null, vw: 'week' | 'month') => {
     try {
       const p = new URLSearchParams()
+      if (vw === 'week') p.set('view', 'week')
       if (ty) p.set('type', ty)
       if (tr) p.set('track', tr)
       setData(await api<Data>(`/api/contests?${p.toString()}`))
       setError(null)
     } catch (e) { setError((e as Error).message) } finally { setRefreshing(false) }
   }, [])
-  useFocusEffect(useCallback(() => { load(type, track) }, [load, type, track]))
+  useFocusEffect(useCallback(() => { load(type, track, view) }, [load, type, track, view]))
 
   // WhatsApp: the dentist's own number, so no limit (Ashish, 5 Dec 2026).
   const share = async () => {
@@ -192,26 +200,44 @@ export default function Contests() {
   }
 
   const c = data?.contest
+  const wk = data?.week ?? null
+  const canEnter = wk ? !!data?.entry?.open : !!c?.entriesOpen
+  const typeLabel = (n: string) => wk ? n.replace(/of the Month/i, 'of the Week') : n
   const trackName = data?.tracks.find(t => t.key === data.track)?.label || 'All India'
 
   const header = data && data.enabled && c ? (
     <View style={{ gap: 12, marginBottom: 6 }}>
+      {data.weeklyOn ? (
+        <View style={st.seg} accessibilityRole="tablist">
+          {(['week', 'month'] as const).map(v => (
+            <Pressable key={v} onPress={() => { tap(); setView(v) }} style={[st.segBtn, (v === 'week') === !!wk && st.segOn]} accessibilityRole="tab" accessibilityState={{ selected: (v === 'week') === !!wk }}>
+              <Text style={[st.segText, (v === 'week') === !!wk && { color: C.ink }]}>{v === 'week' ? 'This Week' : 'This Month'}</Text>
+            </Pressable>
+          ))}
+        </View>
+      ) : null}
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={st.chips}>
-        {data.types.map(t => <Chip key={t.slug} label={t.name} on={t.slug === data.type?.slug} onPress={() => { setType(t.slug); setTrack(null) }} />)}
+        {data.types.map(t => <Chip key={t.slug} label={typeLabel(t.name)} on={t.slug === data.type?.slug} onPress={() => { setType(t.slug); setTrack(null) }} />)}
       </ScrollView>
       <View style={st.hero}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <View style={{ flex: 1, gap: 4 }}>
-            <Text style={{ color: '#F6D27A', fontSize: 13, fontWeight: '700' }}>{c.label} · All India</Text>
-            <Text style={st.heroTitle}>{data.type?.name}</Text>
+            <Text style={{ color: '#F6D27A', fontSize: 13, fontWeight: '700' }}>{wk ? `Weekly Challenge · ${wk.label}` : c.label} · All India</Text>
+            <Text style={st.heroTitle}>{wk ? wk.name : data.type?.name}</Text>
           </View>
           <View style={st.trophy}><Ionicons name="trophy" size={44} color={GOLD} /></View>
         </View>
-        <Text style={{ color: '#DBE8F6', fontSize: 14.5, lineHeight: 21 }}>
-          Dentists across India like your entry. <Text style={{ color: '#fff', fontWeight: '700' }}>Most likes from verified dentists wins.</Text>{data.type?.reward_text ? ` ${data.type.reward_text}` : ''}
-        </Text>
+        {wk ? (
+          <Text style={{ color: '#DBE8F6', fontSize: 14.5, lineHeight: 21 }}>
+            Post this week. No follower minimum. <Text style={{ color: '#fff', fontWeight: '700' }}>Most likes from verified dentists by Sunday 8 PM wins Week’s Best.</Text> Your entry stays in {data.type?.name} too, with the same likes.
+          </Text>
+        ) : (
+          <Text style={{ color: '#DBE8F6', fontSize: 14.5, lineHeight: 21 }}>
+            Dentists across India like your entry. <Text style={{ color: '#fff', fontWeight: '700' }}>Most likes from verified dentists wins.</Text>{data.type?.reward_text ? ` ${data.type.reward_text}` : ''}
+          </Text>
+        )}
         {data.countdown ? <Countdown label={data.countdown.label} at={data.countdown.at} /> : null}
-        <Text style={{ color: '#C4D6EA', fontSize: 13 }}>{c.entriesOpen ? `Entries close ${day(c.entries_close_at)} · winners live ${day(c.announceAt)}, 8 PM` : `Entries closed · winners live ${day(c.announceAt)}, 8 PM`}</Text>
+        <Text style={{ color: '#C4D6EA', fontSize: 13 }}>{wk ? `Week’s Best picked Sunday 8 PM · needs ${wk.minEntries}+ entries${data.entry?.weekOnly ? ' · new entries count for this week only' : ''}` : c.entriesOpen ? `Entries close ${day(c.entries_close_at)} · winners live ${day(c.announceAt)}, 8 PM` : `Entries closed · winners live ${day(c.announceAt)}, 8 PM`}</Text>
         {data.me ? (
           <View style={st.meCard}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
@@ -223,7 +249,7 @@ export default function Contests() {
               <Text style={{ fontSize: 14, color: C.body }}>of {data.total} entries</Text>
             </View>
             <Text style={st.gap}>{data.me.behind === null ? 'You are leading. Keep sharing.' : `${data.me.behind} ${data.me.behind === 1 ? 'like' : 'likes'} behind #${data.me.rank - 1}.`}</Text>
-            {data.me.prizeReady === false ? <Race followers={data.me.followers ?? 0} min={data.rules.minFollowers} /> : null}
+            {!wk && data.me.prizeReady === false ? <Race followers={data.me.followers ?? 0} min={data.rules.minFollowers} /> : null}
             <Button kind="ghost" label="Share My Rank Card" onPress={() => {
               const q = data.track && data.track !== 'national' ? `track=${encodeURIComponent(data.track)}&` : ''
               shareCard(webUrl(`/api/og/contest/${data.me!.entryId}?${q}format=story`), `rank-${data.me!.entryId}`)
@@ -259,15 +285,15 @@ export default function Contests() {
               </>
             )}
           </View>
-        ) : c.entriesOpen ? (
+        ) : canEnter ? (
           <View style={st.meCard}>
             {data.eligibility && !data.eligibility.canEnter ? (
               <Text style={{ fontSize: 14, color: C.body, lineHeight: 20 }}>{data.eligibility.missing}</Text>
             ) : (
-              <Text style={{ fontSize: 14, color: C.body, lineHeight: 20 }}>Enter one of this month’s cases or photos. Most likes from verified dentists wins.</Text>
+              <Text style={{ fontSize: 14, color: C.body, lineHeight: 20 }}>{wk ? 'Enter a case or photo this week. Most likes from verified dentists by Sunday 8 PM wins Week’s Best.' : 'Enter one of this month’s cases or photos. Most likes from verified dentists wins.'}</Text>
             )}
-            {data.eligibility?.canEnter && data.eligibility.prizeReady === false ? <Race followers={data.eligibility.followers} min={data.rules.minFollowers} /> : null}
-            <Button label={data.eligibility?.verified === false ? 'Get Verified' : 'Enter This Month'} onPress={() => { if (data.eligibility?.verified === false) router.push({ pathname: '/verify', params: { next: '/contests' } }); else router.push({ pathname: '/contest-enter', params: { type: data.type?.slug || '' } }) }} />
+            {!wk && data.eligibility?.canEnter && data.eligibility.prizeReady === false ? <Race followers={data.eligibility.followers} min={data.rules.minFollowers} /> : null}
+            <Button label={data.eligibility?.verified === false ? 'Get Verified' : wk ? 'Enter This Week' : 'Enter This Month'} onPress={() => { if (data.eligibility?.verified === false) router.push({ pathname: '/verify', params: { next: '/contests' } }); else router.push({ pathname: '/contest-enter', params: { type: data.type?.slug || '' } }) }} />
           </View>
         ) : null}
       </View>
@@ -278,13 +304,24 @@ export default function Contests() {
           <Text style={st.hint}>{data.excellence.name}{data.excellence.reason ? ` · ${data.excellence.reason}` : ''}</Text>
         </Card>
       ) : null}
+      {wk?.lastWinner ? (
+        <Card style={{ gap: 4, borderColor: C.orange, backgroundColor: '#FDF0E6' }}>
+          <Text style={{ fontSize: 13, fontWeight: '700', color: C.ink }}>Last Week’s Best · {wk.lastWinner.weekLabel}</Text>
+          <Text style={st.rowTitle}>{wk.lastWinner.title}</Text>
+          <Text style={st.hint}>{wk.lastWinner.name}{wk.lastWinner.cityName ? ` · ${wk.lastWinner.cityName}` : ''} · {wk.lastWinner.likes} likes</Text>
+        </Card>
+      ) : null}
       <Card style={{ gap: 10 }}>
         <Text style={st.rulesTitle}>How It Works</Text>
-        {[
+        {(wk ? [
+          ['document-text', '#1877F2', 'Post this week', 'Enter a case or photo. Entries made Monday to Sunday 8 PM count for this week.'],
+          ['heart', C.orange, 'Collect likes', 'Only likes from verified dentists given this week count. No follower minimum.'],
+          ['star', C.navy, 'Week’s Best, Sunday 8 PM', 'A badge on your profile and 7 days on everyone’s Home. Your entry stays in the month.'],
+        ] : [
           ['document-text', '#1877F2', 'Post a case or photo', `Any one from this month. Up to ${data.rules.maxEntries ?? 5} entries.`],
           ['heart', GOLD, 'Collect likes', 'Share on your WhatsApp as often as you like. Only verified dentists’ likes count.'],
           ['trophy', GREEN, 'Win on the 2nd', 'Winners go live on the 2nd of next month at 8 PM, with a share card.'],
-        ].map(([icon, col, t, d], i) => (
+        ]).map(([icon, col, t, d], i) => (
           <View key={i} style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}>
             <View style={[st.stepIcon, { backgroundColor: `${col}22` }]}><Ionicons name={icon as 'heart'} size={20} color={col} /></View>
             <View style={{ flex: 1 }}><Text style={{ fontSize: 14.5, fontWeight: '700', color: C.ink }}>{i + 1}. {t}</Text><Text style={st.hint}>{d}</Text></View>
@@ -301,13 +338,13 @@ export default function Contests() {
 
   const footer = data && data.enabled && c ? (
     <View style={{ gap: 10, marginTop: 6 }}>
-      <Text style={st.hint}>Verified likes only · {data.total} {data.total === 1 ? 'entry' : 'entries'}{data.awarded ? '' : ` · Awarded once this list has ${data.rules.minTrackEntries} entries`}</Text>
-      <Text style={st.section}>What You Can Win</Text>
-      {[
+      <Text style={st.hint}>Verified likes only · {data.total} {data.total === 1 ? 'entry' : 'entries'}{wk ? (data.awarded ? '' : ` · Week’s Best needs ${wk.minEntries} entries`) : data.awarded ? '' : ` · Awarded once this list has ${data.rules.minTrackEntries} entries`}</Text>
+      {wk ? null : <Text style={st.section}>What You Can Win</Text>}
+      {(wk ? [] : [
         ['1', '#C98E12', 'Popular Winner', data.type?.reward_text || 'Cash, dental materials or equipment.'],
         ['★', '#1877F2', 'Clinical Excellence', 'Picked by dentistIN for result, records, write-up and teaching value.'],
         ['3', '#8EA0B2', 'Top 3 in each list', `Featured page, certificate and a rank share card. Lists with ${data.rules.minTrackEntries}+ entries are awarded.`],
-      ].map(([m, col, t, d]) => (
+      ]).map(([m, col, t, d]) => (
         <Card key={t} style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start' }}>
           <View style={[st.medal, { backgroundColor: col }]}><Text style={{ color: '#fff', fontWeight: '800', fontSize: 15 }}>{m}</Text></View>
           <View style={{ flex: 1 }}><Text style={{ fontSize: 15, fontWeight: '800', color: C.ink }}>{t}</Text><Text style={[st.hint, { lineHeight: 18 }]}>{d}</Text></View>
@@ -332,6 +369,13 @@ export default function Contests() {
         `To win a prize: ${data.rules.minFollowers} verified followers by the time likes close (Race to ${data.rules.minFollowers}).`,
         `Only entries posted this month count. Up to ${data.rules.maxEntries ?? 5} entries a month.`,
       ]} />
+      {data.weeklyOn ? <Fold title="Weekly challenge" lines={[
+        'Same contests and lists as the month. A week runs from Sunday 8 PM to the next Sunday 8 PM, India time.',
+        'Entries made in the week count. Only likes from verified dentists given that week count for the week. The same like also counts for the month.',
+        `No follower minimum for the week. The week’s #1 in All India wins Week’s Best once the week has ${data.rules.minWeekEntries ?? 3}+ entries and at least one like.`,
+        'Week’s Best is recognition only: a badge on your profile and 7 days on Home. No cash or goods.',
+        `A weekly entry is also your entry for the month and uses one of your ${data.rules.maxEntries ?? 5} monthly entries. After the 25th, new entries count for their week only.`,
+      ]} /> : null}
       <Fold title="Likes and fair play" lines={[
         'One like per dentist per entry, none on your own.',
         `Share on WhatsApp as often as you like. Inside dentistIN you can ask up to ${data.rules.maxAsks} colleagues per entry each month.`,
@@ -348,7 +392,7 @@ export default function Contests() {
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }} edges={['top']}>
       <TopBar title="Contests" />
       {error && !data ? (
-        <View style={{ padding: 14 }}><Card style={{ gap: 10 }}><Text style={{ color: C.body }}>{error}</Text><Button label="Try Again" kind="ghost" onPress={() => load(type, track)} /></Card></View>
+        <View style={{ padding: 14 }}><Card style={{ gap: 10 }}><Text style={{ color: C.body }}>{error}</Text><Button label="Try Again" kind="ghost" onPress={() => load(type, track, view)} /></Card></View>
       ) : !data ? (
         <View style={{ padding: 14, gap: 10 }}>{[0, 1, 2, 3, 4].map(i => <Skeleton key={i} style={{ height: 72, borderRadius: 14 }} />)}</View>
       ) : !data.enabled ? (
@@ -366,7 +410,7 @@ export default function Contests() {
               <Text style={[st.hint, { textAlign: 'center' }]}>The first entries get the most days to collect likes.</Text>
             </View>
           }
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(type, track) }} colors={[C.tealDark]} />}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(type, track, view) }} colors={[C.tealDark]} />}
           renderItem={({ item: r }) => (
             <Pressable onPress={() => { if (r.caseId) { tap(); router.push(`/case/${r.caseId}`) } }} style={[st.row, r.mine && st.rowMine]} accessibilityLabel={`Rank ${r.rank}, ${r.title}, ${r.likes} likes`}>
               <Text style={[st.rowRank, r.rank <= 3 && { color: '#9A6700' }]}>{r.rank}</Text>
@@ -393,6 +437,10 @@ export default function Contests() {
 }
 
 const st = StyleSheet.create({
+  seg: { flexDirection: 'row', backgroundColor: C.line, borderRadius: 12, padding: 4, gap: 4 },
+  segBtn: { flex: 1, minHeight: 40, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
+  segOn: { backgroundColor: '#fff' },
+  segText: { fontSize: 14, fontWeight: '700', color: C.mute },
   hero: { backgroundColor: STAGE, borderRadius: 16, padding: 16, gap: 12 },
   heroTitle: { color: '#fff', fontSize: 26, fontWeight: '800', letterSpacing: -0.5 },
   trophy: { width: 72, height: 72, borderRadius: 36, backgroundColor: 'rgba(255,255,255,0.1)', alignItems: 'center', justifyContent: 'center' },

@@ -3,7 +3,7 @@
 // DentistIn Contests (5 Dec 2026, src/lib/contests.ts).
 import { NextRequest, NextResponse } from 'next/server'
 import { adminDb, getViewerDentist } from '@/lib/national'
-import { contestsEnabled, contestTypes, currentContest, eligibilityOf, enterableCases, enterContest, entriesOpen, GENDERS, monthLabel } from '@/lib/contests'
+import { contestsEnabled, contestTypes, currentContest, eligibilityOf, enterableCases, enterContest, entryOpenness, GENDERS, monthLabel } from '@/lib/contests'
 
 export const dynamic = 'force-dynamic'
 const NO_STORE = { 'Cache-Control': 'no-store' }
@@ -26,7 +26,9 @@ export async function GET(request: NextRequest) {
     types: types.map(t => ({ slug: t.slug, name: t.name, submission: t.submission })),
     type: { slug: type.slug, name: type.name, submission: type.submission, reward: type.reward_text },
     month: contest ? monthLabel(contest.month) : null,
-    entriesOpen: entriesOpen(contest),
+    // After the 25th (weekly challenge on) an entry counts for this week only.
+    entriesOpen: entryOpenness(contest).open,
+    weekOnly: entryOpenness(contest).weekOnly,
     eligibility, cases, genders: GENDERS,
   }, { headers: NO_STORE })
 }

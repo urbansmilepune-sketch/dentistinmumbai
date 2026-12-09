@@ -33,6 +33,8 @@ import { inviteMessage, loadWeek, weekCardHidden } from '@/lib/weeklyActivity'
 import { NATIONAL_ORIGIN } from '@/config/cities'
 import { getSpecialty } from '@/lib/dentalSpecialties'
 import type { DentistHomeData } from '@/lib/dentistHome'
+import WeekBestCard from '../contests/WeekBestCard'
+import { lastWeekWinners } from '@/lib/contests'
 
 // Signed-in dentist home on dentistinindia.in (Ashish's sketch, approved
 // 26 Nov 2026): profile on the left, Post wall + community feed in the
@@ -83,6 +85,8 @@ export default async function DentistHome({ data }: { data: DentistHomeData }) {
   // Milestones (6 Dec 2026): my special day, and colleagues celebrating.
   const milestones = await loadHomeMilestones({ id: me.id, city: me.citySlug }).catch(() => null)
   const myMilestone = milestones?.mine.cards[0] ?? null
+  // Weekly challenge (9 Dec 2026): last week's winners, 7 days on Home.
+  const weekBest = await lastWeekWinners().catch(() => [])
 
   const header = (
     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -190,6 +194,7 @@ export default async function DentistHome({ data }: { data: DentistHomeData }) {
         </Link>
       ))}
       <WaitingCard items={waiting} firstName={firstName} />
+      <WeekBestCard winners={weekBest} viewerId={me.id} />
       {night && <CaseNightCard night={night} />}
       {helpNearby > 0 && (
         <Link href="/help" style={{ display: 'block', background: '#FEF2F2', border: '1px solid #FECACA', color: '#991B1B', borderRadius: 14, padding: '14px 16px', textDecoration: 'none', fontSize: 13.5, lineHeight: 1.5 }}>

@@ -13,6 +13,7 @@ import { loadSeniorCases } from '@/lib/seniors'
 import { reviewYear } from '@/lib/yearReview'
 import { communitiesEnabled } from '@/lib/communities'
 import { appCaseId, appTextPath } from '@/lib/appLinks'
+import { lastWeekWinners } from '@/lib/contests'
 
 export const dynamic = 'force-dynamic'
 
@@ -23,11 +24,13 @@ export async function GET() {
   // The website picks the specialty from the dentist's feed; the app keeps it simple.
   const spec: string | null = null
   const brief = await loadDailyBrief({ id: viewer.id, specialty: spec }, db).catch(() => null)
-  const [waiting, next, seniorCases, milestones] = await Promise.all([
+  const [waiting, next, seniorCases, milestones, weekBest] = await Promise.all([
     loadWaiting({ id: viewer.id, city: viewer.city, specialty: spec, skipCaseId: brief?.question?.kind === 'case' ? brief.question.id : null }, db).catch(() => []),
     loadNextNight(viewer.id, db).catch(() => ({ enabled: false, night: null })),
     loadSeniorCases({ limit: 3, excludeId: viewer.id }, db).catch(() => []),
     loadHomeMilestones({ id: viewer.id, city: viewer.city }).catch(() => null),
+    // Weekly challenge (9 Dec 2026): last week's winners, 7 days on Home.
+    lastWeekWinners(db).catch(() => []),
   ])
   const night = next.night && startsWithin(next.night, 7) ? next.night : null
   const year = reviewYear()
@@ -49,5 +52,10 @@ export async function GET() {
     yearCard: year.showCard ? year.year : null,
     communities: communitiesEnabled(),
     contests: process.env.CONTESTS_ENABLED === 'true',
+    weekBest: weekBest.map(w => ({
+      entryId: w.entryId, typeName: w.typeName.replace(/of the Month/i, 'of the Week'), weekLabel: w.weekLabel,
+      name: w.name, slug: w.slug, cityName: w.cityName, photo: w.photo, title: w.title, likes: w.likes,
+      mine: w.dentistId === viewer.id, caseId: appCaseId(w.caseHref),
+    })),
   }, { headers: { 'Cache-Control': 'no-store' } })
 }
