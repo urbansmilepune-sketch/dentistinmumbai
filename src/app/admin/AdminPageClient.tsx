@@ -20,12 +20,17 @@ import HelloTab from './HelloTab'
 import SeniorsTab from './SeniorsTab'
 import CaseNightTab from './CaseNightTab'
 import CommandCentre from './CommandCentre'
+import CeoHomeTab from './CeoHomeTab'
+import UsageTab from './UsageTab'
+import SponsorTab from './SponsorTab'
+import type { ListFilter } from '@/lib/adminCeo'
 import CoverEyesModal, { type CoverPhoto } from './CoverEyesModal'
 import SendBackModal from './SendBackModal'
 import type { CommandCentre as CommandCentreData } from '@/lib/adminCommandCentre'
 import AutoRefresh from '@/components/AutoRefresh'
 import type { VideoAdminData } from '@/lib/caseVideo'
-import { CITY_CONFIGS, cityOrigin, getCityBySlug } from '@/config/cities'
+import { CITY_CONFIGS, cityOrigin, getCityBySlug, NATIONAL_HOST } from '@/config/cities'
+import { DENTIST_TYPES, DENTIST_TYPE_LABEL, DENTIST_TYPE_STYLE, dentistTypeOf, type DentistType } from '@/lib/dentistType'
 
 // Shared style tokens. Inline-styled cards reach for these so spacing,
 // borders, and the SaaS-flat shadow stack stay consistent across tabs.
@@ -226,6 +231,8 @@ interface DentistActivity {
 }
 
 interface AdminPageClientProps {
+  /** Per dentist: last seen anywhere (90 days) and app installed (CEO admin, 9 Dec 2026). */
+  listExtras: { lastActive: Record<string, string>; app: string[] }
   /** Admin home data (null if the loader crashed). */
   commandCentre: CommandCentreData | null
   stats: any
@@ -330,6 +337,32 @@ function CityBadge({ slug }: { slug: string | null | undefined }) {
       border: '1px solid #BFDBFE', textTransform: 'uppercase', letterSpacing: '0.04em',
       whiteSpace: 'nowrap',
     }}>{cfg.cityName}</span>
+  )
+}
+
+function TypeBadge({ type }: { type: DentistType }) {
+  const st = DENTIST_TYPE_STYLE[type]
+  return (
+    <span style={{ display: 'inline-block', padding: '2px 8px', borderRadius: 12, fontSize: 11, fontWeight: 700, background: st.bg, color: st.color, border: `1px solid ${st.border}`, whiteSpace: 'nowrap' }}>
+      {DENTIST_TYPE_LABEL[type]}
+    </span>
+  )
+}
+
+/** "All 300 · Practising 296 · No Clinic Yet 3 · Student 1" filter chips. */
+function TypeFilterChips({ value, onChange, counts }: { value: DentistType | 'all'; onChange: (v: DentistType | 'all') => void; counts: Record<DentistType | 'all', number> }) {
+  const opts: (DentistType | 'all')[] = ['all', ...DENTIST_TYPES]
+  return (
+    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', margin: '0 0 16px' }}>
+      {opts.map(o => {
+        const on = value === o
+        return (
+          <button key={o} onClick={() => onChange(o)} style={{ padding: '7px 14px', borderRadius: 999, border: `1px solid ${on ? '#1877F2' : 'var(--border)'}`, background: on ? '#1877F2' : '#fff', color: on ? '#fff' : '#0F172A', fontSize: 13, fontWeight: 600, cursor: 'pointer', fontFamily: 'var(--font-body)' }}>
+            {o === 'all' ? 'All' : DENTIST_TYPE_LABEL[o]} <span style={{ opacity: 0.75, marginLeft: 4 }}>{counts[o]}</span>
+          </button>
+        )
+      })}
+    </div>
   )
 }
 
@@ -1118,12 +1151,16 @@ function CasesModerationTab({ initialPending, initialLive, initialSentBack, init
   )
 }
 
-export default function AdminPageClient({ stats, dentists, registrations, appointments, enquiries, reviews, areas, foundingConfig, analytics, cityFilter, commsDentists, dentistHealth, dentistActivity, pendingCases, liveCases, sentBackCases, openReports, deletionRequests, firstCases, videoAdmin, commandCentre }: AdminPageClientProps) {
-  const [section, setSection] = useState('dashboard')
+export default function AdminPageClient({ listExtras, stats, dentists, registrations, appointments, enquiries, reviews, areas, foundingConfig, analytics, cityFilter, commsDentists, dentistHealth, dentistActivity, pendingCases, liveCases, sentBackCases, openReports, deletionRequests, firstCases, videoAdmin, commandCentre }: AdminPageClientProps) {
+  const [section, setSection] = useState('ceo')
+  const [listFilter, setListFilter] = useState<ListFilter>('all')
+  const goTo = (next: string, lf?: ListFilter) => { if (lf) setListFilter(lf); setSection(next) }
   const [dentistList, setDentistList] = useState(dentists)
   const [reviewList, setReviewList] = useState(reviews)
   const [regList, setRegList] = useState(registrations)
   const [search, setSearch] = useState('')
+  const [regType, setRegType] = useState<DentistType | 'all'>('all')
+  const [dentType, setDentType] = useState<DentistType | 'all'>('all')
   const [actionLoading, setActionLoading] = useState<string | null>(null)
   const [reviewFilter, setReviewFilter] = useState<'pending' | 'approved' | 'rejected'>('pending')
   // Per-dentist transient state for the "Login Link" action. Keyed by
@@ -1319,17 +1356,67 @@ export default function AdminPageClient({ stats, dentists, registrations, appoin
   const tableHeaderStyle = { padding: '10px 16px', textAlign: 'left' as const, fontSize: 12, fontWeight: 600, color: 'var(--muted)', background: 'var(--bg)', whiteSpace: 'nowrap' as const }
   const tableCellStyle = { padding: '12px 16px', fontSize: 13, borderTop: '1px solid var(--border)', verticalAlign: 'middle' as const }
 
-  const filteredDentists = dentistList.filter(d =>
+  const countTypes = (rows: any[], typeOf: (r: any) => DentistType) => {
+    const c: Record<DentistType | 'all', number> = { all: rows.length, practising: 0, no_clinic: 0, student: 0 }
+    for (const r of rows) c[typeOf(r)]++
+    return c
+  }
+  const regTypeOf = (r: any): DentistType => (r.dentist_type as DentistType) || 'practising'
+  const regTypeCounts = countTypes(regList, regTypeOf)
+  const shownRegs = regType === 'all' ? regList : regList.filter(r => regTypeOf(r) === regType)
+  const searchedDentists = dentistList.filter(d =>
     !search || d.name?.toLowerCase().includes(search.toLowerCase()) || d.clinic_name?.toLowerCase().includes(search.toLowerCase())
   )
+  const dentTypeCounts = countTypes(searchedDentists, dentistTypeOf)
+  // Show filters (CEO admin, 9 Dec 2026).
+  const appIds = new Set(listExtras.app)
+  const nowMs = Date.now()
+  const LIST_FILTERS: { id: ListFilter; label: string; test: (d: any) => boolean }[] = [
+    { id: 'all', label: 'All', test: () => true },
+    { id: 'new', label: 'New This Week', test: d => !!d.created_at && nowMs - Date.parse(d.created_at) < 7 * 86_400_000 },
+    { id: 'never-india', label: 'Never On India Site', test: d => !d.network_claimed_at },
+    { id: 'no-app', label: 'No App', test: d => !appIds.has(d.id) },
+    { id: 'quiet', label: 'Gone Quiet 30+ Days', test: d => { const t = listExtras.lastActive[d.id]; return !t || nowMs - Date.parse(t) > 30 * 86_400_000 } },
+    { id: 'open-to-work', label: 'Open To Work', test: d => !!d.open_to_work },
+  ]
+  const typed = dentType === 'all' ? searchedDentists : searchedDentists.filter(d => dentistTypeOf(d) === dentType)
+  const activeListFilter = LIST_FILTERS.find(f => f.id === listFilter) ?? LIST_FILTERS[0]
+  const filteredDentists = typed.filter(activeListFilter.test)
+  const sourceOfRow = (d: any): string => {
+    const ref = String(d.ref || '')
+    if (/^CONTEST/i.test(ref)) return 'Contest'
+    if (ref) return `Invite ${ref}`
+    return dentistTypeOf(d) === 'practising' ? 'City Site / Team' : 'India Site / App'
+  }
+  const lastSeenText = (id: string) => {
+    const t = listExtras.lastActive[id]
+    if (!t) return 'Not in 90 days'
+    const days = Math.floor((nowMs - Date.parse(t)) / 86_400_000)
+    return days <= 0 ? 'Today' : days === 1 ? 'Yesterday' : `${days} days ago`
+  }
 
   return (
     <div className="admin-root" style={{ display: 'flex', minHeight: '100vh', background: '#FFFFFF' }}>
-      <AdminShell activeSection={section} onSectionChange={setSection} stats={stats} />
+      <AdminShell activeSection={section} onSectionChange={s => goTo(s)} stats={stats} />
 
       {/* Main content. `admin-content` is the scoping class for the global
           CSS at the bottom — table zebra, table hover, etc. */}
       <div className="admin-main admin-content" style={{ flex: 1, marginLeft: 240, padding: '32px 36px', minWidth: 0 }}>
+
+        {/* CEO HOME, LIVE & USAGE, SPONSOR AUDIENCE (9 Dec 2026) */}
+        {section === 'ceo' && (
+          <>
+            <CityFilterBar cityFilter={cityFilter} />
+            <CeoHomeTab cityFilter={cityFilter} onGo={goTo} />
+          </>
+        )}
+        {section === 'usage' && (
+          <>
+            <CityFilterBar cityFilter={cityFilter} />
+            <UsageTab cityFilter={cityFilter} />
+          </>
+        )}
+        {section === 'sponsor' && <SponsorTab />}
 
         {/* DASHBOARD: Command centre (1 Dec 2026) */}
         {section === 'dashboard' && (
@@ -1832,22 +1919,28 @@ export default function AdminPageClient({ stats, dentists, registrations, appoin
           <div>
             <PageHeader title="Dentist Registrations" subtitle="Review incoming sign-ups, verify their State Dental Council numbers, and approve or decline with a reason." />
             <CityFilterBar cityFilter={cityFilter} />
+            <TypeFilterChips value={regType} onChange={setRegType} counts={regTypeCounts} />
             <div style={{ background: '#fff', border: `1px solid ${CARD_BORDER}`, borderRadius: 16, boxShadow: CARD_SHADOW, overflow: 'auto' }}>
               <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 900 }}>
-                <thead><tr>{['Ref', 'Referred By', 'Name', 'Clinic', 'City', 'Area', 'Phone', 'Qualification', 'State Dental Council No.', 'Spot #', 'Status', 'Actions'].map(h => <th key={h} style={tableHeaderStyle}>{h}</th>)}</tr></thead>
+                <thead><tr>{['Ref', 'Signed Up', 'Type', 'Referred By', 'Name', 'Clinic', 'City', 'Area', 'Phone', 'Qualification', 'State Dental Council No.', 'Spot #', 'Status', 'Actions'].map(h => <th key={h} style={tableHeaderStyle}>{h}</th>)}</tr></thead>
                 <tbody>
-                  {regList.map(r => (
+                  {shownRegs.map(r => (
                     <tr key={r.id}>
-                      <td style={tableCellStyle}><span style={{ fontFamily: 'monospace', fontSize: 11, color: 'var(--muted)' }}>{r.ref_no}</span></td>
+                      <td style={tableCellStyle}>{r.ref_no ? <span style={{ fontFamily: 'monospace', fontSize: 11, color: 'var(--muted)' }}>{r.ref_no}</span> : <span style={{ fontSize: 11, color: 'var(--muted)' }}>{r.source || '—'}</span>}</td>
+                      <td style={{ ...tableCellStyle, whiteSpace: 'nowrap' }}>{r.created_at ? new Date(r.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'}</td>
+                      <td style={tableCellStyle}>
+                        <TypeBadge type={regTypeOf(r)} />
+                        {r.open_to_work && <div style={{ fontSize: 11, color: '#B4561A', fontWeight: 600, marginTop: 4 }}>Open to Work</div>}
+                      </td>
                       <td style={tableCellStyle}>{r.ref_code ? <span style={{ display: 'inline-block', padding: '2px 8px', background: '#EDE9FE', color: '#5B21B6', borderRadius: 6, fontSize: 11, fontWeight: 700 }}>{r.ref_code}</span> : <span style={{ color: 'var(--muted)' }}>—</span>}</td>
                       <td style={tableCellStyle}><div style={{ fontWeight: 600 }}>{r.name}</div><div style={{ fontSize: 11, color: 'var(--muted)' }}>{r.email}</div></td>
-                      <td style={tableCellStyle}>{r.clinic_name}</td>
-                      <td style={tableCellStyle}><CityBadge slug={r.city} /></td>
-                      <td style={tableCellStyle}>{r.area}</td>
+                      <td style={tableCellStyle}>{r.clinic_name || (regTypeOf(r) === 'no_clinic' ? <span style={{ color: 'var(--muted)' }}>No clinic yet</span> : '')}</td>
+                      <td style={tableCellStyle}>{(CITY_CONFIGS as any)[r.city] ? <CityBadge slug={r.city} /> : <span>{r.place || '—'}</span>}</td>
+                      <td style={tableCellStyle}>{r.area || '—'}</td>
                       <td style={tableCellStyle}><a href={`tel:${r.phone}`} style={{ color: 'var(--blue)' }}>{r.phone}</a></td>
                       <td style={tableCellStyle}>{r.qualification}</td>
                       <td style={tableCellStyle}>{r.mci_registration}</td>
-                      <td style={tableCellStyle}><span style={{ fontWeight: 700, color: '#F59E0B' }}>#{r.founding_number}</span></td>
+                      <td style={tableCellStyle}>{r.founding_number ? <span style={{ fontWeight: 700, color: '#F59E0B' }}>#{r.founding_number}</span> : <span style={{ color: 'var(--muted)' }}>—</span>}</td>
                       <td style={tableCellStyle}>
                         <div style={{ display: 'flex', flexDirection: 'column', gap: 4, alignItems: 'flex-start' }}>
                           <Badge status={r.status} />
@@ -1864,7 +1957,7 @@ export default function AdminPageClient({ stats, dentists, registrations, appoin
                       </td>
                     </tr>
                   ))}
-                  {regList.length === 0 && <tr><td colSpan={12} style={{ ...tableCellStyle, textAlign: 'center', color: 'var(--muted)', padding: '40px' }}>No registrations yet</td></tr>}
+                  {shownRegs.length === 0 && <tr><td colSpan={14} style={{ ...tableCellStyle, textAlign: 'center', color: 'var(--muted)', padding: '40px' }}>No registrations yet</td></tr>}
                 </tbody>
               </table>
             </div>
@@ -1887,16 +1980,36 @@ export default function AdminPageClient({ stats, dentists, registrations, appoin
               }
             />
             <CityFilterBar cityFilter={cityFilter} />
+            <TypeFilterChips value={dentType} onChange={setDentType} counts={dentTypeCounts} />
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', margin: '0 0 16px', alignItems: 'center' }}>
+              <span style={{ fontSize: 12, fontWeight: 700, color: '#475569', letterSpacing: '0.06em' }}>SHOW</span>
+              {LIST_FILTERS.map(f => {
+                const on = listFilter === f.id
+                return (
+                  <button key={f.id} onClick={() => setListFilter(f.id)} style={{ padding: '7px 14px', borderRadius: 999, border: `1px solid ${on ? '#0F172A' : 'var(--border)'}`, background: on ? '#0F172A' : '#fff', color: on ? '#fff' : '#0F172A', fontSize: 13, fontWeight: 600, cursor: 'pointer', fontFamily: 'var(--font-body)' }}>
+                    {f.label} <span style={{ opacity: 0.75, marginLeft: 4 }}>{typed.filter(f.test).length}</span>
+                  </button>
+                )
+              })}
+            </div>
             <div style={{ background: '#fff', border: `1px solid ${CARD_BORDER}`, borderRadius: 16, boxShadow: CARD_SHADOW, overflow: 'auto' }}>
               <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 900 }}>
-                <thead><tr>{['Name', 'Clinic', 'City', 'Area', 'Phone', 'Tier', 'Verified', 'Actions'].map(h => <th key={h} style={tableHeaderStyle}>{h}</th>)}</tr></thead>
+                <thead><tr>{['Name', 'Type', 'Clinic', 'City', 'Signed Up', 'Came From', 'India Site', 'App', 'Last Active', 'Phone', 'Tier', 'Verified', 'Actions'].map(h => <th key={h} style={tableHeaderStyle}>{h}</th>)}</tr></thead>
                 <tbody>
                   {filteredDentists.map(d => (
                     <tr key={d.id}>
                       <td style={tableCellStyle}><div style={{ fontWeight: 600 }}>{d.name}</div><div style={{ fontSize: 11, color: 'var(--muted)' }}>{d.qualifications}</div></td>
-                      <td style={tableCellStyle}>{d.clinic_name}</td>
-                      <td style={tableCellStyle}><CityBadge slug={d.city} /></td>
-                      <td style={tableCellStyle}>{(d.areas as any)?.name || '—'}</td>
+                      <td style={tableCellStyle}>
+                        <TypeBadge type={dentistTypeOf(d)} />
+                        {d.open_to_work && <div style={{ fontSize: 11, color: '#B4561A', fontWeight: 600, marginTop: 4 }}>Open to Work</div>}
+                      </td>
+                      <td style={tableCellStyle}>{d.clinic_name || (dentistTypeOf(d) === 'student' ? (d.college || '') : '')}</td>
+                      <td style={tableCellStyle}>{(CITY_CONFIGS as any)[d.city] ? <><CityBadge slug={d.city} /><div style={{ fontSize: 11, color: 'var(--muted)', marginTop: 3 }}>{(d.areas as any)?.name || ''}</div></> : <span>{d.student_place || '—'}</span>}</td>
+                      <td style={{ ...tableCellStyle, whiteSpace: 'nowrap' }}>{d.created_at ? new Date(d.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: '2-digit' }) : '—'}</td>
+                      <td style={tableCellStyle}>{sourceOfRow(d)}</td>
+                      <td style={tableCellStyle}>{d.network_claimed_at ? 'Yes' : <span style={{ color: '#B4561A', fontWeight: 600 }}>No</span>}</td>
+                      <td style={tableCellStyle}>{appIds.has(d.id) ? 'Yes' : <span style={{ color: '#B4561A', fontWeight: 600 }}>No</span>}</td>
+                      <td style={{ ...tableCellStyle, whiteSpace: 'nowrap' }}>{lastSeenText(d.id)}</td>
                       <td style={tableCellStyle}><a href={`tel:${d.phone}`} style={{ color: 'var(--blue)' }}>{d.phone}</a></td>
                       <td style={tableCellStyle}>
                         <select value={d.tier} onChange={e => changeTier(d.id, e.target.value)} style={{ ...inputStyle, padding: '4px 8px', fontSize: 12 }}>
@@ -1910,7 +2023,8 @@ export default function AdminPageClient({ stats, dentists, registrations, appoin
                       </td>
                       <td style={tableCellStyle}>
                         <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-                          <a href={`${cityOrigin(getCityBySlug(d.city))}/dentist/${d.slug}`} target="_blank" rel="noopener noreferrer" style={{ fontSize: 12, color: 'var(--blue)', fontWeight: 600 }}>View →</a>
+                          <a href={`/admin/dentists/${d.id}`} style={{ padding: '4px 10px', background: '#1877F2', color: '#fff', borderRadius: 6, fontSize: 11, fontWeight: 700, textDecoration: 'none', whiteSpace: 'nowrap' }}>Open</a>
+                          <a href={dentistTypeOf(d) === 'practising' ? `${cityOrigin(getCityBySlug(d.city))}/dentist/${d.slug}` : `https://${NATIONAL_HOST}/professional/${d.slug}`} target="_blank" rel="noopener noreferrer" style={{ fontSize: 12, color: 'var(--blue)', fontWeight: 600 }}>View →</a>
                           <a href={`/admin/dentists/${d.id}/edit`} style={{ padding: '4px 10px', background: '#EFF6FF', color: '#1D4ED8', border: '1px solid #BFDBFE', borderRadius: 6, fontSize: 11, fontWeight: 600, textDecoration: 'none', whiteSpace: 'nowrap' }}>✏️ Edit</a>
                           {(() => {
                             const status = linkStatus[d.id]
@@ -1964,7 +2078,7 @@ export default function AdminPageClient({ stats, dentists, registrations, appoin
                       </td>
                     </tr>
                   ))}
-                  {filteredDentists.length === 0 && <tr><td colSpan={8} style={{ ...tableCellStyle, textAlign: 'center', color: 'var(--muted)', padding: '40px' }}>No dentists found</td></tr>}
+                  {filteredDentists.length === 0 && <tr><td colSpan={13} style={{ ...tableCellStyle, textAlign: 'center', color: 'var(--muted)', padding: '40px' }}>No dentists found</td></tr>}
                 </tbody>
               </table>
             </div>

@@ -10,40 +10,45 @@ import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { getCityByDomain, CITY_CONFIGS, DEFAULT_CITY, type CityConfig } from '@/config/cities'
 
-// Nav grouped into Look / Do / Manage (Command centre, 1 Dec 2026).
-// `id` keys mirror the section state keys in AdminPageClient — don't rename
-// without updating both sides.
+// Nav regrouped for the CEO admin (9 Dec 2026): the CEO pages first, then
+// dentists, then the to-do queues, then tools. `id` keys mirror the section
+// state keys in AdminPageClient — don't rename without updating both sides.
 const NAV_GROUPS: { title: string; items: { id: string; label: string; icon: string }[] }[] = [
-  { title: 'Look', items: [
-    { id: 'dashboard',      label: 'Command Centre', icon: '🧭' },
-    { id: 'analytics',      label: 'Analytics',      icon: '📈' },
-    { id: 'dentist-health', label: 'Dentist Health', icon: '🩺' },
+  { title: 'CEO', items: [
+    { id: 'ceo',            label: 'CEO Home',         icon: '🎯' },
+    { id: 'usage',          label: 'Live & Usage',     icon: '🟠' },
+    { id: 'sponsor',        label: 'Sponsor Audience', icon: '🤝' },
     { id: 'week-12',        label: 'Week-12 Dentists', icon: '📱' },
+    { id: 'dashboard',      label: 'Trends & Site Health', icon: '🧭' },
+    { id: 'analytics',      label: 'Patients & Bookings', icon: '📈' },
+    { id: 'dentist-health', label: 'Dentist Health',   icon: '🩺' },
   ] },
-  { title: 'Do', items: [
+  { title: 'Dentists', items: [
+    { id: 'dentists',       label: 'All Dentists',   icon: '🦷' },
     { id: 'registrations',  label: 'Registrations',  icon: '📋' },
-    { id: 'reviews',        label: 'Reviews',        icon: '⭐' },
-    { id: 'cases',          label: 'Cases',          icon: '🦷' },
     { id: 'verify',         label: 'Verify',         icon: '✅' },
     { id: 'welcome',        label: 'Welcome Queue',  icon: '👋' },
-    { id: 'hello',          label: 'Personal Hello', icon: '🤝' },
-    { id: 'seniors',        label: 'Seniors',        icon: '🎖️' },
-    { id: 'case-night',     label: 'Case Night',     icon: '🌙' },
-    { id: 'events',         label: 'Events',         icon: '🎟️' },
-    { id: 'products',       label: 'Products',       icon: '🧪' },
-    { id: 'jobs',           label: 'Jobs',           icon: '💼' },
-    { id: 'contests',       label: 'Contests',       icon: '🏆' },
-    { id: 'communities',    label: 'Communities',    icon: '👥' },
+    { id: 'hello',          label: 'Personal Hello', icon: '🙌' },
+  ] },
+  { title: 'To-Do Queues', items: [
+    { id: 'reviews',        label: 'Reviews',        icon: '⭐' },
+    { id: 'cases',          label: 'Cases',          icon: '🩻' },
     { id: 'appointments',   label: 'Appointments',   icon: '📅' },
     { id: 'enquiries',      label: 'Enquiries',      icon: '💬' },
   ] },
-  { title: 'Manage', items: [
-    { id: 'dentists',       label: 'Dentists',       icon: '🦷' },
+  { title: 'Tools', items: [
+    { id: 'contests',       label: 'Contests',       icon: '🏆' },
+    { id: 'communities',    label: 'Communities',    icon: '👥' },
+    { id: 'jobs',           label: 'Jobs',           icon: '💼' },
+    { id: 'events',         label: 'Events',         icon: '🎟️' },
+    { id: 'products',       label: 'Products',       icon: '🧪' },
+    { id: 'seniors',        label: 'Seniors',        icon: '🎖️' },
+    { id: 'case-night',     label: 'Case Night',     icon: '🌙' },
     { id: 'communications', label: 'Communications', icon: '📣' },
     { id: 'outreach',       label: 'Outreach',       icon: '📧' },
     { id: 'visit-logs',     label: 'Visit Logs',     icon: '🗒️' },
     { id: 'articles',       label: 'Articles',       icon: '✍️' },
-    { id: 'blog',           label: 'Blog',           icon: '✍️' },
+    { id: 'blog',           label: 'Blog',           icon: '📝' },
     { id: 'areas',          label: 'Areas',          icon: '📍' },
     { id: 'settings',       label: 'Settings',       icon: '⚙️' },
   ] },

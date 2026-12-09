@@ -73,3 +73,15 @@ export function stopActivity() {
   pending = 0
   AsyncStorage.removeItem(KEY).catch(() => {})
 }
+
+// Which screen was opened (CEO admin › Live & Usage, 9 Dec 2026). One small
+// report per screen change while signed in; the website keeps only the first
+// path segment ("/case/123" counts as "case"). Failures are ignored.
+let lastScreen: string | null = null
+export function reportScreen(path: string | null | undefined) {
+  if (!sub || !path) return
+  const seg = path.replace(/\/\([a-z-]+\)/g, '').split('/').filter(Boolean)[0] || 'home'
+  if (seg === lastScreen) return
+  lastScreen = seg
+  send('/api/app/activity', { screen: '/' + seg }).catch(() => {})
+}

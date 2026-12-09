@@ -6,6 +6,7 @@ import { COMING_SOON_CITIES } from '@/config/citiesNational'
 import './globals.css'
 import { Analytics } from '@vercel/analytics/next'
 import AppBridge from '@/components/AppBridge'
+import PresencePing from '@/components/PresencePing'
 // SupportButton was previously mounted here for every route and gated its
 // own visibility via usePathname. That conditional kept tripping over
 // hydration edge cases and the button intermittently disappeared on
@@ -137,6 +138,8 @@ export default function RootLayout({
             where). Cookie-free; turn it on in Vercel > Project > Analytics. */}
         <Analytics />
         <AppBridge />
+        {/* CEO admin live users + page use: signed-in dentists on dentistinindia.in only. */}
+        <PresencePing surface="india" />
       </body>
     </html>
   )

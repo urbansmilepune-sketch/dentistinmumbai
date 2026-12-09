@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/server'
 import { createClient as createServiceClient } from '@supabase/supabase-js'
 import DashboardShell from './DashboardShell'
 import DashboardActivityTracker from './DashboardActivityTracker'
+import PresencePing from '@/components/PresencePing'
 import SupportButton from '@/components/SupportButton'
 import { setupPct, firstMissingLiveStep, SETUP_LATER_COOKIE } from '@/lib/setupSteps'
 import { isDemoEmail } from '@/lib/demo'
@@ -104,6 +105,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
           {children}
         </DashboardShell>
         <DashboardActivityTracker />
+      <PresencePing surface="clinic" />
         <div className="dash-support-fab" style={{ position: 'fixed', bottom: 24, right: 24, zIndex: 9999, display: 'flex' }}>
           <SupportButton />
         </div>
@@ -152,6 +154,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
         {children}
       </DashboardShell>
       <DashboardActivityTracker />
+      <PresencePing surface="clinic" />
       <div className="dash-support-fab" style={{ position: 'fixed', bottom: 24, right: 24, zIndex: 9999, display: 'flex' }}>
         <SupportButton />
       </div>
