@@ -70,7 +70,7 @@ export const TEMPLATES: MessageTemplate[] = [
     hint: 'Right after a dentist signs up.', fields: [],
     whatsapp: {
       name: 'dentist_welcome', category: 'UTILITY',
-      body: 'Hi Dr. {{1}}, welcome to dentistIN. Your profile is ready at {{2}}\n\nNext step: add your photo and clinic details so patients can find and book you. Open your dashboard: {{3}}',
+      body: 'Hi Dr. {{1}}, welcome to dentistIN. Your profile is ready at {{2}}\n\nNext step: add your photo and clinic details so patients can find and book you. Open your dashboard: {{3}}\n\nThank you, team dentistIN.',
       values: ['first_name', 'profile_link', 'dashboard_link'],
       example: ['Priya', 'https://dentistinpune.in/dentist/dr-priya-kulkarni', 'https://dentistinpune.in/for-dentists/dashboard'],
     },
@@ -86,7 +86,7 @@ export const TEMPLATES: MessageTemplate[] = [
     hint: 'Profile under 100%. Fills in the % and what is missing.', fields: [],
     whatsapp: {
       name: 'profile_needs_attention', category: 'UTILITY',
-      body: 'Hi Dr. {{1}}, your dentistIN profile is {{2}}% complete. Still missing: {{3}}.\n\nPatients skip profiles with missing details. It takes about 3 minutes to finish: {{4}}',
+      body: 'Hi Dr. {{1}}, your dentistIN profile is {{2}}% complete. Still missing: {{3}}.\n\nPatients skip profiles with missing details. It takes about 3 minutes to finish: {{4}}\n\nThank you, team dentistIN.',
       values: ['first_name', 'pct', 'missing', 'dashboard_link'],
       example: ['Priya', '60', 'clinic on Google Maps, fee and treatments', 'https://dentistinpune.in/for-dentists/dashboard'],
     },
@@ -102,7 +102,7 @@ export const TEMPLATES: MessageTemplate[] = [
     hint: 'Dentists without a council registration number.', fields: [],
     whatsapp: {
       name: 'profile_reg_number', category: 'UTILITY',
-      body: 'Hi Dr. {{1}}, please add your dental council registration number to your dentistIN profile. We show the Verified badge only after it is added.\n\nAdd it here: {{2}}',
+      body: 'Hi Dr. {{1}}, please add your dental council registration number to your dentistIN profile. We show the Verified badge only after it is added.\n\nAdd it here: {{2}}\n\nThank you, team dentistIN.',
       values: ['first_name', 'dashboard_link'],
       example: ['Priya', 'https://dentistinpune.in/for-dentists/dashboard'],
     },
@@ -118,7 +118,7 @@ export const TEMPLATES: MessageTemplate[] = [
     hint: 'After you verify a dentist.', fields: [],
     whatsapp: {
       name: 'profile_verified_live', category: 'UTILITY',
-      body: 'Hi Dr. {{1}}, your dentistIN profile is now verified and live for patients.\n\nShare your profile link with patients: {{2}}',
+      body: 'Hi Dr. {{1}}, your dentistIN profile is now verified and live for patients.\n\nShare your profile link with patients: {{2}}\n\nThank you, team dentistIN.',
       values: ['first_name', 'profile_link'],
       example: ['Priya', 'https://dentistinpune.in/dentist/dr-priya-kulkarni'],
     },
@@ -136,7 +136,7 @@ export const TEMPLATES: MessageTemplate[] = [
     ],
     whatsapp: {
       name: 'monthly_profile_stats', category: 'UTILITY',
-      body: 'Hi Dr. {{1}}, your dentistIN profile in {{2}}: {{3}} patient views.\n\nSee the full report in your dashboard: {{4}}',
+      body: 'Hi Dr. {{1}}, your dentistIN profile in {{2}}: {{3}} patient views.\n\nSee the full report in your dashboard: {{4}}\n\nThank you, team dentistIN.',
       values: ['first_name', 'month', 'views30', 'dashboard_link'],
       example: ['Priya', 'November', '48', 'https://dentistinpune.in/for-dentists/dashboard'],
     },
