@@ -22,7 +22,9 @@ import { getSpecialty } from '@/lib/dentalSpecialties'
 import { isStudent, isNoClinic, isOffPatientSites, personName, shouldNudgeSwitch, studentLine } from '@/lib/student'
 import { drName } from '@/lib/dentistName'
 import { topicLabel } from '@/lib/postTopics'
-import { setupPct } from '@/lib/setupSteps'
+import { profileScore, type ProfileKind } from '@/lib/profileScore'
+import { getCityBySlug } from '@/config/cities'
+import { consultantCitySlug } from '@/lib/consultant'
 import { GBP_ADDED_EVENT } from '@/lib/googleBooking'
 import { placeLabel } from '@/lib/eventCountries'
 import { firstCaseByAuthor, liveCaseCount, FIRST_CASE_PIN_HOURS, PENDING_FEED_DAYS } from '@/lib/firstCase'
@@ -104,6 +106,10 @@ export interface DentistHomeData {
     helped: number
     /** Cases live or in review. 0 = show the "post your first case" card. */
     liveCases: number
+    /** Profile score by dentist type (src/lib/profileScore.ts, 9 Dec 2026). */
+    profile: { kind: ProfileKind; kindLabel: string; pct: number; items: { key: string; label: string; done: boolean }[] }
+    /** No Clinic Yet: the city site they show on as a consultant, or null. */
+    consultantCity: { name: string; domain: string } | null
   }
   /** My cases admin sent back for new photos (1 Dec 2026). */
   sentBack: { id: string; title: string; href: string; reason: string | null }[]
@@ -390,6 +396,15 @@ export async function loadDentistHome(dentistId: string): Promise<DentistHomeDat
   ])
 
   const cityName = cityNameOf(dentist.city)
+  // Students' "First Case or Question" item.
+  let hasPost = stats.caseCount > 0
+  if (!hasPost && isStudent(dentist)) {
+    const { count } = await db.from('network_posts').select('id', { count: 'exact', head: true }).eq('dentist_id', dentist.id)
+    hasPost = (count || 0) > 0
+  }
+  const profile = profileScore(dentist, { hasPost })
+  const cSlug = isNoClinic(dentist) ? consultantCitySlug(dentist.student_place) : null
+  const consultantCity = cSlug ? { name: getCityBySlug(cSlug).cityName, domain: getCityBySlug(cSlug).domain } : null
   return {
     me: {
       id: dentist.id, name: personName(dentist.name, dentist), slug: dentist.slug, photo: dentist.profile_photo || null,
@@ -400,7 +415,7 @@ export async function loadDentistHome(dentistId: string): Promise<DentistHomeDat
       founding: isFoundingDentist(dentist.created_at), verified: !!dentist.is_verified,
       skills: Array.isArray(dentist.top_skills) ? dentist.top_skills.slice(0, 3) : [],
       cases: stats.caseCount, followers: stats.followerCount, following: followingCount.count ?? 0,
-      helpful: stats.helpfulCount, helped: stats.helpedCount, setup: setupPct(dentist), liveCases,
+      helpful: stats.helpfulCount, helped: stats.helpedCount, setup: profile.pct, liveCases, profile, consultantCity,
     },
     sentBack: (sentBackRes.error ? [] : sentBackRes.data || []).map((c: any) => ({
       id: c.id, title: c.title, reason: c.rejected_reason || null,

@@ -46,6 +46,10 @@ export interface HomeData {
     noClinic?: boolean
     /** Open to Work (3 Dec 2026). */
     openToWork?: { open: boolean; roles: string[]; place: string }
+    /** Profile score by dentist type (9 Dec 2026). Older website builds don't send it. */
+    profile?: { kind: 'clinic' | 'no_clinic' | 'student'; kindLabel: string; pct: number; items: { key: string; label: string; done: boolean }[] }
+    /** No Clinic Yet: the city site they show on as a consultant. */
+    consultantCity?: { name: string; domain: string } | null
   }
   followingIds: string[]
   /** Events and courses for Home (App Home v2). */

@@ -31,7 +31,7 @@ export default async function AdminDentistEditPage({ params }: { params: Promise
 
   const { data: dentist } = await adminClient
     .from('dentists')
-    .select('id, slug, name, clinic_name, email, is_active, tier, bio, qualifications, specialties, mci_number, experience_years, gender, area_id, phone, whatsapp, address, maps_embed, lat, lng, profile_photo, cover_photo, website, linkedin_url, working_hours, consultation_fee, languages, city')
+    .select('id, slug, name, clinic_name, email, is_active, tier, bio, qualifications, specialties, mci_number, experience_years, gender, area_id, phone, whatsapp, address, maps_embed, lat, lng, profile_photo, cover_photo, website, linkedin_url, working_hours, consultation_fee, languages, city, account_type, student_place, college, graduation_year, student_course, study_year, professional_bio')
     .eq('id', id)
     .maybeSingle()
 
@@ -53,14 +53,20 @@ export default async function AdminDentistEditPage({ params }: { params: Promise
     ? await areasQuery.eq('city', dentist.city)
     : await areasQuery
 
-  const [{ data: allTreatments }, { data: dentistTreatments }] = await Promise.all([
+  // Students: the "First Case or Question" item of the profile score.
+  const isStudentRow = (dentist as { account_type?: string }).account_type === 'student'
+  const [{ data: allTreatments }, { data: dentistTreatments }, caseHead, postHead] = await Promise.all([
     adminClient.from('treatments').select('id, name, slug, icon').order('sort_order', { ascending: true, nullsFirst: false }).order('name'),
     adminClient.from('dentist_treatments').select('id, treatment_id, fee_from, fee_to, duration_mins').eq('dentist_id', id),
+    isStudentRow ? adminClient.from('cases').select('id', { count: 'exact', head: true }).eq('dentist_id', id) : Promise.resolve({ count: 0 }),
+    isStudentRow ? adminClient.from('network_posts').select('id', { count: 'exact', head: true }).eq('dentist_id', id) : Promise.resolve({ count: 0 }),
   ])
+  const hasPost = ((caseHead as { count?: number | null }).count || 0) + ((postHead as { count?: number | null }).count || 0) > 0
 
   return (
     <EditProfileClient
       dentist={dentist}
+      hasPost={hasPost}
       areas={areas || []}
       allTreatments={allTreatments || []}
       dentistTreatments={dentistTreatments || []}

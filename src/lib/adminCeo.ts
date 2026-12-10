@@ -15,7 +15,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { CITY_CONFIGS } from '@/config/cities'
 import { dentistTypeOf, type DentistType } from '@/lib/dentistType'
 import { loadWeek12Report, type ProfileType } from '@/lib/adminWeek12'
-import { setupPct } from '@/lib/setupSteps'
+import { profileScore } from '@/lib/profileScore'
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- loose row shapes from many tables */
 
@@ -613,12 +613,11 @@ export async function loadDentist360(db: SupabaseClient, id: string): Promise<De
   ])
 
   // Fields they entered, by type. Practising uses the same 5 steps the dentist sees (setupSteps.ts).
-  // TODO: switch No Clinic Yet / Student to the type scores when "profile score by type" ships.
+  // The score itself is the shared one (src/lib/profileScore.ts, 9 Dec 2026).
   const has = (v: unknown) => !!(typeof v === 'string' ? v.trim() : v)
   const photo = d.profile_photo || d.profile_photo_url
   const bioOk = String(d.bio || d.professional_bio || '').trim().length >= 50
   let fields: Field[]
-  let score: number
   if (type === 'practising') {
     fields = [
       { label: 'Photo', value: photo ? 'Added' : 'Missing', done: !!photo },
@@ -632,7 +631,6 @@ export async function loadDentist360(db: SupabaseClient, id: string): Promise<De
       { label: 'WhatsApp Number', value: d.whatsapp ? 'Added' : 'Missing', done: has(d.whatsapp) },
       { label: 'Specialties', value: (d.specialties || []).length ? `${d.specialties.length} Picked` : 'None', done: (d.specialties || []).length > 0 },
     ]
-    score = setupPct(d)
   } else if (type === 'no_clinic') {
     fields = [
       { label: 'Photo', value: photo ? 'Added' : 'Missing', done: !!photo },
@@ -643,7 +641,6 @@ export async function loadDentist360(db: SupabaseClient, id: string): Promise<De
       { label: 'Place', value: d.student_place || 'Missing', done: has(d.student_place) },
       { label: 'Open To Work', value: d.open_to_work ? (d.open_to_work_roles || []).join(', ') || 'Yes' : 'No', done: !!d.open_to_work },
     ]
-    score = fields.slice(0, 5).filter(f => f.done).length * 20
   } else {
     const firstCase = caseRows.rows.length > 0
     fields = [
@@ -654,8 +651,8 @@ export async function loadDentist360(db: SupabaseClient, id: string): Promise<De
       { label: 'About (50+ Characters)', value: bioOk ? 'Added' : 'Missing', done: bioOk },
       { label: 'Graduates In', value: d.graduation_year ? String(d.graduation_year) : 'Missing', done: !!d.graduation_year },
     ]
-    score = fields.slice(0, 5).filter(f => f.done).length * 20
   }
+  const score = profileScore(d, { hasPost: caseRows.rows.length > 0 }).pct
   fields.push({ label: 'India Profile', value: d.network_claimed_at ? `Joined ${fmtDay(d.network_claimed_at)}` : 'Never Signed In', done: !!d.network_claimed_at })
 
   // Activity by day (84 days).

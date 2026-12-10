@@ -6,7 +6,7 @@ import AdminPageClient from './AdminPageClient'
 import { loadFirstCaseAdmin } from '@/lib/firstCase'
 import { loadCommandCentre, normalizePeriod } from '@/lib/adminCommandCentre'
 import { CITY_CONFIGS, type CitySlug } from '@/config/cities'
-import { completionPct, type CompletionFields } from '@/lib/profileCompletion'
+import { profileScore, type ProfileScoreFields } from '@/lib/profileScore'
 import { dentistTypeOf } from '@/lib/dentistType'
 import { loadDentistListExtras } from '@/lib/adminCeo'
 
@@ -251,7 +251,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       : adminClient.from('gallery_photos').select('dentist_id').limit(20000),
     applyCity(
       adminClient.from('dentists')
-        .select('id, slug, name, clinic_name, email, phone, whatsapp, city, tier, tier_expires_at, profile_photo, cover_photo, bio, maps_embed, review_count, created_at, areas(name)')
+        .select('id, slug, name, clinic_name, email, phone, whatsapp, city, tier, tier_expires_at, profile_photo, cover_photo, bio, maps_embed, review_count, created_at, areas(name), account_type, mci_number, consultation_fee, professional_bio, qualifications, specialties, college, graduation_year, student_course, study_year')
         .eq('is_active', true)
         .order('created_at', { ascending: false })
         .limit(2000),
@@ -499,17 +499,23 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     review_count: number | null
     created_at: string
     areas: { name: string } | null
-  }
+  } & ProfileScoreFields
   const healthRows = (healthDentists || []) as unknown as HealthDentRow[]
+  // Students' "First Case or Question" item (profile score).
+  const studentIds = healthRows.filter(d => d.account_type === 'student').map(d => d.id)
+  const studentsWithPost = new Set<string>()
+  if (studentIds.length) {
+    const [c, p] = await Promise.all([
+      adminClient.from('cases').select('dentist_id').in('dentist_id', studentIds).limit(5000),
+      adminClient.from('network_posts').select('dentist_id').in('dentist_id', studentIds).limit(5000),
+    ])
+    for (const r of [...(c.data || []), ...(p.data || [])] as { dentist_id: string }[]) studentsWithPost.add(r.dentist_id)
+  }
   const dentistHealth = healthRows.map(d => {
-    const fields: CompletionFields = {
-      profile_photo: d.profile_photo,
-      cover_photo: d.cover_photo,
-      bio: d.bio,
-      whatsapp: d.whatsapp,
-      maps_embed: d.maps_embed,
-    }
-    const completion = completionPct(fields)
+    // One score, checklist by dentist type (src/lib/profileScore.ts): the same
+    // number the dentist sees in their own Finish Your Profile card.
+    const score = profileScore(d, { hasPost: studentsWithPost.has(d.id) })
+    const completion = score.pct
     const zeroBookings30d = !dentistsWithBookings30.has(d.id)
     const lowCompletion = completion < 60
     const noPhoto = !d.profile_photo
@@ -539,6 +545,8 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       created_at: d.created_at,
       area: d.areas?.name ?? null,
       completion,
+      profileKind: score.kindLabel,
+      missing: score.items.filter(i => !i.done).map(i => i.label),
       flags: { zeroBookings30d, lowCompletion, noPhoto, noMaps, noGallery },
       gallery_count: galleryCount,
       risk_score,

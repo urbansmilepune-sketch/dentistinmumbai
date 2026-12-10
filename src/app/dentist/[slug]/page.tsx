@@ -13,6 +13,8 @@ import { buildMapsIframe } from '@/lib/maps'
 import { getOpenStatus } from '@/lib/openStatus'
 import { completionPct, isIndexableProfile } from '@/lib/profileCompletion'
 import { getDentistOwner } from '@/lib/dentistSession'
+import { isConsultant, consultantCitySlug } from '@/lib/consultant'
+import ConsultantProfile, { consultantMetadata } from './ConsultantProfile'
 import ViewTracker from './ViewTracker'
 import TrackedLink from './TrackedLink'
 import TrackedBookingLink from './TrackedBookingLink'
@@ -63,6 +65,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const cached = await getDentistProfileData(slug)
   const d = cached?.dentist as any
   if (!d) return {}
+  // No Clinic Yet dentist: consultant page (9 Dec 2026). Indexed only once
+  // Photo and About You are done; no booking words.
+  if (isConsultant(d)) return consultantMetadata(d, city, slug)
 
   // Index gate: only a near-empty profile (under 40%, i.e. fewer than two of
   // the five essentials) is noindexed. Shared with the sitemap via
@@ -166,6 +171,16 @@ export default async function DentistProfilePage({ params }: Props) {
     notFound()
   }
   const dentist = cached.dentist as any
+  // No Clinic Yet dentist (9 Dec 2026): shown only on the city site of the
+  // town they typed, as a consultant with no own clinic. Elsewhere 404; the
+  // wrong city site sends the visitor to the right one.
+  if (isConsultant(dentist)) {
+    const cSlug = consultantCitySlug(dentist.student_place)
+    if (!cSlug) notFound()
+    const home = getCityBySlug(cSlug)
+    if (home.domain !== city.domain) redirect(`https://${home.domain}/dentist/${slug}`)
+    return <ConsultantProfile dentist={dentist} city={city} />
+  }
   const approvedReviews = cached.approvedReviews
   const locations = cached.locations
   const similarDentists = cached.similarDentists
