@@ -16,6 +16,7 @@ import webpush from 'web-push'
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { slotLabel } from '@/lib/clinicSlots'
 import { notifyApp } from '@/lib/fcm'
+import { adminViewMessagesOff } from '@/lib/adminView'
 import { NATIONAL_ORIGIN, CITY_CONFIGS } from '@/config/cities'
 
 // Store app alerts need full URLs: clinic alerts open the dentist's city
@@ -153,6 +154,7 @@ export async function notifyClinic(
   msg: PushMessage,
   opts: { staffToo?: boolean } = {},
 ): Promise<void> {
+  if (await adminViewMessagesOff()) return
   // Store app (owner's phones, then the clinic team's phones) and web push
   // run side by side.
   const app = dentistId
@@ -219,6 +221,7 @@ async function notifyClinicWeb(
  * Returns true if at least one phone accepted it.
  */
 export async function notifyNetwork(dentistId: string, msg: PushMessage): Promise<boolean> {
+  if (await adminViewMessagesOff()) return false
   const [app, web] = await Promise.all([
     notifyApp(dentistId, { ...msg, url: absolute(msg.url, NATIONAL_ORIGIN) }),
     notifyNetworkWeb(dentistId, msg),

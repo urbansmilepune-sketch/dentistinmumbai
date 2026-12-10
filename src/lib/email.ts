@@ -1,7 +1,22 @@
 import { Resend } from 'resend'
 import { CITY_CONFIGS, DEFAULT_CITY, NATIONAL_HOST, type CitySlug } from '@/config/cities'
 
-const resend = new Resend(process.env.RESEND_API_KEY)
+import { adminViewMessagesOff } from '@/lib/adminView'
+
+const realResend = new Resend(process.env.RESEND_API_KEY)
+// While the owner admin is inside a dentist's clinic panel (src/lib/adminView.ts)
+// no email goes out from that window's actions.
+const resend = {
+  emails: {
+    send: async (...args: Parameters<typeof realResend.emails.send>) => {
+      if (await adminViewMessagesOff()) {
+        console.log('[email] admin is inside a clinic panel; not sending')
+        return { data: null, error: { name: 'application_error', message: 'admin view: messages off' } } as unknown as Awaited<ReturnType<typeof realResend.emails.send>>
+      }
+      return realResend.emails.send(...args)
+    },
+  },
+}
 
 const ADMIN_EMAIL = 'dentistinmumbaiapp@gmail.com'
 

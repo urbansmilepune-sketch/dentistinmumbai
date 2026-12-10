@@ -94,10 +94,13 @@ interface Props {
   completionPct: number
   staffRole?: StaffRole | null
   pendingCount?: number
+  /** Admin View bar (src/components/AdminViewBar.tsx), shown above the panel. */
+  topBar?: React.ReactNode
   children: React.ReactNode
 }
 
-export default function DashboardShell({ dentist, completionPct, staffRole = null, pendingCount = 0, children }: Props) {
+export default function DashboardShell({ dentist, completionPct, staffRole = null, pendingCount = 0, topBar = null, children }: Props) {
+  const fullHeight = topBar ? 'calc(100vh - 52px)' : '100vh'
   const primary = visible(PRIMARY, staffRole)
   const groups = GROUPS
     .map(g => ({ ...g, items: visible(g.items, staffRole) }))
@@ -192,7 +195,7 @@ export default function DashboardShell({ dentist, completionPct, staffRole = nul
   )
 
   const sidebar = (
-    <div className="dash-sidebar" style={{ width: 248, minWidth: 248, flexShrink: 0, height: '100vh', display: 'flex', flexDirection: 'column', overflow: 'hidden', background: '#fff', borderRight: '1px solid var(--border)' }}>
+    <div className="dash-sidebar" style={{ width: 248, minWidth: 248, flexShrink: 0, height: fullHeight, display: 'flex', flexDirection: 'column', overflow: 'hidden', background: '#fff', borderRight: '1px solid var(--border)' }}>
       <div style={{ padding: '18px 20px 14px', flexShrink: 0 }}>
         <Link href="/" style={{ display: 'flex', alignItems: 'center', textDecoration: 'none' }}>
           <img src={cityConfig.logoPath} alt={cityConfig.domain} style={{ height: 48, width: 'auto', display: 'block' }} />
@@ -324,7 +327,9 @@ export default function DashboardShell({ dentist, completionPct, staffRole = nul
   )
 
   return (
-    <div style={{ display: 'flex', height: '100vh', overflow: 'hidden', background: 'var(--bg)' }}>
+    <>
+    {topBar}
+    <div style={{ display: 'flex', height: fullHeight, overflow: 'hidden', background: 'var(--bg)' }}>
       {sidebar}
       {moreSheet}
 
@@ -392,5 +397,6 @@ export default function DashboardShell({ dentist, completionPct, staffRole = nul
         }
       `}</style>
     </div>
+    </>
   )
 }

@@ -8,11 +8,14 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { serviceClient } from '@/lib/adminAuth'
 import { pageKey, recordPresence, type Surface } from '@/lib/presence'
+import { adminViewMessagesOff } from '@/lib/adminView'
 
 export const dynamic = 'force-dynamic'
 
 export async function POST(request: NextRequest) {
   try {
+    // An admin inside a clinic panel is not the dentist being active.
+    if (await adminViewMessagesOff()) return NextResponse.json({ ok: false })
     const supabase = await createClient()
     const { data: { user } } = await supabase.auth.getUser()
     if (!user?.email) return NextResponse.json({ ok: false })

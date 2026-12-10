@@ -15,6 +15,7 @@
 // When MSG91_AUTH_KEY is missing the helper logs and no-ops so dev/staging
 // without credentials doesn't blow up.
 
+import { adminViewMessagesOff } from '@/lib/adminView'
 const MSG91_AUTH_KEY = process.env.MSG91_AUTH_KEY
 const MSG91_SENDER_ID = process.env.MSG91_SENDER_ID || 'DNTPRM'
 
@@ -33,6 +34,10 @@ export async function sendSMS(
   templateId: string,
   variables: string[],
 ): Promise<SmsResult> {
+  if (await adminViewMessagesOff()) {
+    console.log('[MSG91] admin is inside a clinic panel; not sending SMS')
+    return { success: false, error: 'admin view: messages off' }
+  }
   if (!MSG91_AUTH_KEY) {
     console.log('[MSG91] auth key not set; skipping send to', phone)
     return { success: false, error: 'MSG91_AUTH_KEY not configured' }

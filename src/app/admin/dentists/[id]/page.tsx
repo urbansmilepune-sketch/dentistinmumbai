@@ -3,7 +3,7 @@
 // activity timeline and 12 weeks of active days. Admins only.
 import { redirect } from 'next/navigation'
 import type { Metadata } from 'next'
-import { requireAdmin } from '@/lib/adminAuth'
+import { requireAdmin, adminRole } from '@/lib/adminAuth'
 import { loadDentist360 } from '@/lib/adminCeo'
 import Dentist360View from './Dentist360View'
 
@@ -23,5 +23,6 @@ export default async function AdminDentist360Page({ params }: { params: Promise<
       </div>
     )
   }
-  return <Dentist360View data={data} />
+  const canOpenPanel = (await adminRole()) === 'superadmin'
+  return <Dentist360View data={data} canOpenPanel={canOpenPanel} />
 }

@@ -5,6 +5,8 @@ import { createClient as createServiceClient } from '@supabase/supabase-js'
 import DashboardShell from './DashboardShell'
 import DashboardActivityTracker from './DashboardActivityTracker'
 import PresencePing from '@/components/PresencePing'
+import AdminViewBar from '@/components/AdminViewBar'
+import { currentAdminView, adminViewState } from '@/lib/adminView'
 import SupportButton from '@/components/SupportButton'
 import { setupPct, firstMissingLiveStep, SETUP_LATER_COOKIE } from '@/lib/setupSteps'
 import { isDemoEmail } from '@/lib/demo'
@@ -37,6 +39,14 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const { data: { user } } = await supabase.auth.getUser()
 
   if (!user) redirect('/for-dentists/login')
+
+  // Owner admin inside this dentist's panel from Admin (src/lib/adminView.ts):
+  // show the orange bar, skip the setup wizard, and don't count the visit as
+  // the dentist's own activity.
+  if (await adminViewState() === 'expired') redirect('/api/admin-view/exit?why=time')
+  const adminView = await currentAdminView()
+  const topBar = adminView ? <AdminViewBar /> : null
+  const tracking = adminView ? null : (<><DashboardActivityTracker /><PresencePing surface="clinic" /></>)
 
   // Service role for ALL row lookups in this layout (dentists + staff +
   // owner dentist). The user-bound client is RLS-gated, and the public
@@ -91,7 +101,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
     const missingStep = firstMissingLiveStep(dentist)
     const cookieStore = await cookies()
     const later = cookieStore.get(SETUP_LATER_COOKIE)?.value === '1'
-    if (missingStep !== null && !later && !isDemoEmail(user.email)) {
+    if (missingStep !== null && !later && !adminView && !isDemoEmail(user.email)) {
       redirect(dentist.onboarding_completed
         ? `/for-dentists/onboard?step=${missingStep}`
         : '/for-dentists/onboard')
@@ -99,13 +109,12 @@ export default async function DashboardLayout({ children }: { children: React.Re
     return (
       <>
         {installCatcher}
-        <DashboardShell dentist={dentist} completionPct={pct} staffRole={null} pendingCount={pendingCount}>
+        <DashboardShell dentist={dentist} completionPct={pct} staffRole={null} pendingCount={pendingCount} topBar={topBar}>
           <InstallAppBanner />
           <PushAlertsCard />
           {children}
         </DashboardShell>
-        <DashboardActivityTracker />
-      <PresencePing surface="clinic" />
+        {tracking}
         <div className="dash-support-fab" style={{ position: 'fixed', bottom: 24, right: 24, zIndex: 9999, display: 'flex' }}>
           <SupportButton />
         </div>
@@ -148,13 +157,12 @@ export default async function DashboardLayout({ children }: { children: React.Re
   return (
     <>
       {installCatcher}
-      <DashboardShell dentist={ownerDentist} completionPct={pct} staffRole={staffRow.role} pendingCount={pendingCount}>
+      <DashboardShell dentist={ownerDentist} completionPct={pct} staffRole={staffRow.role} pendingCount={pendingCount} topBar={topBar}>
         <InstallAppBanner />
         <PushAlertsCard />
         {children}
       </DashboardShell>
-      <DashboardActivityTracker />
-      <PresencePing surface="clinic" />
+      {tracking}
       <div className="dash-support-fab" style={{ position: 'fixed', bottom: 24, right: 24, zIndex: 9999, display: 'flex' }}>
         <SupportButton />
       </div>
