@@ -1,3 +1,4 @@
+import type { Job } from './jobs'
 // Shape of GET /api/app/home (see src/app/api/app/home/route.ts on the website).
 export interface Author { id: string; name: string; slug: string; city: string | null; photo: string | null }
 
@@ -61,6 +62,10 @@ export interface HomeData {
   messagesUnread?: number
   /** dentistIN Contests are switched on (CONTESTS_ENABLED): Contests replaces Grow in the bar. */
   contestsOn?: boolean
+  /** Dentist jobs board is on (JOBS_ENABLED): Jobs in the bottom bar (10 Dec 2026). */
+  jobsOn?: boolean
+  /** Jobs card on Home: newest open jobs near the dentist (or anywhere), total open, new in 2 days. */
+  jobs?: { top: Job[]; total: number; newCount: number; nearby: boolean } | null
   feed: FeedItem[]
   suggestions: Array<{ slug: string; name: string; photo: string | null; line: string }>
   clinic: {
