@@ -2,7 +2,9 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { headers } from 'next/headers'
 import { createClient } from '@/lib/supabase/server'
-import { getCityBySlug, cityBrandName, cityBrandTld, cityOrigin, NATIONAL_ORIGIN } from '@/config/cities'
+import { getCityBySlug, cityBrandName, cityBrandTld, cityOrigin, NATIONAL_ORIGIN, CATCH_ALL_CITY, type CitySlug } from '@/config/cities'
+import { consultantCitySlug, consultantPlaceFilter, CONSULTANT_NOTE, CONSULTANT_TAG } from '@/lib/consultant'
+import { normalizeDrName } from '@/app/dentist/[slug]/profileTheme'
 import FilterSidebar from './FilterSidebar'
 import DentistCard from './DentistCard'
 import DentistResults from './DentistResults'
@@ -272,6 +274,27 @@ export default async function DentistsPage({ searchParams }: { searchParams: Pro
 
   const { data: rawDentists, count } = await query
 
+  // No Clinic Yet dentists (9 Dec 2026, src/lib/consultant.ts): a separate
+  // "Consultant Dentists" section after the clinic results, page 1 only, and
+  // not when a filter needs a clinic (area, treatment, fee, rating, EMI, open
+  // now, verified). Their `city` stays 'no-clinic', so the query above,
+  // counts and fee lists never include them.
+  const clinicOnlyFilter = areaFilter.length > 0 || treatmentFilter.length > 0 || !!feeFilter || !!ratingFilter || emiFilter || openNowFilter || verifiedFilter || languageFilter.length > 0 || hasCoords
+  let consultants: Array<{ id: string; slug: string; name: string; qualifications: string | null; specialties: string[] | null; experience_years: number | null; profile_photo: string | null }> = []
+  if (page === 1 && !clinicOnlyFilter && citySlug !== CATCH_ALL_CITY) {
+    let cq = supabase.from('dentists')
+      .select('id, slug, name, qualifications, specialties, experience_years, profile_photo, gender, student_place')
+      .eq('is_active', true).eq('account_type', 'no_clinic')
+      .or(consultantPlaceFilter(citySlug as CitySlug))
+      .order('rank_score', { ascending: false })
+      .limit(24)
+    if (specialtyFilter.length > 0) cq = cq.overlaps('specialties', specialtyFilter)
+    if (genderFilter) cq = cq.ilike('gender', genderFilter)
+    const { data: cRows, error: cErr } = await cq
+    if (cErr) console.error('[dentists] consultant read failed', cErr.message)
+    consultants = ((cRows || []) as any[]).filter(r => consultantCitySlug(r.student_place) === citySlug)
+  }
+
   // Distance enrichment + in-memory sort/pagination when coords are present.
   type DentistRow = { id: string; lat: number | null; lng: number | null; [k: string]: unknown }
   let dentists = (rawDentists ?? []) as unknown as DentistRow[]
@@ -536,6 +559,37 @@ export default async function DentistsPage({ searchParams }: { searchParams: Pro
 
               {/* Pagination */}
               <Pagination currentPage={page} totalPages={totalPages} />
+
+              {consultants.length > 0 && (
+                <section aria-labelledby="consultants-h" style={{ marginTop: 32 }}>
+                  <h2 id="consultants-h" style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: 16, marginBottom: 4 }}>Consultant Dentists in {city.cityName}</h2>
+                  <p style={{ fontSize: 13, color: 'var(--muted)', margin: '0 0 12px' }}>{CONSULTANT_NOTE}</p>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 12 }}>
+                    {consultants.map(c => {
+                      const nm = normalizeDrName(c.name)
+                      const lineBits = [c.qualifications, (c.specialties || [])[0], c.experience_years ? `${c.experience_years} yrs` : null].filter(Boolean)
+                      return (
+                        <div key={c.id} style={{ background: '#fff', border: '1px solid var(--border)', borderRadius: 14, padding: 14, display: 'flex', flexDirection: 'column', gap: 10 }}>
+                          <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+                            {c.profile_photo
+                              ? <img src={c.profile_photo} alt={nm} width={52} height={52} style={{ width: 52, height: 52, borderRadius: '50%', objectFit: 'cover', flex: 'none' }} />
+                              : <div aria-hidden="true" style={{ width: 52, height: 52, borderRadius: '50%', background: '#E2E8F0', flex: 'none' }} />}
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
+                              <span style={{ fontWeight: 700, fontSize: 15 }}>{nm}</span>
+                              {lineBits.length > 0 && <span style={{ fontSize: 12.5, color: '#475569' }}>{Array.from(new Set(lineBits)).join(' · ')}</span>}
+                              <span style={{ alignSelf: 'flex-start', fontSize: 11, fontWeight: 700, padding: '3px 8px', borderRadius: 6, background: '#FDE7D4', color: '#0F172A', border: '1px solid #EF8232' }}>{CONSULTANT_TAG}</span>
+                            </div>
+                          </div>
+                          <div style={{ display: 'flex', gap: 8 }}>
+                            <a href={`/api/consultant-enquiry/${encodeURIComponent(c.slug)}`} rel="nofollow" style={{ flex: 1, minHeight: 44, borderRadius: 10, background: '#1877F2', color: '#fff', fontWeight: 700, fontSize: 13, display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none' }}>Send Enquiry</a>
+                            <Link href={`/dentist/${c.slug}`} style={{ flex: 1, minHeight: 44, borderRadius: 10, border: '1.5px solid #1877F2', color: '#1877F2', fontWeight: 700, fontSize: 13, display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none', boxSizing: 'border-box' }}>View Profile</Link>
+                          </div>
+                        </div>
+                      )
+                    })}
+                  </div>
+                </section>
+              )}
 
               {/* Browse by treatment — crawlable internal links to the flagship
                   /treatment/* hubs (Section 2). Distinct from the sidebar

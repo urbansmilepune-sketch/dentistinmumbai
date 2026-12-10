@@ -1,7 +1,9 @@
 'use client'
 
 import { useMemo, useRef, useState } from 'react'
-import { cityOrigin, getCityBySlug } from '@/config/cities'
+import { cityOrigin, getCityBySlug, NATIONAL_ORIGIN } from '@/config/cities'
+import { profileScore } from '@/lib/profileScore'
+import { consultantCitySlug } from '@/lib/consultant'
 
 // ---------------------------------------------------------------------------
 // Admin dentist-profile editor (client).
@@ -41,6 +43,8 @@ const DEFAULT_HOURS: Record<string, any> = {
 
 interface Props {
   dentist: any
+  /** Students: has a case or question posted (profile score item). */
+  hasPost?: boolean
   areas: { id: string; name: string; zone: string | null; city: string | null }[]
   allTreatments: { id: string; name: string; slug: string; icon: string | null }[]
   dentistTreatments: { id: string; treatment_id: string; fee_from: number | null; fee_to: number | null; duration_mins: number | null }[]
@@ -101,7 +105,7 @@ const arrToStr = (a: unknown): string => Array.isArray(a) ? a.join(', ') : ''
 const strToArr = (s: string): string[] => s.split(',').map(x => x.trim()).filter(Boolean)
 const numOrNull = (s: string): number | null => { const t = s.trim(); if (!t) return null; const n = Number(t); return Number.isFinite(n) ? n : null }
 
-export default function EditProfileClient({ dentist, areas, allTreatments, dentistTreatments }: Props) {
+export default function EditProfileClient({ dentist, hasPost = false, areas, allTreatments, dentistTreatments }: Props) {
   const id = dentist.id as string
 
   const [form, setForm] = useState({
@@ -183,14 +187,37 @@ export default function EditProfileClient({ dentist, areas, allTreatments, denti
   const [saving, setSaving] = useState(false)
   const [banner, setBanner] = useState<{ kind: 'success' | 'error'; msg: string } | null>(null)
 
-  // Live completion — same five checks as the shared scorer, recomputed from
-  // current form state so the badge tracks edits before save.
-  const completion = useMemo(() => {
-    const checks = [!!profilePhoto, !!coverPhoto, !!(form.bio && form.bio.length >= 50), !!form.whatsapp.trim(), !!form.maps_embed.trim()]
-    return Math.round((checks.filter(Boolean).length / checks.length) * 100)
-  }, [profilePhoto, coverPhoto, form.bio, form.whatsapp, form.maps_embed])
+  // Live completion: the shared score (src/lib/profileScore.ts), with the
+  // checklist picked by the dentist's type, recomputed from current form state
+  // so the badge tracks edits before save.
+  const score = useMemo(() => profileScore({
+    ...dentist,
+    profile_photo: profilePhoto,
+    bio: form.bio,
+    qualifications: form.qualifications,
+    specialties: form.specialties.split(',').map((x: string) => x.trim()).filter(Boolean),
+    mci_number: form.mci_number,
+    maps_embed: form.maps_embed,
+    consultation_fee: form.consultation_fee,
+  }, { hasPost }), [dentist, hasPost, profilePhoto, form.bio, form.qualifications, form.specialties, form.mci_number, form.maps_embed, form.consultation_fee])
+  const completion = score.pct
+  const missing = score.items.filter(i => !i.done).map(i => i.label)
 
-  const publicUrl = `${cityOrigin(getCityBySlug(dentist.city))}/dentist/${dentist.slug}`
+  // Students: dentistinindia.in only. No Clinic Yet: their city site when the
+  // town they typed has one (consultant page), else dentistinindia.in.
+  const consultantCity = score.kind === 'no_clinic' ? consultantCitySlug(dentist.student_place) : null
+  const publicUrl = score.kind === 'clinic'
+    ? `${cityOrigin(getCityBySlug(dentist.city))}/dentist/${dentist.slug}`
+    : consultantCity
+      ? `${cityOrigin(getCityBySlug(consultantCity))}/dentist/${dentist.slug}`
+      : `${NATIONAL_ORIGIN}/professional/${dentist.slug}`
+  const activeLabel = score.kind === 'student'
+    ? 'Active (dentistinindia.in only, not on patient sites)'
+    : score.kind === 'no_clinic'
+      ? (consultantCity
+          ? `Active (dentistinindia.in + ${getCityBySlug(consultantCity).cityName} site, marked Consultant Dentist · No Own Clinic)`
+          : 'Active (dentistinindia.in only: their town has no city site)')
+      : 'Active (Listed Publicly)'
 
   async function uploadPhoto(kind: 'profile' | 'cover', file: File) {
     setUploading(kind); setBanner(null)
@@ -294,8 +321,8 @@ export default function EditProfileClient({ dentist, areas, allTreatments, denti
           </div>
           <div style={{ fontSize: 12, color: '#64748B', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{form.name}</div>
         </div>
-        <span style={{ padding: '4px 12px', borderRadius: 999, fontSize: 12, fontWeight: 700, background: completionBg, color: completionColor, border: `1px solid ${completionColor}33` }}>
-          {completion}% complete
+        <span title={missing.length ? `Missing: ${missing.join(', ')}` : 'All done'} style={{ padding: '4px 12px', borderRadius: 999, fontSize: 12, fontWeight: 700, background: completionBg, color: completionColor, border: `1px solid ${completionColor}33` }}>
+          {completion}% complete · {score.kindLabel}
         </span>
         <a href={publicUrl} target="_blank" rel="noopener noreferrer" style={{ fontSize: 13, color: '#1D4ED8', fontWeight: 600, textDecoration: 'none' }}>Public Profile →</a>
         <a href="/admin" style={{ fontSize: 13, color: '#64748B', fontWeight: 600, textDecoration: 'none' }}>← Back to Admin</a>
@@ -331,7 +358,7 @@ export default function EditProfileClient({ dentist, areas, allTreatments, denti
           </Field>
         </Grid>
         <div style={{ marginTop: 16 }}>
-          <Toggle checked={form.is_active} onChange={v => set('is_active', v)} label={form.is_active ? 'Active (Listed Publicly)' : 'Inactive (Hidden)'} />
+          <Toggle checked={form.is_active} onChange={v => set('is_active', v)} label={form.is_active ? activeLabel : 'Inactive (Hidden)'} />
         </div>
       </Section>
 

@@ -14,6 +14,7 @@ import { ROLE_LABEL } from '../../lib/role'
 import { GoogleSignin } from '@react-native-google-signin/google-signin'
 import { pushReady, registerPush, unregisterPush } from '../../lib/push'
 import { ClinicTools } from '../../components/ClinicTools'
+import { FinishProfileCard } from '../../components/FinishProfileCard'
 import { showActions } from '../../components/ActionSheet'
 import { api } from '../../lib/api'
 
@@ -83,6 +84,10 @@ export default function Me() {
               <Ionicons name="chevron-forward" size={18} color={C.faint} />
             </Pressable>
           ) : null}
+          {(me?.student || (me?.noClinic && !staff)) && me.profile ? (
+            <FinishProfileCard pct={me.profile.pct} kindLabel={me.profile.kindLabel} items={me.profile.items}
+              note={me.student ? 'No clinic, registration number or fee asked.' : 'Clinic, address and map are not counted.'} />
+          ) : null}
           {me?.student ? (
             <Card style={{ gap: 10 }}>
               <Text style={{ fontSize: 16, fontWeight: '800', color: C.ink }}>{me.graduated ? 'Graduated? Switch to Practising' : 'Student Profile'}</Text>
@@ -95,7 +100,9 @@ export default function Me() {
           {me?.noClinic && !staff ? (
             <Card style={{ gap: 10 }}>
               <Text style={{ fontSize: 16, fontWeight: '800', color: C.ink }}>No Clinic Yet</Text>
-              <Text style={{ fontSize: 14, color: C.body, lineHeight: 20 }}>Your profile is on dentistIN India only, not on patient sites. When you start practising, add your clinic and patients can book you.</Text>
+              <Text style={{ fontSize: 14, color: C.body, lineHeight: 20 }}>{me.consultantCity
+                ? `Patients on ${me.consultantCity.domain} see you as a Consultant Dentist with no own clinic and can send you an enquiry. Add your clinic and patients can book you.`
+                : 'Your profile is on dentistIN India. When you start practising, add your clinic and patients can book you.'}</Text>
               <Button label="Add Your Clinic" onPress={() => router.push('/switch-practising')} />
             </Card>
           ) : null}

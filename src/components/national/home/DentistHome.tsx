@@ -28,6 +28,7 @@ import CelebratingCard from '../milestones/CelebratingCard'
 import { loadHomeMilestones } from '@/lib/milestones'
 import AppAlertsCard from '../AppAlertsCard'
 import OpenToWorkCard from '../OpenToWorkCard'
+import FinishProfileCard from './FinishProfileCard'
 import { getOrCreateInviteCode, loadInviteStats } from '@/lib/invites'
 import { inviteMessage, loadWeek, weekCardHidden } from '@/lib/weeklyActivity'
 import { NATIONAL_ORIGIN } from '@/config/cities'
@@ -250,6 +251,8 @@ export default async function DentistHome({ data }: { data: DentistHomeData }) {
   const right = (
     <>
       {me.student ? (
+      <>
+      <FinishProfileCard pct={me.profile.pct} kindLabel={me.profile.kindLabel} items={me.profile.items} note="No clinic, registration number or fee asked." />
       <section style={{ ...card, background: 'linear-gradient(160deg, #1877F2 0%, #084A7C 100%)', border: 'none', color: '#fff' }}>
         <div>
           <h2 style={{ ...h4, color: '#fff', fontSize: 16 }}>{me.graduated ? 'Graduated? Switch to Practising' : 'Student Profile'}</h2>
@@ -263,13 +266,17 @@ export default async function DentistHome({ data }: { data: DentistHomeData }) {
           Switch to Practising
         </Link>
       </section>
+      </>
       ) : me.noClinic ? (
       <>
+      <FinishProfileCard pct={me.profile.pct} kindLabel={me.profile.kindLabel} items={me.profile.items} note="Clinic, address and map are not counted." />
       <section style={{ ...card, background: 'linear-gradient(160deg, #1877F2 0%, #084A7C 100%)', border: 'none', color: '#fff' }}>
         <div>
           <h2 style={{ ...h4, color: '#fff', fontSize: 16 }}>No Clinic Yet</h2>
           <p style={{ ...sub, color: '#D9EDFB' }}>
-            Your profile is on DentistIn India only, not on patient sites. When you start practising, add your clinic and patients can book you.
+            {me.consultantCity
+              ? `Patients on ${me.consultantCity.domain} see you as a Consultant Dentist with no own clinic and can send you an enquiry. Add your clinic and patients can book you.`
+              : 'Your profile is on DentistIn India. When you start practising, add your clinic and patients can book you.'}
           </p>
         </div>
         <Link href="/professional/me/switch" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 46, borderRadius: 10, background: '#fff', color: '#1877F2', fontWeight: 800, fontSize: 15, textDecoration: 'none' }}>

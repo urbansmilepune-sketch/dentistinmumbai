@@ -163,7 +163,7 @@ export default function Register() {
               <Text style={st.sub}>{student
                 ? 'Free. Learn from real cases, follow dentists and share your own. Not shown on patient sites.'
                 : noClinic
-                  ? 'Free. Post cases, join discussions and show clinics you are open to work. Not shown on patient sites until you add a clinic.'
+                  ? 'Free. Post cases, join discussions and show clinics you are open to work. Patients in your city see you as a Consultant Dentist with no own clinic.'
                   : 'Free. Your clinic profile goes live today, and you get the full app.'}</Text>
 
               <View style={st.seg} accessibilityRole="radiogroup">

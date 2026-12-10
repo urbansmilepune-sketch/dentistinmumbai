@@ -278,7 +278,7 @@ export default function JoinForm({ initialType = 'dentist' }: { initialType?: Ac
             )}
           </div>
           <div style={{ gridColumn: '1 / -1', fontSize: 13, color: '#1877F2', background: '#EAF6FF', borderRadius: 8, padding: '10px 12px', lineHeight: 1.5 }}>
-            No clinic needed. Post cases, join discussions and follow colleagues. Your profile is only on DentistIn India, not on patient sites, until you add a clinic.
+            No clinic needed. Post cases, join discussions and follow colleagues. If your city has a DentistIn site, patients see you there as a Consultant Dentist with no own clinic and can send you an enquiry.
           </div>
         </>) : (<>
         <div>

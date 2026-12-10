@@ -198,6 +198,9 @@ interface DentistHealthRow {
   created_at: string
   area: string | null
   completion: number
+  /** 'Clinic Owner' | 'No Clinic Yet' | 'Student' (src/lib/profileScore.ts) */
+  profileKind?: string
+  missing?: string[]
   flags: { zeroBookings30d: boolean; lowCompletion: boolean; noPhoto: boolean; noMaps: boolean; noGallery: boolean }
   gallery_count: number
   risk_score: number
@@ -763,7 +766,7 @@ function DentistHealthTab({ dentists, activity, cityFilter }: { dentists: Dentis
                   <div style={{ width: 100, height: 6, background: 'var(--bg)', borderRadius: 3, overflow: 'hidden' }}>
                     <div style={{ height: '100%', width: `${d.completion}%`, background: d.completion >= 80 ? 'var(--green)' : d.completion >= 60 ? '#F59E0B' : '#DC2626', borderRadius: 3 }} />
                   </div>
-                  <span style={{ fontSize: 11, color: 'var(--muted)', fontWeight: 600 }}>{d.completion}% complete</span>
+                  <span title={d.missing?.length ? `Missing: ${d.missing.join(', ')}` : undefined} style={{ fontSize: 11, color: 'var(--muted)', fontWeight: 600 }}>{d.completion}% complete{d.profileKind ? ` · ${d.profileKind}` : ''}</span>
                 </div>
               </div>
 

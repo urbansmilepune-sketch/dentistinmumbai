@@ -1,9 +1,10 @@
 import { MetadataRoute } from 'next'
 import { headers } from 'next/headers'
 import { createClient } from '@/lib/supabase/server'
-import { getCityByDomain, cityOrigin, isNationalHost, NATIONAL_ORIGIN } from '@/config/cities'
+import { getCityByDomain, cityOrigin, isNationalHost, NATIONAL_ORIGIN, CATCH_ALL_CITY } from '@/config/cities'
 import { getCityAreaDentistCounts, getAreaTreatmentCompleteCounts } from '@/lib/cache/public-pages'
 import { isIndexableProfile } from '@/lib/profileCompletion'
+import { consultantCitySlug, consultantPlaceFilter, isIndexableConsultant } from '@/lib/consultant'
 import { getCityArticles } from '@/lib/publicArticles'
 import { getOpeningState } from '@/lib/cityOpening'
 import { SPECIALTIES } from '@/lib/dentalSpecialties'
@@ -181,6 +182,21 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.8,
     }))
 
+  // No Clinic Yet dentists shown on this city site as consultants (9 Dec
+  // 2026): listed once Photo and About You are done, same gate as the page.
+  const consultantPages: MetadataRoute.Sitemap = []
+  if (city.citySlug !== CATCH_ALL_CITY) {
+    const { data: cRows } = await supabase.from('dentists')
+      .select('slug, created_at, profile_photo, bio, professional_bio, student_place')
+      .eq('is_active', true).eq('account_type', 'no_clinic')
+      .or(consultantPlaceFilter(city.citySlug))
+      .limit(2000)
+    for (const c of (cRows || []) as any[]) {
+      if (consultantCitySlug(c.student_place) !== city.citySlug || !isIndexableConsultant(c)) continue
+      consultantPages.push({ url: `${BASE}/dentist/${c.slug}`, lastModified: c.created_at ? new Date(c.created_at) : new Date(), changeFrequency: 'weekly' as const, priority: 0.5 })
+    }
+  }
+
   const articlePages: MetadataRoute.Sitemap = cityArticles
     .filter(a => a.slug && a.dentist.slug)
     .map(a => ({
@@ -206,6 +222,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...treatmentPages,
     ...areaTreatmentPages,
     ...dentistPages,
+    ...consultantPages,
     ...articlePages,
   ]
 }

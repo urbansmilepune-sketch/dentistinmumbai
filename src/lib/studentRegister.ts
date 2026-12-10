@@ -266,6 +266,6 @@ export async function registerNoClinic(payload: Record<string, unknown>, admin: 
     slug,
     city: NO_CLINIC_CITY,
     noClinic: true,
-    message: `Profile created! Your dentist profile on ${NATIONAL_HOST} is live. It isn't on patient sites until you add a clinic. We'll check your registration number within a day.`,
+    message: `Profile created! Your dentist profile on ${NATIONAL_HOST} is live. If your city has a DentistIn site, patients see you there as a Consultant Dentist with no own clinic. We'll check your registration number within a day.`,
   })
 }
