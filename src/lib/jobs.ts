@@ -405,6 +405,21 @@ export async function listOpenJobs(f: JobFilters = {}, viewerId: string | null =
   return { ready: true, jobs: await views(db, rows) }
 }
 
+/**
+ * Jobs card on the dentist home (website + app, 10 Dec 2026): the newest open
+ * jobs in the dentist's city (or anywhere when their city has none), how many
+ * are open and how many are new (posted in the last 2 days).
+ */
+export interface HomeJobs { top: JobView[]; total: number; newCount: number; nearby: boolean }
+export async function homeJobs(viewerId: string, city: string | null | undefined, db: SupabaseClient = adminDb(), take = 2): Promise<HomeJobs | null> {
+  if (!jobsEnabled()) return null
+  const all = await listOpenJobs({}, viewerId, db)
+  if (!all.ready) return null
+  const near = city ? all.jobs.filter(j => j.city === city) : []
+  const pick = near.length ? near : all.jobs
+  return { top: pick.slice(0, take), total: all.jobs.length, newCount: all.jobs.filter(j => j.isNew).length, nearby: near.length > 0 }
+}
+
 /** Cities that have open jobs, with counts (for the filter). */
 export async function openJobCities(db: SupabaseClient = adminDb()): Promise<Array<{ slug: string; name: string; count: number }>> {
   const { data } = await db.from('jobs').select('city').eq('status', 'open').gt('expires_at', new Date().toISOString()).limit(2000)

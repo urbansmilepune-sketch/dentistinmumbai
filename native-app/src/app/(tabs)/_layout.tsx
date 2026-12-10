@@ -7,6 +7,9 @@
 // dentistIN Contests (Ashish, 5 Dec 2026): when the website sends
 // contestsOn, Contests takes Grow's place. Grow's tools stay in Clinic
 // (Grow Your Practice) and on Me. Students get a Contests card on Me.
+// Jobs (Ashish, 10 Dec 2026): when the website sends jobsOn, a Jobs button
+// sits beside Contests (or Grow), and last for students / No Clinic Yet. The
+// orange count is jobs posted in the last 2 days.
 import { router } from 'expo-router'
 import { Tabs, type BottomTabBarProps } from 'expo-router/tabs'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
@@ -24,7 +27,7 @@ const ICONS: Record<string, [IconName, IconName, string]> = {
   me: ['person-circle', 'person-circle-outline', 'Me'],
 }
 
-function TabBar({ state, navigation, staff, student, contests }: BottomTabBarProps & { staff: boolean; student: boolean; contests: boolean }) {
+function TabBar({ state, navigation, staff, student, contests, jobs, jobsNew }: BottomTabBarProps & { staff: boolean; student: boolean; contests: boolean; jobs: boolean; jobsNew: number }) {
   const insets = useSafeAreaInsets()
   // A clinic team member (receptionist / associate) has no Home feed, cases
   // or posting: just Clinic and Me.
@@ -69,6 +72,15 @@ function TabBar({ state, navigation, staff, student, contests }: BottomTabBarPro
           <Text style={st.label}>Grow</Text>
         </Pressable>
       )}
+      {jobs ? (
+        <Pressable accessibilityRole="button" accessibilityLabel={jobsNew ? `Jobs, ${jobsNew} new` : 'Jobs'} onPress={() => { tap(); router.push('/jobs') }} style={st.tab}>
+          <View>
+            <Ionicons name="briefcase-outline" size={24} color={C.mute} />
+            {jobsNew ? <View style={st.dot}><Text style={st.dotText}>{jobsNew > 9 ? '9+' : jobsNew}</Text></View> : null}
+          </View>
+          <Text style={st.label}>Jobs</Text>
+        </Pressable>
+      ) : null}
     </View>
   )
 }
@@ -79,8 +91,10 @@ export default function TabsLayout() {
   // Students and no-clinic dentists have no clinic: no Clinic tab.
   const student = !staff && !!(home?.me?.student || home?.me?.noClinic)
   const contests = !staff && !!home?.contestsOn
+  const jobs = !staff && !!home?.jobsOn
+  const jobsNew = home?.jobs?.newCount ?? 0
   return (
-    <Tabs tabBar={props => <TabBar {...props} staff={staff} student={student} contests={contests} />} backBehavior="history" screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: C.bg } }}>
+    <Tabs tabBar={props => <TabBar {...props} staff={staff} student={student} contests={contests} jobs={jobs} jobsNew={jobsNew} />} backBehavior="history" screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: C.bg } }}>
       <Tabs.Screen name="index" />
       <Tabs.Screen name="dentists" />
       <Tabs.Screen name="cases" />
@@ -94,5 +108,7 @@ const st = StyleSheet.create({
   bar: { flexDirection: 'row', backgroundColor: '#fff', borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: C.line, paddingTop: 6 },
   tab: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 52, gap: 2 },
   label: { fontSize: 11.5, fontWeight: '600', color: C.mute },
+  dot: { position: 'absolute', top: -4, right: -10, minWidth: 17, height: 17, borderRadius: 9, paddingHorizontal: 4, backgroundColor: C.orange, alignItems: 'center', justifyContent: 'center' },
+  dotText: { color: '#fff', fontSize: 10.5, fontWeight: '800' },
   plus: { width: 50, height: 50, borderRadius: 17, backgroundColor: C.tealDark, alignItems: 'center', justifyContent: 'center', elevation: 4, shadowColor: C.tealDark, shadowOpacity: 0.35, shadowRadius: 8, shadowOffset: { width: 0, height: 4 } },
 })

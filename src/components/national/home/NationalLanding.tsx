@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { LIVE_CITY_CONFIGS, OPENING_CITY_CONFIGS, CITY_CONFIGS, type CityConfig } from '@/config/cities'
 import NationalShell from '../NationalShell'
+import { jobsEnabled } from '@/lib/jobs'
 import { STATE_PATHS, LIVE_DOTS, SOON_DOTS, VB_W, VB_H } from '../indiaMapData'
 import { SPECIALTIES } from '@/lib/dentalSpecialties'
 import LoginBox from './LoginBox'
@@ -39,7 +40,7 @@ export default function NationalLanding() {
         .nh-map svg{position:absolute;left:0;top:30px;height:610px;width:auto;max-width:100%}
         .nh-hero{position:absolute;left:55%;top:0;max-width:340px;display:flex;flex-direction:column;gap:12px}
         .nh-hero h1{font-size:36px}
-        .nh-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+        .nh-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:28px}
         .nh-ring{transform-box:fill-box;transform-origin:center;animation:nhring 2.4s ease-out infinite}
         @keyframes nhring{0%{transform:scale(1);opacity:.6}100%{transform:scale(3.2);opacity:0}}
         @media (prefers-reduced-motion:reduce){.nh-ring{animation:none;opacity:0}}
@@ -88,6 +89,19 @@ export default function NationalLanding() {
               Already listed on a DentistIn city site? Your profile is waiting. Claim it in 2 minutes, free.
             </p>
           </div>
+          {/* Jobs for signed-out visitors (Ashish, 10 Dec 2026, jobs-highlight screen 6). */}
+          {jobsEnabled() && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10, padding: '16px 18px', background: '#FFF4EB', border: '1px solid #FBD3B0', borderRadius: 14 }}>
+              <p style={{ margin: 0, fontSize: 13.5, color: '#475569', lineHeight: 1.5 }}>
+                <strong style={{ display: 'block', fontSize: 15, color: '#0F172A', marginBottom: 2 }}>Looking for a Dentist Job?</strong>
+                Clinics post associate, consultant, locum and internship jobs here. New graduate? Make a free profile and turn on Open to Work to get alerts.
+              </p>
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                <Link href="/jobs" style={{ flex: '1 1 140px', display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 44, borderRadius: 10, background: '#1877F2', color: '#fff', fontWeight: 800, fontSize: 14.5, textDecoration: 'none' }}>See Dentist Jobs</Link>
+                <Link href="/for-dentists/login?next=/jobs/new" style={{ flex: '1 1 140px', display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 44, borderRadius: 10, background: '#EF8232', color: '#fff', fontWeight: 800, fontSize: 14.5, textDecoration: 'none' }}>Post a Job</Link>
+              </div>
+            </div>
+          )}
         </div>
       </section>
 
@@ -98,6 +112,7 @@ export default function NationalLanding() {
               { t: 'Post a Case, Get Answers', b: 'X-rays, photos and one question. Dentists across India reply, and the best answers are marked helpful.', href: '/cases', cta: 'Browse Cases' },
               { t: 'Build Your Name', b: 'Your cases and follow-ups become a public profile patients find when they search your name.', href: '/experts', cta: 'Expert Profiles' },
               { t: 'Events and Courses', b: 'Exhibitions, seminars, study clubs and hands-on courses across India in one calendar.', href: '/events', cta: 'Events' },
+              ...(jobsEnabled() ? [{ t: 'Dentist Jobs', b: 'Associate, consultant, locum and internship jobs from clinics, with hours and salary. Free to post and apply.', href: '/jobs', cta: 'See Jobs' }] : []),
             ].map(x => (
               <div key={x.t} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                 <h2 style={{ fontFamily: 'var(--font-heading)', fontSize: 15, fontWeight: 800, margin: 0, color: '#0F1923' }}>{x.t}</h2>

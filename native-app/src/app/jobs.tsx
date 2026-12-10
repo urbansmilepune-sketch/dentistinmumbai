@@ -66,13 +66,22 @@ export default function Jobs() {
           <Ionicons name="chevron-forward" size={18} color={C.faint} />
         </Pressable>
       )}
-      {data?.canPost && <Button label="Post a Job" onPress={() => router.push('/job-new')} icon={<Ionicons name="add" size={20} color="#fff" />} />}
     </View>
   )
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }} edges={['top']}>
       <TopBar title="Jobs" right={<BarIcon name="briefcase-outline" label="My Jobs" onPress={() => router.push('/my-jobs')} />} />
+      {/* Find a Job / Post a Job switch (Ashish, 10 Dec 2026, jobs-highlight screen 3).
+          Post a Job opens the form, which explains if you have no clinic yet. */}
+      <View style={st.segWrap}>
+        <View style={st.seg}>
+          <View style={[st.segBtn, st.segOn]} accessibilityRole="tab" accessibilityState={{ selected: true }}><Text style={[st.segText, { color: C.tealDark }]}>Find a Job</Text></View>
+          <Pressable style={st.segBtn} accessibilityRole="tab" accessibilityState={{ selected: false }} onPress={() => { tap(); router.push('/job-new') }}>
+            <Text style={[st.segText, { color: C.orange }]}>Post a Job</Text>
+          </Pressable>
+        </View>
+      </View>
       <View style={{ backgroundColor: '#fff' }}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={st.chips}>
           <Chip label="All Cities" on={city === null} onPress={() => pickCity(null)} />
@@ -102,6 +111,11 @@ export default function Jobs() {
 
 const st = StyleSheet.create({
   chips: { gap: 8, padding: 12, alignItems: 'center' },
+  segWrap: { backgroundColor: '#fff', paddingHorizontal: 12, paddingTop: 10 },
+  seg: { flexDirection: 'row', backgroundColor: C.line, borderRadius: 12, padding: 4 },
+  segBtn: { flex: 1, minHeight: 42, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
+  segOn: { backgroundColor: '#fff', elevation: 1, shadowColor: '#000', shadowOpacity: 0.1, shadowRadius: 2, shadowOffset: { width: 0, height: 1 } },
+  segText: { fontSize: 15, fontWeight: '800' },
   sep: { width: 1, height: 22, backgroundColor: C.line, marginHorizontal: 2 },
   body: { color: C.body, fontSize: 15, lineHeight: 21 },
   hint: { color: C.mute, fontSize: 13 },
