@@ -132,6 +132,19 @@ async function handle(db: SupabaseClient, payload: unknown): Promise<void> {
     if (r.status === 'other') continue
     // Account-wide webhook: ignore other projects' numbers.
     if (r.businessNumber10 && r.businessNumber10 !== ourNumber) continue
+    // Admin > Messages sends (9 Dec 2026): status goes on their own row, no admin alert.
+    if (r.requestId) {
+      const forward = r.status === 'failed' ? ['sent', 'delivered'] : r.status === 'read' ? ['sent', 'delivered'] : ['sent']
+      const { data: hit } = await db.from('admin_message_recipients')
+        .update({ status: r.status, ...(r.status === 'failed' ? { error: (r.reason || 'failed').slice(0, 500) } : {}), updated_at: new Date().toISOString() })
+        .eq('provider_id', r.requestId).eq('channel', 'whatsapp').in('status', forward).select('id')
+        .then(res => res, () => ({ data: null }))
+      if (hit?.length) continue
+      const { count } = await db.from('admin_message_recipients').select('id', { count: 'exact', head: true })
+        .eq('provider_id', r.requestId).eq('channel', 'whatsapp')
+        .then(res => res, () => ({ count: 0 }))
+      if (count) continue
+    }
     const row = await findRow(db, r).catch(() => null)
 
     if (!row) {

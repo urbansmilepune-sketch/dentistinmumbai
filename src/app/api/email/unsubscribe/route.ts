@@ -57,7 +57,7 @@ export async function GET(request: NextRequest) {
 
   return htmlResponse(
     "You've been unsubscribed",
-    "We won't send you profile-completion reminders anymore. You'll still get important account emails like booking confirmations and invoices.",
+    "We won't send you reminders or dentistIN announcements anymore. You'll still get important account emails like booking confirmations and invoices.",
     true,
     dashboardHref,
   )
