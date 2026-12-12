@@ -105,7 +105,7 @@ export default async function CornerPage({ searchParams }: { searchParams: Promi
               <section style={{ ...ui.card, display: 'flex', flexDirection: 'column', gap: 10 }}>
                 <div style={{ fontWeight: 700, fontSize: 15 }}>Verify To Ask And Answer</div>
                 <p style={{ ...ui.sub, fontSize: 14 }}>{access.reason}</p>
-                <div><Link href="/professional/me" style={ui.btn}>{viewer.student ? 'Verify My College ID' : 'Get Verified'}</Link></div>
+                <div><Link href="/verify?next=%2Fcorner" style={ui.btn}>{viewer.student ? 'Verify My College ID' : 'Get Verified'}</Link></div>
               </section>
             )}
             {!ready && <div style={{ ...ui.card, fontSize: 14, color: '#475569' }}>New questions open after a quick update. You can read and answer below.</div>}

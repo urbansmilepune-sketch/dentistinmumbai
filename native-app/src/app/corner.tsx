@@ -7,7 +7,8 @@ import { Alert, ScrollView, Switch, Text, TextInput, View } from 'react-native'
 import { Avatar, Button, Card, Chip, tap } from '../components/ui'
 import { NotReady, Screen, t, useLoad } from '../components/Screen'
 import { send } from '../lib/api'
-import { openDentist, openLink } from '../lib/links'
+import { router } from 'expo-router'
+import { openDentist } from '../lib/links'
 import { timeAgo } from '../lib/format'
 import { C } from '../lib/theme'
 
@@ -61,7 +62,7 @@ export default function CornerScreen() {
             <Card style={{ gap: 10 }}>
               <Text style={t.h}>Verify To Ask And Answer</Text>
               <Text style={t.sub}>{d.access.reason}</Text>
-              <Button label={d.student ? 'Verify My College ID' : 'Get Verified'} onPress={() => openLink('/professional/me')} />
+              <Button label={d.student ? 'Verify My College ID' : 'Get Verified'} onPress={() => router.push({ pathname: '/verify', params: { next: '/corner' } })} />
             </Card>
           )}
           {(d.mine || []).map(p => <MyQuestion key={p.id} p={p} topics={topics} reload={load.reload} />)}
