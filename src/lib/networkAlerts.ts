@@ -416,8 +416,8 @@ export async function loadAlerts(dentistId: string, limit = 80, db: SupabaseClie
         href = '/mentors'
         break
       case 'corner_reply':
-        // Difficult patient corner: replies can be anonymous, so no name.
-        text = 'A colleague answered your post in the Difficult Patient Corner'
+        // Ask Anonymously (was the Difficult Patient Corner): answers can be anonymous, so no name.
+        text = 'A colleague answered your question in Ask Anonymously'
         href = '/corner'
         break
       case 'help_offer':

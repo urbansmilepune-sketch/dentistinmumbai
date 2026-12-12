@@ -362,7 +362,7 @@ export default async function DentistHome({ data }: { data: DentistHomeData }) {
           { href: '/batch', icon: '🎓', title: 'My Batch', line: 'Find your batchmates and tag the teacher who trained you' },
           { href: '/mentors', icon: '🧭', title: 'A Senior to Ask', line: 'Find a mentor, or become one' },
           { href: '/case-night', icon: '🌙', title: 'Case Night', line: 'One case, one senior, every Thursday 9 PM' },
-          { href: '/corner', icon: '🤝', title: 'Difficult Patient Corner', line: 'Private, dentists only, anonymous if you like' },
+          { href: '/corner', icon: '🤝', title: 'Ask Anonymously', line: 'Honest questions, no name. Real dentists answer' },
           { href: '/help', icon: '🆘', title: 'Help in a Crisis', line: 'Borrow equipment or get a day covered' },
         ].map(x => (
           <Link key={x.href} href={x.href} style={{ display: 'flex', gap: 10, alignItems: 'center', padding: '8px 0', borderTop: '1px solid #F1F5F9', textDecoration: 'none', color: '#0F1923' }}>

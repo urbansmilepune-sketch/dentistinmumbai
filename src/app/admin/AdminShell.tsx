@@ -40,6 +40,7 @@ const NAV_GROUPS: { title: string; items: { id: string; label: string; icon: str
   { title: 'Tools', items: [
     { id: 'contests',       label: 'Contests',       icon: '🏆' },
     { id: 'communities',    label: 'Communities',    icon: '👥' },
+    { id: 'anonymous',      label: 'Anonymous Questions', icon: '🕶️' },
     { id: 'jobs',           label: 'Jobs',           icon: '💼' },
     { id: 'events',         label: 'Events',         icon: '🎟️' },
     { id: 'products',       label: 'Products',       icon: '🧪' },

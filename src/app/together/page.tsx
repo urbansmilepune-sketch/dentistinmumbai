@@ -24,7 +24,7 @@ export default async function TogetherPage() {
     { href: '/mentors', icon: '🧭', title: 'Find a Mentor', line: 'Find a senior to ask, or become one' },
     { href: '/batch', icon: '🏫', title: 'My Batch', line: 'Find your batchmates and tag the teacher who trained you' },
     { href: '/boards', icon: '🏆', title: 'Top Helpers', line: 'Dentists whose answers helped the most' },
-    { href: '/corner', icon: '💬', title: 'Difficult Patient Corner', line: 'Private, dentists only, anonymous if you like' },
+    { href: '/corner', icon: '💬', title: 'Ask Anonymously', line: 'Honest questions, no name. Real dentists answer' },
     { href: '/help', icon: '🤝', title: 'Help in a Crisis', line: 'Borrow equipment or get a day covered' },
     { href: '/year', icon: '📅', title: 'Year in Review', line: 'Your year on DentistIn, ready to share' },
   ]
