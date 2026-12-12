@@ -34,6 +34,7 @@ export const CRON_JOBS: { job: string; label: string; everyHours: number }[] = [
   { job: 'follow-digest', label: 'Monday Follow Digest', everyHours: 24 * 7 },
   { job: 'community-weekly', label: 'Monday Community Nudge', everyHours: 24 * 7 },
   { job: 'event-search', label: 'Monthly Event Search', everyHours: 24 * 31 },
+  { job: 'mds-reminders', label: 'Daily MDS Question Reminders (Hourly)', everyHours: 2 },
 ]
 
 type Handler = (request: NextRequest) => Promise<Response> | Response

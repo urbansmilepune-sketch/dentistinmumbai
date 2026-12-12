@@ -29,6 +29,7 @@ const NAV_GROUPS: { title: string; items: { id: string; label: string; icon: str
     { id: 'registrations',  label: 'Registrations',  icon: '📋' },
     { id: 'verify',         label: 'Verify',         icon: '✅' },
     { id: 'student-ids',    label: 'Student IDs',    icon: '🎓' },
+    { id: 'mds',            label: 'MDS Questions',  icon: '📝' },
     { id: 'welcome',        label: 'Welcome Queue',  icon: '👋' },
     { id: 'hello',          label: 'Personal Hello', icon: '🙌' },
   ] },

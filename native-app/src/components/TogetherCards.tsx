@@ -22,6 +22,7 @@ export interface Together {
   caseNight: Night | null
   yearCard: number | null
   communities: boolean
+  mds?: boolean
   contests: boolean
   /** Weekly challenge (9 Dec 2026): last week's winners, 7 days on Home. */
   weekBest?: WeekBest[]
@@ -64,9 +65,10 @@ export function useTogether() {
   return data
 }
 
-export const TILES = (d: Pick<Together, 'communities' | 'student'> | null) => [
+export const TILES = (d: Pick<Together, 'communities' | 'student' | 'mds'> | null) => [
   { key: 'brief', label: '2-Minute Brief', emoji: '☕', go: '/brief' },
   ...(d?.communities ? [{ key: 'communities', label: 'Communities', emoji: '👥', go: '/communities' }] : []),
+  ...(d?.mds ? [{ key: 'mds', label: 'Daily MDS Question', emoji: '📝', go: '/mds' }] : []),
   { key: 'milestones', label: 'Milestones', emoji: '🎉', go: '/milestones' },
   { key: 'case-night', label: 'Case Night', emoji: '🌙', go: '/case-night' },
   { key: 'seniors', label: 'Our Seniors', emoji: '🎓', go: '/seniors' },
@@ -140,7 +142,7 @@ export function TogetherCards() {
   )
 }
 
-export function TogetherTiles({ d }: { d: Pick<Together, 'communities' | 'student'> | null }) {
+export function TogetherTiles({ d }: { d: Pick<Together, 'communities' | 'student' | 'mds'> | null }) {
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
       {TILES(d).map(x => (
