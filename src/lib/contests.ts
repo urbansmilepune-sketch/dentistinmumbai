@@ -25,6 +25,14 @@
 //   - Others see only name, city, entry and like count. Who liked, follower
 //     lists and contact details stay private.
 //
+//   - Students (12 Dec 2026, student plan): a student enters and likes once
+//     their college ID is approved (dentists.student_verified_at). Their
+//     Race is to 25 verified followers, not 100. The "My College" track
+//     ranks the student entries of one college, and once 5 students of a
+//     college compete, its top man and top woman by likes are that month's
+//     Mr Dentist and Miss Dentist of the college. Likes from verified
+//     students count like any verified like (contests-students SQL).
+//
 // Off until CONTESTS_ENABLED=true (Ashish must approve before it is turned
 // on). Needs contests/1-run-in-supabase.sql.
 
@@ -46,6 +54,9 @@ export function weeklyEnabled(): boolean {
 }
 
 export const MIN_FOLLOWERS = 100
+/** Students race to 25 verified followers instead of 100 (12 Dec 2026). */
+export const MIN_FOLLOWERS_STUDENT = 25
+export const minFollowersFor = (student: boolean): number => student ? MIN_FOLLOWERS_STUDENT : MIN_FOLLOWERS
 export const MAX_ASKS = 5
 export const MAX_ENTRIES_PER_CONTEST = 5
 export const MIN_TRACK_ENTRIES = 5
@@ -60,10 +71,10 @@ export const MIN_WEEK_ENTRIES = 3
 /** Weeks end on Sunday at this hour, India time. */
 export const WEEK_END_HOUR_IST = 20
 
-export type TrackKey = 'national' | 'city' | 'endo' | 'prostho' | 'ortho' | 'implant' | 'female' | 'male' | 'student'
+export type TrackKey = 'national' | 'city' | 'endo' | 'prostho' | 'ortho' | 'implant' | 'female' | 'male' | 'student' | 'college'
 export const TRACK_LABELS: Record<TrackKey, string> = {
   national: 'All India', city: 'City', endo: 'Endo', prostho: 'Prostho', ortho: 'Ortho',
-  implant: 'Implant', female: 'Female', male: 'Male', student: 'Students',
+  implant: 'Implant', female: 'Female', male: 'Male', student: 'Students', college: 'My College',
 }
 const DEPARTMENT_OF: Record<string, 'endo' | 'prostho' | 'ortho' | 'implant'> = {
   endodontics: 'endo', prosthodontics: 'prostho', 'full-mouth': 'prostho', orthodontics: 'ortho', implants: 'implant',
@@ -236,32 +247,47 @@ export interface Eligibility {
   /** Plain sentence about the follower race, or null once at 100. */
   race: string | null
   gender: string | null; city: string | null; student: boolean
+  /** Followers needed for a prize: 100, or 25 for students. */
+  minFollowers: number
+  /** The student's college (student-verification SQL), for the My College track. */
+  collegeId: string | null
   /** Plain sentence for the first thing still missing, or null. */
   missing: string | null
 }
 
+/** Student fields from student-verification SQL; nulls until it runs. */
+async function studentFields(dentistId: string, db: SupabaseClient): Promise<{ verifiedAt: string | null; collegeId: string | null }> {
+  const { data, error } = await db.from('dentists').select('student_verified_at, college_id').eq('id', dentistId).maybeSingle()
+  if (error || !data) return { verifiedAt: null, collegeId: null }
+  return { verifiedAt: (data as any).student_verified_at ?? null, collegeId: (data as any).college_id ?? null }
+}
+
 export async function eligibilityOf(dentistId: string, db: SupabaseClient = adminDb()): Promise<Eligibility> {
-  const [me, fol] = await Promise.all([
+  const [me, fol, stu] = await Promise.all([
     db.from('dentists').select('verified_at, gender, city, account_type').eq('id', dentistId).maybeSingle(),
     verifiedFollowerCounts([dentistId], db),
+    studentFields(dentistId, db),
   ])
   const row = me.data as any
-  const verified = !!row?.verified_at
+  const student = row?.account_type === 'student'
+  // Students have no council registration: an approved college ID counts.
+  const verified = !!row?.verified_at || (student && !!stu.verifiedAt)
+  const minFollowers = minFollowersFor(student)
   // Only followers with the verification badge count (Ashish, 9 Dec 2026):
   // fake sign-ups can follow, so they must not push anyone to 100.
   const followers = fol.get(dentistId) ?? 0
   // Race to 100 (Ashish, 5 Dec 2026: "build up and contest goes hand in
   // hand"): any verified dentist enters now and collects likes; the entry
   // counts for prizes once they have 100 followers by the time likes close.
-  const missing = !verified
-    ? 'Get your verification badge first: open Get Verified (dentistinindia.in/verify) and send your dental council registration.'
-    : null
-  const prizeReady = followers >= MIN_FOLLOWERS
+  const missing = verified ? null : student
+    ? 'Verify your college ID first: open Get Verified (dentistinindia.in/verify) and upload your college ID card.'
+    : 'Get your verification badge first: open Get Verified (dentistinindia.in/verify) and send your dental council registration.'
+  const prizeReady = followers >= minFollowers
   const race = prizeReady ? null
-    : `Race to ${MIN_FOLLOWERS}: you have ${followers} verified followers. Reach ${MIN_FOLLOWERS} before the month ends and your entry can win a prize. Ask verified colleagues to follow you.`
+    : `Race to ${minFollowers}: you have ${followers} verified followers. Reach ${minFollowers} before the month ends and your entry can win a prize. Ask verified ${student ? 'classmates and seniors' : 'colleagues'} to follow you.`
   return {
     verified, followers, canEnter: verified, canLike: verified, prizeReady, race,
-    gender: row?.gender ?? null, city: row?.city ?? null, student: row?.account_type === 'student', missing,
+    gender: row?.gender ?? null, city: row?.city ?? null, student, minFollowers, collegeId: student ? stu.collegeId : null, missing,
   }
 }
 
@@ -271,6 +297,8 @@ export interface BoardRow {
   likes: number; gap: number | null; mine: boolean
   /** Owner has 100 followers, so this entry can win a prize. */
   qualified: boolean; photo: string | null; caseId: string | null; liked: boolean; href: string
+  /** Followers this entrant needs for a prize (100, or 25 for a student). */
+  need: number
 }
 export interface Board {
   ready: boolean
@@ -291,22 +319,41 @@ export interface Board {
   excellence: { entryId: string; title: string; name: string; reason: string | null } | null
   /** Weekly challenge is switched on (shows the This Week / This Month tabs). */
   weeklyOn: boolean
+  /** My College track: the college's name, and its Mr / Miss Dentist once 5 students compete. */
+  college: { name: string; minEntries: number; mr: CollegeTitle | null; miss: CollegeTitle | null } | null
   /** Set on the week view: this week's dates, how many entries it needs, last week's winner. */
   week: { label: string; name: string; start: string; end: string; minEntries: number; lastWinner: WeekWinner | null } | null
 }
 
+export interface CollegeTitle { entryId: string; name: string; title: string; likes: number }
+
 interface EntryRow {
   id: string; dentist_id: string; case_id: string | null; photo_url: string | null; caption: string | null
   department: string | null; city: string | null; gender: string | null; student: boolean; created_at: string
+  college_id?: string | null
 }
 
-function inTrack(e: EntryRow, track: TrackKey, city: string | null): boolean {
+// contest_entries.college_id comes with contests-students SQL. Until then
+// reads leave it out. Checked at most every 5 minutes per server instance.
+let collegeCol: { at: number; has: boolean } | null = null
+async function hasCollegeCol(db: SupabaseClient): Promise<boolean> {
+  if (collegeCol && (collegeCol.has || Date.now() - collegeCol.at < 300_000)) return collegeCol.has
+  const { error } = await db.from('contest_entries').select('college_id').limit(1)
+  collegeCol = { at: Date.now(), has: !error }
+  return collegeCol.has
+}
+async function entryCols(db: SupabaseClient): Promise<string> {
+  return `id, dentist_id, case_id, photo_url, caption, department, city, gender, student, created_at${(await hasCollegeCol(db)) ? ', college_id' : ''}`
+}
+
+function inTrack(e: EntryRow, track: TrackKey, city: string | null, college: string | null = null): boolean {
   switch (track) {
     case 'national': return true
     case 'city': return !!city && e.city === city
     case 'female': return e.gender === 'female'
     case 'male': return e.gender === 'male'
     case 'student': return e.student
+    case 'college': return e.student && !!college && e.college_id === college
     default: return e.department === track
   }
 }
@@ -350,7 +397,10 @@ async function verifiedFollowerCounts(owners: string[], db: SupabaseClient): Pro
     const followerIds = [...new Set(rows.map(r => r.follower_id))]
     const verified = new Set<string>()
     for (let j = 0; j < followerIds.length; j += 200) {
-      const { data } = await db.from('dentists').select('id').in('id', followerIds.slice(j, j + 200)).not('verified_at', 'is', null)
+      const part = followerIds.slice(j, j + 200)
+      // Verified students (approved college ID) count too, once that SQL has run.
+      const both = await db.from('dentists').select('id').in('id', part).or('verified_at.not.is.null,student_verified_at.not.is.null')
+      const data = both.error ? (await db.from('dentists').select('id').in('id', part).not('verified_at', 'is', null)).data : both.data
       for (const d of (data || []) as Array<{ id: string }>) verified.add(d.id)
     }
     for (const r of rows) if (verified.has(r.follower_id)) fol.set(r.following_id, (fol.get(r.following_id) ?? 0) + 1)
@@ -387,11 +437,12 @@ function rankedWeek(typeSlug: string, w: WeekWindow, db: SupabaseClient): Promis
 
 /** Entries of one type made in the week, ranked by verified likes given in the week. No follower minimum. */
 async function computeWeekRanking(typeSlug: string, w: WeekWindow, db: SupabaseClient): Promise<Ranked[]> {
+  const cols = await entryCols(db)
   const [entries, counts] = await Promise.all([
     readAll<EntryRow>((a, b) => db.from('contest_entries')
-      .select('id, dentist_id, case_id, photo_url, caption, department, city, gender, student, created_at, contests!inner(type_slug)')
+      .select(`${cols}, contests!inner(type_slug)`)
       .eq('contests.type_slug', typeSlug).eq('status', 'active')
-      .gte('created_at', w.start).lt('created_at', w.end).order('id').range(a, b)),
+      .gte('created_at', w.start).lt('created_at', w.end).order('id').range(a, b) as any),
     readAll<{ entry_id: string; likes: number; reached_at: string | null }>((a, b) =>
       db.rpc('contest_week_standings', { p_type: typeSlug, p_from: w.start, p_to: w.end }).range(a, b)),
   ])
@@ -483,13 +534,14 @@ async function rankedEntries(contestId: string, db: SupabaseClient): Promise<Ran
 }
 
 async function computeRanking(contestId: string, db: SupabaseClient): Promise<Ranked[]> {
+  const cols = await entryCols(db)
   const [entries, counts] = await Promise.all([
     readAll<EntryRow>((a, b) => {
       const q = db.from('contest_entries')
-        .select('id, dentist_id, case_id, photo_url, caption, department, city, gender, student, created_at')
+        .select(cols)
         .eq('contest_id', contestId).eq('status', 'active')
       // Entries made after the 25th count for their week only (9 Dec 2026).
-      return (weeklyEnabled() ? q.eq('weekly_only', false) : q).order('id').range(a, b)
+      return (weeklyEnabled() ? q.eq('weekly_only', false) : q).order('id').range(a, b) as any
     }),
     readAll<{ entry_id: string; likes: number; reached_at: string | null }>((a, b) =>
       db.rpc('contest_standings', { p_contest: contestId }).range(a, b)),
@@ -500,7 +552,7 @@ async function computeRanking(contestId: string, db: SupabaseClient): Promise<Ra
   const fol = await entrantFollowers(contestId, [...new Set(entries.map(e => e.dentist_id))], db)
   const list: Ranked[] = entries.map(e => ({
     ...e, likes: by.get(e.id)?.likes ?? 0, reached: by.get(e.id)?.reached_at ?? null,
-    followers: fol.get(e.dentist_id) ?? 0, qualified: (fol.get(e.dentist_id) ?? 0) >= MIN_FOLLOWERS,
+    followers: fol.get(e.dentist_id) ?? 0, qualified: (fol.get(e.dentist_id) ?? 0) >= minFollowersFor(e.student),
   }))
   list.sort((a, b) =>
     b.likes - a.likes
@@ -514,7 +566,7 @@ export async function contestBoard(opts: {
   /** week = this week's challenge board (9 Dec 2026); anything else = the month. */
   view?: string | null
 }, db: SupabaseClient = adminDb()): Promise<Board> {
-  const empty: Board = { ready: false, types: [], type: null, contest: null, tracks: [], track: 'national', cityName: null, rows: [], total: 0, awarded: false, me: null, excellence: null, countdown: null, prizeLeaderId: null, week: null, weeklyOn: weeklyEnabled() }
+  const empty: Board = { ready: false, types: [], type: null, contest: null, tracks: [], track: 'national', cityName: null, rows: [], total: 0, awarded: false, me: null, excellence: null, countdown: null, prizeLeaderId: null, week: null, weeklyOn: weeklyEnabled(), college: null }
   const { ready, types } = await contestTypes(db)
   if (!ready || types.length === 0) return empty
   const type = types.find(t => t.slug === opts.type) || types[0]
@@ -523,12 +575,20 @@ export async function contestBoard(opts: {
 
   // City track: the city asked for, else the viewer's own.
   let viewerCity: string | null = null
+  // My College track: only for a student whose college is on file (12 Dec 2026).
+  let viewerCollege: string | null = null
   if (opts.viewerId) {
-    const { data } = await db.from('dentists').select('city').eq('id', opts.viewerId).maybeSingle()
+    const [{ data }, stu] = await Promise.all([
+      db.from('dentists').select('city, account_type').eq('id', opts.viewerId).maybeSingle(),
+      studentFields(opts.viewerId, db),
+    ])
     viewerCity = (data as any)?.city ?? null
+    if ((data as any)?.account_type === 'student') viewerCollege = stu.collegeId
   }
   const city = opts.city || (viewerCity && cityNameOf(viewerCity) ? viewerCity : null)
-  const tracks = type.tracks.filter(k => k in TRACK_LABELS && (k !== 'city' || !!city))
+  // The college track shows for every type that has the student track.
+  const typeTracks = type.tracks.includes('student') && !type.tracks.includes('college') ? [...type.tracks, 'college' as TrackKey] : type.tracks
+  const tracks = typeTracks.filter(k => k in TRACK_LABELS && (k !== 'city' || !!city) && (k !== 'college' || !!viewerCollege))
   const track = (tracks.includes(opts.track as TrackKey) ? opts.track : 'national') as TrackKey
 
   const weekView = opts.view === 'week' && weeklyEnabled()
@@ -537,7 +597,7 @@ export async function contestBoard(opts: {
     w ? rankedWeek(type.slug, w, db) : rankedEntries(contest.id, db),
     w ? settleWeek(type, weekWindow(Date.now() - 7 * DAY_MS), db) : Promise.resolve(null),
   ])
-  const inThis = all.filter(e => inTrack(e, track, city))
+  const inThis = all.filter(e => inTrack(e, track, city, viewerCollege))
   const limit = opts.limit ?? 50
   const shown = inThis.slice(0, limit)
   const myIdx = opts.viewerId ? inThis.findIndex(e => e.dentist_id === opts.viewerId) : -1
@@ -594,8 +654,32 @@ export async function contestBoard(opts: {
       caseId: e.case_id,
       liked: iLiked.has(e.case_id ? `c:${e.case_id}` : `e:${e.id}`),
       href: `/contests/e/${e.id}`,
+      need: minFollowersFor(e.student),
     }
   })
+
+  // Mr Dentist and Miss Dentist of the college (12 Dec 2026): the top man
+  // and top woman by likes in the month, once 5 students of the college
+  // compete. Needs at least one like. Recognition, not a prize.
+  let college: Board['college'] = null
+  if (track === 'college' && viewerCollege) {
+    const { data: c } = await db.from('colleges').select('name').eq('id', viewerCollege).maybeSingle()
+    const name = (c as any)?.name || 'My College'
+    let mr: CollegeTitle | null = null
+    let miss: CollegeTitle | null = null
+    if (!w && inThis.length >= MIN_TRACK_ENTRIES) {
+      const pick = async (g: 'male' | 'female'): Promise<CollegeTitle | null> => {
+        const e = inThis.find(x => x.gender === g && x.likes > 0)
+        if (!e) return null
+        const row = rows.find(r => r.entryId === e.id)
+        if (row) return { entryId: e.id, name: row.name, title: row.title, likes: e.likes }
+        const full = await loadEntry(e.id, null, db)
+        return full ? { entryId: e.id, name: full.name, title: full.title, likes: e.likes } : null
+      }
+      ;[mr, miss] = await Promise.all([pick('male'), pick('female')])
+    }
+    college = { name, minEntries: MIN_TRACK_ENTRIES, mr, miss }
+  }
 
   let me: Board['me'] = null
   if (myIdx >= 0) {
@@ -631,6 +715,7 @@ export async function contestBoard(opts: {
     },
     countdown: w ? { kind: 'week', label: `${weekName(type.name)} picked in`, at: w.end } : contestCountdown(contest.likes_close_at, now),
     tracks: tracks.map(k => ({ key: k, label: k === 'city' ? (cityNameOf(city) || 'City') : TRACK_LABELS[k] })),
+    college,
     track,
     cityName: cityNameOf(city),
     rows,
@@ -685,10 +770,12 @@ export async function enterContest(dentistId: string, input: {
     if (!up.error) gender = input.gender
   }
 
-  const base = {
+  const base: Record<string, unknown> = {
     contest_id: contest.id, dentist_id: dentistId,
     city: el.student ? null : el.city, gender: gender === 'female' || gender === 'male' ? gender : null, student: el.student,
   }
+  // The student's college, for the My College track (contests-students SQL).
+  if (el.student && el.collegeId && await hasCollegeCol(db)) base.college_id = el.collegeId
 
   if (type.submission === 'case') {
     if (!input.caseId) return { ok: false, status: 400, error: 'Pick one of your cases.' }
@@ -759,7 +846,9 @@ export async function toggleLike(entryId: string, viewerId: string, db: Supabase
   if (!e || (e as any).status !== 'active') return { ok: false, status: 404, error: 'Entry not found.' }
   if ((e as any).dentist_id === viewerId) return { ok: false, status: 400, error: 'You can’t like your own entry.' }
   const el = await eligibilityOf(viewerId, db)
-  if (!el.canLike) return { ok: false, status: 403, error: 'Only dentists with the verification badge can like. Open Get Verified (dentistinindia.in/verify) to get it.' }
+  if (!el.canLike) return { ok: false, status: 403, error: el.student
+    ? 'Verify your college ID to like entries. Open Get Verified (dentistinindia.in/verify) and upload your college ID card.'
+    : 'Only dentists with the verification badge can like. Open Get Verified (dentistinindia.in/verify) to get it.' }
 
   const liked = await likedBy(e as any, viewerId, db)
   const caseId = (e as any).case_id as string | null

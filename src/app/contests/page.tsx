@@ -8,7 +8,7 @@ import RankCardShare from '@/components/national/contests/RankCardShare'
 import Trophy from '@/components/national/contests/Trophy'
 import { NATIONAL_ORIGIN } from '@/config/cities'
 import { adminDb, getViewerDentist, isNationalRequest, ui } from '@/lib/national'
-import { ANNOUNCE_DAY, contestBoard, contestsEnabled, eligibilityOf, entryOpenness, MAX_ASKS, MAX_ENTRIES_PER_CONTEST, MIN_FOLLOWERS, MIN_TRACK_ENTRIES, MIN_WEEK_ENTRIES } from '@/lib/contests'
+import { ANNOUNCE_DAY, contestBoard, contestsEnabled, eligibilityOf, entryOpenness, MAX_ASKS, MAX_ENTRIES_PER_CONTEST, MIN_FOLLOWERS, MIN_FOLLOWERS_STUDENT, MIN_TRACK_ENTRIES, MIN_WEEK_ENTRIES } from '@/lib/contests'
 import { getOrCreateInviteCode } from '@/lib/invites'
 
 export const dynamic = 'force-dynamic'
@@ -74,6 +74,7 @@ export default async function ContestsPage({ searchParams }: { searchParams: Pro
     for (const [k, v] of Object.entries(next)) if (v) u.set(k, v)
     return `/contests?${u.toString()}`
   }
+  const need = el?.minFollowers ?? MIN_FOLLOWERS
   const trackName = board.tracks.find(t => t.key === board.track)?.label || 'All India'
   const isCase = type.slug === 'case-of-the-month'
   const enterHref = viewer ? `/contests/enter?type=${type.slug}` : '/join?ref=CONTEST-WEB'
@@ -226,7 +227,7 @@ export default async function ContestsPage({ searchParams }: { searchParams: Pro
                       <span style={{ fontSize: 15, fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{r.title}</span>
                       <span style={{ fontSize: 13, color: '#475569', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                         {r.mine ? 'You' : r.name}{r.cityName ? ` · ${r.cityName}` : ''}
-                        {r.qualified ? '' : <span style={{ color: '#1877F2', fontWeight: 700 }}>{` · Race to ${MIN_FOLLOWERS}`}</span>}
+                        {r.qualified ? '' : <span style={{ color: '#1877F2', fontWeight: 700 }}>{` · Race to ${r.need}`}</span>}
                       </span>
                     </span>
                     <span style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
@@ -257,17 +258,33 @@ export default async function ContestsPage({ searchParams }: { searchParams: Pro
                 <div className="ct-panel" style={{ background: '#FFF8E6', borderColor: '#F1C76B', fontSize: 14, color: '#5B4300', lineHeight: 1.5 }}>{el.missing}</div>
               )}
               {!wk && (!viewer || (el && !el.prizeReady)) && (
-                <section aria-label={`Race to ${MIN_FOLLOWERS}`} className="ct-panel" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                  <h3>Race to {MIN_FOLLOWERS} Followers</h3>
+                <section aria-label={`Race to ${need}`} className="ct-panel" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                  <h3>Race to {need} Followers</h3>
                   {el && (
                     <>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14 }}><span>Your verified followers</span><b>{el.followers} / {MIN_FOLLOWERS}</b></div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14 }}><span>Your verified followers</span><b>{el.followers} / {need}</b></div>
                       <div style={{ height: 10, background: '#E2E8F0', borderRadius: 5, overflow: 'hidden' }}>
-                        <div style={{ width: `${Math.min(100, Math.round(el.followers / MIN_FOLLOWERS * 100))}%`, height: '100%', background: '#1877F2' }} />
+                        <div style={{ width: `${Math.min(100, Math.round(el.followers / need * 100))}%`, height: '100%', background: '#1877F2' }} />
                       </div>
                     </>
                   )}
-                  <span style={{ fontSize: 14, color: '#475569', lineHeight: 1.5 }}>Enter now and collect likes. Reach {MIN_FOLLOWERS} verified followers by {likesDay} and your entry can win a prize.</span>
+                  <span style={{ fontSize: 14, color: '#475569', lineHeight: 1.5 }}>Enter now and collect likes. Reach {need} verified followers by {likesDay} and your entry can win a prize.{el?.student ? ' Students need 25, not 100.' : ''}</span>
+                </section>
+              )}
+              {board.college && (
+                <section aria-label="Mr and Miss Dentist" className="ct-panel" style={{ display: 'flex', flexDirection: 'column', gap: 6, borderColor: '#EF8232', background: '#FDF0E6' }}>
+                  <h3>Mr Dentist and Miss Dentist · {board.college.name}</h3>
+                  {board.college.mr || board.college.miss ? (
+                    ([['Mr Dentist', board.college.mr], ['Miss Dentist', board.college.miss]] as const).map(([label, t]) => t ? (
+                      <Link key={label} href={`/contests/e/${t.entryId}`} style={{ display: 'flex', flexDirection: 'column', textDecoration: 'none', color: '#0F172A' }}>
+                        <span style={{ fontSize: 13, fontWeight: 700, color: '#9A3412' }}>{label}{c.likesOpen ? ' so far' : ''}</span>
+                        <span style={{ fontSize: 15, fontWeight: 800 }}>{t.name}</span>
+                        <span style={{ fontSize: 13, color: '#475569' }}>{t.title} · {t.likes} {t.likes === 1 ? 'like' : 'likes'}</span>
+                      </Link>
+                    ) : null)
+                  ) : (
+                    <p style={{ margin: 0, fontSize: 14, color: '#475569', lineHeight: 1.5 }}>The top man and top woman of your college by likes this month. Starts once {board.college.minEntries} students of your college have entered ({board.total} so far). Invite your classmates.</p>
+                  )}
                 </section>
               )}
               {wk ? (
@@ -336,7 +353,9 @@ export default async function ContestsPage({ searchParams }: { searchParams: Pro
           </ul></details>
           <details className="ct-det"><summary>Who can enter and win</summary><ul>
             <li>To enter: the verification badge.</li>
-            <li>To win a prize: at least {MIN_FOLLOWERS} verified followers (with the badge) by the time likes close (Race to {MIN_FOLLOWERS}). The top entry that has reached {MIN_FOLLOWERS} wins.</li>
+            <li>Students: an approved college ID (Get Verified) instead of the badge.</li>
+            <li>To win a prize: at least {MIN_FOLLOWERS} verified followers (with the badge) by the time likes close (Race to {MIN_FOLLOWERS}). Students need {MIN_FOLLOWERS_STUDENT}. The top entry that has reached its number wins.</li>
+            <li>Mr Dentist and Miss Dentist of each college: the top man and top woman among that college&apos;s students by likes in the month, once {MIN_TRACK_ENTRIES} students of the college have entered.</li>
             <li>Only entries posted this month can win. Up to {MAX_ENTRIES_PER_CONTEST} entries a month.</li>
           </ul></details>
           <details className="ct-det"><summary>Likes and fair play</summary><ul>
