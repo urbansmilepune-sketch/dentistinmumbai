@@ -7,6 +7,8 @@ import VerifiedBadge from '@/components/national/VerifiedBadge'
 import { getViewerDentist, isNationalRequest, ui } from '@/lib/national'
 import { STATE_COUNCILS, loadVerifyInfo } from '@/lib/verification'
 import VerifyForm from './VerifyForm'
+import StudentIdBox from './StudentIdBox'
+import { loadStudentIdInfo } from '@/lib/colleges'
 
 export const dynamic = 'force-dynamic'
 export const metadata: Metadata = {
@@ -22,6 +24,23 @@ export default async function VerifyPage({ searchParams }: { searchParams: Promi
   const viewer = await getViewerDentist()
   if (!viewer) return <DentistsOnly next="/verify" title="Get Your Verified Dentist Badge" />
   const v = await loadVerifyInfo(viewer.id)
+  // Students verify with their college ID card (12 Dec 2026), not a council number.
+  if (viewer.student) {
+    const s = await loadStudentIdInfo(viewer.id)
+    return (
+      <NationalShell badge="Verify">
+        <main style={{ ...ui.page, maxWidth: 560, display: 'flex', flexDirection: 'column', gap: 18 }}>
+          <div>
+            <h1 style={ui.h1}>Verified Student</h1>
+            <p style={ui.sub}>Upload your college ID card once. When our team approves it, you become a verified student: you can join student contests, show up in your college&apos;s ranking and ask in Ask Anonymously.</p>
+          </div>
+          <section style={{ ...ui.card, display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <StudentIdBox initial={{ ready: s.ready, status: s.status, verified: s.verified, note: s.note, college: s.college }} next={next} />
+          </section>
+        </main>
+      </NationalShell>
+    )
+  }
 
   return (
     <NationalShell badge="Verify">

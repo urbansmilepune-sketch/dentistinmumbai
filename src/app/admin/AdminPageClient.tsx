@@ -9,6 +9,7 @@ import VisitLogsTab from './VisitLogsTab'
 import ArticlesTab from './ArticlesTab'
 import EventsTab from './EventsTab'
 import VerifyTab from './VerifyTab'
+import StudentIdsTab from './StudentIdsTab'
 import ProductsTab from './ProductsTab'
 import JobsTab from './JobsTab'
 import ContestsTab from './ContestsTab'
@@ -2279,6 +2280,9 @@ export default function AdminPageClient({ listExtras, stats, dentists, registrat
         {section === 'verify' && (
           <VerifyTab />
         )}
+
+        {/* STUDENT IDS — college ID check for students (12 Dec 2026). */}
+        {section === 'student-ids' && <StudentIdsTab />}
 
         {/* ARTICLES — dentist-submitted article review queue (pending first). */}
         {section === 'articles' && (
