@@ -73,7 +73,7 @@ export const TILES = (d: Pick<Together, 'communities' | 'student'> | null) => [
   { key: 'mentors', label: 'Find a Mentor', emoji: '🧭', go: '/mentors' },
   { key: 'batch', label: 'My Batch', emoji: '🏫', go: '/batch' },
   { key: 'boards', label: 'Top Helpers', emoji: '🏆', go: '/boards' },
-  { key: 'corner', label: 'Dentists\' Corner', emoji: '💬', go: '/corner' },
+  { key: 'corner', label: 'Ask Anonymously', emoji: '💬', go: '/corner' },
   { key: 'help', label: 'Help a Colleague', emoji: '🤝', go: '/help' },
   { key: 'year', label: 'Year in Review', emoji: '📅', go: '/year' },
 ]

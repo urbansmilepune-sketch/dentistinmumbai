@@ -13,6 +13,7 @@ import ProductsTab from './ProductsTab'
 import JobsTab from './JobsTab'
 import ContestsTab from './ContestsTab'
 import CommunitiesTab from './CommunitiesTab'
+import AnonymousTab from './AnonymousTab'
 import Week12Tab from './Week12Tab'
 import WelcomeTab from './WelcomeTab'
 import HelloTab from './HelloTab'
@@ -2270,6 +2271,10 @@ export default function AdminPageClient({ listExtras, stats, dentists, registrat
         {/* COMMUNITIES — dentist-run communities, reports open over 48 hours (6 Dec 2026). */}
         {section === 'communities' && (
           <CommunitiesTab />
+        )}
+        {/* ANONYMOUS QUESTIONS — Ask Anonymously check queue + reports (12 Dec 2026). */}
+        {section === 'anonymous' && (
+          <AnonymousTab />
         )}
         {section === 'products' && (
           <ProductsTab />
