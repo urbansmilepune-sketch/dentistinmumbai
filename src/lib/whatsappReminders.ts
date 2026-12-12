@@ -1,6 +1,10 @@
 // WhatsApp appointment reminders: 3 hours before and 30 minutes before.
 //
-// Sent to both the patient and the dentist.
+// Sent to the patient only. The approved template ends "Please reply Yes to
+// confirm or call us if you need to reschedule", which only makes sense for
+// the patient. Until 12 Dec 2026 a copy also went to the dentist and read as
+// a patient message on the dentist's phone, so that copy was removed. The
+// dentist already gets the new-appointment alert and app push.
 // Runs every 5 minutes from /api/cron/whatsapp-reminders. Each run looks at
 // today's and tomorrow's (IST) pending/confirmed appointments and sends:
 //   • the 3-hour reminder when the appointment is 30 min – 3 h away
@@ -100,19 +104,16 @@ export async function runWhatsAppReminders(): Promise<WhatsAppReminderResult> {
     result.checked++
 
     const clinicName = a.clinic_locations?.clinic_name || a.dentists?.clinic_name || a.dentists?.name || 'our clinic'
-    const dentistPhone = a.dentists?.whatsapp || a.dentists?.phone || null
     const patientName = (a.patient_name || '').trim() || 'there'
     const dentistName = withDrPrefix(a.dentists?.name)
-    // Same template to both. Patient: "Hi <patient> ... with Dr. <dentist>".
-    // Dentist: "Hi Dr. <dentist> ... with <patient>".
-    const recipients: { who: 'patient' | 'dentist'; phone: string | null; greetName: string; withName: string }[] = [
+    // Patient only: "Hi <patient>, your appointment with Dr. <dentist> at <clinic> ...".
+    const recipients: { who: 'patient'; phone: string | null; greetName: string; withName: string }[] = [
       { who: 'patient', phone: a.patient_phone, greetName: patientName.split(/\s+/)[0], withName: dentistName },
-      { who: 'dentist', phone: dentistPhone, greetName: dentistName, withName: patientName },
     ]
 
     for (const rcpt of recipients) {
       if (!rcpt.phone) continue
-      const messageType = rcpt.who === 'patient' ? kind.type : `${kind.type}_dentist`
+      const messageType = kind.type
 
       // Claim the send. Skip if already sent or the log is unavailable.
       const { data: existing, error: existErr } = await db
