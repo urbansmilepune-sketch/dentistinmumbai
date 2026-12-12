@@ -125,7 +125,7 @@ export async function cornerAccess(viewerId: string, db: SupabaseClient = adminD
   if (kind) return { canAsk: true, kind, reason: '' }
   return d?.account_type === 'student'
     ? { canAsk: false, kind: null, reason: 'Verify your college ID once to ask and answer. Your ID is only seen by the dentistIN team.' }
-    : { canAsk: false, kind: null, reason: 'Only verified dentists can ask and answer, so every reply comes from a real dentist. Get your State Dental Council check, it takes a minute.' }
+    : { canAsk: false, kind: null, reason: 'Only verified dentists can ask and answer, so every reply comes from a real dentist. Ask for your State Dental Council check.' }
 }
 
 export async function loadCorner(
