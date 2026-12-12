@@ -1,4 +1,5 @@
-// POST /api/jobs/applications/<id>  { action: 'shortlist' | 'not_suitable' | 'undo' } (the clinic)
+// POST /api/jobs/applications/<id>  { action: 'shortlist' | 'not_suitable' | 'undo' | 'accept' | 'complete' } (the clinic)
+// accept / complete are for observerships (12 Dec 2026); complete makes the certificate.
 // Not Suitable sends the applicant a polite note in the chat.
 import { NextRequest, NextResponse } from 'next/server'
 import { getViewerDentist } from '@/lib/national'
@@ -13,7 +14,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   const { id } = await params
   const body = await request.json().catch(() => null) as { action?: unknown } | null
   const action = typeof body?.action === 'string' ? body.action : ''
-  if (!['shortlist', 'not_suitable', 'undo'].includes(action)) return NextResponse.json({ error: 'Unknown action.' }, { status: 400 })
+  if (!['shortlist', 'not_suitable', 'undo', 'accept', 'complete'].includes(action)) return NextResponse.json({ error: 'Unknown action.' }, { status: 400 })
   const res = await applicationAction(viewer.id, id, action as ApplicationAction)
   if (!res.ok) return NextResponse.json({ error: res.error }, { status: res.status })
   return NextResponse.json({ success: true, status: res.status })

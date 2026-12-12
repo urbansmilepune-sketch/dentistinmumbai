@@ -26,6 +26,7 @@ import { profileCredit } from '@/lib/communities'
 import ProfileMilestones from '@/components/national/milestones/ProfileMilestones'
 import { loadProfileMilestones } from '@/lib/milestones'
 import { loadTaggedIn } from '@/lib/tags'
+import { jobsEnabled, observedAt } from '@/lib/jobs'
 import { getOrCreateInviteCode, loadInviteStats, type InviteStats } from '@/lib/invites'
 import {
   adminDb, getViewerDentist, cityNameOf, cityDomainOf, initialsOf, ui,
@@ -125,6 +126,7 @@ export default async function ExpertProfilePage({ params }: { params: Promise<{ 
   }
   const articles = await getDentistPublishedArticles(d.id).catch(() => [])
   // Tag Colleagues (9 Dec 2026): cases and posts colleagues tagged this dentist in.
+  const observed = jobsEnabled() ? await observedAt(d.id as string) : []
   const taggedIn = viewer && !iBlocked ? await loadTaggedIn(adminDb(), d.id, { own: isOwner, limit: 12 }) : []
   const teacherTags = viewer && !iBlocked ? await loadTeacherTags(d.id).catch(() => ({ enabled: false, myTeachers: [], trained: [] })) : { enabled: false, myTeachers: [], trained: [] }
 
@@ -243,6 +245,20 @@ export default async function ExpertProfilePage({ params }: { params: Promise<{ 
         )}
 
         <ProfileMilestones items={milestones} isOwner={isOwner} />
+
+        {observed.length > 0 && (
+          <section>
+            <h2 style={ui.h2}>Observed At</h2>
+            <div style={{ ...ui.card, padding: 0 }}>
+              {observed.map((o, i) => (
+                <Link key={o.id} href={`/observership/${o.id}`} style={{ display: 'flex', flexDirection: 'column', gap: 2, padding: 14, borderTop: i ? '1px solid #E2E8F0' : 'none', textDecoration: 'none', color: '#0F172A' }}>
+                  <span style={{ fontSize: 15, fontWeight: 700 }}>{o.clinicName}</span>
+                  <span style={{ fontSize: 13, color: '#475569' }}>{o.specialtyLabel} observership · {o.place} · {o.when}</span>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
 
         {badges.length > 0 && (
           <section>

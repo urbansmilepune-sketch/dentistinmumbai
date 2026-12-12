@@ -55,6 +55,9 @@ export const JOB_ROLES = [
   { slug: 'locum', label: 'Locum', otw: 'Locum' },
   { slug: 'teaching', label: 'Teaching', otw: 'Teaching' },
   { slug: 'internship', label: 'Internship', otw: null },
+  // Observership (12 Dec 2026): a few days of chairside watching, open to
+  // dentists and/or students, Free or Paid at the clinic's own price.
+  { slug: 'observership', label: 'Observership', otw: null },
 ] as const
 export type JobRole = (typeof JOB_ROLES)[number]['slug']
 
@@ -89,6 +92,13 @@ export const PAY_UNITS = [
   { slug: 'share', label: '% Share', short: 'of treatment fee' },
 ] as const
 
+export const OBS_OPEN_TO = [
+  { slug: 'both', label: 'Dentists and Students' },
+  { slug: 'dentists', label: 'Dentists Only' },
+  { slug: 'students', label: 'Students Only' },
+] as const
+export const OBS_MAX_FEE = 200_000
+
 /** The choices, for the app's form and filters. */
 export const JOB_OPTIONS = {
   roles: JOB_ROLES.map(r => ({ slug: r.slug, label: r.label })),
@@ -96,6 +106,7 @@ export const JOB_OPTIONS = {
   experience: JOB_EXPERIENCE.map(s => ({ slug: s.slug, label: s.label })),
   jobTypes: JOB_TYPES.map(s => ({ slug: s.slug, label: s.label })),
   payUnits: PAY_UNITS.map(s => ({ slug: s.slug, label: s.label })),
+  obsOpenTo: OBS_OPEN_TO.map(s => ({ slug: s.slug, label: s.label })),
 }
 
 export const WEEKDAY_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
@@ -125,8 +136,9 @@ export interface JobRow {
   close_reason: string | null; hired_dentist_id: string | null
   expires_at: string; renew_nudged_at: string | null; applicant_wa_at: string | null
   created_at: string; updated_at: string; closed_at: string | null
+  obs_open_to: 'dentists' | 'students' | 'both' | null; obs_days: number | null; obs_seats: number | null
 }
-const JOB_COLS = 'id, slug, dentist_id, role, specialty, experience, job_type, work_days, start_time, end_time, pay_unit, pay_min, pay_max, negotiable, about, city, area_name, clinic_name, whatsapp_alerts, status, close_reason, hired_dentist_id, expires_at, renew_nudged_at, applicant_wa_at, created_at, updated_at, closed_at'
+const JOB_COLS = 'id, slug, dentist_id, role, specialty, experience, job_type, work_days, start_time, end_time, pay_unit, pay_min, pay_max, negotiable, about, city, area_name, clinic_name, whatsapp_alerts, status, close_reason, hired_dentist_id, expires_at, renew_nudged_at, applicant_wa_at, created_at, updated_at, closed_at, obs_open_to, obs_days, obs_seats'
 
 /** What the website and the app show for a job. Never a phone number. */
 export interface JobView {
@@ -148,12 +160,15 @@ export interface JobView {
   whatsappAlerts: boolean
   /** Posted in the last 2 days. */
   isNew: boolean
+  /** Observership only (null for other roles). */
+  observership: { openTo: 'dentists' | 'students' | 'both'; openToLabel: string; days: number; seats: number | null; fee: number; free: boolean } | null
 }
 
 // ── Formatting ───────────────────────────────────────────────────────
 const inr = (n: number) => '₹' + Math.round(n).toLocaleString('en-IN')
 
-export function payLine(j: Pick<JobRow, 'pay_unit' | 'pay_min' | 'pay_max' | 'negotiable'>): string {
+export function payLine(j: Pick<JobRow, 'pay_unit' | 'pay_min' | 'pay_max' | 'negotiable'> & { role?: string }): string {
+  if (j.role === 'observership') return j.pay_min > 0 ? `${inr(j.pay_min)} per visit, paid at the clinic` : 'Free'
   const unit = PAY_UNITS.find(u => u.slug === j.pay_unit) || PAY_UNITS[0]
   let range: string
   if (j.pay_unit === 'share') range = j.pay_min === j.pay_max ? `${j.pay_min}%` : `${j.pay_min}–${j.pay_max}%`
@@ -202,6 +217,7 @@ function kebab(s: string): string {
 }
 
 export function jobTitle(j: Pick<JobRow, 'role' | 'specialty'>): string {
+  if (j.role === 'observership') return j.specialty && j.specialty !== 'general' ? `${specialtyLabel(j.specialty)} Observership` : 'Observership'
   if (j.role === 'consultant') {
     const spec: Record<string, string> = { endodontics: 'Endodontist', orthodontics: 'Orthodontist', 'oral-surgery': 'Oral Surgeon', implants: 'Implantologist', pedodontics: 'Pedodontist', periodontics: 'Periodontist', prosthodontics: 'Prosthodontist' }
     return spec[j.specialty] ? `Visiting ${spec[j.specialty]}` : 'Visiting Consultant'
@@ -222,7 +238,7 @@ function toView(j: JobRow, poster: any, applicants: number, now = Date.now()): J
     title: jobTitle(j), role: j.role, roleLabel: roleLabel(j.role),
     specialty: j.specialty, specialtyLabel: specialtyLabel(j.specialty),
     experience: j.experience, experienceLabel: experienceLabel(j.experience),
-    jobType: j.job_type, jobTypeLabel: j.job_type === 'part_time' ? 'Part Time' : 'Full Time',
+    jobType: j.job_type, jobTypeLabel: j.role === 'observership' ? `${j.obs_days || 1} Day${(j.obs_days || 1) === 1 ? '' : 's'}` : j.job_type === 'part_time' ? 'Part Time' : 'Full Time',
     workDays: j.work_days || [], startTime: String(j.start_time).slice(0, 5), endTime: String(j.end_time).slice(0, 5),
     daysLine: daysTxt, hoursLine: hours, timeLine: [daysTxt, hours].filter(Boolean).join(', '),
     payUnit: j.pay_unit, payMin: j.pay_min, payMax: j.pay_max, negotiable: j.negotiable, payLine: payLine(j),
@@ -239,7 +255,25 @@ function toView(j: JobRow, poster: any, applicants: number, now = Date.now()): J
     applicants,
     whatsappAlerts: j.whatsapp_alerts !== false,
     isNew: now - new Date(j.created_at).getTime() < 2 * DAY,
+    observership: j.role === 'observership' ? {
+      openTo: j.obs_open_to || 'both',
+      openToLabel: OBS_OPEN_TO.find(o => o.slug === (j.obs_open_to || 'both'))?.label || 'Dentists and Students',
+      days: j.obs_days || 1, seats: j.obs_seats, fee: j.pay_min, free: j.pay_min <= 0,
+    } : null,
   }
+}
+
+/** Can someone with this account type apply to / ask for this job? null = yes. */
+export function applyBlockReason(role: string, obsOpenTo: string | null | undefined, accountType: string | null | undefined): string | null {
+  const student = accountType === 'student'
+  if (role === 'observership') {
+    const openTo = obsOpenTo || 'both'
+    if (student && openTo === 'dentists') return 'This observership is for dentists only.'
+    if (!student && openTo === 'students') return 'This observership is for students only.'
+    return null
+  }
+  if (student && role !== 'internship') return 'Students can apply to internships and observerships. This job needs a registered dentist.'
+  return null
 }
 
 async function posters(db: SupabaseClient, ids: string[]): Promise<Map<string, any>> {
@@ -286,6 +320,7 @@ export interface JobInput {
   workDays: number[]; startTime: string; endTime: string
   payUnit: string; payMin: number; payMax: number; negotiable: boolean
   about: string; whatsappAlerts: boolean
+  obsOpenTo: 'dentists' | 'students' | 'both' | null; obsDays: number | null; obsSeats: number | null
 }
 
 const TIME_RE = /^([01]?\d|2[0-3]):([0-5]\d)$/
@@ -305,14 +340,30 @@ export function readJobInput(body: any): { ok: true; value: JobInput } | { ok: f
   const endTime = String(body.endTime || '').trim()
   if (!TIME_RE.test(startTime) || !TIME_RE.test(endTime)) return { ok: false, error: 'Add the working hours.' }
   if (startTime === endTime) return { ok: false, error: 'The working hours need a start and an end.' }
-  const payUnit = PAY_UNITS.find(u => u.slug === body.payUnit)?.slug
-  if (!payUnit) return { ok: false, error: 'Pick how the salary is paid.' }
-  const payMin = Math.round(Number(body.payMin))
-  const payMax = Math.round(Number(body.payMax))
-  if (!Number.isFinite(payMin) || !Number.isFinite(payMax) || payMin <= 0 || payMax <= 0) return { ok: false, error: 'Add the salary range.' }
-  if (payMax < payMin) return { ok: false, error: 'The salary range should go from low to high.' }
-  if (payUnit === 'share' && payMax > 100) return { ok: false, error: 'A % share can be up to 100%.' }
-  if (payUnit !== 'share' && payMax > 10_000_000) return { ok: false, error: 'Please check the salary amount.' }
+  const obs = role === 'observership'
+  let obsOpenTo: JobInput['obsOpenTo'] = null, obsDays: number | null = null, obsSeats: number | null = null
+  let payUnit: string | undefined, payMin: number, payMax: number
+  if (obs) {
+    obsOpenTo = OBS_OPEN_TO.find(o => o.slug === body.obsOpenTo)?.slug || 'both'
+    obsDays = Math.round(Number(body.obsDays))
+    if (!Number.isFinite(obsDays) || obsDays < 1 || obsDays > 30) return { ok: false, error: 'Add how many days one observership lasts (1 to 30).' }
+    const seats = body.obsSeats === '' || body.obsSeats == null ? NaN : Math.round(Number(body.obsSeats))
+    obsSeats = Number.isFinite(seats) && seats >= 1 && seats <= 50 ? seats : null
+    const fee = body.free === true ? 0 : Math.round(Number(body.fee))
+    if (!Number.isFinite(fee) || fee < 0) return { ok: false, error: 'Add the fee, or choose Free.' }
+    if (body.free !== true && fee <= 0) return { ok: false, error: 'Add the fee, or choose Free.' }
+    if (fee > OBS_MAX_FEE) return { ok: false, error: 'Please check the fee amount.' }
+    payUnit = 'visit'; payMin = fee; payMax = fee
+  } else {
+    payUnit = PAY_UNITS.find(u => u.slug === body.payUnit)?.slug
+    if (!payUnit) return { ok: false, error: 'Pick how the salary is paid.' }
+    payMin = Math.round(Number(body.payMin))
+    payMax = Math.round(Number(body.payMax))
+    if (!Number.isFinite(payMin) || !Number.isFinite(payMax) || payMin <= 0 || payMax <= 0) return { ok: false, error: 'Add the salary range.' }
+    if (payMax < payMin) return { ok: false, error: 'The salary range should go from low to high.' }
+    if (payUnit === 'share' && payMax > 100) return { ok: false, error: 'A % share can be up to 100%.' }
+    if (payUnit !== 'share' && payMax > 10_000_000) return { ok: false, error: 'Please check the salary amount.' }
+  }
   const about = String(body.about || '').replace(/\r\n/g, '\n').trim()
   if (about.length > ABOUT_MAX) return { ok: false, error: `About the job can be up to ${ABOUT_MAX} characters.` }
   // A phone number in the post would make it public. Replies come by message.
@@ -322,9 +373,12 @@ export function readJobInput(body: any): { ok: true; value: JobInput } | { ok: f
   return {
     ok: true,
     value: {
-      role, specialty, experience, jobType, workDays, startTime, endTime,
-      payUnit, payMin, payMax, negotiable: body.negotiable === true, about,
+      role, specialty,
+      experience: obs ? 'any' : experience, jobType: obs ? 'part_time' : jobType,
+      workDays, startTime, endTime,
+      payUnit, payMin, payMax, negotiable: !obs && body.negotiable === true, about,
       whatsappAlerts: body.whatsappAlerts !== false,
+      obsOpenTo, obsDays, obsSeats,
     },
   }
 }
@@ -335,6 +389,7 @@ function rowFromInput(v: JobInput) {
     work_days: v.workDays, start_time: v.startTime, end_time: v.endTime,
     pay_unit: v.payUnit, pay_min: v.payMin, pay_max: v.payMax, negotiable: v.negotiable,
     about: v.about || null, whatsapp_alerts: v.whatsappAlerts,
+    obs_open_to: v.obsOpenTo || 'both', obs_days: v.obsDays, obs_seats: v.obsSeats,
   }
 }
 
@@ -451,9 +506,9 @@ async function blockedSet(db: SupabaseClient, viewerId: string): Promise<Set<str
 }
 
 /** The viewer's own application to a job, if any. */
-export async function myApplication(db: SupabaseClient, jobId: string, dentistId: string): Promise<{ status: string; conversationId: string | null; at: string } | null> {
-  const { data } = await db.from('job_applications').select('status, conversation_id, created_at').eq('job_id', jobId).eq('dentist_id', dentistId).maybeSingle()
-  return data ? { status: (data as any).status, conversationId: (data as any).conversation_id, at: (data as any).created_at } : null
+export async function myApplication(db: SupabaseClient, jobId: string, dentistId: string): Promise<{ id: string; status: string; conversationId: string | null; at: string; startDate: string | null } | null> {
+  const { data } = await db.from('job_applications').select('id, status, conversation_id, created_at, start_date').eq('job_id', jobId).eq('dentist_id', dentistId).maybeSingle()
+  return data ? { id: (data as any).id, status: (data as any).status, conversationId: (data as any).conversation_id, at: (data as any).created_at, startDate: (data as any).start_date || null } : null
 }
 
 export async function myJobs(dentistId: string, db: SupabaseClient = adminDb()): Promise<Array<JobView & { newApplicants: number }>> {
@@ -472,34 +527,39 @@ export async function myJobs(dentistId: string, db: SupabaseClient = adminDb()):
 export interface Applicant {
   id: string; status: string; note: string | null; at: string; ago: string
   conversationId: string | null
-  dentist: { id: string; name: string; slug: string; photo: string | null; line: string; verified: boolean; phone: string | null }
+  /** Observership: the date they asked to start (YYYY-MM-DD). */
+  startDate: string | null
+  dentist: { id: string; name: string; slug: string; photo: string | null; line: string; verified: boolean; phone: string | null; student: boolean }
 }
 
 export async function loadApplicants(ownerId: string, jobId: string, db: SupabaseClient = adminDb()): Promise<{ job: JobView; applicants: Applicant[] } | null> {
   const row = await ownJob(db, ownerId, jobId)
   if (!row || row.status === 'removed') return null
   const [job] = await views(db, [row])
-  const { data } = await db.from('job_applications').select('id, dentist_id, note, share_phone, status, conversation_id, created_at')
+  const { data } = await db.from('job_applications').select('id, dentist_id, note, share_phone, status, conversation_id, created_at, start_date')
     .eq('job_id', jobId).order('created_at', { ascending: false }).limit(500)
   const apps = (data || []) as any[]
   const ids = apps.map(a => a.dentist_id)
   const { data: ds } = ids.length
-    ? await db.from('dentists').select('id, name, slug, profile_photo, is_verified, qualifications, experience_years, city, open_to_work_place, phone, whatsapp').in('id', ids)
+    ? await db.from('dentists').select('id, name, slug, profile_photo, is_verified, qualifications, experience_years, city, open_to_work_place, phone, whatsapp, account_type, college, course').in('id', ids)
     : { data: [] as any[] }
   const byId = new Map((ds || []).map((d: any) => [d.id, d]))
   const now = Date.now()
   const applicants = apps.map(a => {
     const d = byId.get(a.dentist_id) || {}
     const years = typeof d.experience_years === 'number' && d.experience_years > 0 ? `${d.experience_years} yrs` : null
-    const where = cityNameOf(d.city) || d.open_to_work_place || null
+    const student = d.account_type === 'student'
+    const where = student ? (d.college || null) : (cityNameOf(d.city) || d.open_to_work_place || null)
     return {
       id: a.id, status: a.status, note: a.note, at: a.created_at, ago: agoLine(a.created_at, now),
       conversationId: a.conversation_id,
+      startDate: a.start_date || null,
       dentist: {
-        id: a.dentist_id, name: drName(d.name, 'Dentist'), slug: d.slug || '', photo: d.profile_photo || null,
-        line: [d.qualifications, years, where].filter(Boolean).join(' · '),
+        id: a.dentist_id, name: student ? (cleanName(d.name) || 'Student') : drName(d.name, 'Dentist'), slug: d.slug || '', photo: d.profile_photo || null,
+        line: student ? ['Student', d.course, where].filter(Boolean).join(' · ') : [d.qualifications, years, where].filter(Boolean).join(' · '),
         verified: !!d.is_verified,
         phone: a.share_phone ? (d.whatsapp || d.phone || null) : null,
+        student,
       },
     }
   })
@@ -509,7 +569,25 @@ export async function loadApplicants(ownerId: string, jobId: string, db: Supabas
 // ── Applying ─────────────────────────────────────────────────────────
 export type ApplyResult = { ok: true; conversationId: string | null } | { ok: false; error: string; status: number }
 
-export async function applyToJob(me: { id: string; name: string }, jobId: string, rawNote: string, sharePhone: boolean, db: SupabaseClient = adminDb()): Promise<ApplyResult> {
+/** 'YYYY-MM-DD' between tomorrow and 6 months ahead (IST), or null. */
+export function readStartDate(raw: unknown): string | null {
+  const t = String(raw || '').trim()
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(t)) return null
+  const at = Date.parse(t + 'T00:00:00+05:30')
+  if (!Number.isFinite(at)) return null
+  const today = istDayStart()
+  if (at < today || at > today + 183 * DAY) return null
+  return t
+}
+
+export function fmtDate(d: string | null | undefined): string {
+  if (!d) return ''
+  const at = new Date(String(d).length === 10 ? d + 'T00:00:00+05:30' : String(d))
+  if (Number.isNaN(at.getTime())) return ''
+  return at.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' })
+}
+
+export async function applyToJob(me: { id: string; name: string }, jobId: string, rawNote: string, sharePhone: boolean, db: SupabaseClient = adminDb(), rawStart: unknown = null): Promise<ApplyResult> {
   if (!/^[0-9a-f-]{36}$/i.test(jobId)) return { ok: false, error: 'Job not found.', status: 404 }
   const { data: jr } = await db.from('jobs').select(JOB_COLS).eq('id', jobId).maybeSingle()
   const job = jr as JobRow | null
@@ -522,7 +600,11 @@ export async function applyToJob(me: { id: string; name: string }, jobId: string
   const { data: meRow } = await db.from('dentists').select('id, name, account_type, is_active, qualifications, experience_years, phone, whatsapp').eq('id', me.id).maybeSingle()
   const mine = meRow as any
   if (!mine || mine.is_active === false) return { ok: false, error: 'Your profile isn’t active.', status: 403 }
-  if (mine.account_type === 'student' && job.role !== 'internship') return { ok: false, error: 'Students can apply to internships. This job needs a registered dentist.', status: 403 }
+  const block = applyBlockReason(job.role, job.obs_open_to, mine.account_type)
+  if (block) return { ok: false, error: block, status: 403 }
+  const obs = job.role === 'observership'
+  const startDate = obs ? readStartDate(rawStart) : null
+  if (obs && !startDate) return { ok: false, error: 'Pick the date you would like to start (from today up to 6 months ahead).', status: 400 }
 
   const blocked = await blockedSet(db, me.id)
   if (blocked.has(job.dentist_id)) return { ok: false, error: 'This clinic isn’t taking applications from you.', status: 403 }
@@ -535,7 +617,7 @@ export async function applyToJob(me: { id: string; name: string }, jobId: string
   if ((today ?? 0) >= 20) return { ok: false, error: 'You’ve applied to a lot of jobs today. Please try again tomorrow.', status: 429 }
 
   const { data: app, error } = await db.from('job_applications')
-    .insert({ job_id: job.id, dentist_id: me.id, note: note || null, share_phone: sharePhone })
+    .insert({ job_id: job.id, dentist_id: me.id, note: note || null, share_phone: sharePhone, ...(obs ? { start_date: startDate } : {}) })
     .select('id').single()
   if (error || !app) {
     if (/duplicate|unique/i.test(error?.message || '')) return { ok: false, error: 'You’ve already applied to this job.', status: 409 }
@@ -548,7 +630,7 @@ export async function applyToJob(me: { id: string; name: string }, jobId: string
   const clinic = job.clinic_name || 'your clinic'
   const phone = sharePhone ? (mine.whatsapp || mine.phone || '') : ''
   const body = [
-    `Applied for ${title} at ${clinic}.`,
+    obs ? `Asked for the ${title} at ${clinic}, starting ${fmtDate(startDate)}.` : `Applied for ${title} at ${clinic}.`,
     note || null,
     phone ? `My number: ${phone}` : null,
   ].filter(Boolean).join('\n\n')
@@ -561,10 +643,10 @@ export async function applyToJob(me: { id: string; name: string }, jobId: string
   // Tell the clinic: phone/browser alert, and WhatsApp at most once an hour per job.
   try {
     const { count: total } = await db.from('job_applications').select('id', { count: 'exact', head: true }).eq('job_id', job.id)
-    const who = [drName(mine.name, 'A dentist'), [mine.qualifications, typeof mine.experience_years === 'number' && mine.experience_years > 0 ? `${mine.experience_years} yrs` : null].filter(Boolean).join(' · ')].filter(Boolean).join(', ')
+    const who = [mine.account_type === 'student' ? `${cleanName(mine.name) || 'A student'} (student)` : drName(mine.name, 'A dentist'), [mine.qualifications, typeof mine.experience_years === 'number' && mine.experience_years > 0 ? `${mine.experience_years} yrs` : null].filter(Boolean).join(' · ')].filter(Boolean).join(', ')
     await notifyNetwork(job.dentist_id, {
-      title: `New applicant: ${title}`,
-      body: `${who} applied. Tap to see the profile.`,
+      title: obs ? `Observership request: ${title}` : `New applicant: ${title}`,
+      body: obs ? `${who} asked to start ${fmtDate(startDate)}. Tap to accept.` : `${who} applied. Tap to see the profile.`,
       url: `/jobs/mine/${job.id}`,
       tag: `job-${job.id}`,
     })
@@ -694,29 +776,118 @@ async function notifyWaitingApplicants(db: SupabaseClient, job: JobRow, filled: 
   return waiting.length
 }
 
-export type ApplicationAction = 'shortlist' | 'not_suitable' | 'undo'
+export type ApplicationAction = 'shortlist' | 'not_suitable' | 'undo' | 'accept' | 'complete'
 
 export async function applicationAction(ownerId: string, applicationId: string, action: ApplicationAction, db: SupabaseClient = adminDb()): Promise<{ ok: true; status: string } | { ok: false; error: string; status: number }> {
   if (!/^[0-9a-f-]{36}$/i.test(applicationId)) return { ok: false, error: 'Not found.', status: 404 }
-  const { data: a } = await db.from('job_applications').select('id, job_id, dentist_id, status').eq('id', applicationId).maybeSingle()
+  const { data: a } = await db.from('job_applications').select('id, job_id, dentist_id, status, start_date').eq('id', applicationId).maybeSingle()
   if (!a) return { ok: false, error: 'Not found.', status: 404 }
   const job = await ownJob(db, ownerId, (a as any).job_id)
   if (!job) return { ok: false, error: 'Not found.', status: 404 }
   const cur = (a as any).status as string
-  if (cur === 'closed' || cur === 'hired') return { ok: false, error: 'This application is already closed.', status: 400 }
+  if (cur === 'closed' || cur === 'hired' || cur === 'completed') return { ok: false, error: 'This application is already closed.', status: 400 }
+  const obs = job.role === 'observership'
+  if ((action === 'accept' || action === 'complete') && !obs) return { ok: false, error: 'Unknown action.', status: 400 }
+  if (obs && action === 'shortlist') return { ok: false, error: 'Use Accept for an observership.', status: 400 }
   let next = cur
-  if (action === 'shortlist') next = 'shortlisted'
+  const title = jobTitle(job)
+  const clinic = job.clinic_name || 'the clinic'
+  if (action === 'accept') {
+    if (cur !== 'new') return { ok: false, error: 'Only a new request can be accepted.', status: 400 }
+    next = 'accepted'
+    const when = fmtDate((a as any).start_date)
+    if (messagesEnabled()) await postInChat(db, ownerId, (a as any).dentist_id, `Your request for the ${title} at ${clinic} is accepted${when ? `. See you on ${when}, ${fmtTime(job.start_time)}` : ''}.\n\nPlease remember: watch only, no photos of patients.`, false)
+    await safeNotify((a as any).dentist_id, { title: 'Observership accepted', body: `${title} at ${clinic}${when ? `, from ${when}` : ''}.`, url: `/jobs/${job.slug}`, tag: `obs-${applicationId}` })
+  } else if (action === 'complete') {
+    if (cur !== 'accepted') return { ok: false, error: 'Accept the request first, then mark it Completed after the visit.', status: 400 }
+    next = 'completed'
+    const now = new Date().toISOString()
+    await db.from('job_applications').update({ completed_at: now }).eq('id', applicationId)
+    const link = `${NATIONAL_ORIGIN}/observership/${applicationId}`
+    if (messagesEnabled()) await postInChat(db, ownerId, (a as any).dentist_id, `Thank you for observing at ${clinic}. Your certificate is ready: ${link}\n\nIt also shows as "Observed At" on your profile.`, false)
+    await safeNotify((a as any).dentist_id, { title: 'Your observership certificate is ready', body: `${title} at ${clinic}. Tap to see and share it.`, url: `/observership/${applicationId}`, tag: `obs-${applicationId}` })
+  } else if (action === 'shortlist') next = 'shortlisted'
   else if (action === 'undo') {
     if (cur === 'not_suitable') return { ok: false, error: 'The applicant was already told. You can still message them.', status: 400 }
+    if (cur === 'accepted') return { ok: false, error: 'This request is already accepted. You can message them.', status: 400 }
     next = 'new'
   } else if (action === 'not_suitable') {
     next = 'not_suitable'
     if (cur !== 'not_suitable' && messagesEnabled()) {
-      await postInChat(db, ownerId, (a as any).dentist_id, POLITE_NOT_SUITABLE(jobTitle(job), job.clinic_name || 'the clinic'), false)
+      await postInChat(db, ownerId, (a as any).dentist_id, POLITE_NOT_SUITABLE(title, clinic), false)
     }
   } else return { ok: false, error: 'Unknown action.', status: 400 }
   await db.from('job_applications').update({ status: next, updated_at: new Date().toISOString() }).eq('id', applicationId)
   return { ok: true, status: next }
+}
+
+async function safeNotify(dentistId: string, msg: { title: string; body: string; url: string; tag: string }): Promise<void> {
+  try { await notifyNetwork(dentistId, msg) } catch (err: any) { console.error('[jobs] alert failed', err?.message) }
+}
+
+// ── Observership certificates (12 Dec 2026) ──────────────────────────
+export interface ObservershipCert {
+  id: string
+  observer: { name: string; slug: string; student: boolean; college: string | null }
+  title: string; specialtyLabel: string; days: number
+  clinicName: string; place: string
+  host: { name: string; slug: string }
+  startDate: string | null; completedAt: string
+  dateLine: string
+}
+
+function certDateLine(start: string | null, days: number, completedAt: string): string {
+  if (!start) return fmtDate(completedAt)
+  const s = fmtDate(start)
+  if (days <= 1) return s
+  const end = new Date(Date.parse(start + 'T00:00:00+05:30') + (days - 1) * DAY).toISOString()
+  return `${s} to ${fmtDate(end)}`
+}
+
+/** A completed observership's certificate, or null. Public (the observer shares it). */
+export async function loadObservershipCert(applicationId: string, db: SupabaseClient = adminDb()): Promise<ObservershipCert | null> {
+  if (!/^[0-9a-f-]{36}$/i.test(applicationId)) return null
+  const { data: a } = await db.from('job_applications').select('id, job_id, dentist_id, status, start_date, completed_at').eq('id', applicationId).maybeSingle()
+  if (!a || (a as any).status !== 'completed' || !(a as any).completed_at) return null
+  const { data: jr } = await db.from('jobs').select(JOB_COLS).eq('id', (a as any).job_id).maybeSingle()
+  const job = jr as JobRow | null
+  if (!job || job.role !== 'observership' || job.status === 'removed') return null
+  const { data: people } = await db.from('dentists').select('id, name, slug, account_type, college').in('id', [(a as any).dentist_id, job.dentist_id])
+  const byId = new Map(((people || []) as any[]).map(p => [p.id, p]))
+  const o = byId.get((a as any).dentist_id) || {}
+  const h = byId.get(job.dentist_id) || {}
+  const student = o.account_type === 'student'
+  const days = job.obs_days || 1
+  return {
+    id: (a as any).id,
+    observer: { name: student ? (cleanName(o.name) || 'Student') : drName(o.name, 'Dentist'), slug: o.slug || '', student, college: student ? (o.college || null) : null },
+    title: jobTitle(job), specialtyLabel: specialtyLabel(job.specialty), days,
+    clinicName: job.clinic_name || 'Dental Clinic',
+    place: [job.area_name, cityNameOf(job.city) || job.city].filter(Boolean).join(', '),
+    host: { name: drName(h.name, 'Dentist'), slug: h.slug || '' },
+    startDate: (a as any).start_date || null, completedAt: (a as any).completed_at,
+    dateLine: certDateLine((a as any).start_date || null, days, (a as any).completed_at),
+  }
+}
+
+/** "Observed At" on a profile: completed observerships, newest first. */
+export async function observedAt(dentistId: string, db: SupabaseClient = adminDb()): Promise<Array<{ id: string; clinicName: string; place: string; specialtyLabel: string; when: string }>> {
+  try {
+    const { data: apps } = await db.from('job_applications').select('id, job_id, completed_at').eq('dentist_id', dentistId).eq('status', 'completed')
+      .order('completed_at', { ascending: false }).limit(20)
+    const list = (apps || []) as any[]
+    if (!list.length) return []
+    const { data: js } = await db.from('jobs').select('id, role, specialty, clinic_name, area_name, city, status').in('id', list.map(x => x.job_id))
+    const byId = new Map(((js || []) as any[]).map(j => [j.id, j]))
+    return list.map(x => {
+      const j = byId.get(x.job_id)
+      if (!j || j.role !== 'observership' || j.status === 'removed') return null
+      const when = new Date(x.completed_at).toLocaleDateString('en-IN', { month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' })
+      return { id: x.id, clinicName: j.clinic_name || 'Dental Clinic', place: [j.area_name, cityNameOf(j.city) || j.city].filter(Boolean).join(', '), specialtyLabel: j.specialty !== 'general' ? specialtyLabel(j.specialty) : 'General', when }
+    }).filter(Boolean) as Array<{ id: string; clinicName: string; place: string; specialtyLabel: string; when: string }>
+  } catch {
+    return []
+  }
 }
 
 export async function reportJob(reporterId: string, jobId: string, reason: string, db: SupabaseClient = adminDb()): Promise<{ ok: boolean; error?: string }> {
@@ -915,7 +1086,7 @@ export function jobPostingJsonLd(j: JobView): Record<string, unknown> {
     description: descParts.map(p => `<p>${escapeHtml(String(p))}</p>`).join(''),
     datePosted: j.postedAt,
     validThrough: j.expiresAt,
-    employmentType: j.role === 'internship' ? 'INTERN' : j.role === 'locum' ? 'TEMPORARY' : j.role === 'consultant' ? 'CONTRACTOR' : j.jobType === 'part_time' ? 'PART_TIME' : 'FULL_TIME',
+    employmentType: j.role === 'internship' || j.role === 'observership' ? 'INTERN' : j.role === 'locum' ? 'TEMPORARY' : j.role === 'consultant' ? 'CONTRACTOR' : j.jobType === 'part_time' ? 'PART_TIME' : 'FULL_TIME',
     hiringOrganization: { '@type': 'Organization', name: j.clinicName, sameAs: j.poster.slug ? `${NATIONAL_ORIGIN}/professional/${j.poster.slug}` : undefined },
     jobLocation: { '@type': 'Place', address: { '@type': 'PostalAddress', addressLocality: j.areaName || j.cityName, addressRegion: j.cityName, addressCountry: 'IN' } },
     ...(unitText[j.payUnit] ? {

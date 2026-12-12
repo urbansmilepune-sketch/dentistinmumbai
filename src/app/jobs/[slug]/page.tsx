@@ -7,7 +7,7 @@ import ReportJob from '@/components/national/jobs/ReportJob'
 import { ClinicMark, PAY_GREEN } from '@/components/national/jobs/JobCard'
 import { NATIONAL_ORIGIN } from '@/config/cities'
 import { adminDb, getViewerDentist, isNationalRequest, ui } from '@/lib/national'
-import { jobPostingJsonLd, jobsEnabled, loadJob, myApplication } from '@/lib/jobs'
+import { applyBlockReason, fmtDate, jobPostingJsonLd, jobsEnabled, loadJob, myApplication } from '@/lib/jobs'
 
 export const dynamic = 'force-dynamic'
 
@@ -45,12 +45,14 @@ export default async function JobPage({ params }: { params: Promise<{ slug: stri
   const isOwner = !!viewer && viewer.id === job.poster.id
   const applied = viewer && !isOwner ? await myApplication(db, job.id, viewer.id) : null
 
+  const obs = job.observership
+  const block = viewer ? applyBlockReason(job.role, obs?.openTo, viewer.student ? 'student' : 'dentist') : null
   const state = !viewer ? { kind: 'signin' as const, next: job.href }
     : isOwner ? { kind: 'owner' as const, jobId: job.id }
-    : applied ? { kind: 'applied' as const, conversationId: applied.conversationId }
-    : !job.open ? { kind: 'closed' as const, reason: 'This job is no longer taking applications.' }
-    : viewer.student && job.role !== 'internship' ? { kind: 'closed' as const, reason: 'Students can apply to internships. This job needs a registered dentist.' }
-    : { kind: 'apply' as const, jobId: job.id, clinic: job.clinicName }
+    : applied ? { kind: 'applied' as const, conversationId: applied.conversationId, status: applied.status, appId: applied.id, observership: !!obs, startLine: applied.startDate ? fmtDate(applied.startDate) : undefined }
+    : !job.open ? { kind: 'closed' as const, reason: obs ? 'This observership is not taking requests now.' : 'This job is no longer taking applications.' }
+    : block ? { kind: 'closed' as const, reason: block }
+    : { kind: 'apply' as const, jobId: job.id, clinic: job.clinicName, observership: !!obs }
 
   const row = (icon: string, text: string) => (
     <div style={{ display: 'flex', gap: 10, fontSize: 15, color: '#334155', lineHeight: 1.5 }}><span aria-hidden>{icon}</span><span>{text}</span></div>
@@ -81,15 +83,23 @@ export default async function JobPage({ params }: { params: Promise<{ slug: stri
           {!job.open && <div style={{ marginTop: 8, ...ui.pill('#FEF3C7', '#92400E') }}>{job.status === 'filled' ? 'Position filled' : job.status === 'paused' ? 'Paused' : 'Closed'}</div>}
         </div>
         <section style={{ ...ui.card, display: 'flex', flexDirection: 'column', gap: 8 }}>
-          {row('🕘', `${job.jobTypeLabel} · ${job.daysLine}, ${job.hoursLine}`)}
+          {row('🕘', `${job.jobTypeLabel}${obs ? ' per visit' : ''} · ${job.daysLine}, ${job.hoursLine}`)}
           {row('🦷', `${job.roleLabel}${job.specialty !== 'general' ? ` · ${job.specialtyLabel}` : ' · General'}`)}
-          {job.experienceLabel && row('🎓', `Experience: ${job.experienceLabel}`)}
+          {obs && row('👤', `Open to ${obs.openToLabel.toLowerCase()}${obs.seats ? ` · ${obs.seats} seat${obs.seats === 1 ? '' : 's'} a month` : ''}`)}
+          {!obs && job.experienceLabel && row('🎓', `Experience: ${job.experienceLabel}`)}
           {row('📍', job.place)}
           {row('👥', `${job.applicants} applied · posted ${job.postedAgo.toLowerCase()}`)}
         </section>
         {job.about && <p style={{ ...ui.sub, whiteSpace: 'pre-wrap', color: '#334155' }}>{job.about}</p>}
+        {obs && (
+          <section style={{ ...ui.card, fontSize: 14, color: '#334155', display: 'flex', flexDirection: 'column', gap: 4 }}>
+            <b>Clinic rules</b>
+            <span>✓ No photos of patients</span><span>✓ Watch only, no treatment</span><span>✓ Patients are asked before an observer sits in</span>
+            {!obs.free && <span style={{ marginTop: 4 }}>The fee is paid to the clinic directly. dentistIN takes nothing.</span>}
+          </section>
+        )}
         <ApplyBox initial={state} />
-        <p style={{ margin: 0, fontSize: 13, color: '#64748B' }}>DentistIn never charges dentists to apply.</p>
+        <p style={{ margin: 0, fontSize: 13, color: '#64748B' }}>{obs ? 'dentistIN never charges anyone to request an observership.' : 'DentistIn never charges dentists to apply.'}</p>
         {!isOwner && <ReportJob jobId={job.id} signedIn={!!viewer} />}
       </main>
     </NationalShell>

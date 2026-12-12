@@ -3,7 +3,7 @@
 // Suitable sends a polite note. The clinic can pause, renew, edit or close
 // the job (filled on dentistIN, filled elsewhere, no longer hiring).
 import { useCallback, useMemo, useState } from 'react'
-import { Alert, FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native'
+import { Alert, FlatList, Linking, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
 import { Avatar, Button, Card, Chip, Skeleton, tap } from '../../components/ui'
@@ -12,12 +12,13 @@ import { showActions } from '../../components/ActionSheet'
 import { api, send } from '../../lib/api'
 import { openDentist } from '../../lib/links'
 import { C, R } from '../../lib/theme'
-import type { Applicant, Job } from '../../lib/jobs'
+import { niceDate, type Applicant, type Job } from '../../lib/jobs'
+import { webUrl } from '../../lib/config'
 
 interface Data { job: Job; applicants: Applicant[]; closeReasons: Array<{ slug: string; label: string }> }
 type Tab = 'new' | 'shortlisted' | 'not_suitable'
 const TABS: Array<[Tab, string]> = [['new', 'New'], ['shortlisted', 'Shortlisted'], ['not_suitable', 'Not Suitable']]
-const tabOf = (s: string): Tab => (s === 'shortlisted' || s === 'hired' ? 'shortlisted' : s === 'not_suitable' || s === 'closed' ? 'not_suitable' : 'new')
+const tabOf = (s: string): Tab => (s === 'shortlisted' || s === 'hired' || s === 'accepted' || s === 'completed' ? 'shortlisted' : s === 'not_suitable' || s === 'closed' ? 'not_suitable' : 'new')
 
 export default function JobApplicants() {
   const { id } = useLocalSearchParams<{ id: string }>()
@@ -34,7 +35,7 @@ export default function JobApplicants() {
   const shown = useMemo(() => (data?.applicants || []).filter(a => tabOf(a.status) === tab), [data, tab])
   const count = (t: Tab) => (data?.applicants || []).filter(a => tabOf(a.status) === t).length
 
-  async function mark(a: Applicant, action: 'shortlist' | 'not_suitable' | 'undo') {
+  async function mark(a: Applicant, action: 'shortlist' | 'not_suitable' | 'undo' | 'accept' | 'complete') {
     try {
       const r = await send<{ status: string }>(`/api/jobs/applications/${a.id}`, { action })
       setData(d => d && { ...d, applicants: d.applicants.map(x => (x.id === a.id ? { ...x, status: r.status } : x)) })
@@ -82,14 +83,15 @@ export default function JobApplicants() {
   }
 
   const j = data?.job
+  const obs = !!j?.observership
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }} edges={['top']}>
-      <TopBar title="Applicants" right={j ? <BarIcon name="ellipsis-horizontal" label="Job options" onPress={menu} /> : undefined} />
+      <TopBar title={obs ? 'Requests' : 'Applicants'} right={j ? <BarIcon name="ellipsis-horizontal" label="Job options" onPress={menu} /> : undefined} />
       {j && (
         <View style={st.head}>
           <Text style={st.title} numberOfLines={1}>{j.title}</Text>
           <Text style={st.hint}>{j.status === 'open' ? `Open · ${j.payLine}` : j.status === 'paused' ? 'Paused · not taking applications' : j.status === 'filled' ? 'Filled' : 'Closed'}</Text>
-          <View style={st.tabs}>{TABS.map(([t, l]) => <Chip key={t} label={`${l} · ${count(t)}`} on={tab === t} onPress={() => setTab(t)} />)}</View>
+          <View style={st.tabs}>{TABS.map(([t, l]) => <Chip key={t} label={`${obs ? (t === 'new' ? 'Requests' : t === 'shortlisted' ? 'Accepted' : l) : l} · ${count(t)}`} on={tab === t} onPress={() => setTab(t)} />)}</View>
         </View>
       )}
       <FlatList
@@ -100,7 +102,7 @@ export default function JobApplicants() {
         ListEmptyComponent={
           error ? <Card style={{ gap: 10 }}><Text style={st.body}>{error}</Text><Button label="Try Again" kind="ghost" onPress={load} /></Card>
             : !data ? <View style={{ gap: 8 }}>{[0, 1].map(i => <Skeleton key={i} style={{ height: 110, borderRadius: R.card }} />)}</View>
-            : <Card><Text style={st.body}>{tab === 'new' ? 'No new applicants yet. Open to Work dentists nearby were told about this job.' : 'No one here yet.'}</Text></Card>
+            : <Card><Text style={st.body}>{tab === 'new' ? (obs ? 'No requests yet. Share the observership with colleagues and students.' : 'No new applicants yet. Open to Work dentists nearby were told about this job.') : 'No one here yet.'}</Text></Card>
         }
         renderItem={({ item: a }) => (
           <Card style={{ gap: 8 }}>
@@ -109,18 +111,24 @@ export default function JobApplicants() {
               <View style={{ flex: 1 }}>
                 <Text style={st.name}>{a.dentist.name}{a.dentist.verified ? '  ✓' : ''}</Text>
                 {!!a.dentist.line && <Text style={st.hint} numberOfLines={2}>{a.dentist.line}</Text>}
-                <Text style={st.hint}>Applied {a.ago}{a.status === 'hired' ? ' · Hired' : ''}</Text>
+                <Text style={st.hint}>{obs ? 'Asked' : 'Applied'} {a.ago}{a.status === 'hired' ? ' · Hired' : a.status === 'accepted' ? ' · Accepted' : a.status === 'completed' ? ' · Completed' : ''}</Text>
+                {obs && !!a.startDate && <Text style={[st.hint, { color: C.ink, fontWeight: '700' }]}>Wants to start {niceDate(a.startDate)}</Text>}
               </View>
             </Pressable>
             {!!a.note && <Text style={st.note}>“{a.note}”</Text>}
             {!!a.dentist.phone && <Text style={st.hint}>Phone shared: {a.dentist.phone}</Text>}
             <View style={st.actions}>
               {a.conversationId && <Button label="Message" style={{ flex: 1 }} onPress={() => router.push({ pathname: '/chat/[id]', params: { id: a.conversationId! } })} />}
-              {tab === 'new' && <Button label="Shortlist" kind="ghost" style={{ flex: 1 }} onPress={() => mark(a, 'shortlist')} />}
+              {obs && a.status === 'new' && <Button label="Accept" style={{ flex: 1 }} onPress={() => mark(a, 'accept')} />}
+              {obs && a.status === 'accepted' && <Button label="Mark Completed" kind="ghost" style={{ flex: 1 }} onPress={() => Alert.alert('Mark completed?', `${a.dentist.name} gets a certificate and “Observed At” on their profile.`, [
+                { text: 'Cancel', style: 'cancel' }, { text: 'Completed', onPress: () => mark(a, 'complete') },
+              ])} />}
+              {obs && a.status === 'completed' && <Button label="Certificate" kind="ghost" style={{ flex: 1 }} onPress={() => Linking.openURL(webUrl(`/observership/${a.id}`))} />}
+              {!obs && tab === 'new' && <Button label="Shortlist" kind="ghost" style={{ flex: 1 }} onPress={() => mark(a, 'shortlist')} />}
               {tab === 'new' && <Button label="Not Suitable" kind="ghost" style={{ flex: 1 }} onPress={() => Alert.alert('Not suitable?', `${a.dentist.name} gets a polite note that you’ve moved ahead with others.`, [
                 { text: 'Cancel', style: 'cancel' }, { text: 'Send', onPress: () => mark(a, 'not_suitable') },
               ])} />}
-              {tab === 'shortlisted' && a.status !== 'hired' && <Button label="Move to New" kind="ghost" style={{ flex: 1 }} onPress={() => mark(a, 'undo')} />}
+              {!obs && tab === 'shortlisted' && a.status !== 'hired' && <Button label="Move to New" kind="ghost" style={{ flex: 1 }} onPress={() => mark(a, 'undo')} />}
             </View>
           </Card>
         )}

@@ -2,22 +2,22 @@
 // Apply: your profile + a short note go to the clinic as a private chat.
 // Your number is shared only if you tick it. The clinic sees Applicants.
 import { useCallback, useState } from 'react'
-import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, Share, StyleSheet, Switch, Text, TextInput, View } from 'react-native'
+import { Alert, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, Share, StyleSheet, Switch, Text, TextInput, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'
-import { Avatar, Button, Card, Skeleton, tap } from '../../components/ui'
+import { Avatar, Button, Card, Chip, Skeleton, tap } from '../../components/ui'
 import { TopBar, BarIcon } from '../../components/TopBar'
 import { showActions } from '../../components/ActionSheet'
 import { api, send } from '../../lib/api'
 import { openDentist } from '../../lib/links'
 import { webUrl } from '../../lib/config'
 import { C, R } from '../../lib/theme'
-import type { Job } from '../../lib/jobs'
+import { nextDays, niceDate, type Job } from '../../lib/jobs'
 
 interface Data {
   job: Job; isOwner: boolean
-  applied: { status: string; conversationId: string | null; at: string } | null
+  applied: { id?: string; status: string; conversationId: string | null; at: string; startDate?: string | null } | null
   canApply: boolean; applyReason: string | null
 }
 const REPORT = ['Asks dentists for money', 'Fake or misleading', 'Not a dental job', 'Something else']
@@ -30,6 +30,7 @@ export default function JobScreen() {
   const [note, setNote] = useState('')
   const [sharePhone, setSharePhone] = useState(false)
   const [busy, setBusy] = useState(false)
+  const [startDate, setStartDate] = useState('')
 
   const load = useCallback(() => {
     api<Data>(`/api/jobs/${encodeURIComponent(String(id))}`).then(d => { setData(d); setError(null) }).catch(e => setError((e as Error).message))
@@ -40,9 +41,11 @@ export default function JobScreen() {
     if (!data) return
     setBusy(true)
     try {
-      const r = await send<{ conversationId: string | null }>(`/api/jobs/${data.job.id}/apply`, { note: note.trim(), sharePhone })
+      const obsJob = !!data.job.observership
+      if (obsJob && !startDate) { setBusy(false); return Alert.alert('Pick your start date') }
+      const r = await send<{ conversationId: string | null }>(`/api/jobs/${data.job.id}/apply`, { note: note.trim(), sharePhone, ...(obsJob ? { startDate } : {}) })
       setApplying(false)
-      Alert.alert('Applied', `${data.job.clinicName} has your profile and note. Their reply comes in Messages.`, [
+      Alert.alert(obsJob ? 'Request Sent' : 'Applied', obsJob ? `${data.job.clinicName} will accept or reply in Messages.` : `${data.job.clinicName} has your profile and note. Their reply comes in Messages.`, [
         { text: 'OK', onPress: load },
         ...(r.conversationId ? [{ text: 'Open Chat', onPress: () => router.push({ pathname: '/chat/[id]', params: { id: r.conversationId! } }) }] : []),
       ])
@@ -61,11 +64,13 @@ export default function JobScreen() {
   }
 
   const j = data?.job
+  const obs = j?.observership || null
+  const dates = nextDays(42).filter(d => !j || j.workDays.includes(new Date(d + 'T00:00:00').getDay())).slice(0, 12)
   const share = () => j && Share.share({ message: `${j.title} at ${j.clinicName}, ${j.place}. ${j.payLine}. ${webUrl(j.href)}` })
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }} edges={['top']}>
-      <TopBar title="Job" right={j ? <BarIcon name="share-outline" label="Share" onPress={share} /> : undefined} />
+      <TopBar title={obs ? 'Observership' : 'Job'} right={j ? <BarIcon name="share-outline" label="Share" onPress={share} /> : undefined} />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={{ padding: 12, gap: 10, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
           {error && !data ? <Card style={{ gap: 10 }}><Text style={st.body}>{error}</Text><Button label="Try Again" kind="ghost" onPress={load} /></Card>
@@ -79,12 +84,18 @@ export default function JobScreen() {
                 <View style={st.facts}>
                   <Fact icon="calendar-outline" text={j.daysLine} />
                   <Fact icon="time-outline" text={j.hoursLine} />
-                  <Fact icon="briefcase-outline" text={`${j.jobTypeLabel} · ${j.experienceLabel}`} />
+                  {obs ? <Fact icon="people-outline" text={`${j.jobTypeLabel} per visit · Open to ${obs.openToLabel.toLowerCase()}${obs.seats ? ` · ${obs.seats} seats a month` : ''}`} />
+                    : <Fact icon="briefcase-outline" text={`${j.jobTypeLabel} · ${j.experienceLabel}`} />}
                   <Fact icon="medical-outline" text={j.specialtyLabel} />
                 </View>
                 <Text style={st.hint}>Posted {j.postedAgo}{j.applicants ? ` · ${j.applicants} applied` : ''}</Text>
               </Card>
-              {!!j.about && <Card><Text style={st.h}>About the Job</Text><Text style={st.body}>{j.about}</Text></Card>}
+              {!!j.about && <Card><Text style={st.h}>{obs ? 'What You Will See' : 'About the Job'}</Text><Text style={st.body}>{j.about}</Text></Card>}
+              {obs && <Card style={{ gap: 4 }}>
+                <Text style={st.h}>Clinic Rules</Text>
+                <Text style={st.body}>✓ No photos of patients{'\n'}✓ Watch only, no treatment{'\n'}✓ Patients are asked before an observer sits in</Text>
+                {!obs.free && <Text style={st.hint}>The fee is paid to the clinic directly. dentistIN takes nothing.</Text>}
+              </Card>}
               <Pressable onPress={() => { tap(); openDentist(j.poster.slug) }}>
                 <Card style={st.poster}>
                   <Avatar name={j.poster.name} photo={j.poster.photo} size={44} />
@@ -97,26 +108,35 @@ export default function JobScreen() {
               </Pressable>
 
               {data!.isOwner ? (
-                <Button label={`See Applicants (${j.applicants})`} onPress={() => router.push({ pathname: '/job-applicants/[id]', params: { id: j.id } })} />
+                <Button label={obs ? `See Requests (${j.applicants})` : `See Applicants (${j.applicants})`} onPress={() => router.push({ pathname: '/job-applicants/[id]', params: { id: j.id } })} />
               ) : data!.applied ? (
                 <Card style={{ gap: 10, backgroundColor: '#F0FDF4', borderColor: '#BBF7D0' }}>
-                  <Text style={st.h}>You applied{data!.applied.status === 'shortlisted' ? ' · Shortlisted' : ''}</Text>
+                  <Text style={st.h}>{obs
+                    ? (data!.applied.status === 'completed' ? 'Completed' : data!.applied.status === 'accepted' ? `Accepted${data!.applied.startDate ? `, starts ${niceDate(data!.applied.startDate)}` : ''}` : data!.applied.status === 'not_suitable' || data!.applied.status === 'closed' ? 'Not available this time' : `Requested${data!.applied.startDate ? ` for ${niceDate(data!.applied.startDate)}` : ''}, waiting for the clinic`)
+                    : `You applied${data!.applied.status === 'shortlisted' ? ' · Shortlisted' : ''}`}</Text>
+                  {obs && data!.applied.status === 'completed' && data!.applied.id && <Button label="See Certificate" onPress={() => Linking.openURL(webUrl(`/observership/${data!.applied!.id}`))} />}
                   {data!.applied.conversationId && <Button label="Open Chat" onPress={() => router.push({ pathname: '/chat/[id]', params: { id: data!.applied!.conversationId! } })} />}
                 </Card>
               ) : applying ? (
                 <Card style={{ gap: 10 }}>
-                  <Text style={st.h}>Apply to {j.clinicName}</Text>
+                  <Text style={st.h}>{obs ? `Request an observership at ${j.clinicName}` : `Apply to ${j.clinicName}`}</Text>
                   <Text style={st.hint}>They see your dentistIN profile and this note in a private chat.</Text>
-                  <TextInput value={note} onChangeText={setNote} multiline maxLength={1000} placeholder="A short note: your experience, when you can start…" placeholderTextColor={C.faint} style={[st.input, { minHeight: 100, textAlignVertical: 'top', paddingTop: 10 }]} />
+                  {obs && <>
+                    <Text style={st.h}>Pick Your Start Date</Text>
+                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                      {dates.map(d => <Chip key={d} label={new Date(d + 'T00:00:00').toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' })} on={startDate === d} onPress={() => setStartDate(d)} />)}
+                    </View>
+                  </>}
+                  <TextInput value={note} onChangeText={setNote} multiline maxLength={1000} placeholder={obs ? 'Why you want to observe (optional)' : 'A short note: your experience, when you can start…'} placeholderTextColor={C.faint} style={[st.input, { minHeight: 100, textAlignVertical: 'top', paddingTop: 10 }]} />
                   <View style={st.switchRow}>
                     <Text style={[st.body, { flex: 1 }]}>Share my phone number with this clinic</Text>
                     <Switch value={sharePhone} onValueChange={setSharePhone} />
                   </View>
-                  <Button label="Send Application" busy={busy} onPress={apply} />
+                  <Button label={obs ? 'Send Request' : 'Send Application'} busy={busy} onPress={apply} />
                   <Button label="Cancel" kind="ghost" onPress={() => setApplying(false)} />
                 </Card>
               ) : data!.canApply ? (
-                <Button label="Apply" onPress={() => setApplying(true)} />
+                <Button label={obs ? 'Request Observership' : 'Apply'} onPress={() => setApplying(true)} />
               ) : (
                 <Card><Text style={st.body}>{data!.applyReason}</Text></Card>
               )}
