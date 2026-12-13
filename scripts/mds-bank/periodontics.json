@@ -1,0 +1,542 @@
+[
+[
+"In the 2017 AAP/EFP classification, periodontitis staging is mainly based on:",
+[
+"Severity and complexity of management",
+"Rate of progression",
+"Patient's age only",
+"Number of bleeding sites"
+],
+0,
+"Stage (I-IV) reflects severity (interdental CAL, bone loss, tooth loss) and complexity. Grade (A-C) reflects the rate of progression and risk factors.",
+"Papapanou et al. 2018, World Workshop 2017"
+],
+[
+"Grade C periodontitis in the 2017 classification indicates:",
+[
+"Rapid rate of progression",
+"Slow progression",
+"Moderate progression",
+"No progression"
+],
+0,
+"Grade C = rapid progression: % bone loss/age above 1.0, or heavy smoking (10 or more a day) or HbA1c 7% or more.",
+"Papapanou et al. 2018"
+],
+[
+"In the 2017 classification, a smoker of 10 or more cigarettes a day is graded as:",
+[
+"Grade C",
+"Grade A",
+"Grade B",
+"Not graded"
+],
+0,
+"Smoking 10 or more cigarettes a day and HbA1c of 7% or more are grade modifiers that move the case to Grade C.",
+"Tonetti, Greenwell, Kornman 2018"
+],
+[
+"Stage III periodontitis is distinguished from Stage IV mainly by:",
+[
+"Loss of 5 or more teeth due to periodontitis in Stage IV",
+"Bone loss less than 15%",
+"Absence of furcation involvement",
+"Probing depth of 3 mm"
+],
+0,
+"Both have CAL of 5 mm or more. Stage IV has 5 or more teeth lost to periodontitis and needs complex rehabilitation (masticatory dysfunction, bite collapse, fewer than 20 teeth).",
+"Tonetti et al. 2018"
+],
+[
+"Periodontal health on an intact periodontium in the 2017 classification allows bleeding on probing at:",
+[
+"Less than 10% of sites",
+"Less than 30% of sites",
+"No more than 50% of sites",
+"Any level if probing depth is 3 mm or less"
+],
+0,
+"Clinical health: BOP under 10%, probing depth 3 mm or less. Gingivitis: BOP 10% or more.",
+"Chapple et al. 2018"
+],
+[
+"Junctional epithelium attaches to the tooth surface through:",
+[
+"Hemidesmosomes and internal basal lamina",
+"Desmosomes only",
+"Gap junctions",
+"Tight junctions with cementum"
+],
+0,
+"Junctional epithelial cells attach to enamel through an internal basal lamina and hemidesmosomes.",
+"Carranza's Clinical Periodontology"
+],
+[
+"Biologic width (supracrestal tissue attachment) is about:",
+[
+"2.04 mm",
+"0.5 mm",
+"4 mm",
+"1 mm"
+],
+0,
+"Gargiulo (1961): connective tissue attachment 1.07 mm plus junctional epithelium 0.97 mm = 2.04 mm.",
+"Gargiulo, Wentz, Orban 1961"
+],
+[
+"The most common fibre group in the periodontal ligament is:",
+[
+"Oblique fibres",
+"Horizontal fibres",
+"Apical fibres",
+"Interradicular fibres"
+],
+0,
+"Oblique fibres are the largest group and take vertical masticatory stress, turning it into tension on the alveolar bone.",
+"Carranza's Clinical Periodontology"
+],
+[
+"Sharpey's fibres are:",
+[
+"Terminal portions of principal PDL fibres embedded in cementum and bone",
+"Elastic fibres in gingiva",
+"Oxytalan fibres around vessels",
+"Reticular fibres in the lamina propria"
+],
+0,
+"Sharpey's fibres are the ends of collagen fibre bundles inserted into cementum and alveolar bone.",
+"Carranza's Clinical Periodontology"
+],
+[
+"Stippling of attached gingiva is due to:",
+[
+"Rete pegs and connective tissue projections",
+"Melanin pigment",
+"Keratin layer thickness",
+"Inflammatory infiltrate"
+],
+0,
+"Stippling is a form of adaptive specialisation due to alternate rounded protuberances and depressions. It is lost in inflammation.",
+"Carranza's Clinical Periodontology"
+],
+[
+"The keystone pathogen hypothesis in periodontitis is mainly linked to:",
+[
+"Porphyromonas gingivalis",
+"Streptococcus sanguinis",
+"Actinomyces viscosus",
+"Veillonella"
+],
+0,
+"P. gingivalis at low levels can change the host response and cause dysbiosis of the whole community (Hajishengallis).",
+"Hajishengallis et al. 2012"
+],
+[
+"The 'red complex' of Socransky includes all EXCEPT:",
+[
+"Aggregatibacter actinomycetemcomitans",
+"Porphyromonas gingivalis",
+"Tannerella forsythia",
+"Treponema denticola"
+],
+0,
+"Red complex: P. gingivalis, T. forsythia, T. denticola. Aa (serotype a) is in a separate group.",
+"Socransky et al. 1998"
+],
+[
+"Aggregatibacter actinomycetemcomitans produces a leukotoxin that targets:",
+[
+"Neutrophils and monocytes",
+"Red blood cells only",
+"Platelets",
+"Epithelial cells only"
+],
+0,
+"The leukotoxin kills PMNs and monocytes. The JP2 clone produces high levels and is linked to Molar-Incisor pattern (formerly localised aggressive) periodontitis.",
+"Carranza's Clinical Periodontology"
+],
+[
+"The most important local factor in the initiation of gingivitis is:",
+[
+"Dental plaque biofilm",
+"Calculus",
+"Food impaction",
+"Overhanging restorations"
+],
+0,
+"Plaque biofilm initiates gingivitis (Löe's experimental gingivitis study, 1965). Calculus is a plaque-retentive factor.",
+"Löe, Theilade, Jensen 1965"
+],
+[
+"In Löe's experimental gingivitis study, gingivitis developed after stopping oral hygiene in about:",
+[
+"10-21 days",
+"2 days",
+"6 months",
+"1 year"
+],
+0,
+"Gingivitis developed in 10-21 days and resolved within a week after plaque control was restored.",
+"Löe et al. 1965"
+],
+[
+"The Plaque Index (Silness and Löe) scores plaque on:",
+[
+"Thickness at the gingival margin",
+"Area of tooth covered as a percentage only",
+"Colour change with disclosing agent",
+"Calculus presence"
+],
+0,
+"Silness-Löe Plaque Index scores 0-3 by the thickness of plaque at the gingival area, from none to abundant.",
+"Silness and Löe 1964"
+],
+[
+"Score 2 in the Gingival Index (Löe and Silness) means:",
+[
+"Moderate inflammation with bleeding on probing",
+"Mild inflammation, no bleeding",
+"Severe inflammation with spontaneous bleeding",
+"Normal gingiva"
+],
+0,
+"GI: 0 normal, 1 mild (no bleeding), 2 moderate (redness, oedema, bleeding on probing), 3 severe (marked redness, ulceration, spontaneous bleeding).",
+"Löe and Silness 1963"
+],
+[
+"Russell's Periodontal Index (1956) is mainly used for:",
+[
+"Population surveys of periodontal disease",
+"Measuring plaque thickness",
+"Scoring calculus only",
+"Measuring gingival bleeding only"
+],
+0,
+"Russell's PI (1956) estimates periodontal disease in populations, scoring gingivitis and bone loss signs together.",
+"Peter S, Essentials of Preventive and Community Dentistry"
+],
+[
+"The CPI probe has a ball tip of diameter:",
+[
+"0.5 mm",
+"1 mm",
+"0.2 mm",
+"2 mm"
+],
+0,
+"The WHO probe has a 0.5 mm ball tip and a black band from 3.5 to 5.5 mm.",
+"WHO Oral Health Surveys"
+],
+[
+"Glickman's Grade III furcation involvement means:",
+[
+"Through-and-through bone loss, but covered by soft tissue",
+"Incipient involvement, no radiographic change",
+"Cul-de-sac bone loss",
+"Through-and-through and clinically visible"
+],
+0,
+"Grade I incipient, Grade II cul-de-sac, Grade III through-and-through but covered by gingiva, Grade IV through-and-through and visible.",
+"Glickman 1953; Carranza"
+],
+[
+"Miller's Class III gingival recession is:",
+[
+"Recession to or beyond the MGJ with interdental bone or soft tissue loss",
+"Recession not reaching the MGJ, no interdental loss",
+"Recession to MGJ, no interdental loss",
+"Severe interdental loss with tooth malposition making coverage impossible"
+],
+0,
+"Class III: partial root coverage expected. Classes I and II: complete coverage possible. Class IV: no coverage expected. The 2017 classification uses Cairo RT1-RT3 instead.",
+"Miller 1985"
+],
+[
+"Cairo's RT1 recession means:",
+[
+"No interproximal attachment loss",
+"Interproximal attachment loss less than or equal to buccal loss",
+"Interproximal attachment loss greater than buccal loss",
+"Recession on lingual side only"
+],
+0,
+"Cairo (2011): RT1 no interproximal CAL; RT2 interproximal CAL less than or equal to buccal CAL; RT3 interproximal greater than buccal.",
+"Cairo et al. 2011; World Workshop 2017"
+],
+[
+"The modified Widman flap was described by:",
+[
+"Ramfjord and Nissle",
+"Neumann",
+"Kirkland",
+"Friedman"
+],
+0,
+"Ramfjord and Nissle (1974) described the modified Widman flap: an internal bevel incision, little bone recontouring, and close adaptation for healing.",
+"Carranza's Clinical Periodontology"
+],
+[
+"The apically repositioned flap was popularised by:",
+[
+"Friedman",
+"Ramfjord",
+"Kirkland",
+"Cieszynski"
+],
+0,
+"Friedman (1962) coined the apically repositioned flap to eliminate pockets while preserving keratinised gingiva.",
+"Carranza's Clinical Periodontology"
+],
+[
+"Guided tissue regeneration works by:",
+[
+"Excluding epithelium from the healing root surface",
+"Speeding up epithelial downgrowth",
+"Removing all cementum",
+"Inducing ankylosis"
+],
+0,
+"GTR (Nyman, Karring, Gottlow) uses a barrier membrane so PDL and bone cells repopulate the defect, forming new attachment.",
+"Carranza's Clinical Periodontology"
+],
+[
+"Enamel matrix derivative (Emdogain) is mainly composed of:",
+[
+"Amelogenins",
+"Collagen type I",
+"Hydroxyapatite",
+"Bone morphogenetic proteins"
+],
+0,
+"Emdogain is porcine amelogenin proteins that mimic events of root development to promote cementum and attachment formation.",
+"Carranza's Clinical Periodontology"
+],
+[
+"Which graft contains living bone-forming cells (osteogenic potential)?",
+[
+"Autogenous bone graft",
+"Xenograft",
+"Alloplast",
+"Freeze-dried allograft"
+],
+0,
+"Only autografts contain living cells that give osteogenesis; they also offer osteoinduction and osteoconduction.",
+"Carranza's Clinical Periodontology"
+],
+[
+"The intrabony defect most favourable for regeneration is a:",
+[
+"Three-walled defect",
+"One-walled defect",
+"Horizontal bone loss",
+"Crater"
+],
+0,
+"Three-walled defects have the most blood supply and bony walls to contain grafts, so they respond best to regeneration.",
+"Carranza's Clinical Periodontology"
+],
+[
+"The subepithelial connective tissue graft for root coverage was described by:",
+[
+"Langer and Langer",
+"Björn",
+"Sullivan and Atkins",
+"Grupe and Warren"
+],
+0,
+"Langer and Langer (1985) described the SCTG. Sullivan and Atkins described the free gingival graft. Grupe and Warren described the laterally positioned flap.",
+"Carranza's Clinical Periodontology"
+],
+[
+"Gingival enlargement is a known side effect of all EXCEPT:",
+[
+"Metformin",
+"Phenytoin",
+"Cyclosporine",
+"Nifedipine"
+],
+0,
+"Anticonvulsants (phenytoin), immunosuppressants (cyclosporine) and calcium channel blockers (nifedipine, amlodipine) cause gingival enlargement. Metformin does not.",
+"Carranza's Clinical Periodontology"
+],
+[
+"Necrotising gingivitis typically presents with:",
+[
+"Punched-out, crater-like papillae, pain and bleeding",
+"Painless deep pockets",
+"Generalised gingival enlargement",
+"Desquamative gingiva"
+],
+0,
+"Necrotising gingivitis: punched-out necrotic papillae covered by a grey pseudomembrane, pain, bleeding and foul odour. Linked to stress, smoking and immunosuppression.",
+"Carranza's Clinical Periodontology"
+],
+[
+"The bacteria mainly linked to necrotising periodontal disease include:",
+[
+"Fusobacteria and spirochetes",
+"Streptococcus mutans",
+"Lactobacillus",
+"Candida albicans"
+],
+0,
+"Fusospirochetal flora (Fusobacterium, Treponema) and P. intermedia are associated with necrotising gingivitis.",
+"Carranza's Clinical Periodontology"
+],
+[
+"Periodontal abscess is best differentiated from periapical abscess by:",
+[
+"Vital pulp and a communicating pocket",
+"Pain on percussion",
+"Swelling",
+"Fever"
+],
+0,
+"A periodontal abscess usually has a vital tooth and drains through a pocket. A periapical abscess has a non-vital pulp and periapical radiolucency.",
+"Carranza's Clinical Periodontology"
+],
+[
+"The 'bidirectional link' in periodontology is best established between periodontitis and:",
+[
+"Diabetes mellitus",
+"Hypertension",
+"Asthma",
+"Migraine"
+],
+0,
+"Diabetes raises periodontitis risk, and periodontitis worsens glycaemic control; periodontal treatment reduces HbA1c by about 0.3-0.4%.",
+"Sanz et al. 2018 consensus"
+],
+[
+"Local drug delivery chip 'PerioChip' contains:",
+[
+"Chlorhexidine gluconate",
+"Doxycycline",
+"Minocycline",
+"Metronidazole"
+],
+0,
+"PerioChip is a gelatin chip with 2.5 mg chlorhexidine gluconate. Atridox is doxycycline; Arestin is minocycline microspheres.",
+"Carranza's Clinical Periodontology"
+],
+[
+"Sub-antimicrobial dose doxycycline (20 mg twice daily) acts mainly by:",
+[
+"Inhibiting matrix metalloproteinases (collagenase)",
+"Killing periodontal pathogens",
+"Promoting bone formation directly",
+"Anti-fungal action"
+],
+0,
+"At 20 mg twice daily doxycycline does not have antibacterial effect; it is a host modulator that inhibits MMPs.",
+"Carranza's Clinical Periodontology"
+],
+[
+"The amoxicillin plus metronidazole combination in periodontitis was popularised by:",
+[
+"van Winkelhoff",
+"Slots",
+"Löe",
+"Lindhe"
+],
+0,
+"van Winkelhoff (1989) showed amoxicillin plus metronidazole suppressed A. actinomycetemcomitans in localised aggressive periodontitis.",
+"van Winkelhoff et al. 1989"
+],
+[
+"The Gracey curette that is used on the distal surfaces of posterior teeth is:",
+[
+"Gracey 13/14",
+"Gracey 11/12",
+"Gracey 5/6",
+"Gracey 7/8"
+],
+0,
+"Gracey 11/12 is for mesial and 13/14 for distal surfaces of posterior teeth. 1/2 and 3/4 anterior, 5/6 anterior and premolar, 7/8 and 9/10 buccal and lingual of posterior teeth.",
+"Carranza's Clinical Periodontology"
+],
+[
+"The angle between the face of a Gracey curette blade and the terminal shank is:",
+[
+"60-70 degrees",
+"90 degrees",
+"45 degrees",
+"110 degrees"
+],
+0,
+"Gracey curettes have an offset blade at 60-70 degrees, so only one cutting edge (the lower one) is used.",
+"Carranza's Clinical Periodontology"
+],
+[
+"The correct working angle for scaling and root planing is between:",
+[
+"45 and 90 degrees",
+"0 and 20 degrees",
+"100 and 120 degrees",
+"120 and 150 degrees"
+],
+0,
+"The blade face to tooth angle during scaling should be 45-90 degrees (about 70-80 is ideal). Insertion is at close to 0 degrees.",
+"Carranza's Clinical Periodontology"
+],
+[
+"Ultrasonic scalers mainly work at a frequency of:",
+[
+"25,000-42,000 cycles per second",
+"3,000-8,000 cycles per second",
+"100 cycles per second",
+"1 million cycles per second"
+],
+0,
+"Magnetostrictive (25-30 kHz) and piezoelectric (25-42 kHz) units vibrate ultrasonically. Sonic scalers work at 2,000-6,500 Hz.",
+"Carranza's Clinical Periodontology"
+],
+[
+"Bone loss in periodontitis is mainly caused by:",
+[
+"Osteoclast activation through the RANKL pathway",
+"Direct bacterial digestion of bone",
+"Pressure from calculus",
+"Osteoblast death"
+],
+0,
+"Inflammatory mediators (IL-1, TNF-alpha, PGE2) increase RANKL relative to OPG, activating osteoclasts.",
+"Carranza's Clinical Periodontology"
+],
+[
+"Absence of which sign is the best clinical predictor of periodontal stability?",
+[
+"Bleeding on probing",
+"Gingival colour",
+"Calculus",
+"Tooth mobility"
+],
+0,
+"Lack of BOP is a good predictor of stability (high negative predictive value, Lang 1990). BOP alone has a low positive predictive value.",
+"Lang et al. 1990"
+],
+[
+"A positive 'Nikolsky sign' in the gingiva is most suggestive of:",
+[
+"Pemphigus vulgaris",
+"Lichen planus",
+"Leukoplakia",
+"Necrotising gingivitis"
+],
+0,
+"In pemphigus, firm lateral pressure on normal-looking mucosa peels off the epithelium due to acantholysis. Desquamative gingivitis may be seen in pemphigus and mucous membrane pemphigoid.",
+"Carranza; Neville"
+],
+[
+"Peri-implantitis in the 2017 classification requires:",
+[
+"Bleeding on probing plus progressive bone loss",
+"Only redness around the implant",
+"Mobility alone",
+"Pain only"
+],
+0,
+"Peri-implantitis: BOP and/or suppuration, increased probing depth and progressive radiographic bone loss beyond initial remodelling.",
+"Berglundh et al. 2018"
+]
+]

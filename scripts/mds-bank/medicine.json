@@ -1,0 +1,362 @@
+[
+[
+"Which patient still needs antibiotic cover before dental procedures that involve gingival manipulation?",
+[
+"Patient with a prosthetic heart valve",
+"Patient with an innocent heart murmur",
+"Patient with controlled high blood pressure",
+"Patient with a previous heart attack"
+],
+0,
+"Current AHA guidance limits prophylaxis to the highest-risk groups: prosthetic valves, previous infective endocarditis, certain congenital heart disease and heart transplant with valve disease.",
+"AHA Guidelines on Prevention of Infective Endocarditis"
+],
+[
+"The standard adult antibiotic prophylaxis for infective endocarditis is:",
+[
+"Amoxicillin 2 g before the procedure",
+"Amoxicillin 500 mg after the procedure",
+"Metronidazole 400 mg before the procedure",
+"Ciprofloxacin 500 mg before the procedure"
+],
+0,
+"A single 2 g dose of amoxicillin 30 to 60 minutes before the procedure is the standard adult regimen.",
+"AHA Guidelines on Prevention of Infective Endocarditis"
+],
+[
+"Blood pressure above which level usually means elective dental treatment should be postponed?",
+[
+"180/110 mmHg",
+"130/85 mmHg",
+"120/80 mmHg",
+"140/70 mmHg"
+],
+0,
+"At 180/110 or higher, elective treatment should be deferred and the patient referred; urgent care is kept minimal.",
+"Little and Falace's Dental Management of the Medically Compromised Patient"
+],
+[
+"Traditionally, elective dental treatment after a heart attack is delayed for about:",
+[
+"6 months",
+"1 week",
+"5 years",
+"24 hours"
+],
+0,
+"The traditional advice was to defer elective care for 6 months. Newer advice allows stable patients to be seen sooner after consulting the cardiologist.",
+"Little and Falace's Dental Management of the Medically Compromised Patient"
+],
+[
+"A patient with uncontrolled diabetes is at higher risk of:",
+[
+"Periodontitis and poor wound healing",
+"Dental fluorosis",
+"Amelogenesis imperfecta",
+"Taurodontism"
+],
+0,
+"Poorly controlled diabetes worsens periodontitis, slows healing and raises infection risk; periodontal treatment may help glucose control.",
+"Newman and Carranza's Clinical Periodontology"
+],
+[
+"The best time of day to treat a diabetic patient on insulin is usually:",
+[
+"Morning, after a normal breakfast and usual insulin",
+"Late at night",
+"Before breakfast while fasting",
+"Any time without eating"
+],
+0,
+"Morning appointments after a normal meal and usual medicine reduce the risk of hypoglycaemia.",
+"Little and Falace's Dental Management of the Medically Compromised Patient"
+],
+[
+"Fruity (acetone) breath and deep rapid breathing suggest:",
+[
+"Diabetic ketoacidosis",
+"Hypoglycaemia",
+"Asthma",
+"Epilepsy"
+],
+0,
+"Ketoacidosis causes Kussmaul breathing and a fruity ketone smell.",
+"Davidson's Principles and Practice of Medicine"
+],
+[
+"A patient with chronic kidney disease on haemodialysis is best treated:",
+[
+"On the day after dialysis",
+"On the day of dialysis, just after",
+"Immediately before dialysis",
+"Never"
+],
+0,
+"Heparin is used during dialysis; the day after gives full heparin clearance and the patient is in best fluid balance.",
+"Little and Falace's Dental Management of the Medically Compromised Patient"
+],
+[
+"Which drug should be avoided in chronic kidney disease?",
+[
+"NSAIDs",
+"Paracetamol in normal dose",
+"Lignocaine",
+"Amoxicillin in adjusted dose"
+],
+0,
+"NSAIDs reduce kidney blood flow and can worsen kidney function.",
+"Little and Falace's Dental Management of the Medically Compromised Patient"
+],
+[
+"Which liver condition increases bleeding risk after extraction?",
+[
+"Cirrhosis",
+"Gilbert's syndrome",
+"Fatty liver with normal function",
+"Gallstones"
+],
+0,
+"Cirrhosis reduces clotting factor production and often lowers platelets.",
+"Little and Falace's Dental Management of the Medically Compromised Patient"
+],
+[
+"Which oral sign is seen in iron deficiency anaemia?",
+[
+"Atrophic glossitis and angular cheilitis",
+"Gingival hyperplasia",
+"Hairy tongue",
+"Fordyce spots"
+],
+0,
+"Iron deficiency causes a smooth, sore tongue, angular cheilitis and pale mucosa.",
+"Davidson's Principles and Practice of Medicine"
+],
+[
+"Gingival enlargement with spontaneous bleeding in a young adult may be a sign of:",
+[
+"Acute myeloid leukaemia",
+"Iron deficiency",
+"Hypothyroidism",
+"Asthma"
+],
+0,
+"Leukaemic cells infiltrate the gingiva, especially in acute myelomonocytic leukaemia, with bleeding due to low platelets.",
+"Neville, Oral and Maxillofacial Pathology"
+],
+[
+"Patients with Addison's disease may show:",
+[
+"Brown pigmentation of the oral mucosa",
+"White striae",
+"Gingival enlargement",
+"Macroglossia only"
+],
+0,
+"High ACTH stimulates melanocytes, causing patchy brown pigmentation of the gums and buccal mucosa.",
+"Neville, Oral and Maxillofacial Pathology"
+],
+[
+"Macroglossia can be a feature of:",
+[
+"Congenital hypothyroidism",
+"Hyperthyroidism",
+"Addison's disease",
+"Iron deficiency"
+],
+0,
+"Macroglossia occurs in congenital hypothyroidism, acromegaly, amyloidosis and Down syndrome.",
+"Neville, Oral and Maxillofacial Pathology"
+],
+[
+"A patient with poorly controlled hyperthyroidism is at risk of what with adrenaline-containing local anaesthetic?",
+[
+"Thyroid storm and arrhythmia",
+"Hypoglycaemia",
+"Bleeding",
+"Methaemoglobinaemia"
+],
+0,
+"In uncontrolled hyperthyroidism, stress and adrenaline can trigger tachycardia or thyroid storm; limit adrenaline and defer elective care.",
+"Little and Falace's Dental Management of the Medically Compromised Patient"
+],
+[
+"During pregnancy, elective dental treatment is safest in which trimester?",
+[
+"Second trimester",
+"First trimester",
+"Third trimester",
+"Only after delivery"
+],
+0,
+"The second trimester avoids the organ-forming period and the discomfort and supine hypotension risk of late pregnancy.",
+"Little and Falace's Dental Management of the Medically Compromised Patient"
+],
+[
+"Which local anaesthetic is preferred in pregnancy?",
+[
+"Lignocaine with adrenaline",
+"Prilocaine with felypressin",
+"Bupivacaine only",
+"None can be used"
+],
+0,
+"Lignocaine is FDA category B and widely considered safe in normal dental doses. Felypressin may in theory cause uterine contraction.",
+"Little and Falace's Dental Management of the Medically Compromised Patient"
+],
+[
+"A pregnant patient in late pregnancy feels faint lying flat. This is due to:",
+[
+"Supine hypotension syndrome",
+"Hypoglycaemia",
+"Anaphylaxis",
+"Asthma"
+],
+0,
+"In late pregnancy the uterus presses on the inferior vena cava when she lies flat. Turning her onto her left side relieves the pressure and restores blood pressure.",
+"Little and Falace's Dental Management of the Medically Compromised Patient"
+],
+[
+"Which condition is a contraindication to nitrous oxide sedation?",
+[
+"Blocked nose or upper airway problems",
+"Mild dental anxiety",
+"Controlled hypertension",
+"Well-controlled diabetes"
+],
+0,
+"Nitrous oxide is breathed through the nose, so blocked nasal airways, recent ear or eye surgery with gas, and first-trimester pregnancy are relative contraindications.",
+"Malamed, Sedation: A Guide to Patient Management"
+],
+[
+"A patient on long-term warfarin with INR 2.5 needs one simple extraction. The usual approach is:",
+[
+"Continue warfarin and use local haemostatic measures",
+"Stop warfarin for 2 weeks",
+"Give vitamin K the day before",
+"Refuse treatment"
+],
+0,
+"If the INR is stable and below about 3.5 to 4, most simple extractions can proceed without stopping warfarin, using local measures such as packing, sutures and tranexamic acid mouthwash.",
+"Scully, Medical Problems in Dentistry"
+],
+[
+"Which mouthwash helps control bleeding after extraction in patients on anticoagulants?",
+[
+"Tranexamic acid 5%",
+"Chlorhexidine 0.2%",
+"Povidone-iodine",
+"Hydrogen peroxide"
+],
+0,
+"Tranexamic acid inhibits fibrinolysis and helps the clot stay in the socket.",
+"Scully, Medical Problems in Dentistry"
+],
+[
+"Which oral finding is common in HIV infection?",
+[
+"Oral candidiasis",
+"Dental fluorosis",
+"Fordyce spots",
+"Torus palatinus"
+],
+0,
+"Oral candidiasis is the most common oral sign of HIV and often the first.",
+"Neville, Oral and Maxillofacial Pathology"
+],
+[
+"An epileptic fit in the dental chair is first managed by:",
+[
+"Protecting the patient from injury and timing the fit",
+"Putting a finger in the mouth",
+"Holding the limbs down firmly",
+"Giving water"
+],
+0,
+"Move equipment away, protect the head, time the seizure and give midazolam if it lasts over 5 minutes.",
+"Malamed, Medical Emergencies in the Dental Office"
+],
+[
+"What is the correct chest compression rate in adult CPR?",
+[
+"100 to 120 per minute",
+"60 per minute",
+"150 to 180 per minute",
+"30 per minute"
+],
+0,
+"Compressions should be 100 to 120 per minute and 5 to 6 cm deep, with full recoil.",
+"AHA Basic Life Support Guidelines"
+],
+[
+"The compression to breath ratio in single-rescuer adult CPR is:",
+[
+"30:2",
+"15:1",
+"5:1",
+"15:2"
+],
+0,
+"Adult CPR uses 30 compressions to 2 breaths for one or two rescuers.",
+"AHA Basic Life Support Guidelines"
+],
+[
+"Which condition gives a 'moon face', thin skin and easy bruising?",
+[
+"Cushing's syndrome",
+"Addison's disease",
+"Hypothyroidism",
+"Diabetes insipidus"
+],
+0,
+"Excess cortisol (often from steroid medicine) causes moon face, central obesity, thin skin and bruising.",
+"Davidson's Principles and Practice of Medicine"
+],
+[
+"A patient with a history of rheumatic fever but no valve damage needs:",
+[
+"No antibiotic prophylaxis",
+"Amoxicillin before every visit",
+"Lifelong penicillin",
+"IV antibiotics"
+],
+0,
+"Prophylaxis is not needed for rheumatic fever without valve disease, and current guidance does not include most rheumatic valve disease either.",
+"AHA Guidelines on Prevention of Infective Endocarditis"
+],
+[
+"Which test checks how well a patient's diabetes was controlled over the last 3 months?",
+[
+"HbA1c",
+"Random blood sugar",
+"Urine sugar",
+"Fasting insulin"
+],
+0,
+"HbA1c of 7% or less suggests good control; above 8 to 9% means higher infection and healing risks.",
+"Davidson's Principles and Practice of Medicine"
+],
+[
+"Which oral finding suggests vitamin B12 deficiency?",
+[
+"Hunter's glossitis",
+"Black hairy tongue",
+"Geographic tongue only",
+"Fissured tongue from birth"
+],
+0,
+"B12 deficiency causes Hunter's glossitis: a smooth, red, sore tongue, sometimes with burning and ulcers.",
+"Davidson's Principles and Practice of Medicine"
+],
+[
+"In an asthmatic patient, which drug should be used with caution because it can trigger bronchospasm?",
+[
+"Aspirin and other NSAIDs",
+"Paracetamol",
+"Amoxicillin",
+"Lignocaine"
+],
+0,
+"Some asthmatics are sensitive to aspirin and NSAIDs (aspirin-exacerbated respiratory disease).",
+"Little and Falace's Dental Management of the Medically Compromised Patient"
+]
+]

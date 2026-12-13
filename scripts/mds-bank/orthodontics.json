@@ -1,0 +1,542 @@
+[
+[
+"Angle's classification is based on the relationship of the:",
+[
+"Maxillary and mandibular first molars",
+"Maxillary and mandibular canines only",
+"Incisors in overjet",
+"Skeletal bases on a cephalogram"
+],
+0,
+"Angle (1899) took the maxillary first molar as the key to occlusion. In Class I the mesiobuccal cusp of the upper first molar occludes in the buccal groove of the lower first molar.",
+"Proffit, Contemporary Orthodontics"
+],
+[
+"Class II division 2 malocclusion typically shows:",
+[
+"Retroclined maxillary central incisors with a deep bite",
+"Proclined maxillary incisors with increased overjet",
+"Anterior crossbite",
+"Open bite"
+],
+0,
+"Div 2: upper centrals retroclined, laterals often flared, deep overbite. Div 1: proclined upper incisors and increased overjet.",
+"Proffit, Contemporary Orthodontics"
+],
+[
+"The 'key ridge' in a cephalogram refers to the:",
+[
+"Zygomatic buttress",
+"Anterior nasal spine",
+"Mental symphysis",
+"Pterygomaxillary fissure"
+],
+0,
+"The key ridge is the zygomatic buttress of the maxilla, seen as an inverted U above the first molar region.",
+"Jacobson, Radiographic Cephalometry"
+],
+[
+"The normal SNA angle (Steiner) is about:",
+[
+"82 degrees",
+"72 degrees",
+"90 degrees",
+"100 degrees"
+],
+0,
+"SNA 82 ± 2, SNB 80 ± 2, ANB 2 degrees. ANB above 4 suggests skeletal Class II, below 0 suggests Class III.",
+"Steiner 1953"
+],
+[
+"An ANB angle of 7 degrees suggests:",
+[
+"Skeletal Class II relationship",
+"Skeletal Class III relationship",
+"Skeletal Class I relationship",
+"Bimaxillary protrusion only"
+],
+0,
+"Normal ANB is about 2 degrees. A larger ANB means the maxilla is forward relative to the mandible (Class II).",
+"Steiner; Proffit"
+],
+[
+"The Wits appraisal measures the distance between perpendiculars from points A and B onto the:",
+[
+"Functional occlusal plane",
+"Frankfort horizontal",
+"SN line",
+"Mandibular plane"
+],
+0,
+"Jacobson's Wits appraisal avoids the problems of the variable nasion position. Normal: BO ahead of AO by about 1 mm in males, AO and BO coincide in females.",
+"Jacobson 1975"
+],
+[
+"The Frankfort mandibular plane angle (FMA) normal value in Tweed's triangle is about:",
+[
+"25 degrees",
+"10 degrees",
+"40 degrees",
+"65 degrees"
+],
+0,
+"Tweed's triangle: FMA 25, FMIA 65 to 68, IMPA 87 to 90 degrees.",
+"Tweed 1954"
+],
+[
+"The point 'Gonion' is located at the:",
+[
+"Most posterior inferior point on the angle of the mandible",
+"Lowest point on the symphysis",
+"Tip of the chin",
+"Top of the condyle"
+],
+0,
+"Gonion is the most inferior, posterior and outward point on the angle of the mandible, constructed by bisecting the angle between the ramus and mandibular plane.",
+"Jacobson, Radiographic Cephalometry"
+],
+[
+"The growth of the maxilla occurs mainly by:",
+[
+"Sutural growth and surface remodelling",
+"Endochondral ossification at a condylar cartilage",
+"Only appositional growth on the palate",
+"Interstitial growth of the alveolar process"
+],
+0,
+"The maxilla grows by sutures (pushed forward and down by the cranial base and soft tissues) and by surface remodelling.",
+"Proffit, Contemporary Orthodontics"
+],
+[
+"The functional matrix theory was proposed by:",
+[
+"Moss",
+"Sicher",
+"Scott",
+"Petrovic"
+],
+0,
+"Moss proposed that the functional matrix (soft tissues and spaces) drives skeletal growth. Sicher said sutures were primary; Scott, the nasal septum cartilage.",
+"Proffit, Contemporary Orthodontics"
+],
+[
+"The servosystem theory of craniofacial growth was proposed by:",
+[
+"Petrovic",
+"Moss",
+"Sicher",
+"Enlow"
+],
+0,
+"Petrovic proposed a cybernetic (servosystem) theory linking hormones and the condylar cartilage to occlusion.",
+"Graber, Orthodontics: Current Principles and Techniques"
+],
+[
+"The 'V principle' of growth was described by:",
+[
+"Enlow",
+"Moss",
+"Scott",
+"Bjork"
+],
+0,
+"Enlow's V principle: many facial bones grow in a V shape, with deposition on the inner side and resorption on the outer side, so the V moves towards its wide end.",
+"Enlow, Facial Growth"
+],
+[
+"The leeway space in the mandibular arch is about:",
+[
+"1.7 mm per side",
+"0.9 mm per side",
+"4 mm per side",
+"No leeway space"
+],
+0,
+"Moyers' values: leeway space is about 0.9 mm per side in the maxilla and 1.7 mm per side in the mandible (primary C, D, E minus permanent 3, 4, 5). Proffit quotes slightly larger figures (about 1.5 mm and 2.5 mm).",
+"Moyers, Handbook of Orthodontics; Proffit"
+],
+[
+"The 'ugly duckling' stage of dental development occurs at about:",
+[
+"8-9 years",
+"3-4 years",
+"12-13 years",
+"16 years"
+],
+0,
+"Broadbent's ugly duckling stage: maxillary incisors flare with a midline diastema as the erupting canines press on the lateral roots. It usually corrects with canine eruption.",
+"Broadbent 1937"
+],
+[
+"The blanch test is used to check whether a midline diastema is caused by:",
+[
+"A large, low labial frenum",
+"A mesiodens",
+"Microdontia of lateral incisors",
+"A thumb-sucking habit"
+],
+0,
+"Pulling the lip up makes the papilla between the central incisors blanch when a heavy frenum inserts into it. Other causes (mesiodens, small laterals, habits) need radiographs and history.",
+"Proffit, Contemporary Orthodontics"
+],
+[
+"The Moyer's mixed dentition analysis uses the mesiodistal widths of the:",
+[
+"Mandibular permanent incisors",
+"Maxillary permanent incisors",
+"Primary molars",
+"First permanent molars"
+],
+0,
+"Moyer's predicts the size of unerupted canines and premolars from the sum of the four mandibular incisors using probability tables (usually at the 75% level).",
+"Proffit, Contemporary Orthodontics"
+],
+[
+"Bolton analysis assesses:",
+[
+"Tooth-size discrepancy between maxillary and mandibular teeth",
+"Arch length",
+"Skeletal relationship",
+"Soft-tissue profile"
+],
+0,
+"Bolton overall ratio is about 91.3% and anterior ratio about 77.2%.",
+"Bolton 1958"
+],
+[
+"Pont's index is used to predict:",
+[
+"Ideal arch width from the sum of maxillary incisor widths",
+"Unerupted canine size",
+"Lower incisor position",
+"Growth spurt timing"
+],
+0,
+"Pont's index relates incisor widths to the ideal premolar and molar arch widths, mainly to assess need for expansion. Its validity is debated.",
+"Graber, Orthodontics"
+],
+[
+"The ideal force for bodily tooth movement is about:",
+[
+"70-120 g",
+"10-20 g",
+"300-400 g",
+"1 kg"
+],
+0,
+"Proffit's optimum forces: tipping 35-60 g, bodily 70-120 g, root uprighting 50-100 g, rotation 35-60 g, extrusion 35-60 g, intrusion 10-20 g.",
+"Proffit, Contemporary Orthodontics"
+],
+[
+"The tooth movement needing the lightest force is:",
+[
+"Intrusion",
+"Bodily movement",
+"Root uprighting",
+"Tipping"
+],
+0,
+"Intrusion concentrates force on a small apical area, so only about 10-20 g is needed.",
+"Proffit, Contemporary Orthodontics"
+],
+[
+"Hyalinisation during orthodontic tooth movement means:",
+[
+"A cell-free, necrotic area of compressed PDL",
+"Formation of new bone",
+"Root resorption only",
+"Gingival enlargement"
+],
+0,
+"Heavy force compresses the PDL and blood flow stops, producing a glass-like cell-free zone. Undermining resorption is then needed.",
+"Proffit, Contemporary Orthodontics"
+],
+[
+"The centre of resistance of a single-rooted tooth lies about:",
+[
+"One-third to one-half of the root length from the alveolar crest",
+"At the incisal edge",
+"At the apex",
+"At the CEJ"
+],
+0,
+"For a single-rooted tooth it is about 1/3 to 1/2 the distance from alveolar crest to apex. The moment-to-force ratio decides the type of movement.",
+"Proffit, Contemporary Orthodontics"
+],
+[
+"A moment-to-force ratio of about 10:1 (in mm) produces:",
+[
+"Bodily (translation) movement",
+"Uncontrolled tipping",
+"Root movement (torque)",
+"Intrusion"
+],
+0,
+"M/F about 7:1 gives controlled tipping, about 10:1 translation, and 12:1 or more root movement.",
+"Proffit; Burstone"
+],
+[
+"The Twin Block appliance was developed by:",
+[
+"Clark",
+"Frankel",
+"Andresen",
+"Balters"
+],
+0,
+"William Clark developed the Twin Block (1977). Frankel developed the function regulator; Andresen the activator; Balters the bionator.",
+"Graber, Orthodontics"
+],
+[
+"The Frankel appliance FR-III is used for:",
+[
+"Class III malocclusion",
+"Class II div 1",
+"Open bite only",
+"Class II div 2"
+],
+0,
+"FR-I for Class I and Class II div 1, FR-II for Class II div 1 and 2, FR-III for Class III, FR-IV for open bite and bimaxillary protrusion.",
+"Graber, Orthodontics"
+],
+[
+"The appliance that works mainly in the vestibule is the:",
+[
+"Frankel function regulator",
+"Activator",
+"Twin Block",
+"Herbst"
+],
+0,
+"The Frankel appliance is tissue-borne, sitting in the vestibule to hold the cheeks and lips away and allow arch development.",
+"Graber, Orthodontics"
+],
+[
+"The Herbst appliance is a:",
+[
+"Fixed functional appliance for Class II correction",
+"Removable expansion appliance",
+"Headgear for Class III",
+"Retainer"
+],
+0,
+"Herbst uses a telescoping tube and plunger to hold the mandible forward 24 hours a day.",
+"Graber, Orthodontics"
+],
+[
+"Reverse-pull (Delaire) face mask is best used for maxillary deficiency at the age of:",
+[
+"About 7-10 years",
+"16-18 years",
+"Adulthood",
+"2-3 years"
+],
+0,
+"Protraction works best early, before the circummaxillary sutures mature, often with rapid maxillary expansion.",
+"Proffit, Contemporary Orthodontics"
+],
+[
+"Rapid maxillary expansion with a Hyrax screw opens the:",
+[
+"Midpalatal suture",
+"Frontonasal suture",
+"Coronal suture",
+"Temporomandibular joint"
+],
+0,
+"RME produces a triangular opening of the midpalatal suture, widest anteriorly, often with a midline diastema appearing.",
+"Proffit, Contemporary Orthodontics"
+],
+[
+"High-pull headgear is indicated in patients with:",
+[
+"Class II with a vertical (long face) growth pattern",
+"Class III with deep bite",
+"Short face with deep bite",
+"Anterior crossbite"
+],
+0,
+"High-pull headgear gives a distal and intrusive force to the maxillary molars, useful in long-face patients. Cervical pull extrudes molars and suits short-face patients.",
+"Proffit, Contemporary Orthodontics"
+],
+[
+"The Begg technique is based on:",
+[
+"Light wire and differential force with tipping",
+"Straight wire with preadjusted brackets",
+"Edgewise rectangular wire from the start",
+"Removable appliances only"
+],
+0,
+"Begg used round light wires and ribbon-arch brackets, tipping teeth first and uprighting them later.",
+"Graber, Orthodontics"
+],
+[
+"The straight wire appliance was developed by:",
+[
+"Andrews",
+"Angle",
+"Begg",
+"Tweed"
+],
+0,
+"Lawrence Andrews built in the six keys of occlusion (tip, torque, in-out) into preadjusted brackets.",
+"Andrews 1972"
+],
+[
+"Andrews' first key to normal occlusion is:",
+[
+"Molar relationship",
+"Crown angulation",
+"Crown inclination",
+"Flat curve of Spee"
+],
+0,
+"The six keys: molar relationship, crown angulation (tip), crown inclination (torque), no rotations, tight contacts, flat occlusal plane.",
+"Andrews 1972"
+],
+[
+"Nickel-titanium wires are favoured for initial alignment because of their:",
+[
+"Superelasticity and shape memory",
+"High stiffness",
+"Easy soldering",
+"High formability"
+],
+0,
+"NiTi delivers light, nearly constant forces over a wide range of activation. They cannot be soldered and are hard to bend.",
+"Proffit, Contemporary Orthodontics"
+],
+[
+"TMA (beta-titanium) wire is known for:",
+[
+"Intermediate stiffness and good formability",
+"Highest stiffness of all wires",
+"Shape memory",
+"Very poor springback"
+],
+0,
+"TMA has about 40% the stiffness of steel, good springback and formability, and can be welded.",
+"Proffit, Contemporary Orthodontics"
+],
+[
+"The Nance holding arch derives anchorage from the:",
+[
+"Anterior palatal vault",
+"Lower incisors",
+"Occipital region",
+"Mandibular lingual cortex"
+],
+0,
+"A Nance button rests on the anterior palate to resist mesial molar movement.",
+"Proffit, Contemporary Orthodontics"
+],
+[
+"Temporary anchorage devices (mini-implants) provide:",
+[
+"Skeletal anchorage",
+"Reciprocal anchorage",
+"Simple anchorage",
+"Intermaxillary anchorage only"
+],
+0,
+"Mini-screws in bone resist movement, giving near-absolute anchorage without relying on teeth.",
+"Proffit, Contemporary Orthodontics"
+],
+[
+"The most common habit-breaking appliance for thumb sucking is a:",
+[
+"Palatal crib",
+"Lip bumper",
+"Bite plane",
+"Headgear"
+],
+0,
+"A fixed or removable palatal crib (or rake) prevents thumb placement. Treatment is best after age 4-5 and with the child's consent.",
+"Proffit; Graber"
+],
+[
+"The lip bumper is used to:",
+[
+"Gain arch length by moving lower molars back and incisors forward",
+"Correct Class III",
+"Expand the palate",
+"Intrude upper incisors"
+],
+0,
+"The lip bumper removes lip pressure on the lower incisors and uses lip force to tip lower molars distally.",
+"Proffit, Contemporary Orthodontics"
+],
+[
+"The most stable treatment result after orthodontics is generally considered to be:",
+[
+"Correction of crossbite with good intercuspation",
+"Lower incisor alignment without retention",
+"Closed spaces in a diastema without retention",
+"Rotations without fibrotomy"
+],
+0,
+"Corrected crossbites with good occlusion are stable. Lower incisor crowding, rotations and diastemas are prone to relapse and need retention.",
+"Proffit, Contemporary Orthodontics"
+],
+[
+"Circumferential supracrestal fibrotomy is done to reduce relapse of:",
+[
+"Rotations",
+"Class II molars",
+"Open bite",
+"Crossbite"
+],
+0,
+"Supracrestal gingival fibres remodel slowly and pull rotated teeth back. Edwards' fibrotomy cuts them.",
+"Edwards 1988"
+],
+[
+"Hand-wrist radiographs assess skeletal maturity. The adductor sesamoid appearance suggests:",
+[
+"The onset of the pubertal growth spurt",
+"End of growth",
+"Early childhood",
+"Menopause"
+],
+0,
+"The ulnar sesamoid of the thumb appears around or just before peak height velocity. CVMI (Hassel and Farman, Baccetti) also uses cervical vertebrae.",
+"Graber; Proffit"
+],
+[
+"The cervical vertebral maturation method assesses:",
+[
+"Shape and concavities of C2, C3, C4",
+"Skull sutures",
+"Third molar development",
+"Hand bones"
+],
+0,
+"Baccetti's CVM uses the lower border concavities and body shape of C2-C4 on a lateral cephalogram. Peak mandibular growth occurs between CS3 and CS4.",
+"Baccetti et al. 2005"
+],
+[
+"Serial extraction usually follows the sequence (Dewel):",
+[
+"Primary canines, then primary first molars, then first premolars",
+"First premolars first, then primary canines",
+"Permanent canines first",
+"Second molars first"
+],
+0,
+"Dewel's sequence: C, D, then 4. Tweed's modification extracts D, then 4 and C together.",
+"Proffit; Dewel 1954"
+],
+[
+"The index of orthodontic treatment need (IOTN) has two parts:",
+[
+"Dental health component and aesthetic component",
+"Skeletal and dental components",
+"Overjet and overbite only",
+"PAR and ICON"
+],
+0,
+"IOTN = DHC (grades 1-5) plus AC (10-point photographic scale). PAR measures treatment outcome.",
+"Brook and Shaw 1989"
+]
+]

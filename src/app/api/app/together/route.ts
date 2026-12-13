@@ -12,7 +12,7 @@ import { loadNextNight, startsWithin, nightWhen, nightState } from '@/lib/caseNi
 import { loadSeniorCases } from '@/lib/seniors'
 import { reviewYear } from '@/lib/yearReview'
 import { communitiesEnabled } from '@/lib/communities'
-import { mdsEnabled } from '@/lib/mdsDaily'
+import { mdsLive } from '@/lib/mdsDaily'
 import { appCaseId, appTextPath } from '@/lib/appLinks'
 import { lastWeekWinners } from '@/lib/contests'
 
@@ -53,7 +53,7 @@ export async function GET() {
     yearCard: year.showCard ? year.year : null,
     communities: communitiesEnabled(),
     // Daily MDS Question tile (12 Dec 2026). Older app builds ignore it.
-    mds: mdsEnabled(),
+    mds: await mdsLive(),
     contests: process.env.CONTESTS_ENABLED === 'true',
     weekBest: weekBest.map(w => ({
       entryId: w.entryId, typeName: w.typeName.replace(/of the Month/i, 'of the Week'), weekLabel: w.weekLabel,

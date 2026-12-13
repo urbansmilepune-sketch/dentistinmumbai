@@ -1,0 +1,482 @@
+[
+[
+"What is the maximum recommended dose of lignocaine with adrenaline for a healthy adult?",
+[
+"7 mg/kg, not over 500 mg",
+"2 mg/kg, not over 100 mg",
+"15 mg/kg, not over 1 g",
+"There is no maximum"
+],
+0,
+"With adrenaline, lignocaine is usually limited to about 7 mg/kg (max 500 mg); without adrenaline about 4.4 mg/kg (max 300 mg).",
+"Malamed, Handbook of Local Anesthesia"
+],
+[
+"One 1.8 ml cartridge of 2% lignocaine contains how much lignocaine?",
+[
+"36 mg",
+"18 mg",
+"72 mg",
+"3.6 mg"
+],
+0,
+"2% means 20 mg per ml, so 1.8 ml holds 36 mg.",
+"Malamed, Handbook of Local Anesthesia"
+],
+[
+"Adrenaline 1:80,000 means how much adrenaline per ml?",
+[
+"12.5 micrograms",
+"1.25 mg",
+"80 micrograms",
+"0.125 micrograms"
+],
+0,
+"1 g in 80,000 ml is 12.5 micrograms per ml; a 1.8 ml cartridge holds about 22.5 micrograms.",
+"Malamed, Handbook of Local Anesthesia"
+],
+[
+"Which local anaesthetic is an ester?",
+[
+"Benzocaine",
+"Lignocaine",
+"Articaine",
+"Bupivacaine"
+],
+0,
+"Benzocaine, procaine and tetracaine are esters; lignocaine, articaine, bupivacaine, mepivacaine and prilocaine are amides.",
+"Malamed, Handbook of Local Anesthesia"
+],
+[
+"Articaine is unusual among amide local anaesthetics because it:",
+[
+"Contains a thiophene ring and an ester group",
+"Is metabolised only by the kidney",
+"Never contains a vasoconstrictor",
+"Lasts 24 hours"
+],
+0,
+"Articaine has a thiophene ring and an ester side chain, so plasma esterases break it down quickly, giving a short half-life of about 20 to 30 minutes.",
+"Malamed, Handbook of Local Anesthesia"
+],
+[
+"Which local anaesthetic can cause methaemoglobinaemia in large doses?",
+[
+"Prilocaine",
+"Lignocaine",
+"Bupivacaine",
+"Mepivacaine"
+],
+0,
+"Prilocaine's metabolite o-toluidine oxidises haemoglobin to methaemoglobin; avoid in patients at risk.",
+"Malamed, Handbook of Local Anesthesia"
+],
+[
+"Which long-acting local anaesthetic is useful for long surgeries and post-operative pain?",
+[
+"Bupivacaine",
+"Prilocaine",
+"Procaine",
+"Benzocaine"
+],
+0,
+"Bupivacaine 0.5% with adrenaline gives pulpal anaesthesia for 1.5 to 3 hours and soft tissue anaesthesia up to 12 hours.",
+"Malamed, Handbook of Local Anesthesia"
+],
+[
+"Local anaesthetics work poorly in infected tissue mainly because:",
+[
+"Low tissue pH increases the ionised form of the drug",
+"Bacteria break down the drug",
+"Pus blocks the needle",
+"Infection removes sodium channels"
+],
+0,
+"Acidic tissue shifts the drug to its charged form, so less of the uncharged base crosses the nerve membrane.",
+"Malamed, Handbook of Local Anesthesia"
+],
+[
+"The first-line drug for anaphylaxis in the dental clinic is:",
+[
+"Intramuscular adrenaline",
+"Oral antihistamine",
+"IV hydrocortisone alone",
+"Sublingual nitroglycerin"
+],
+0,
+"IM adrenaline 0.5 mg (0.5 ml of 1 mg/ml) in the thigh, repeated after 5 minutes if needed, is the first and most important treatment.",
+"Malamed, Medical Emergencies in the Dental Office"
+],
+[
+"Which drug is given sublingually for an angina attack in the chair?",
+[
+"Glyceryl trinitrate",
+"Diazepam",
+"Adrenaline",
+"Salbutamol"
+],
+0,
+"GTN spray or tablet under the tongue relieves angina by dilating veins and coronary vessels.",
+"Malamed, Medical Emergencies in the Dental Office"
+],
+[
+"Which drug should be chewed by an adult with a suspected heart attack, if not allergic?",
+[
+"Aspirin 300 mg",
+"Paracetamol 500 mg",
+"Ibuprofen 400 mg",
+"Diazepam 5 mg"
+],
+0,
+"Chewing 300 mg aspirin reduces platelet clumping and death in acute myocardial infarction.",
+"Malamed, Medical Emergencies in the Dental Office"
+],
+[
+"What is the treatment for an asthma attack in the clinic?",
+[
+"Salbutamol inhaler",
+"IM adrenaline in every case",
+"Oral paracetamol",
+"Sublingual GTN"
+],
+0,
+"A short-acting beta-2 agonist such as salbutamol relieves bronchospasm; adrenaline is kept for severe or life-threatening attacks.",
+"Malamed, Medical Emergencies in the Dental Office"
+],
+[
+"What should be given to a conscious diabetic patient with hypoglycaemia?",
+[
+"Oral glucose or sugar drink",
+"Insulin injection",
+"Oxygen only",
+"Adrenaline"
+],
+0,
+"A conscious patient should take 15 to 20 g of quick sugar by mouth; if unconscious, give IM glucagon or IV glucose.",
+"Malamed, Medical Emergencies in the Dental Office"
+],
+[
+"Which antibiotic is first choice for most odontogenic infections in a patient not allergic to penicillin?",
+[
+"Amoxicillin",
+"Ciprofloxacin",
+"Gentamicin",
+"Vancomycin"
+],
+0,
+"Amoxicillin covers most oral streptococci and many anaerobes; add metronidazole or use amoxicillin-clavulanate for spreading infection.",
+"Peterson's Principles of Oral and Maxillofacial Surgery"
+],
+[
+"Metronidazole works mainly against:",
+[
+"Anaerobic bacteria and protozoa",
+"Aerobic Gram-positive cocci",
+"Fungi",
+"Viruses"
+],
+0,
+"Metronidazole is active against obligate anaerobes, important in periodontal and dental infections.",
+"KD Tripathi, Essentials of Medical Pharmacology"
+],
+[
+"Patients taking metronidazole should avoid:",
+[
+"Alcohol",
+"Milk",
+"Paracetamol",
+"Water"
+],
+0,
+"Metronidazole with alcohol causes a disulfiram-like reaction: flushing, nausea, vomiting and headache.",
+"KD Tripathi, Essentials of Medical Pharmacology"
+],
+[
+"Tetracycline taken during tooth development causes:",
+[
+"Grey-brown intrinsic staining",
+"Fluorosis",
+"Hypercementosis",
+"Taurodontism"
+],
+0,
+"Tetracycline binds calcium in developing teeth, causing yellow to grey-brown bands; avoid in pregnancy and under 8 years.",
+"KD Tripathi, Essentials of Medical Pharmacology"
+],
+[
+"Clavulanic acid is added to amoxicillin because it:",
+[
+"Inhibits beta-lactamase enzymes",
+"Kills fungi",
+"Reduces stomach upset",
+"Lengthens the half-life"
+],
+0,
+"Clavulanate blocks bacterial beta-lactamases that would otherwise destroy amoxicillin.",
+"KD Tripathi, Essentials of Medical Pharmacology"
+],
+[
+"Which drug is an antifungal used as an oral suspension for oral thrush?",
+[
+"Nystatin",
+"Acyclovir",
+"Metronidazole",
+"Amoxicillin"
+],
+0,
+"Nystatin binds ergosterol in fungal membranes; it is not absorbed from the gut, so it acts locally.",
+"KD Tripathi, Essentials of Medical Pharmacology"
+],
+[
+"Acyclovir works by inhibiting:",
+[
+"Viral DNA polymerase",
+"Bacterial cell wall",
+"Fungal ergosterol",
+"Reverse transcriptase only"
+],
+0,
+"Acyclovir is activated by viral thymidine kinase and then blocks herpes viral DNA polymerase.",
+"KD Tripathi, Essentials of Medical Pharmacology"
+],
+[
+"Paracetamol in overdose damages mainly the:",
+[
+"Liver",
+"Kidney",
+"Stomach",
+"Bone marrow"
+],
+0,
+"Excess paracetamol makes NAPQI, which depletes glutathione and causes liver necrosis; N-acetylcysteine is the antidote.",
+"KD Tripathi, Essentials of Medical Pharmacology"
+],
+[
+"NSAIDs relieve pain mainly by inhibiting:",
+[
+"Cyclo-oxygenase (COX)",
+"Opioid receptors",
+"Sodium channels",
+"Histamine receptors"
+],
+0,
+"NSAIDs block COX, reducing prostaglandin synthesis.",
+"KD Tripathi, Essentials of Medical Pharmacology"
+],
+[
+"Which NSAID side effect is most important in a patient with peptic ulcer?",
+[
+"Gastric bleeding",
+"Constipation",
+"Dry mouth",
+"Hair loss"
+],
+0,
+"Blocking COX-1 reduces protective prostaglandins in the stomach, raising the risk of ulcers and bleeding.",
+"KD Tripathi, Essentials of Medical Pharmacology"
+],
+[
+"Aspirin affects platelets for the rest of their life because it:",
+[
+"Irreversibly inhibits platelet COX-1",
+"Destroys platelets",
+"Blocks vitamin K",
+"Is stored in platelets for years"
+],
+0,
+"Platelets have no nucleus and cannot make new COX, so one dose affects them for their 7 to 10 day life.",
+"KD Tripathi, Essentials of Medical Pharmacology"
+],
+[
+"Warfarin is monitored with which test?",
+[
+"INR",
+"Bleeding time",
+"Platelet count",
+"aPTT"
+],
+0,
+"The INR standardises the prothrombin time. Most simple extractions can be done without stopping warfarin if the INR is stable and below about 3.5 to 4, using local haemostatic measures.",
+"Scully, Medical Problems in Dentistry"
+],
+[
+"The antidote for heparin overdose is:",
+[
+"Protamine sulphate",
+"Vitamin K",
+"Naloxone",
+"Flumazenil"
+],
+0,
+"Protamine binds heparin and neutralises it.",
+"KD Tripathi, Essentials of Medical Pharmacology"
+],
+[
+"Naloxone reverses an overdose of:",
+[
+"Opioids",
+"Benzodiazepines",
+"Local anaesthetics",
+"Paracetamol"
+],
+0,
+"Naloxone is an opioid receptor blocker that reverses breathing depression from opioids.",
+"KD Tripathi, Essentials of Medical Pharmacology"
+],
+[
+"Flumazenil reverses:",
+[
+"Benzodiazepines",
+"Opioids",
+"Alcohol",
+"Atropine"
+],
+0,
+"Flumazenil blocks the benzodiazepine site on the GABA-A receptor.",
+"KD Tripathi, Essentials of Medical Pharmacology"
+],
+[
+"Which drug class commonly causes gingival enlargement?",
+[
+"Calcium channel blockers",
+"Beta blockers",
+"ACE inhibitors",
+"Statins"
+],
+0,
+"Phenytoin, ciclosporin and calcium channel blockers (nifedipine, amlodipine) cause drug-induced gingival overgrowth.",
+"Newman and Carranza's Clinical Periodontology"
+],
+[
+"Bisphosphonates are linked with which oral complication?",
+[
+"Osteonecrosis of the jaw",
+"Gingival enlargement",
+"Black hairy tongue",
+"Taste loss only"
+],
+0,
+"Medication-related osteonecrosis of the jaw (MRONJ) is a risk, mainly with IV bisphosphonates for cancer, and can follow extractions.",
+"Marx, Oral and Intravenous Bisphosphonate-Induced Osteonecrosis"
+],
+[
+"Which drug used for epilepsy commonly causes gingival overgrowth?",
+[
+"Phenytoin",
+"Sodium valproate",
+"Levetiracetam",
+"Lamotrigine"
+],
+0,
+"Phenytoin causes gingival enlargement in roughly half of patients on long-term use.",
+"Newman and Carranza's Clinical Periodontology"
+],
+[
+"Atropine reduces saliva by blocking:",
+[
+"Muscarinic receptors",
+"Nicotinic receptors",
+"Beta receptors",
+"Histamine receptors"
+],
+0,
+"Atropine is an antimuscarinic; it reduces secretions and is sometimes used to dry the field.",
+"KD Tripathi, Essentials of Medical Pharmacology"
+],
+[
+"Pilocarpine is used in dry mouth because it:",
+[
+"Stimulates muscarinic receptors on salivary glands",
+"Blocks adrenaline",
+"Replaces saliva like a gel",
+"Kills Candida"
+],
+0,
+"Pilocarpine is a muscarinic agonist that increases saliva in patients with some working gland tissue, such as Sjögren's or after radiotherapy.",
+"KD Tripathi, Essentials of Medical Pharmacology"
+],
+[
+"Chlorhexidine's main side effect with long-term use is:",
+[
+"Brown staining of teeth and tongue",
+"Gingival enlargement",
+"Tooth mobility",
+"Fluorosis"
+],
+0,
+"Chlorhexidine causes extrinsic brown stain, altered taste and increased calculus with long use.",
+"Newman and Carranza's Clinical Periodontology"
+],
+[
+"Chlorhexidine's long action in the mouth is called:",
+[
+"Substantivity",
+"Bioavailability",
+"Tachyphylaxis",
+"Potency"
+],
+0,
+"Chlorhexidine binds to oral surfaces and releases slowly, giving antibacterial action for about 12 hours.",
+"Newman and Carranza's Clinical Periodontology"
+],
+[
+"Which antibiotic is a good choice for odontogenic infection in a penicillin-allergic patient?",
+[
+"Clindamycin",
+"Amoxicillin",
+"Amoxicillin-clavulanate",
+"Ampicillin"
+],
+0,
+"Clindamycin covers oral streptococci and anaerobes. Amoxicillin, amoxicillin-clavulanate and ampicillin are all penicillins and must be avoided.",
+"Peterson's Principles of Oral and Maxillofacial Surgery"
+],
+[
+"Steroid cover may be needed for dental surgery in patients on long-term steroids because of:",
+[
+"Adrenal suppression",
+"Steroid allergy",
+"Bleeding from steroids",
+"Steroid-induced tooth decay"
+],
+0,
+"Long-term steroids suppress the adrenal glands, which may not respond to stress; most routine dental care does not need extra cover, but major surgery may.",
+"Scully, Medical Problems in Dentistry"
+],
+[
+"The half-life of a drug is the time for:",
+[
+"Its plasma concentration to fall by half",
+"Half the dose to be absorbed",
+"The drug to start working",
+"Half the patients to respond"
+],
+0,
+"Half-life is the time for plasma concentration to fall to 50%; after about 4 to 5 half-lives a drug is mostly cleared.",
+"KD Tripathi, Essentials of Medical Pharmacology"
+],
+[
+"Which drug is the first choice for status epilepticus in the clinic if IV access is not available?",
+[
+"Buccal or intranasal midazolam",
+"Oral paracetamol",
+"IM adrenaline",
+"Sublingual GTN"
+],
+0,
+"Buccal midazolam 10 mg (adult) is the usual first step when there is no IV line.",
+"Malamed, Medical Emergencies in the Dental Office"
+],
+[
+"Which antibiotic class can cause tendon rupture?",
+[
+"Fluoroquinolones",
+"Penicillins",
+"Macrolides",
+"Nitroimidazoles"
+],
+0,
+"Ciprofloxacin and other fluoroquinolones carry a risk of tendinitis and tendon rupture, especially in the elderly and with steroids.",
+"KD Tripathi, Essentials of Medical Pharmacology"
+]
+]

@@ -1,0 +1,422 @@
+[
+[
+"What is the normal resting membrane potential of a large nerve fibre?",
+[
+"About -90 mV",
+"About +35 mV",
+"About -20 mV",
+"0 mV"
+],
+0,
+"Large myelinated nerve fibres rest at about -90 mV, set mainly by potassium leak and the Na+/K+ pump.",
+"Guyton and Hall, Textbook of Medical Physiology"
+],
+[
+"Local anaesthetics block nerve conduction mainly by blocking which channels?",
+[
+"Voltage-gated sodium channels",
+"Voltage-gated potassium channels",
+"Calcium channels",
+"Chloride channels"
+],
+0,
+"Local anaesthetics bind inside voltage-gated Na+ channels, stopping the sodium influx needed for an action potential.",
+"Guyton and Hall, Textbook of Medical Physiology"
+],
+[
+"Which nerve fibres are most sensitive to local anaesthetic block?",
+[
+"B fibres",
+"A-alpha fibres",
+"A-beta fibres",
+"All fibres are equally sensitive"
+],
+0,
+"Thin fibres are blocked before thick ones: B (preganglionic autonomic) fibres go first, then pain and temperature fibres (A-delta and C), then touch and pressure (A-beta), and motor A-alpha fibres last.",
+"Malamed, Handbook of Local Anesthesia"
+],
+[
+"Sharp, well-localised first pain is carried by which fibres?",
+[
+"A-delta fibres",
+"C fibres",
+"A-alpha fibres",
+"B fibres"
+],
+0,
+"A-delta fibres are thinly myelinated and fast, carrying sharp first pain. C fibres carry slow, dull, burning pain.",
+"Guyton and Hall, Textbook of Medical Physiology"
+],
+[
+"Which hormone mainly raises blood calcium by acting on bone and kidney?",
+[
+"Parathyroid hormone",
+"Calcitonin",
+"Insulin",
+"Aldosterone"
+],
+0,
+"PTH raises serum calcium by increasing bone resorption, renal calcium reabsorption and vitamin D activation.",
+"Guyton and Hall, Textbook of Medical Physiology"
+],
+[
+"About how much saliva does an adult secrete per day?",
+[
+"1 to 1.5 litres",
+"100 to 200 ml",
+"3 to 4 litres",
+"5 to 6 litres"
+],
+0,
+"Adults secrete roughly 1 to 1.5 litres of saliva daily, most of it during meals.",
+"Guyton and Hall, Textbook of Medical Physiology"
+],
+[
+"Unstimulated (resting) saliva comes mostly from which gland?",
+[
+"Submandibular gland",
+"Parotid gland",
+"Sublingual gland",
+"Von Ebner's glands"
+],
+0,
+"At rest the submandibular gland makes about two-thirds of saliva; on stimulation the parotid's share rises sharply.",
+"Ten Cate's Oral Histology"
+],
+[
+"Parasympathetic stimulation of salivary glands produces which kind of saliva?",
+[
+"Large volume of watery saliva",
+"Small volume of thick, protein-rich saliva",
+"No saliva",
+"Only mucous saliva from the parotid"
+],
+0,
+"Parasympathetic stimulation gives copious watery saliva; sympathetic stimulation gives a small amount of viscous, protein-rich saliva.",
+"Guyton and Hall, Textbook of Medical Physiology"
+],
+[
+"Which salivary enzyme starts the digestion of starch?",
+[
+"Salivary amylase (ptyalin)",
+"Lingual lipase",
+"Pepsin",
+"Trypsin"
+],
+0,
+"Salivary alpha-amylase breaks starch into maltose and dextrins; it is inactivated by stomach acid.",
+"Guyton and Hall, Textbook of Medical Physiology"
+],
+[
+"What is the normal bleeding time (Ivy method)?",
+[
+"2 to 7 minutes",
+"30 seconds",
+"15 to 20 minutes",
+"1 hour"
+],
+0,
+"Normal bleeding time by the Ivy method is about 2 to 7 minutes; it reflects platelet function and vessel response.",
+"Guyton and Hall, Textbook of Medical Physiology"
+],
+[
+"The prothrombin time (PT) tests which pathway of coagulation?",
+[
+"Extrinsic and common pathways",
+"Intrinsic pathway only",
+"Platelet function",
+"Fibrinolysis"
+],
+0,
+"PT measures the extrinsic (factor VII) and common pathways and is used to monitor warfarin through the INR.",
+"Guyton and Hall, Textbook of Medical Physiology"
+],
+[
+"Which vitamin is needed to make clotting factors II, VII, IX and X?",
+[
+"Vitamin K",
+"Vitamin C",
+"Vitamin D",
+"Vitamin B12"
+],
+0,
+"Vitamin K is needed for gamma-carboxylation of factors II, VII, IX and X; warfarin works by blocking this.",
+"Guyton and Hall, Textbook of Medical Physiology"
+],
+[
+"Haemophilia A is a deficiency of which clotting factor?",
+[
+"Factor VIII",
+"Factor IX",
+"Factor XI",
+"Factor VII"
+],
+0,
+"Haemophilia A is factor VIII deficiency; haemophilia B (Christmas disease) is factor IX deficiency.",
+"Guyton and Hall, Textbook of Medical Physiology"
+],
+[
+"Which part of the brain controls the swallowing reflex?",
+[
+"Medulla oblongata",
+"Cerebellum",
+"Hypothalamus",
+"Frontal cortex"
+],
+0,
+"The swallowing centre in the medulla and lower pons coordinates the pharyngeal phase of swallowing.",
+"Guyton and Hall, Textbook of Medical Physiology"
+],
+[
+"Which phase of swallowing is voluntary?",
+[
+"Oral phase",
+"Pharyngeal phase",
+"Oesophageal phase",
+"All three phases"
+],
+0,
+"Only the oral phase (pushing the bolus back) is voluntary; the pharyngeal and oesophageal phases are reflex.",
+"Guyton and Hall, Textbook of Medical Physiology"
+],
+[
+"The jaw-jerk reflex is mediated by which nerve?",
+[
+"Trigeminal nerve",
+"Facial nerve",
+"Hypoglossal nerve",
+"Vagus nerve"
+],
+0,
+"Both the sensory (muscle spindle) and motor parts of the jaw-jerk reflex run in the mandibular division of the trigeminal nerve.",
+"Guyton and Hall, Textbook of Medical Physiology"
+],
+[
+"Taste receptors for sweet, bitter and umami work through which kind of receptor?",
+[
+"G-protein coupled receptors",
+"Ion channels only",
+"Tyrosine kinase receptors",
+"Nuclear receptors"
+],
+0,
+"Sweet, bitter and umami use G-protein coupled receptors (gustducin pathway); salty and sour work mainly through ion channels.",
+"Guyton and Hall, Textbook of Medical Physiology"
+],
+[
+"What is the normal adult resting heart rate range?",
+[
+"60 to 100 beats per minute",
+"40 to 50 beats per minute",
+"110 to 140 beats per minute",
+"20 to 30 beats per minute"
+],
+0,
+"A normal adult resting heart rate is 60 to 100 per minute; below 60 is bradycardia and above 100 tachycardia.",
+"Guyton and Hall, Textbook of Medical Physiology"
+],
+[
+"The pacemaker of the heart is which structure?",
+[
+"Sinoatrial node",
+"Atrioventricular node",
+"Bundle of His",
+"Purkinje fibres"
+],
+0,
+"The SA node fires fastest (about 70 to 80 per minute) and so sets the heart rate.",
+"Guyton and Hall, Textbook of Medical Physiology"
+],
+[
+"A vasovagal syncope in the dental chair is caused mainly by what?",
+[
+"Reflex vagal over-activity",
+"Low blood sugar",
+"Allergy to local anaesthetic",
+"Air embolism"
+],
+0,
+"Fear or pain triggers vagal activity, causing bradycardia and vasodilation, which drops cerebral blood flow. Laying the patient flat with legs raised usually helps quickly.",
+"Malamed, Medical Emergencies in the Dental Office"
+],
+[
+"Which hormone is released from the posterior pituitary?",
+[
+"Antidiuretic hormone (vasopressin)",
+"Growth hormone",
+"Prolactin",
+"TSH"
+],
+0,
+"The posterior pituitary releases ADH and oxytocin, which are made in the hypothalamus.",
+"Guyton and Hall, Textbook of Medical Physiology"
+],
+[
+"Insulin is secreted by which cells?",
+[
+"Beta cells of the islets of Langerhans",
+"Alpha cells of the islets",
+"Delta cells of the islets",
+"Acinar cells of the pancreas"
+],
+0,
+"Beta cells make insulin; alpha cells make glucagon; delta cells make somatostatin.",
+"Guyton and Hall, Textbook of Medical Physiology"
+],
+[
+"Which of these is the main buffer system in saliva?",
+[
+"Bicarbonate",
+"Phosphate only",
+"Haemoglobin",
+"Ammonia"
+],
+0,
+"Bicarbonate is the main salivary buffer, especially in stimulated saliva; phosphate matters more at rest.",
+"Ten Cate's Oral Histology"
+],
+[
+"The critical pH below which enamel starts to dissolve is about:",
+[
+"5.5",
+"7.0",
+"4.0",
+"6.8"
+],
+0,
+"Below roughly pH 5.5, saliva becomes undersaturated with respect to hydroxyapatite and enamel demineralises.",
+"Fejerskov, Dental Caries: The Disease and its Clinical Management"
+],
+[
+"Which plasma protein is most important for keeping fluid inside blood vessels (oncotic pressure)?",
+[
+"Albumin",
+"Globulin",
+"Fibrinogen",
+"Prothrombin"
+],
+0,
+"Albumin is the most plentiful plasma protein and provides most of the plasma oncotic pressure; low albumin causes oedema.",
+"Guyton and Hall, Textbook of Medical Physiology"
+],
+[
+"What is the life span of a normal red blood cell?",
+[
+"About 120 days",
+"About 10 days",
+"About 1 year",
+"About 30 days"
+],
+0,
+"Red cells live about 120 days before removal by the spleen.",
+"Guyton and Hall, Textbook of Medical Physiology"
+],
+[
+"What is the normal life span of a platelet?",
+[
+"About 8 to 10 days",
+"About 120 days",
+"About 1 day",
+"About 60 days"
+],
+0,
+"Platelets live about 8 to 10 days, which is why aspirin's effect lasts roughly a week after stopping.",
+"Guyton and Hall, Textbook of Medical Physiology"
+],
+[
+"The normal tidal volume of an adult is about:",
+[
+"500 ml",
+"1500 ml",
+"150 ml",
+"3000 ml"
+],
+0,
+"Tidal volume, the air moved in a quiet breath, is about 500 ml in an adult.",
+"Guyton and Hall, Textbook of Medical Physiology"
+],
+[
+"The main stimulus for breathing in a healthy person is a rise in blood:",
+[
+"Carbon dioxide",
+"Oxygen",
+"Nitrogen",
+"Glucose"
+],
+0,
+"Rising CO2 (through H+ in the CSF) acts on central chemoreceptors and is the main drive to breathe.",
+"Guyton and Hall, Textbook of Medical Physiology"
+],
+[
+"Which cells produce antibodies?",
+[
+"Plasma cells",
+"T helper cells",
+"Neutrophils",
+"Macrophages"
+],
+0,
+"B lymphocytes mature into plasma cells, which secrete antibodies.",
+"Guyton and Hall, Textbook of Medical Physiology"
+],
+[
+"Which immunoglobulin is found mainly in saliva and other secretions?",
+[
+"Secretory IgA",
+"IgG",
+"IgM",
+"IgE"
+],
+0,
+"Secretory IgA, a dimer with a secretory component, protects mucosal surfaces including the mouth.",
+"Ten Cate's Oral Histology"
+],
+[
+"Gastric acid is produced by which cells?",
+[
+"Parietal cells",
+"Chief cells",
+"Mucous neck cells",
+"G cells"
+],
+0,
+"Parietal (oxyntic) cells secrete HCl and intrinsic factor; chief cells secrete pepsinogen.",
+"Guyton and Hall, Textbook of Medical Physiology"
+],
+[
+"Which nerve carries the parasympathetic supply to the submandibular gland?",
+[
+"Chorda tympani (facial nerve)",
+"Glossopharyngeal nerve",
+"Vagus nerve",
+"Auriculotemporal nerve"
+],
+0,
+"Fibres from the facial nerve travel in the chorda tympani, join the lingual nerve and relay in the submandibular ganglion.",
+"Guyton and Hall, Textbook of Medical Physiology"
+],
+[
+"Normal fasting blood glucose in a healthy adult is about:",
+[
+"70 to 100 mg/dl",
+"150 to 200 mg/dl",
+"40 to 50 mg/dl",
+"250 mg/dl"
+],
+0,
+"Normal fasting glucose is about 70 to 100 mg/dl; 126 mg/dl or more on two occasions suggests diabetes.",
+"Guyton and Hall, Textbook of Medical Physiology"
+],
+[
+"What triggers the release of calcitonin?",
+[
+"High blood calcium",
+"Low blood calcium",
+"Low blood sugar",
+"High blood potassium"
+],
+0,
+"Calcitonin from thyroid C cells is released when calcium is high and lowers it by inhibiting osteoclasts.",
+"Guyton and Hall, Textbook of Medical Physiology"
+]
+]

@@ -1,0 +1,542 @@
+[
+[
+"Which oral white lesion can be wiped off, leaving a red base?",
+[
+"Pseudomembranous candidiasis",
+"Leukoplakia",
+"Lichen planus",
+"Linea alba"
+],
+0,
+"Thrush plaques are fungal mats that rub off, unlike leukoplakia, which does not.",
+"Neville, Oral and Maxillofacial Pathology"
+],
+[
+"Leukoplakia is defined as a white patch that:",
+[
+"Cannot be characterised clinically or pathologically as any other disease",
+"Always shows cancer",
+"Always rubs off",
+"Is caused by Candida"
+],
+0,
+"Leukoplakia is a diagnosis of exclusion; biopsy is needed to check for dysplasia.",
+"WHO Classification of Head and Neck Tumours"
+],
+[
+"Which form of leukoplakia has the highest risk of malignant change?",
+[
+"Proliferative verrucous leukoplakia",
+"Homogeneous thin leukoplakia",
+"Frictional keratosis",
+"Leukoedema"
+],
+0,
+"PVL is multifocal, persistent and progresses to carcinoma in a large proportion of cases.",
+"Neville, Oral and Maxillofacial Pathology"
+],
+[
+"Leukoedema disappears when:",
+[
+"The buccal mucosa is stretched",
+"It is scraped",
+"Antifungals are given",
+"Vitamin C is given"
+],
+0,
+"Leukoedema is a harmless grey-white filmy change of the buccal mucosa that fades on stretching, common in dark-skinned people.",
+"Neville, Oral and Maxillofacial Pathology"
+],
+[
+"Which is the most common type of recurrent aphthous stomatitis?",
+[
+"Minor aphthae",
+"Major aphthae",
+"Herpetiform aphthae",
+"Behçet's ulcers"
+],
+0,
+"Minor aphthae (under 1 cm) make up about 80% and heal in 7 to 14 days without scarring.",
+"Neville, Oral and Maxillofacial Pathology"
+],
+[
+"Recurrent aphthous ulcers usually occur on:",
+[
+"Non-keratinised mucosa such as buccal mucosa and lips",
+"Hard palate and attached gingiva",
+"Dorsum of tongue only",
+"Vermilion of lips only"
+],
+0,
+"Aphthae favour movable, non-keratinised mucosa; recurrent herpes in healthy people favours keratinised mucosa.",
+"Neville, Oral and Maxillofacial Pathology"
+],
+[
+"Recurrent oral ulcers with genital ulcers and uveitis suggest:",
+[
+"Behçet's disease",
+"Pemphigus",
+"Lichen planus",
+"Erythema multiforme"
+],
+0,
+"Behçet's is a vasculitis with oral aphthae, genital ulcers, eye inflammation and a positive pathergy test.",
+"Neville, Oral and Maxillofacial Pathology"
+],
+[
+"Target lesions on the skin with crusted bleeding lips suggest:",
+[
+"Erythema multiforme",
+"Pemphigus vulgaris",
+"Lichen planus",
+"Aphthous ulcers"
+],
+0,
+"EM is often triggered by herpes simplex or drugs; it shows target skin lesions and haemorrhagic lip crusts.",
+"Neville, Oral and Maxillofacial Pathology"
+],
+[
+"Primary herpetic gingivostomatitis usually affects:",
+[
+"Young children, with fever and painful gums",
+"Elderly with dentures",
+"Only adults over 40",
+"Only immunocompromised patients"
+],
+0,
+"Primary HSV-1 infection mostly affects children under 6 with fever, lymphadenopathy, vesicles and fiery red gingiva.",
+"Neville, Oral and Maxillofacial Pathology"
+],
+[
+"Herpes zoster of the trigeminal nerve gives oral ulcers that:",
+[
+"Stop sharply at the midline on one side",
+"Cover both sides equally",
+"Are only on the gums",
+"Are painless"
+],
+0,
+"Zoster follows a dermatome on one side, often with severe pain; postherpetic neuralgia may follow.",
+"Neville, Oral and Maxillofacial Pathology"
+],
+[
+"Trigeminal neuralgia pain is best described as:",
+[
+"Brief electric-shock pain triggered by light touch",
+"Constant dull ache for days",
+"Throbbing pain worse lying down",
+"Burning pain all day"
+],
+0,
+"Sudden, severe, shooting pain lasting seconds, often set off by touching a trigger zone, washing or eating.",
+"Okeson, Bell's Oral and Facial Pain"
+],
+[
+"The first-line drug for trigeminal neuralgia is:",
+[
+"Carbamazepine",
+"Ibuprofen",
+"Amoxicillin",
+"Paracetamol"
+],
+0,
+"Carbamazepine controls most cases; blood counts and sodium should be monitored.",
+"Okeson, Bell's Oral and Facial Pain"
+],
+[
+"Burning mouth syndrome most often affects:",
+[
+"Post-menopausal women",
+"Young boys",
+"Infants",
+"Teenage athletes"
+],
+0,
+"BMS is a burning feeling with normal-looking mucosa, most common in older women; local and systemic causes must be ruled out.",
+"Okeson, Bell's Oral and Facial Pain"
+],
+[
+"Bell's palsy causes weakness of:",
+[
+"The whole of one side of the face, including the forehead",
+"Only the lower face on one side",
+"Both sides of the face",
+"Muscles of mastication"
+],
+0,
+"A lower motor neuron facial palsy affects forehead and lower face; a stroke (upper motor neuron) spares the forehead.",
+"Okeson, Bell's Oral and Facial Pain"
+],
+[
+"Sjögren's syndrome causes dry mouth and dry eyes. The antibodies most typical are:",
+[
+"Anti-Ro (SS-A) and anti-La (SS-B)",
+"Anti-dsDNA only",
+"Anti-desmoglein 3",
+"ANCA"
+],
+0,
+"Anti-Ro and anti-La are typical; labial minor gland biopsy shows focal lymphocytic sialadenitis.",
+"Neville, Oral and Maxillofacial Pathology"
+],
+[
+"Which diagnostic test helps confirm Sjögren's syndrome in the mouth?",
+[
+"Labial minor salivary gland biopsy",
+"Panoramic X-ray",
+"Pulp vitality test",
+"Bleeding time"
+],
+0,
+"A focus score of 1 or more (50 lymphocytes per 4 mm² of gland) supports the diagnosis.",
+"Neville, Oral and Maxillofacial Pathology"
+],
+[
+"Which salivary gland most often forms stones (sialoliths)?",
+[
+"Submandibular gland",
+"Parotid gland",
+"Sublingual gland",
+"Minor glands of the palate"
+],
+0,
+"Its saliva is more alkaline and mucous-rich and its duct runs uphill, so about 80 to 90% of stones form there.",
+"Neville, Oral and Maxillofacial Pathology"
+],
+[
+"Which radiograph best shows a stone in Wharton's duct?",
+[
+"Mandibular occlusal view",
+"Bitewing",
+"Periapical of maxillary incisors",
+"PA skull"
+],
+0,
+"A lower true occlusal view shows the floor of the mouth and the duct.",
+"White and Pharoah's Oral Radiology"
+],
+[
+"Which radiograph is best to see the maxillary sinus?",
+[
+"Waters' (occipitomental) view",
+"Bitewing",
+"Lateral cephalogram only",
+"Mandibular occlusal"
+],
+0,
+"The occipitomental view projects the petrous bones below the sinuses, giving a clear view of them.",
+"White and Pharoah's Oral Radiology"
+],
+[
+"A well-defined radiopaque area near the apex of a vital, symptom-free mandibular molar is most likely:",
+[
+"Idiopathic osteosclerosis",
+"Radicular cyst",
+"Periapical granuloma",
+"Acute periapical abscess"
+],
+0,
+"Idiopathic osteosclerosis occurs with vital teeth and needs no treatment. Condensing osteitis, by contrast, is linked with an inflamed or non-vital pulp.",
+"White and Pharoah's Oral Radiology"
+],
+[
+"A 'sunray' or 'sunburst' appearance in jaw radiographs is classic for:",
+[
+"Osteosarcoma",
+"Fibrous dysplasia",
+"Odontoma",
+"Paget's disease"
+],
+0,
+"Spicules of tumour bone radiating outward give a sunburst look; widening of the PDL space is an early sign.",
+"White and Pharoah's Oral Radiology"
+],
+[
+"'Cotton wool' radiographic appearance of the jaws is seen in:",
+[
+"Paget's disease of bone",
+"Fibrous dysplasia",
+"Ameloblastoma",
+"Osteoporosis"
+],
+0,
+"Paget's disease shows patchy sclerosis ('cotton wool'), hypercementosis and enlarging maxilla.",
+"White and Pharoah's Oral Radiology"
+],
+[
+"Loss of lamina dura around all teeth may be seen in:",
+[
+"Hyperparathyroidism",
+"Fluorosis",
+"Hypothyroidism",
+"Diabetes insipidus"
+],
+0,
+"Generalised bone resorption in hyperparathyroidism removes the lamina dura and may cause brown tumours.",
+"White and Pharoah's Oral Radiology"
+],
+[
+"Which is the most radiosensitive tissue in the head and neck?",
+[
+"Bone marrow and lymphoid tissue",
+"Enamel",
+"Mature muscle",
+"Nerve"
+],
+0,
+"Rapidly dividing cells are most radiosensitive; enamel is not living tissue.",
+"White and Pharoah's Oral Radiology"
+],
+[
+"The ALARA principle in radiography means:",
+[
+"As low as reasonably achievable",
+"Always use a lead apron",
+"All lesions are radiolucent",
+"Annual limit as radiation allows"
+],
+0,
+"Keep doses as low as reasonably achievable by justifying each X-ray and using the right technique.",
+"White and Pharoah's Oral Radiology"
+],
+[
+"Which technique reduces patient dose most for intraoral films?",
+[
+"Rectangular collimation and fast film or digital sensors",
+"Longer exposure time",
+"Round cone wider beam",
+"Using no filter"
+],
+0,
+"Rectangular collimation cuts patient dose by more than half compared with a round collimator; fast film or digital sensors reduce it further.",
+"White and Pharoah's Oral Radiology"
+],
+[
+"Elongation of the image in a periapical radiograph using the bisecting angle technique is caused by:",
+[
+"Too little vertical angulation",
+"Too much vertical angulation",
+"Too much horizontal angulation",
+"Moving the film"
+],
+0,
+"Too little vertical angle elongates; too much foreshortens.",
+"White and Pharoah's Oral Radiology"
+],
+[
+"The SLOB rule (buccal object rule) helps to:",
+[
+"Locate whether an object is buccal or lingual",
+"Measure root length",
+"Find caries depth",
+"Measure bone density"
+],
+0,
+"Same Lingual, Opposite Buccal: if the object moves with the tube shift it is lingual; if it moves opposite it is buccal.",
+"White and Pharoah's Oral Radiology"
+],
+[
+"Which imaging is best for checking the TMJ disc position?",
+[
+"MRI",
+"OPG",
+"CBCT",
+"Bitewing"
+],
+0,
+"MRI shows soft tissue such as the disc; CBCT shows bone.",
+"White and Pharoah's Oral Radiology"
+],
+[
+"Which radiograph is best for detecting interproximal caries?",
+[
+"Bitewing",
+"OPG",
+"Lateral oblique",
+"Occlusal"
+],
+0,
+"Bitewings show the crowns of upper and lower posterior teeth with minimal overlap, ideal for proximal caries and crestal bone.",
+"White and Pharoah's Oral Radiology"
+],
+[
+"Ghost images on a panoramic radiograph appear:",
+[
+"On the opposite side, higher and larger",
+"On the same side, smaller",
+"Only in the midline",
+"Below the mandible only"
+],
+0,
+"Objects between the source and rotation centre (like earrings) project on the opposite side, blurred, higher and magnified.",
+"White and Pharoah's Oral Radiology"
+],
+[
+"A patient with oral candidiasis that keeps coming back should be checked for:",
+[
+"Diabetes or immunosuppression",
+"Fluoride excess",
+"High vitamin C",
+"Hypertension only"
+],
+0,
+"Recurrent thrush points to an underlying cause such as immune problems, diabetes, steroids, antibiotics or poorly cleaned dentures.",
+"Neville, Oral and Maxillofacial Pathology"
+],
+[
+"Denture stomatitis is usually treated by:",
+[
+"Denture hygiene, night removal and antifungals",
+"Extracting all teeth",
+"Antiviral drugs",
+"Radiotherapy"
+],
+0,
+"Candida lives on the fitting surface; denture hygiene and leaving it out at night are key, with antifungals if needed.",
+"Neville, Oral and Maxillofacial Pathology"
+],
+[
+"Angular cheilitis in a denture wearer is often due to:",
+[
+"Reduced vertical dimension with Candida infection",
+"Too much vertical dimension",
+"Fluoride",
+"Smoking only"
+],
+0,
+"Over-closure creates moist folds at the mouth corners where Candida and S. aureus grow.",
+"Neville, Oral and Maxillofacial Pathology"
+],
+[
+"Toluidine blue staining is used to:",
+[
+"Help pick the best biopsy site in suspicious lesions",
+"Cure leukoplakia",
+"Measure pocket depth",
+"Detect caries"
+],
+0,
+"Toluidine blue stains areas with more DNA and may highlight dysplastic or malignant areas, but biopsy is still needed.",
+"Neville, Oral and Maxillofacial Pathology"
+],
+[
+"The gold standard for diagnosing oral cancer is:",
+[
+"Biopsy with histopathology",
+"Toluidine blue",
+"Brush cytology",
+"Visual examination"
+],
+0,
+"Only a biopsy confirms the diagnosis and grade.",
+"Neville, Oral and Maxillofacial Pathology"
+],
+[
+"An oral ulcer that has not healed within how long, after removing any obvious cause, should be biopsied?",
+[
+"2 to 3 weeks",
+"2 days",
+"6 months",
+"Never if painless"
+],
+0,
+"Any ulcer persisting beyond about 2 to 3 weeks after removing local irritants needs biopsy to rule out cancer.",
+"Neville, Oral and Maxillofacial Pathology"
+],
+[
+"Which lymph node finding is most worrying for cancer spread?",
+[
+"Hard, painless, fixed node",
+"Soft, tender, mobile node",
+"Small node that comes and goes with colds",
+"Node that is warm and painful"
+],
+0,
+"Metastatic nodes are typically hard, non-tender and may be fixed; inflamed nodes are tender and mobile.",
+"Neville, Oral and Maxillofacial Pathology"
+],
+[
+"Pigmented macules on the lips with intestinal polyps suggest:",
+[
+"Peutz-Jeghers syndrome",
+"Gardner syndrome",
+"Addison's disease",
+"McCune-Albright syndrome"
+],
+0,
+"Peutz-Jeghers has freckle-like spots around the mouth and hamartomatous gut polyps.",
+"Neville, Oral and Maxillofacial Pathology"
+],
+[
+"Multiple osteomas, supernumerary teeth and colon polyps suggest:",
+[
+"Gardner syndrome",
+"Gorlin syndrome",
+"Peutz-Jeghers syndrome",
+"Cleidocranial dysplasia"
+],
+0,
+"Gardner syndrome is a variant of familial adenomatous polyposis; the colon polyps almost always become cancer.",
+"Neville, Oral and Maxillofacial Pathology"
+],
+[
+"Amalgam tattoo appears as:",
+[
+"A blue-grey flat spot near an old amalgam or extraction",
+"A raised red nodule",
+"A white plaque",
+"A yellow spot"
+],
+0,
+"Embedded amalgam particles leave a harmless pigmented macule; an X-ray may show metal flecks.",
+"Neville, Oral and Maxillofacial Pathology"
+],
+[
+"Which is the commonest cause of xerostomia?",
+[
+"Medicines",
+"Sjögren's syndrome",
+"Radiation",
+"Salivary stones"
+],
+0,
+"Antidepressants, antihypertensives, antihistamines and many other drugs are the most common cause of dry mouth.",
+"Scully, Oral and Maxillofacial Medicine"
+],
+[
+"After head and neck radiotherapy, the biggest bone risk after extraction is:",
+[
+"Osteoradionecrosis",
+"Dry socket only",
+"Fibrous dysplasia",
+"Cherubism"
+],
+0,
+"Irradiated bone has poor blood supply and healing, so extractions should ideally be done before radiotherapy.",
+"Scully, Oral and Maxillofacial Medicine"
+],
+[
+"Which painful condition of the ear region worsens with jaw movement and often has clicking?",
+[
+"Temporomandibular disorder",
+"Trigeminal neuralgia",
+"Bell's palsy",
+"Burning mouth syndrome"
+],
+0,
+"TMD causes preauricular pain, clicking, limited opening and pain on chewing.",
+"Okeson, Management of Temporomandibular Disorders and Occlusion"
+],
+[
+"A 'click' on opening and another on closing (reciprocal click) suggests:",
+[
+"Anterior disc displacement with reduction",
+"Disc displacement without reduction",
+"Ankylosis",
+"Condylar fracture"
+],
+0,
+"The disc slips back into place on opening (click) and slips off again on closing.",
+"Okeson, Management of Temporomandibular Disorders and Occlusion"
+]
+]

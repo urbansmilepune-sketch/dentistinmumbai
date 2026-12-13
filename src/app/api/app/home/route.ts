@@ -121,9 +121,13 @@ export async function GET(request: NextRequest) {
     jobsOn: jobsEnabled() && !me.role,
     jobs,
     mds: mds && mds.sees ? {
-      subjectLabel: mds.question?.subjectLabel ?? null,
+      subjectLabel: mds.items.filter(i => i.kind === 'daily').map(i => i.question.subjectLabel).join(' and ') || null,
+      // Old builds read answered/right; new builds read done/total/weeklyOpen.
       answered: !!mds.answered,
       right: !!mds.answered?.right,
+      done: mds.items.filter(i => i.kind === 'daily' && i.answered).length,
+      total: mds.items.filter(i => i.kind === 'daily').length,
+      weeklyOpen: mds.items.some(i => i.kind === 'weekly' && !i.answered),
       streak: mds.streak.current,
     } : null,
     today: {
