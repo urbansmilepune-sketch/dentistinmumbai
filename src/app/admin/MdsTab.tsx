@@ -12,9 +12,9 @@ import type { AdminQuestion } from '@/lib/mdsDaily'
 
 type View = 'queue' | 'draft' | 'past' | 'retired'
 type Subject = { slug: string; label: string }
-type Draft = { id?: string; subject: string; question: string; options: string[]; correct: number; explanation: string; reference: string; checkedBy: string[] }
+type Draft = { id?: string; kind: 'daily' | 'weekly'; title: string; subject: string; question: string; options: string[]; correct: number; explanation: string; reference: string; checkedBy: string[] }
 
-const blank = (): Draft => ({ subject: '', question: '', options: ['', '', '', ''], correct: -1, explanation: '', reference: '', checkedBy: ['', ''] })
+const blank = (): Draft => ({ kind: 'daily', title: '', subject: '', question: '', options: ['', '', '', ''], correct: -1, explanation: '', reference: '', checkedBy: ['', ''] })
 const card: React.CSSProperties = { background: '#fff', border: '1px solid #E2E8F0', borderRadius: 14, padding: 14, display: 'flex', flexDirection: 'column', gap: 8 }
 const input: React.CSSProperties = { minHeight: 38, fontSize: 14, padding: '6px 10px', borderRadius: 8, border: '1px solid #CBD5E1', fontFamily: 'inherit', width: '100%', boxSizing: 'border-box' }
 const btn = (kind: 'ok' | 'plain' | 'no'): React.CSSProperties => ({
@@ -75,11 +75,12 @@ export default function MdsTab() {
       <div>
         <h2 style={{ margin: '0 0 4px', fontSize: 20 }}>MDS Questions</h2>
         <p style={{ margin: 0, color: '#475569', fontSize: 14 }}>
-          One question goes live each day at midnight (India time), oldest checked first. A question needs the names of 2 MDS dentists who checked it before it can go live.
+          2 questions go live each day (India time) and one Weekly Case each Monday, in queue order. Questions Prepared by dentistIN go live as they are; ones you add here need the names of 2 MDS dentists who checked them.
+          {counts.launched ? ' Launched.' : ` Starts by itself when the app has 100 students (now ${counts.students ?? 0}).`}
           Write our own questions: never copy past exam papers word for word.
         </p>
         <p style={{ margin: '6px 0 0', fontSize: 14, fontWeight: 700, color: (counts.ready ?? 0) < 14 ? '#B91C1C' : '#0F172A' }}>
-          {counts.ready ?? 0} checked questions waiting ({counts.ready ?? 0} days) · {counts.draft ?? 0} drafts · {counts.openReports ?? 0} open reports
+          {(counts.ready ?? 0) - (counts.readyWeekly ?? 0)} daily questions waiting ({Math.floor(((counts.ready ?? 0) - (counts.readyWeekly ?? 0)) / 2)} days) · {counts.readyWeekly ?? 0} Weekly Cases · {counts.draft ?? 0} drafts · {counts.openReports ?? 0} open reports
         </p>
       </div>
 
@@ -98,6 +99,11 @@ export default function MdsTab() {
         <div style={{ ...card, borderColor: '#1877F2' }}>
           <b>{edit.id ? 'Edit Question' : 'New Question'}</b>
           {edit.id && <span style={{ fontSize: 13, color: '#475569' }}>If you change the right answer of a question that already ran, everyone&rsquo;s answers are re-marked.</span>}
+          <select value={edit.kind} onChange={e => setEdit({ ...edit, kind: e.target.value === 'weekly' ? 'weekly' : 'daily' })} style={input}>
+            <option value="daily">Daily Question</option>
+            <option value="weekly">Weekly Case</option>
+          </select>
+          {edit.kind === 'weekly' && <input value={edit.title} onChange={e => setEdit({ ...edit, title: e.target.value })} placeholder="Case title, e.g. The Swollen Cheek" style={input} />}
           <select value={edit.subject} onChange={e => setEdit({ ...edit, subject: e.target.value })} style={input}>
             <option value="">Subject…</option>
             {subjects.map(s => <option key={s.slug} value={s.slug}>{s.label}</option>)}
@@ -131,10 +137,11 @@ export default function MdsTab() {
         return (
           <article key={q.id} style={{ ...card, borderColor: open.length ? '#EF8232' : '#E2E8F0' }}>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', fontSize: 12, color: '#475569' }}>
+              <b style={{ color: '#EF8232' }}>{q.kind === 'weekly' ? `Weekly Case${q.title ? `: ${q.title}` : ''}` : 'Daily'}</b>
               <b style={{ color: '#0F172A' }}>{subjects.find(s => s.slug === q.subject)?.label || q.subject}</b>
               {q.live_on ? <span>{q.live_on === today ? 'Live today' : `Live ${fmt(q.live_on)}`}</span> : q.status === 'checked' ? <span>Not scheduled yet</span> : null}
               {q.answers > 0 && <span>{q.answers} answered · {q.pctRight}% right</span>}
-              <span>Checked by: {q.checked_by.filter(Boolean).join(', ') || 'nobody yet'}</span>
+              <span>{q.source === 'dentistin' ? 'Prepared by dentistIN' : `Checked by: ${q.checked_by.filter(Boolean).join(', ') || 'nobody yet'}`}</span>
             </div>
             <div style={{ fontWeight: 700 }}>{q.question}</div>
             <ol type="A" style={{ margin: 0, paddingLeft: 22, fontSize: 14 }}>
@@ -152,7 +159,7 @@ export default function MdsTab() {
               </div>
             ))}
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-              <button type="button" onClick={() => setEdit({ id: q.id, subject: q.subject, question: q.question, options: [...q.options], correct: q.correct, explanation: q.explanation, reference: q.reference || '', checkedBy: [q.checked_by[0] || '', q.checked_by[1] || ''] })} style={btn('plain')}>Edit</button>
+              <button type="button" onClick={() => setEdit({ id: q.id, kind: q.kind === 'weekly' ? 'weekly' : 'daily', title: q.title || '', subject: q.subject, question: q.question, options: [...q.options], correct: q.correct, explanation: q.explanation, reference: q.reference || '', checkedBy: [q.checked_by[0] || '', q.checked_by[1] || ''] })} style={btn('plain')}>Edit</button>
               {q.status !== 'retired' && !(q.live_on && view === 'past') && <button type="button" disabled={busy} onClick={() => act(q.id, 'retire')} style={btn('no')}>Retire</button>}
               {q.status === 'retired' && <button type="button" disabled={busy} onClick={() => act(q.id, 'restore')} style={btn('plain')}>Restore</button>}
             </div>

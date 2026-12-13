@@ -67,7 +67,7 @@ export interface HomeData {
   /** Jobs card on Home: newest open jobs near the dentist (or anywhere), total open, new in 2 days. */
   jobs?: { top: Job[]; total: number; newCount: number; nearby: boolean } | null
   /** Daily MDS Question card on Home (12 Dec 2026): null when off or not shown to this person. */
-  mds?: { subjectLabel: string | null; answered: boolean; right: boolean; streak: number } | null
+  mds?: { subjectLabel: string | null; answered: boolean; right: boolean; streak: number; done?: number; total?: number; weeklyOpen?: boolean } | null
   feed: FeedItem[]
   suggestions: Array<{ slug: string; name: string; photo: string | null; line: string }>
   clinic: {

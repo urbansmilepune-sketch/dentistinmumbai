@@ -19,13 +19,15 @@ export default async function MdsPage() {
   const viewer = await getViewerDentist()
   if (!viewer) return <DentistsOnly next="/mds" title="The Daily MDS Question is for dental students and dentists" />
   const [view, ranking, code] = await Promise.all([loadDaily(viewer.id), collegeRanking(), getOrCreateInviteCode(viewer.id).catch(() => null)])
+  // Hidden until the app has 100 students (Ashish, 13 Dec 2026).
+  if (!view.launch.launched) notFound()
   const inviteUrl = code ? `${NATIONAL_ORIGIN}/invite/${code}` : `${NATIONAL_ORIGIN}/join`
   return (
     <NationalShell badge="MDS">
       <main style={{ ...ui.page, maxWidth: 640, display: 'flex', flexDirection: 'column', gap: 14 }}>
         <div>
           <h1 style={{ ...ui.h1, marginBottom: 4 }}>Daily MDS Question</h1>
-          <p style={{ ...ui.sub, margin: 0 }}>One question a day, checked by 2 MDS dentists. Takes 30 seconds.</p>
+          <p style={{ ...ui.sub, margin: 0 }}>2 questions a day and a Weekly Case, prepared by dentistIN. Takes a minute.</p>
         </div>
         <MdsDaily initial={view} ranking={{ ready: ranking.ready, rows: ranking.rows }} inviteUrl={inviteUrl} />
       </main>

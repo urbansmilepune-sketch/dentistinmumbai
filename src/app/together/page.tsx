@@ -5,7 +5,7 @@ import NationalShell from '@/components/national/NationalShell'
 import DentistsOnly from '@/components/national/DentistsOnly'
 import { getViewerDentist, isNationalRequest, ui } from '@/lib/national'
 import { communitiesEnabled } from '@/lib/communities'
-import { mdsEnabled } from '@/lib/mdsDaily'
+import { mdsLive } from '@/lib/mdsDaily'
 
 export const dynamic = 'force-dynamic'
 export const metadata: Metadata = { title: 'Together | DentistIn India', robots: { index: false, follow: false } }
@@ -19,7 +19,7 @@ export default async function TogetherPage() {
   const items = [
     { href: '/brief', icon: '☕', title: '2-Minute Brief', line: 'One case, one tip and one question a day' },
     ...(communitiesEnabled() ? [{ href: '/communities', icon: '👥', title: 'Communities', line: 'Study clubs, batches and city groups' }] : []),
-    ...(mdsEnabled() ? [{ href: '/mds', icon: '📝', title: 'Daily MDS Question', line: 'One question a day, checked by 2 MDS dentists' }] : []),
+    ...((await mdsLive()) ? [{ href: '/mds', icon: '📝', title: 'Daily MDS Questions', line: '2 questions a day and a Weekly Case' }] : []),
     { href: '/milestones', icon: '🎉', title: 'Milestones', line: 'Birthdays, clinic anniversaries and career firsts' },
     { href: '/case-night', icon: '🌙', title: 'Case Night', line: 'One case, one senior, every Thursday 9 PM' },
     { href: '/seniors', icon: '🎓', title: 'Our Seniors', line: 'Experienced dentists who share a case every month' },

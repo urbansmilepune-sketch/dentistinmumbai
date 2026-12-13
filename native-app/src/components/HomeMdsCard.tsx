@@ -10,18 +10,21 @@ import type { HomeData } from '../lib/types'
 export function HomeMdsCard({ data }: { data: HomeData }) {
   const m = data.mds
   if (!m) return null
+  const total = m.total ?? 1
+  const done = m.done ?? (m.answered ? 1 : 0)
+  const allDone = done >= total
   return (
     <View style={st.card}>
       <View style={st.head}>
-        <Text style={st.title}>Today’s MDS Question</Text>
+        <Text style={st.title}>Today’s MDS Questions</Text>
         {m.streak > 0 ? <Text style={st.pill}>{m.streak}-Day Streak</Text> : null}
       </View>
       <Text style={st.sub}>
-        {m.subjectLabel ? `${m.subjectLabel} · takes 30 seconds` : 'Today’s question is on its way.'}
-        {m.answered ? ` · You answered${m.right ? ' right' : ''}` : ''}
+        {m.subjectLabel ? `${m.subjectLabel} · ${done} of ${total} done` : 'Today’s questions are on their way.'}
+        {m.weeklyOpen ? ' · Weekly Case open' : ''}
       </Text>
-      <Pressable style={[st.btn, m.answered && st.btnDone]} onPress={() => { tap(); router.push('/mds' as never) }} accessibilityRole="button">
-        <Text style={st.btnText}>{m.answered ? 'See Explanation and Ranking' : 'Answer Now'}</Text>
+      <Pressable style={[st.btn, allDone && st.btnDone]} onPress={() => { tap(); router.push('/mds' as never) }} accessibilityRole="button">
+        <Text style={st.btnText}>{allDone ? 'See Explanations and Ranking' : done ? 'Answer the Next One' : 'Answer Now'}</Text>
       </Pressable>
     </View>
   )

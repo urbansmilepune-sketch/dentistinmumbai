@@ -18,6 +18,13 @@
 //     practising dentists can switch it on (dentists.mds_daily).
 //   - Daily reminder: app/browser push at the hour the person picks.
 //
+// Round 2 (Ashish, 13 Dec 2026): 2 daily questions (slot 1 and 2) plus one
+// Weekly Case question (kind 'weekly', live_on = the week's Monday). A bank
+// written by dentistIN (source 'dentistin') goes live without named
+// checkers; 'team' questions still need 2 MDS dentists. Nothing shows until
+// the app has LAUNCH_STUDENTS students: the first day it does, the launch
+// date is saved in mds_state and questions start that day.
+//
 // Off until MDS_DAILY_ENABLED=true. Needs mds-daily/1-run-in-supabase.sql
 // (and student-verification/1 for the ranking).
 
@@ -28,6 +35,9 @@ import { notifyNetwork } from '@/lib/push'
 const DAY = 86400000
 const IST = 330 * 60000
 export const MIN_COLLEGE_STUDENTS = 10
+/** Questions start the first day the app has this many student accounts. */
+export const LAUNCH_STUDENTS = Number(process.env.MDS_LAUNCH_STUDENTS || 100)
+export const DAILY_SLOTS = 2
 
 export function mdsEnabled(): boolean {
   return process.env.MDS_DAILY_ENABLED === 'true'
@@ -80,36 +90,107 @@ export function seesDaily(d: { account_type?: string | null; mds_daily?: boolean
 interface QRow {
   id: string; subject: string; question: string; options: string[]; correct: number
   explanation: string; reference: string | null; checked_by: string[]; status: string; live_on: string | null
+  kind?: 'daily' | 'weekly'; slot?: number; source?: 'team' | 'dentistin'; title?: string | null
 }
-const Q_COLS = 'id, subject, question, options, correct, explanation, reference, checked_by, status, live_on'
+const Q_COLS = 'id, subject, question, options, correct, explanation, reference, checked_by, status, live_on, kind, slot, source, title'
 
-/** Today's question, picking the next checked one the first time it is asked for. */
-export async function todayQuestion(db: SupabaseClient = adminDb(), today = istDate()): Promise<QRow | null> {
-  const { data: cur, error } = await db.from('mds_questions').select(Q_COLS).eq('live_on', today).maybeSingle()
-  if (error) return null
-  if (cur) return cur as QRow
+// ── Launch (100 students) ────────────────────────────────────────────
+let launchMemo: { at: number; v: { launchedOn: string | null; students: number } } | null = null
+/** The launch date once the app has reached LAUNCH_STUDENTS students; saved the first time. */
+export async function launchInfo(db: SupabaseClient = adminDb(), today = istDate()): Promise<{ launchedOn: string | null; students: number }> {
+  if (launchMemo && (launchMemo.v.launchedOn || Date.now() - launchMemo.at < 5 * 60000)) return launchMemo.v
+  const st = await db.from('mds_state').select('value').eq('key', 'launched_on').maybeSingle()
+  // Before mds-two-a-day SQL: behave as before (live as soon as the flag is on).
+  if (st.error) return { launchedOn: today, students: 0 }
+  let v: { launchedOn: string | null; students: number }
+  if (st.data) v = { launchedOn: String((st.data as any).value), students: LAUNCH_STUDENTS }
+  else {
+    const { count } = await db.from('dentists').select('id', { count: 'exact', head: true }).eq('account_type', 'student').eq('is_active', true)
+    const students = count ?? 0
+    if (students >= LAUNCH_STUDENTS) {
+      await db.from('mds_state').upsert({ key: 'launched_on', value: today }, { onConflict: 'key', ignoreDuplicates: true })
+      const again = await db.from('mds_state').select('value').eq('key', 'launched_on').maybeSingle()
+      v = { launchedOn: again.data ? String((again.data as any).value) : today, students }
+    } else v = { launchedOn: null, students }
+  }
+  launchMemo = { at: Date.now(), v }
+  return v
+}
+
+/** On and launched (100 students reached): menus show the Daily MDS Question link. */
+export async function mdsLive(db: SupabaseClient = adminDb()): Promise<boolean> {
+  if (!mdsEnabled()) return false
+  const today = istDate()
+  const { launchedOn } = await launchInfo(db, today).catch(() => ({ launchedOn: null }))
+  return !!launchedOn && launchedOn <= today
+}
+
+// ── The day's questions ──────────────────────────────────────────────
+function liveReady(q: { source?: string | null; checked_by?: string[] | null }): boolean {
+  return q.source === 'dentistin' || (Array.isArray(q.checked_by) && q.checked_by.filter(Boolean).length >= 2)
+}
+
+/** The question for one kind, day and slot, picking the next ready one the first time it is asked for. */
+async function pickFor(db: SupabaseClient, kind: 'daily' | 'weekly', day: string, slot: number): Promise<QRow | null> {
+  const cur = await db.from('mds_questions').select(Q_COLS).eq('kind', kind).eq('live_on', day).eq('slot', slot).maybeSingle()
+  if (cur.error) {
+    // Before mds-two-a-day SQL: the old one-a-day table.
+    if (kind !== 'daily' || slot !== 1) return null
+    const old = await db.from('mds_questions').select('id, subject, question, options, correct, explanation, reference, checked_by, status, live_on').eq('live_on', day).maybeSingle()
+    return (old.data as QRow) || null
+  }
+  if (cur.data) return cur.data as QRow
   for (let attempt = 0; attempt < 3; attempt++) {
-    const { data: next } = await db.from('mds_questions').select('id, checked_by').eq('status', 'checked').is('live_on', null)
-      .order('created_at', { ascending: true }).limit(20)
-    const pick = ((next || []) as any[]).find(q => Array.isArray(q.checked_by) && q.checked_by.filter(Boolean).length >= 2)
+    const { data: next } = await db.from('mds_questions').select('id, checked_by, source').eq('kind', kind).eq('status', 'checked').is('live_on', null)
+      .order('seq', { ascending: true, nullsFirst: false }).order('created_at', { ascending: true }).limit(20)
+    const pick = ((next || []) as any[]).find(liveReady)
     if (!pick) return null
-    const { error: upErr } = await db.from('mds_questions').update({ live_on: today, updated_at: new Date().toISOString() }).eq('id', pick.id).is('live_on', null)
-    const { data: again } = await db.from('mds_questions').select(Q_COLS).eq('live_on', today).maybeSingle()
+    const { error: upErr } = await db.from('mds_questions').update({ live_on: day, slot, updated_at: new Date().toISOString() }).eq('id', pick.id).is('live_on', null)
+    const { data: again } = await db.from('mds_questions').select(Q_COLS).eq('kind', kind).eq('live_on', day).eq('slot', slot).maybeSingle()
     if (again) return again as QRow
     if (upErr) continue
   }
   return null
 }
 
+/** Today's daily questions (up to 2) and this week's Weekly Case, once launched. */
+export async function todayQuestions(db: SupabaseClient = adminDb(), today = istDate()): Promise<QRow[]> {
+  const { launchedOn } = await launchInfo(db, today)
+  if (!launchedOn || launchedOn > today) return []
+  const out: QRow[] = []
+  for (let slot = 1; slot <= DAILY_SLOTS; slot++) {
+    const q = await pickFor(db, 'daily', today, slot)
+    if (q) out.push({ ...q, kind: q.kind || 'daily', slot: q.slot || slot })
+  }
+  const w = await pickFor(db, 'weekly', weekStart(today), 1)
+  if (w) out.push(w)
+  return out
+}
+
+/** Slot 1 of today (kept for callers that want one question). */
+export async function todayQuestion(db: SupabaseClient = adminDb(), today = istDate()): Promise<QRow | null> {
+  return (await todayQuestions(db, today)).find(q => (q.kind || 'daily') === 'daily') || null
+}
+
 // ── What a person sees ───────────────────────────────────────────────
+export interface DailyItem {
+  kind: 'daily' | 'weekly'; slot: number; title: string | null
+  question: {
+    id: string; number: number; subject: string; subjectLabel: string; text: string; options: string[]
+    checkedBy: string[]; byDentistin: boolean
+  }
+  answered: null | { choice: number; correct: number; right: boolean; explanation: string; reference: string | null; pctRight: number; answers: number }
+}
 export interface DailyView {
   enabled: boolean
   sees: boolean
-  question: null | {
-    id: string; number: number; subject: string; subjectLabel: string; text: string; options: string[]
-    checkedBy: string[]
-  }
-  answered: null | { choice: number; correct: number; right: boolean; explanation: string; reference: string | null; pctRight: number; answers: number }
+  /** Today's 2 questions, then this week's Weekly Case (13 Dec 2026). */
+  items: DailyItem[]
+  /** Before launch: students so far and the number needed. */
+  launch: { launched: boolean; students: number; needed: number }
+  /** First daily question and its answer: kept for app builds before 13 Dec 2026. */
+  question: DailyItem['question'] | null
+  answered: DailyItem['answered']
   streak: { current: number; best: number; week: boolean[]; skipUsed: boolean; accuracy: number | null; total: number }
   reminderHour: number | null
   college: { id: string; name: string } | null
@@ -119,11 +200,17 @@ export interface DailyView {
 
 export async function loadDaily(dentistId: string, db: SupabaseClient = adminDb()): Promise<DailyView> {
   const empty: DailyView = {
-    enabled: mdsEnabled(), sees: false, question: null, answered: null,
+    enabled: mdsEnabled(), sees: false, items: [], launch: { launched: false, students: 0, needed: LAUNCH_STUDENTS },
+    question: null, answered: null,
     streak: { current: 0, best: 0, week: [false, false, false, false, false, false, false], skipUsed: false, accuracy: null, total: 0 },
     reminderHour: null, college: null, verifiedStudent: false, student: false,
   }
   if (!mdsEnabled()) return empty
+  const today = istDate()
+  const li = await launchInfo(db, today)
+  empty.launch = { launched: !!li.launchedOn && li.launchedOn <= today, students: li.students, needed: LAUNCH_STUDENTS }
+  // Nothing shows on Home or the menu until launch day.
+  if (!empty.launch.launched) return empty
   const { data: me, error } = await db.from('dentists').select('id, account_type, mds_daily, mds_reminder_hour').eq('id', dentistId).maybeSingle()
   if (error || !me) return empty
   const m = me as any
@@ -138,16 +225,31 @@ export async function loadDaily(dentistId: string, db: SupabaseClient = adminDb(
       if (c) out.college = { id: (c as any).id, name: (c as any).name }
     }
   }
-  const today = istDate()
-  const q = await todayQuestion(db, today)
-  if (q) {
-    const { count } = await db.from('mds_questions').select('id', { count: 'exact', head: true }).not('live_on', 'is', null).lte('live_on', today)
-    out.question = {
-      id: q.id, number: count ?? 1, subject: q.subject, subjectLabel: subjectLabel(q.subject), text: q.question, options: q.options,
-      checkedBy: (q.checked_by || []).filter(Boolean),
+  const qs = await todayQuestions(db, today)
+  if (qs.length) {
+    const [dailyBefore, weeklyBefore, mine] = await Promise.all([
+      db.from('mds_questions').select('id', { count: 'exact', head: true }).eq('kind', 'daily').lt('live_on', today),
+      db.from('mds_questions').select('id', { count: 'exact', head: true }).eq('kind', 'weekly').lt('live_on', weekStart(today)),
+      db.from('mds_answers').select('question_id, choice, correct').eq('dentist_id', dentistId).in('question_id', qs.map(q => q.id)),
+    ])
+    const ans = new Map(((mine.data || []) as any[]).map(a => [a.question_id, a]))
+    for (const q of qs) {
+      const kind = q.kind || 'daily'
+      const slot = q.slot || 1
+      const a = ans.get(q.id)
+      out.items.push({
+        kind, slot, title: q.title ?? null,
+        question: {
+          id: q.id, number: kind === 'weekly' ? (weeklyBefore.count ?? 0) + 1 : (dailyBefore.count ?? 0) + slot,
+          subject: q.subject, subjectLabel: subjectLabel(q.subject), text: q.question, options: q.options,
+          checkedBy: (q.checked_by || []).filter(Boolean), byDentistin: q.source === 'dentistin',
+        },
+        answered: a ? { ...(await reveal(db, q)), choice: a.choice, right: !!a.correct } : null,
+      })
     }
-    const { data: a } = await db.from('mds_answers').select('choice, correct').eq('question_id', q.id).eq('dentist_id', dentistId).maybeSingle()
-    if (a) out.answered = { ...(await reveal(db, q)), choice: (a as any).choice, right: !!(a as any).correct }
+    const first = out.items.find(i => i.kind === 'daily')
+    out.question = first?.question ?? null
+    out.answered = first?.answered ?? null
   }
   out.streak = await streakFor(db, dentistId, today)
   return out
@@ -169,8 +271,8 @@ export async function answerDaily(dentistId: string, questionId: string, choice:
   if (!mdsEnabled()) return { ok: false, error: 'The Daily MDS Question opens soon.', status: 503 }
   if (!Number.isInteger(choice) || choice < 0 || choice > 3) return { ok: false, error: 'Pick an answer.', status: 400 }
   const today = istDate()
-  const q = await todayQuestion(db, today)
-  if (!q || q.id !== questionId) return { ok: false, error: 'This question has closed. Here is today’s.', status: 409 }
+  const q = (await todayQuestions(db, today)).find(x => x.id === questionId)
+  if (!q) return { ok: false, error: 'This question has closed. Here is today’s.', status: 409 }
   const { error } = await db.from('mds_answers').insert({ question_id: q.id, dentist_id: dentistId, choice, correct: choice === q.correct, day: today })
   if (error && !/duplicate|unique/i.test(error.message)) return { ok: false, error: 'Could not save. Please try again.', status: 500 }
   return { ok: true, view: await loadDaily(dentistId, db) }
@@ -248,8 +350,15 @@ export async function collegeRanking(db: SupabaseClient = adminDb(), today = ist
   const ids = eligible.flatMap(([, list]) => list)
   const answered = new Map<string, number>()
   for (let i = 0; i < ids.length; i += 500) {
-    const { data } = await db.from('mds_answers').select('dentist_id').in('dentist_id', ids.slice(i, i + 500)).gte('day', mon).lte('day', today).limit(50000)
-    for (const r of (data || []) as any[]) answered.set(r.dentist_id, (answered.get(r.dentist_id) || 0) + 1)
+    const { data } = await db.from('mds_answers').select('dentist_id, day').in('dentist_id', ids.slice(i, i + 500)).gte('day', mon).lte('day', today).limit(50000)
+    // A student counts once a day, however many of the day's questions they answer.
+    const seen = new Set<string>()
+    for (const r of (data || []) as any[]) {
+      const k = `${r.dentist_id}:${r.day}`
+      if (seen.has(k)) continue
+      seen.add(k)
+      answered.set(r.dentist_id, (answered.get(r.dentist_id) || 0) + 1)
+    }
   }
   const { data: cs } = await db.from('colleges').select('id, name').in('id', eligible.map(([id]) => id))
   const names = new Map(((cs || []) as any[]).map(c => [c.id, c.name]))
@@ -266,24 +375,44 @@ export async function sendReminders(db: SupabaseClient = adminDb(), now = Date.n
   const hour = new Date(now + IST).getUTCHours()
   if (!mdsEnabled()) return { hour, due: 0, sent: 0 }
   const today = istDate(now)
-  const q = await todayQuestion(db, today)
+  // Launch day (or the first 9 AM after it): tell every student once.
+  if (hour >= 9 && hour <= 20) await announceLaunch(db, today).catch(() => {})
+  const qs = (await todayQuestions(db, today)).filter(x => (x.kind || 'daily') === 'daily')
+  const q = qs[0]
   if (!q) return { hour, due: 0, sent: 0 }
   const { data } = await db.from('dentists').select('id, account_type, mds_daily').eq('mds_reminder_hour', hour).eq('is_active', true).limit(5000)
   const people = ((data || []) as any[]).filter(seesDaily)
   if (!people.length) return { hour, due: 0, sent: 0 }
-  const { data: done } = await db.from('mds_answers').select('dentist_id').eq('question_id', q.id).in('dentist_id', people.map(p => p.id))
+  const { data: done } = await db.from('mds_answers').select('dentist_id').in('question_id', qs.map(x => x.id)).in('dentist_id', people.map(p => p.id))
   const answered = new Set(((done || []) as any[]).map(r => r.dentist_id))
   const due = people.filter(p => !answered.has(p.id))
   let sent = 0
   for (let i = 0; i < due.length; i += 20) {
     const res = await Promise.allSettled(due.slice(i, i + 20).map(p => notifyNetwork(p.id, {
-      title: 'Today’s MDS Question',
-      body: `${subjectLabel(q.subject)} · takes 30 seconds. Keep your streak going.`,
+      title: 'Today’s MDS Questions',
+      body: `${qs.map(x => subjectLabel(x.subject)).join(' and ')} · takes a minute. Keep your streak going.`,
       url: '/mds', tag: `mds-${today}`,
     })))
     sent += res.filter(r => r.status === 'fulfilled' && r.value).length
   }
   return { hour, due: due.length, sent }
+}
+
+/** One phone alert to every student the first daytime hour after launch. */
+async function announceLaunch(db: SupabaseClient, today: string): Promise<void> {
+  const { launchedOn } = await launchInfo(db, today)
+  if (!launchedOn || launchedOn > today) return
+  const ins = await db.from('mds_state').insert({ key: 'launch_announced', value: today })
+  if (ins.error) return // already sent (or table missing)
+  const { data } = await db.from('dentists').select('id').eq('account_type', 'student').eq('is_active', true).limit(20000)
+  const ids = ((data || []) as any[]).map(r => r.id as string)
+  for (let i = 0; i < ids.length; i += 20) {
+    await Promise.allSettled(ids.slice(i, i + 20).map(id => notifyNetwork(id, {
+      title: 'Daily MDS Questions start today',
+      body: '2 questions a day and a Weekly Case. Build your streak and lift your college in the ranking.',
+      url: '/mds', tag: `mds-launch`,
+    })))
+  }
 }
 
 // ── Admin ────────────────────────────────────────────────────────────
@@ -315,6 +444,13 @@ export async function adminQuestions(db: SupabaseClient, view: 'queue' | 'draft'
     db.from('mds_reports').select('id', { count: 'exact', head: true }).eq('status', 'open'),
   ])
   counts.ready = c1.count ?? 0; counts.draft = c2.count ?? 0; counts.openReports = c3.count ?? 0
+  const [wk, li] = await Promise.all([
+    db.from('mds_questions').select('id', { count: 'exact', head: true }).eq('status', 'checked').is('live_on', null).eq('kind', 'weekly'),
+    launchInfo(db, today),
+  ])
+  counts.readyWeekly = wk.count ?? 0
+  counts.students = li.students
+  counts.launched = li.launchedOn ? 1 : 0
   return {
     ready: true, today, counts,
     rows: rows.map(r => {
@@ -338,14 +474,18 @@ export function readQuestionInput(b: any): { ok: true; value: Omit<QRow, 'id' | 
   if (explanation.length < 10 || explanation.length > 1500) return { ok: false, error: 'Add an explanation (10 to 1,500 characters).' }
   const reference = String(b?.reference || '').trim().slice(0, 300) || null
   const checked_by = (Array.isArray(b?.checkedBy) ? b.checkedBy : []).map((x: unknown) => String(x || '').trim().slice(0, 80)).filter(Boolean).slice(0, 4)
-  return { ok: true, value: { subject, question, options, correct, explanation, reference, checked_by } }
+  const kind: 'daily' | 'weekly' = b?.kind === 'weekly' ? 'weekly' : 'daily'
+  const title = String(b?.title || '').trim().slice(0, 120) || null
+  return { ok: true, value: { subject, question, options, correct, explanation, reference, checked_by, kind, title } }
 }
 
 /** Admin save: a question with 2+ checkers becomes 'checked' (ready to run); otherwise it stays a draft. */
 export async function adminSaveQuestion(db: SupabaseClient, id: string | null, v: Omit<QRow, 'id' | 'status' | 'live_on'>): Promise<{ ok: boolean; error?: string }> {
-  const status = v.checked_by.length >= 2 ? 'checked' : 'draft'
+  let status = v.checked_by.length >= 2 ? 'checked' : 'draft'
   if (id) {
-    const { data: cur } = await db.from('mds_questions').select('live_on, status').eq('id', id).maybeSingle()
+    const { data: cur } = await db.from('mds_questions').select('live_on, status, source').eq('id', id).maybeSingle()
+    // dentistIN's own bank goes live without named checkers (Ashish, 13 Dec 2026).
+    if ((cur as any)?.source === 'dentistin') status = 'checked'
     if (!cur) return { ok: false, error: 'Question not found.' }
     const live = (cur as any).live_on && (cur as any).live_on <= istDate()
     // A question that already ran keeps its slot; fixing a mistake is still allowed.
@@ -374,8 +514,8 @@ export async function adminQuestionAction(db: SupabaseClient, id: string, action
     return error ? { ok: false, error: error.message } : { ok: true }
   }
   if (action === 'restore') {
-    const { data: cur } = await db.from('mds_questions').select('checked_by').eq('id', id).maybeSingle()
-    const ok = ((cur as any)?.checked_by || []).filter(Boolean).length >= 2
+    const { data: cur } = await db.from('mds_questions').select('checked_by, source').eq('id', id).maybeSingle()
+    const ok = !!cur && liveReady(cur as any)
     const { error } = await db.from('mds_questions').update({ status: ok ? 'checked' : 'draft', updated_at: now }).eq('id', id)
     return error ? { ok: false, error: error.message } : { ok: true }
   }
