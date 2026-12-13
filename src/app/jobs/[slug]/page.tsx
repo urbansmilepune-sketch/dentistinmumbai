@@ -14,7 +14,7 @@ export const dynamic = 'force-dynamic'
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params
   const job = jobsEnabled() ? await loadJob(decodeURIComponent(slug)) : null
-  if (!job) return { title: 'Job not found | DentistIn India', robots: { index: false, follow: false } }
+  if (!job) return { title: { absolute: 'Job not found | DentistIn India' }, robots: { index: false, follow: false } }
   const title = `${job.title} job at ${job.clinicName}, ${job.place} | DentistIn India`
   const description = `${job.title} at ${job.clinicName}, ${job.place}. ${job.jobTypeLabel}, ${job.timeLine}. Salary ${job.payLine}. Apply free on DentistIn.`
   return {

@@ -8,7 +8,7 @@ import { getViewerDentist, isNationalRequest } from '@/lib/national'
 import { canStart, communitiesEnabled, communitiesReady, myCommunities, suggestedCommunities } from '@/lib/communities'
 
 export const dynamic = 'force-dynamic'
-export const metadata: Metadata = { title: 'Communities | DentistIn India', robots: { index: false, follow: false } }
+export const metadata: Metadata = { title: { absolute: 'Communities | DentistIn India' }, robots: { index: false, follow: false } }
 
 // /communities: my communities (with new-post counts) and suggestions by
 // city, college and people you follow (6 Dec 2026, mockup screen 1).

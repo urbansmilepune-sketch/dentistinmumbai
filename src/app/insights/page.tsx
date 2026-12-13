@@ -27,7 +27,7 @@ import { NAVY, TEAL_DARK, normalizeDrName, initialsFrom } from '@/app/dentist/[s
 export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
-  title: 'Dental Insights — Expert Articles from Verified Dentists | DentistIn India',
+  title: { absolute: 'Dental Insights — Expert Articles from Verified Dentists | DentistIn India' },
   description: 'Patient education articles written by verified dentists across India.',
   alternates: { canonical: `${NATIONAL_ORIGIN}/insights` },
   robots: { index: true, follow: true, googleBot: { index: true, follow: true } },

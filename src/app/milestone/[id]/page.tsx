@@ -21,7 +21,7 @@ export const dynamic = 'force-dynamic'
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params
   const x = await loadMilestone(id)
-  if (!x || x.m.audience !== 'everyone' || x.m.kind === 'birthday') return { title: 'Milestone | DentistIn India', robots: { index: false, follow: false } }
+  if (!x || x.m.audience !== 'everyone' || x.m.kind === 'birthday') return { title: { absolute: 'Milestone | DentistIn India' }, robots: { index: false, follow: false } }
   const title = `${drName(x.d.name)}: ${x.m.title}`
   const img = `${NATIONAL_ORIGIN}/api/og/milestone/${x.m.id}`
   return {

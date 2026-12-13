@@ -9,7 +9,7 @@ import DeleteDraft from './DeleteDraft'
 export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
-  title: 'My Case Drafts | DentistIn India',
+  title: { absolute: 'My Case Drafts | DentistIn India' },
   robots: { index: false, follow: false },
 }
 

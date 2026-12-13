@@ -17,3 +17,24 @@ export function summaryText(raw: string | null | undefined, max: number): string
   }
   return t
 }
+
+/** An approved case goes to Google only when its public summary says
+ *  something: 60+ characters of the dentist's description. One-line cases
+ *  ("Immediate extraction 35 and 37...") stay viewable and linked, but
+ *  noindex and out of the sitemap, so the case library isn't judged on
+ *  thin pages (Dec 2026 SEO audit). */
+export function isIndexableCase(description: string | null | undefined): boolean {
+  return summaryText(description, 1000).length >= 60
+}
+
+/** Search title for a case. Short titles ("Implant", "IMPLANT") get the
+ *  specialty and city so the result says what it is. */
+export function caseSearchTitle(title: string, specialtyLabel: string | null, cityName: string | null): string {
+  const t = title.trim()
+  const lower = t.toLowerCase()
+  const parts = [t]
+  if (t.length < 30 && specialtyLabel && !lower.includes(specialtyLabel.toLowerCase())) parts.push(`${specialtyLabel} case`)
+  const head = parts.join(': ')
+  const withCity = cityName && !lower.includes(cityName.toLowerCase()) ? `${head}, ${cityName}` : head
+  return `${withCity} | DentistIn India`
+}

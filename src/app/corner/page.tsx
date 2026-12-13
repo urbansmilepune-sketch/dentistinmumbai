@@ -13,7 +13,7 @@ import { alertWhen } from '@/components/national/AlertLine'
 // Difficult Patient Corner. Dentists only, questions always anonymous, every
 // question checked by the team first, never indexed. See src/lib/corner.ts.
 export const dynamic = 'force-dynamic'
-export const metadata: Metadata = { title: 'Ask Anonymously | dentistIN', robots: { index: false, follow: false } }
+export const metadata: Metadata = { title: { absolute: 'Ask Anonymously | dentistIN' }, robots: { index: false, follow: false } }
 
 type SP = { t?: string; q?: string }
 

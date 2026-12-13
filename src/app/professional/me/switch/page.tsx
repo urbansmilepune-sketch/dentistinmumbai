@@ -10,7 +10,7 @@ import SwitchForm from './SwitchForm'
 export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
-  title: 'Switch to Practising | DentistIn India',
+  title: { absolute: 'Switch to Practising | DentistIn India' },
   robots: { index: false, follow: false },
 }
 

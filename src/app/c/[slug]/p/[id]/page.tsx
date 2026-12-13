@@ -13,7 +13,7 @@ import { adminDb, getViewerDentist, isNationalRequest } from '@/lib/national'
 import { communitiesEnabled, isManager, isMember, loadCommunity, loadPost, postWithReplies, roleIn } from '@/lib/communities'
 
 export const dynamic = 'force-dynamic'
-export const metadata: Metadata = { title: 'Community Post | DentistIn India', robots: { index: false, follow: false } }
+export const metadata: Metadata = { title: { absolute: 'Community Post | DentistIn India' }, robots: { index: false, follow: false } }
 
 // /c/<slug>/p/<id>: one community post with its opinions (members only).
 export default async function CommunityPostPage({ params }: { params: Promise<{ slug: string; id: string }> }) {

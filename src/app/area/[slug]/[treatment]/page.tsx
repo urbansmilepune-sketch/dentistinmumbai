@@ -387,12 +387,22 @@ export default async function AreaTreatmentPage({ params, searchParams }: { para
   }
 
   const localBusinessSchema = {
+    // A list page, not a clinic: CollectionPage + ItemList of the profiles
+    // shown (Dec 2026 SEO pass; MedicalBusiness here misdescribed the page).
     '@context': 'https://schema.org',
-    '@type': 'MedicalBusiness',
+    '@type': 'CollectionPage',
     name: `Best ${treatment.name} Dentists in ${area.name}, ${city.cityName}`,
-    areaServed: `${area.name}, ${city.cityName}`,
     url: `${origin}/area/${slug}/${treatmentSlug}`,
+    about: { '@type': 'Place', name: `${area.name}, ${city.cityName}` },
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: list.length,
+      itemListElement: list.slice(0, 20).map((d: { slug: string; name: string }, i: number) => ({
+        '@type': 'ListItem', position: i + 1, name: d.name, url: `${origin}/dentist/${d.slug}`,
+      })),
+    },
   }
+
 
   const faqSchema = {
     '@context': 'https://schema.org',

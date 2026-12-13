@@ -15,7 +15,7 @@ import { messagesEnabled } from '@/lib/dentistMessages'
 // field and send a short request; registration-checked dentists can switch
 // on Mentor. See src/lib/mentors.ts.
 export const dynamic = 'force-dynamic'
-export const metadata: Metadata = { title: 'Find a Mentor | DentistIn India', robots: { index: false, follow: false } }
+export const metadata: Metadata = { title: { absolute: 'Find a Mentor | DentistIn India' }, robots: { index: false, follow: false } }
 
 export default async function MentorsPage({ searchParams }: { searchParams: Promise<{ [k: string]: string | string[] | undefined }> }) {
   if (!(await isNationalRequest())) redirect('/api/auth/india-handoff?next=home')

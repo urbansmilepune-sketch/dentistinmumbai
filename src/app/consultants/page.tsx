@@ -13,7 +13,7 @@ import { CONSULTANT_SPECIALTIES, WEEKDAYS, consultantsEnabled, fmtDate, listCons
 export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
-  title: 'Find a visiting consultant | Dentist In India',
+  title: { absolute: 'Find a visiting consultant | Dentist In India' },
   robots: { index: false, follow: false },
 }
 

@@ -11,7 +11,7 @@ import { loadAlerts, markAllSeen, readPrefs } from '@/lib/networkAlerts'
 // case"), plus the Alert settings switches. Opening it clears the bell.
 export const dynamic = 'force-dynamic'
 export const metadata: Metadata = {
-  title: 'Alerts | DentistIn India',
+  title: { absolute: 'Alerts | DentistIn India' },
   robots: { index: false, follow: false },
 }
 

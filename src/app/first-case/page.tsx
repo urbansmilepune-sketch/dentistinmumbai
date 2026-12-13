@@ -15,7 +15,7 @@ import FirstCaseFlow from './FirstCaseFlow'
 
 export const dynamic = 'force-dynamic'
 export const metadata: Metadata = {
-  title: 'Post your first case | Dentist In India',
+  title: { absolute: 'Post your first case | Dentist In India' },
   description: 'Share a case with dentists across India and get second opinions. Free.',
   robots: { index: false, follow: false },
   ...nationalPreview({

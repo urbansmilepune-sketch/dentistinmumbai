@@ -12,7 +12,7 @@ import { followingSet, groupByItem, loadRecsFor, summarise } from '@/lib/recomme
 export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
-  title: 'Products Dentists Recommend | DentistIn India',
+  title: { absolute: 'Products Dentists Recommend | DentistIn India' },
   robots: { index: false, follow: false },
 }
 

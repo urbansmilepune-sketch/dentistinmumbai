@@ -7,7 +7,7 @@ import { getViewerDentist, isNationalRequest } from '@/lib/national'
 import { messagesEnabled } from '@/lib/dentistMessages'
 
 export const dynamic = 'force-dynamic'
-export const metadata: Metadata = { title: 'Messages | DentistIn India', robots: { index: false, follow: false } }
+export const metadata: Metadata = { title: { absolute: 'Messages | DentistIn India' }, robots: { index: false, follow: false } }
 
 // /messages — private dentist-to-dentist chats (3 Dec 2026). Chats and
 // Requests on the left, the open chat on the right (one at a time on phones).

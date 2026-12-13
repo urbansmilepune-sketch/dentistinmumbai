@@ -14,7 +14,7 @@ import RequestActions, { type FeeState } from './RequestActions'
 export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
-  title: 'Consultant Requests | Dentist In India',
+  title: { absolute: 'Consultant Requests | Dentist In India' },
   robots: { index: false, follow: false },
 }
 

@@ -15,7 +15,7 @@ import { CONNECTIONS, USED_HOW, recommendGate, followingSet, groupByItem, loadRe
 export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
-  title: 'Dental events, seminars and courses in India | DentistIn India',
+  title: { absolute: 'Dental events, seminars and courses in India | DentistIn India' },
   description: 'Dental exhibitions, seminars, study clubs and hands-on courses across India, in one calendar. Free to list.',
   alternates: { canonical: `${NATIONAL_ORIGIN}/events` },
 }

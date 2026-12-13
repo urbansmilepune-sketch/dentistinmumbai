@@ -14,7 +14,7 @@ import { cityNameOf } from '@/lib/national'
 export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
-  title: 'What Others See | DentistIn India',
+  title: { absolute: 'What Others See | DentistIn India' },
   robots: { index: false, follow: false },
 }
 

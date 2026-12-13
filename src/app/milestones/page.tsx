@@ -14,7 +14,7 @@ import { EMPTY_DATES, istDate, loadSpecialDates } from '@/lib/milestones'
 // dentistinindia.in/milestones (Milestones part 1, 6 Dec 2026): the signed-in
 // dentist's special dates and the milestones they have shared.
 export const dynamic = 'force-dynamic'
-export const metadata: Metadata = { title: 'My Milestones | DentistIn India', robots: { index: false, follow: false } }
+export const metadata: Metadata = { title: { absolute: 'My Milestones | DentistIn India' }, robots: { index: false, follow: false } }
 
 export default async function MyMilestonesPage({ searchParams }: { searchParams: Promise<{ first?: string }> }) {
   const preset = (await searchParams).first || ''

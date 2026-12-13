@@ -12,7 +12,7 @@ import { drName } from '@/lib/dentistName'
 import FollowButton from '@/components/national/FollowButton'
 import { messagesEnabled, messageRuleFor } from '@/lib/dentistMessages'
 import { readPrivacy } from '@/lib/networkPrivacy'
-import { loadExpertProfile, expertHeadline } from '@/lib/expertProfile'
+import { loadExpertProfile, expertHeadline, isIndexableNationalProfile } from '@/lib/expertProfile'
 import ProfileShareButton from '@/components/national/ProfileShareButton'
 import InviteBox from '@/components/national/InviteBox'
 import StudentTag from '@/components/national/StudentTag'
@@ -46,7 +46,7 @@ export const dynamic = 'force-dynamic'
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params
   const data = await loadExpertProfile(slug)
-  if (!data) return { title: 'Profile not found | DentistIn India', robots: { index: false, follow: false } }
+  if (!data) return { title: { absolute: 'Profile not found | DentistIn India' }, robots: { index: false, follow: false } }
   const d = data.dentist
   // Dental students: a plain name (not "Dr."), course and college, and kept
   // out of search results so patients looking for a dentist don't land here.
@@ -72,6 +72,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     title: { absolute: title },
     description,
     alternates: { canonical: `${NATIONAL_ORIGIN}/professional/${d.slug}` },
+    // Still shareable and linked; only kept out of search until it has an
+    // About or a case (isIndexableNationalProfile, same rule as the sitemap).
+    ...(isIndexableNationalProfile(d, data.caseCount) ? {} : { robots: { index: false, follow: true } }),
     openGraph: {
       title, description, type: 'profile', siteName: 'DentistIn India',
       url: `${NATIONAL_ORIGIN}/professional/${d.slug}`,

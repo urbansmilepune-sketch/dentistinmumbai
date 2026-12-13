@@ -10,7 +10,7 @@ import { loadSeniors, loadSeniorCases } from '@/lib/seniors'
 // dentistinindia.in/seniors (6 Dec 2026, features dentists will love, round
 // 2): the senior dentists the team invited, and their newest cases.
 export const dynamic = 'force-dynamic'
-export const metadata: Metadata = { title: 'Our Seniors | DentistIn India', robots: { index: false, follow: false } }
+export const metadata: Metadata = { title: { absolute: 'Our Seniors | DentistIn India' }, robots: { index: false, follow: false } }
 
 export default async function SeniorsPage() {
   if (!(await isNationalRequest())) redirect('/api/auth/india-handoff?next=home')

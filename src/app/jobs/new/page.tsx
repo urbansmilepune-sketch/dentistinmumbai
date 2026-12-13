@@ -8,7 +8,7 @@ import { adminDb, cityNameOf, getViewerDentist, isNationalRequest, ui } from '@/
 import { JOB_OPTIONS, countOpenSeekers, jobsEnabled, loadJob, posterFor } from '@/lib/jobs'
 
 export const dynamic = 'force-dynamic'
-export const metadata: Metadata = { title: 'Post a Job | DentistIn India', robots: { index: false, follow: false } }
+export const metadata: Metadata = { title: { absolute: 'Post a Job | DentistIn India' }, robots: { index: false, follow: false } }
 
 // Post a Job (?edit=<job id> edits one of yours). Dentist jobs board, 4 Dec 2026.
 export default async function NewJobPage({ searchParams }: { searchParams: Promise<{ edit?: string; role?: string }> }) {

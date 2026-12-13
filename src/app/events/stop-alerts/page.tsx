@@ -7,7 +7,7 @@ import StopAlertsButton from './StopAlertsButton'
 export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
-  title: 'Stop Event Alerts | DentistIn India',
+  title: { absolute: 'Stop Event Alerts | DentistIn India' },
   robots: { index: false, follow: false },
 }
 

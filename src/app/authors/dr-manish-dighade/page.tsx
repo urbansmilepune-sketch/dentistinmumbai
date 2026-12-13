@@ -23,7 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const city = getCityBySlug(h.get('x-city-slug'))
   const origin = cityOrigin(city)
   return {
-    title: 'Dr. Manish Dighade — BDS, Fellowship in Dental Implantology | DentistIn Pune',
+    title: { absolute: 'Dr. Manish Dighade — BDS, Fellowship in Dental Implantology | DentistIn Pune' },
     description: 'Dr. Manish Dighade is a dental implantologist practicing in Wakad, Pune. BDS graduate with a Fellowship in Dental Implantology. MSDC Registration No. A-24630.',
     alternates: { canonical: `${origin}/authors/dr-manish-dighade` },
     robots: { index: true, follow: true },

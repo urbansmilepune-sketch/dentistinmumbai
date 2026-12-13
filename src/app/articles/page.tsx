@@ -38,7 +38,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
   if (national) {
     return {
-      title: 'Expert Dental Advice from Verified Dentists Across India | DentistIn India',
+      title: { absolute: 'Expert Dental Advice from Verified Dentists Across India | DentistIn India' },
       description:
         'Patient education articles written by verified dentists across India. Root canal, implants, braces and more — in plain language.',
       alternates: { canonical: `${NATIONAL_ORIGIN}/articles` },
@@ -49,7 +49,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const city = getCityBySlug(h.get('x-city-slug'))
   const brand = cityBrandName(city)
   return {
-    title: `Expert Dental Advice from Verified Dentists in ${city.cityName} | ${brand}`,
+    title: { absolute: `Expert Dental Advice from Verified Dentists in ${city.cityName} | ${brand}` },
     description: `Patient education articles written by verified dentists in ${city.cityName}. Root canal, implants, braces and more — in plain language.`,
     alternates: { canonical: `${cityOrigin(city)}/articles` },
     robots: { index: true, follow: true, googleBot: { index: true, follow: true } },

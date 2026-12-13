@@ -17,7 +17,7 @@ type SP = { type?: string; track?: string; city?: string; view?: string }
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
-    title: 'DentistIn Contests: Case of the Month and Dental Photo of the Month | DentistIn India',
+    title: { absolute: 'DentistIn Contests: Case of the Month and Dental Photo of the Month | DentistIn India' },
     description: 'Monthly contests for verified dentists in India. Most likes from verified dentists wins, in national, city, department, female, male and student lists.',
     alternates: { canonical: `${NATIONAL_ORIGIN}/contests` },
     robots: { index: false, follow: true },

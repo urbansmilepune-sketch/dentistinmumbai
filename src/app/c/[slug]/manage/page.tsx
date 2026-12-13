@@ -11,7 +11,7 @@ import {
 } from '@/lib/communities'
 
 export const dynamic = 'force-dynamic'
-export const metadata: Metadata = { title: 'Manage Community | DentistIn India', robots: { index: false, follow: false } }
+export const metadata: Metadata = { title: { absolute: 'Manage Community | DentistIn India' }, robots: { index: false, follow: false } }
 
 // /c/<slug>/manage: admin and moderators (6 Dec 2026, mockup screen 6).
 export default async function ManageCommunityPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ new?: string }> }) {

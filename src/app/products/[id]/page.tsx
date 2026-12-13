@@ -13,7 +13,7 @@ import { CONNECTIONS, USED_HOW, recommendGate, followingSet, loadRecsFor, summar
 export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
-  title: 'Product | DentistIn India',
+  title: { absolute: 'Product | DentistIn India' },
   robots: { index: false, follow: false },
 }
 

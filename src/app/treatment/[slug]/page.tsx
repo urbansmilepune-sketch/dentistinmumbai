@@ -30,23 +30,57 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const supabase = await createClient()
   const h = await headers()
   const city = getCityBySlug(h.get('x-city-slug'))
-  const { data: treatment } = await supabase.from('treatments').select('name').eq('slug', slug).single()
+  const { data: treatment } = await supabase.from('treatments').select('id, name').eq('slug', slug).single()
   if (!treatment) return {}
+  // Published starting fees for this treatment in this city, so the title and
+  // description answer the "cost in <city>" question with real numbers.
+  const { data: feeRows } = await supabase
+    .from('dentists')
+    .select('id, dentist_treatments!inner(fee_from, treatment_id)')
+    .eq('is_active', true)
+    .eq('city', city.citySlug)
+    .eq('dentist_treatments.treatment_id', treatment.id)
+    .limit(500)
+  const rows = (feeRows || []) as { dentist_treatments?: { fee_from: number | null }[] }[]
+  const count = rows.length
+  const stats = feeStats(rows.map(r => r.dentist_treatments?.[0]?.fee_from))
+  const name = treatment.name
+  const title = stats
+    ? `${name} Cost in ${city.cityName}: from ₹${inr(stats.min)} | ${count} Dentists`
+    : `${name} in ${city.cityName}: ${count || 'Verified'} Dentists & Fees`
+  const description = stats
+    ? `${name} in ${city.cityName} starts from ₹${inr(stats.min)}. ${stats.n} dentist${stats.n === 1 ? '' : 's'} publish a starting fee (₹${inr(stats.min)} to ₹${inr(stats.max)}, typical ₹${inr(stats.median)}). Compare ${count} dentists, check registration details, and book free.`
+    : `Compare ${count || ''} dentists offering ${name} in ${city.cityName}. Check registration details, clinic address and timings, and book free.`.replace('  ', ' ')
   return {
-    title: `${treatment.name} in ${city.cityName} | Verified Dentists & Fees`,
-    description: `Find top-rated dentists for ${treatment.name} in ${city.cityName}. Compare ${treatment.name.toLowerCase()} fees, read reviews, check who's open now, and book appointments online.`,
+    title: { absolute: title },
+    description,
     alternates: { canonical: `${cityOrigin(city)}/treatment/${slug}` },
   }
 }
 
+function inr(n: number) {
+  return n.toLocaleString('en-IN')
+}
+
+// Min / max / median of the published starting fees (ignores blanks and 0).
+function feeStats(values: (number | null | undefined)[]) {
+  const fees = values.filter((f): f is number => typeof f === 'number' && f > 0).sort((a, b) => a - b)
+  if (!fees.length) return null
+  const mid = Math.floor(fees.length / 2)
+  const median = fees.length % 2 ? fees[mid] : Math.round((fees[mid - 1] + fees[mid]) / 2)
+  return { min: fees[0], max: fees[fees.length - 1], median, n: fees.length }
+}
+
 // City-wide treatment FAQ — leads with the cost question that ranks for
 // "[treatment] cost in [city]". Mirrors the area+treatment FAQ shape.
-function getTreatmentFAQs(treatmentName: string, cityName: string, domain: string, dentistCount: number) {
+function getTreatmentFAQs(treatmentName: string, cityName: string, domain: string, dentistCount: number, stats: ReturnType<typeof feeStats>) {
   const t = treatmentName.toLowerCase()
   return [
     {
       q: `How much does ${treatmentName} cost in ${cityName}?`,
-      a: `The cost of ${t} in ${cityName} varies by clinic tier, doctor experience, and case complexity. The verified dentists listed below show their starting fees for ${t} so you can compare before booking. Many clinics also offer EMI or no-cost financing on higher-value treatments.`,
+      a: stats
+        ? `On ${domain}, ${stats.n} dentist${stats.n === 1 ? '' : 's'} in ${cityName} publish a starting fee for ${t}: from ₹${inr(stats.min)} up to ₹${inr(stats.max)}, with a typical (median) starting fee of ₹${inr(stats.median)}. The final cost depends on your case, the materials used and the number of sittings, so confirm it with the dentist after the check-up.`
+        : `The cost of ${t} in ${cityName} depends on your case, the materials used and the number of sittings. Dentists listed below show a starting fee where they have published one, so you can compare before booking.`,
     },
     {
       q: `Which is the best dentist for ${treatmentName} in ${cityName}?`,
@@ -54,11 +88,11 @@ function getTreatmentFAQs(treatmentName: string, cityName: string, domain: strin
     },
     {
       q: `Are dentists offering ${treatmentName} open on Sunday in ${cityName}?`,
-      a: `Yes, several clinics in ${cityName} offer ${t} with limited Sunday hours (usually 10am–2pm). Use the "Open now" filter above to find clinics currently accepting patients.`,
+      a: `Some clinics in ${cityName} keep limited Sunday hours. Each profile shows the clinic's timings, and you can use the "Open now" filter above to find clinics currently accepting patients.`,
     },
     {
       q: `Do dentists in ${cityName} offer EMI for ${treatmentName}?`,
-      a: `Many clinics in ${cityName} offer EMI and no-cost financing for ${t}, especially on higher-value cases. Use the "EMI" filter above, or confirm directly with the clinic. All dentists on ${domain} are manually verified before listing.`,
+      a: `Many clinics in ${cityName} offer EMI and no-cost financing for ${t}, especially on higher-value cases. Use the "EMI" filter above, or confirm directly with the clinic. A Registration Verified tick on ${domain} means the dentist's State Dental Council registration has been checked.`,
     },
   ]
 }
@@ -211,7 +245,7 @@ export default async function TreatmentPage({ params, searchParams }: Props) {
   // Cross-link to other treatments (exclude the current one).
   const otherTreatments = (allTreatments || []).filter(t => t.slug !== slug)
 
-  const faqs = getTreatmentFAQs(treatment.name, city.cityName, city.domain, totalOffering)
+  const faqs = getTreatmentFAQs(treatment.name, city.cityName, city.domain, totalOffering, feeStats(list.map(d => d._feeFrom)))
 
   // JSON-LD
   const jsonLd = {

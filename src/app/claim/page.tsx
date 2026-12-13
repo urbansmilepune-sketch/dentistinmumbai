@@ -13,7 +13,7 @@ import { liveCaseCount } from '@/lib/firstCase'
 export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
-  title: 'Claim your free national profile | DentistIn India',
+  title: { absolute: 'Claim your free national profile | DentistIn India' },
   description: 'Every dentist on a DentistIn city site already has a national profile. Claim it in a minute, free forever.',
   robots: { index: false, follow: true },
   ...nationalPreview({

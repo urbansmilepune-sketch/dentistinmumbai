@@ -42,13 +42,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { dentist, article } = result
 
   const drName = normalizeDrName(dentist.name)
-  const areaName = dentist.areas?.name || city.cityName
-  const clinic = dentist.clinic_name || 'Dental Clinic'
   // Canonical is the CITY domain URL — the article's true home.
   const canonical = `${cityOrigin(city)}/dentist/${dentist.slug}/articles/${article.slug}`
 
   return {
-    title: `${article.title} | ${drName}, ${clinic}, ${areaName}`,
+    title: { absolute: `${article.title} | ${drName}` },
     description: articleDescription(article.content, 155),
     alternates: { canonical },
     openGraph: {

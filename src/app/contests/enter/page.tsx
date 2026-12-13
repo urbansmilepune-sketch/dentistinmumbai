@@ -7,7 +7,7 @@ import { adminDb, getViewerDentist, isNationalRequest, ui } from '@/lib/national
 import { contestsEnabled, contestTypes, currentContest, eligibilityOf, enterableCases, entryOpenness, GENDERS, monthLabel, weekName } from '@/lib/contests'
 
 export const dynamic = 'force-dynamic'
-export const metadata: Metadata = { title: 'Enter a contest | DentistIn India', robots: { index: false, follow: false } }
+export const metadata: Metadata = { title: { absolute: 'Enter a contest | DentistIn India' }, robots: { index: false, follow: false } }
 
 // /contests/enter?type=  entry checklist (badge + 100 followers) and the
 // submission form for the type (mockup screen 1, 5 Dec 2026).

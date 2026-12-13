@@ -12,7 +12,7 @@ import { touchNetworkSeen } from '@/lib/networkAlerts'
 // signed-in home; this page is what a morning alert will open.
 export const dynamic = 'force-dynamic'
 export const metadata: Metadata = {
-  title: 'Your 2-Minute Brief | DentistIn India',
+  title: { absolute: 'Your 2-Minute Brief | DentistIn India' },
   robots: { index: false, follow: false },
 }
 

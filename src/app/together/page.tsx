@@ -8,7 +8,7 @@ import { communitiesEnabled } from '@/lib/communities'
 import { mdsLive } from '@/lib/mdsDaily'
 
 export const dynamic = 'force-dynamic'
-export const metadata: Metadata = { title: 'Together | DentistIn India', robots: { index: false, follow: false } }
+export const metadata: Metadata = { title: { absolute: 'Together | DentistIn India' }, robots: { index: false, follow: false } }
 
 // /together (7 Dec 2026): every "dentists helping dentists" feature in one
 // list, the same as the app's Together screen.

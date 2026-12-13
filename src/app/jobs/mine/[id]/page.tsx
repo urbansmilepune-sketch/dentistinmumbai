@@ -8,7 +8,7 @@ import { getViewerDentist, isNationalRequest, ui } from '@/lib/national'
 import { jobsEnabled, loadApplicants } from '@/lib/jobs'
 
 export const dynamic = 'force-dynamic'
-export const metadata: Metadata = { title: 'Applicants | DentistIn India', robots: { index: false, follow: false } }
+export const metadata: Metadata = { title: { absolute: 'Applicants | DentistIn India' }, robots: { index: false, follow: false } }
 
 // One of the clinic's jobs with its applicants (dentist jobs board, 4 Dec 2026).
 export default async function JobApplicantsPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ posted?: string }> }) {

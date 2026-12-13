@@ -102,3 +102,15 @@ export function expertHeadline(d: Row, top: Loaded['topSpecialties']): string {
   return 'Dentist'
 }
 
+
+/** A national /professional page goes to Google only with something to say:
+ *  an About of 50+ characters or at least one approved case. Name-only
+ *  profiles with every counter at 0 read as thin pages and can drag the
+ *  whole domain down (Dec 2026 SEO audit). Shared with the sitemap. */
+export function isIndexableNationalProfile(
+  d: { bio?: string | null; professional_bio?: string | null },
+  approvedCaseCount: number,
+): boolean {
+  const about = [d.bio, d.professional_bio].some(b => !!(b && String(b).trim().length >= 50))
+  return about || approvedCaseCount > 0
+}

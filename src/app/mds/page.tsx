@@ -9,7 +9,7 @@ import { getOrCreateInviteCode } from '@/lib/invites'
 import { collegeRanking, loadDaily, mdsEnabled } from '@/lib/mdsDaily'
 
 export const dynamic = 'force-dynamic'
-export const metadata: Metadata = { title: 'Daily MDS Question | dentistIN', robots: { index: false, follow: false } }
+export const metadata: Metadata = { title: { absolute: 'Daily MDS Question | dentistIN' }, robots: { index: false, follow: false } }
 
 // /mds  Daily MDS Question (12 Dec 2026): today's question, streak, reminder
 // and this week's college ranking.

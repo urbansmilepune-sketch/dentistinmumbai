@@ -16,7 +16,7 @@ import { NATIONAL_ORIGIN } from '@/config/cities'
 // you, liked and replied in the last 7 days, with one-tap follow back.
 export const dynamic = 'force-dynamic'
 export const metadata: Metadata = {
-  title: 'Your Week | DentistIn India',
+  title: { absolute: 'Your Week | DentistIn India' },
   robots: { index: false, follow: false },
 }
 

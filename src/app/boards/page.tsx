@@ -12,7 +12,7 @@ import { loadBoard, parseMonth, previousMonth, monthLabel, type BoardRow, type B
 // helpful marks), see src/lib/boards.ts.
 export const dynamic = 'force-dynamic'
 export const metadata: Metadata = {
-  title: 'Top Helpers | DentistIn India',
+  title: { absolute: 'Top Helpers | DentistIn India' },
   robots: { index: false, follow: false },
 }
 
