@@ -10,6 +10,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { TogetherCards } from '../../components/TogetherCards'
 import { HomeJobsCard } from '../../components/HomeJobsCard'
+import { HomeMdsCard } from '../../components/HomeMdsCard'
 import { Alert, FlatList, Image, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { router } from 'expo-router'
@@ -360,7 +361,7 @@ export default function Home() {
           </View>
           )}
           {/* Jobs card right under the clinic card (Ashish, 10 Dec 2026). */}
-          {data.staff ? null : <View style={data.me.student || data.me.noClinic ? { paddingTop: 12 } : null}><HomeJobsCard data={data} /></View>}
+          {data.staff ? null : <View style={data.me.student || data.me.noClinic || data.mds ? { paddingTop: 12 } : null}><HomeMdsCard data={data} /><HomeJobsCard data={data} /></View>}
           {data.staff ? null : <TogetherCards />}
           <Composer data={data} />
           <TopicTabs tab={tab} setTab={setTab} />

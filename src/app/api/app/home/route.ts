@@ -15,6 +15,7 @@ import { loadAppHomeEvents } from '@/lib/appHomeEvents'
 import { pollCounts, viewerPostState } from '@/lib/postExtras'
 import { appPlatform, recordAppActivity } from '@/lib/appActivity'
 import { homeJobs, jobsEnabled } from '@/lib/jobs'
+import { loadDaily, mdsEnabled } from '@/lib/mdsDaily'
 
 export const dynamic = 'force-dynamic'
 
@@ -77,14 +78,16 @@ export async function GET(request: NextRequest) {
   // posts, and the events and courses block. Older app builds ignore them.
   const pollIds = staff ? [] : home.feed.filter(it => it.type === 'post' && it.poll).map(it => it.id)
   const postIds = staff ? [] : home.feed.filter(it => it.type === 'post').map(it => it.id)
-  const [counts, postState, events, jobs] = staff
-    ? [new Map<string, number[]>(), { votes: new Map<string, number>(), liked: new Set<string>() }, [], null]
+  const [counts, postState, events, jobs, mds] = staff
+    ? [new Map<string, number[]>(), { votes: new Map<string, number>(), liked: new Set<string>() }, [], null, null]
     : await Promise.all([
       pollCounts(db, pollIds),
       viewerPostState(db, me.id, postIds),
       loadAppHomeEvents(db, { id: me.id, city: home.me.citySlug }, home.followingIds).catch(() => []),
       // Jobs card + Jobs tab (10 Dec 2026). Older app builds ignore it.
       homeJobs(me.id, home.me.citySlug, db).catch(() => null),
+      // Daily MDS Question card (12 Dec 2026). Older app builds ignore it.
+      mdsEnabled() ? loadDaily(me.id, db).catch(() => null) : Promise.resolve(null),
     ])
   // Older app builds (before PR #116) can't draw recommendation cards.
   const appBuild = Number(request.headers.get('x-dentistin-app-build') || 0)
@@ -117,6 +120,12 @@ export async function GET(request: NextRequest) {
     // Dentist jobs (10 Dec 2026): Jobs in the bottom bar and a Jobs card on Home.
     jobsOn: jobsEnabled() && !me.role,
     jobs,
+    mds: mds && mds.sees ? {
+      subjectLabel: mds.question?.subjectLabel ?? null,
+      answered: !!mds.answered,
+      right: !!mds.answered?.right,
+      streak: mds.streak.current,
+    } : null,
     today: {
       date: today,
       total: todayList.filter(a => a.status !== 'cancelled').length,

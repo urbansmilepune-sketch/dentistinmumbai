@@ -26,6 +26,7 @@ import { profileCredit } from '@/lib/communities'
 import ProfileMilestones from '@/components/national/milestones/ProfileMilestones'
 import { loadProfileMilestones } from '@/lib/milestones'
 import { loadTaggedIn } from '@/lib/tags'
+import { jobsEnabled, observedAt } from '@/lib/jobs'
 import { getOrCreateInviteCode, loadInviteStats, type InviteStats } from '@/lib/invites'
 import {
   adminDb, getViewerDentist, cityNameOf, cityDomainOf, initialsOf, ui,
@@ -125,6 +126,10 @@ export default async function ExpertProfilePage({ params }: { params: Promise<{ 
   }
   const articles = await getDentistPublishedArticles(d.id).catch(() => [])
   // Tag Colleagues (9 Dec 2026): cases and posts colleagues tagged this dentist in.
+  const observed = jobsEnabled() ? await observedAt(d.id as string) : []
+  // Verified student tick (college ID approved, 12 Dec 2026). Soft before the SQL runs.
+  const studentChecked = student ? await adminDb().from('dentists').select('student_verified_at').eq('id', d.id).maybeSingle()
+    .then(r => !r.error && !!(r.data as { student_verified_at?: string | null } | null)?.student_verified_at, () => false) : false
   const taggedIn = viewer && !iBlocked ? await loadTaggedIn(adminDb(), d.id, { own: isOwner, limit: 12 }) : []
   const teacherTags = viewer && !iBlocked ? await loadTeacherTags(d.id).catch(() => ({ enabled: false, myTeachers: [], trained: [] })) : { enabled: false, myTeachers: [], trained: [] }
 
@@ -157,7 +162,7 @@ export default async function ExpertProfilePage({ params }: { params: Promise<{ 
           <div style={{ width: 96, height: 96, borderRadius: '50%', overflow: 'hidden', background: '#DBEAFE', color: '#1D4ED8', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: 30 }}>
             {d.profile_photo && pv.photo ? <img src={d.profile_photo} alt={name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : initialsOf(d.name)}
           </div>
-          <h1 style={{ ...ui.h1, margin: 0 }}>{name}{student && <> <StudentTag style={{ fontSize: 13, marginLeft: 4 }} /></>}{openToWork && <> <OpenToWorkTag style={{ fontSize: 13, marginLeft: 4 }} /></>}</h1>
+          <h1 style={{ ...ui.h1, margin: 0 }}>{name}{student && <> <StudentTag style={{ fontSize: 13, marginLeft: 4 }} />{studentChecked && <span title="College ID checked by dentistIN" style={{ fontSize: 13, fontWeight: 700, color: '#1877F2', marginLeft: 4 }}>✓ Verified</span>}</>}{openToWork && <> <OpenToWorkTag style={{ fontSize: 13, marginLeft: 4 }} /></>}</h1>
           {student ? (
             <div style={{ fontSize: 15, color: '#475569' }}>
               {studentLine(d)}{d.graduation_year ? <><br /><span style={{ fontSize: 13 }}>Graduating {d.graduation_year}</span></> : null}
@@ -243,6 +248,20 @@ export default async function ExpertProfilePage({ params }: { params: Promise<{ 
         )}
 
         <ProfileMilestones items={milestones} isOwner={isOwner} />
+
+        {observed.length > 0 && (
+          <section>
+            <h2 style={ui.h2}>Observed At</h2>
+            <div style={{ ...ui.card, padding: 0 }}>
+              {observed.map((o, i) => (
+                <Link key={o.id} href={`/observership/${o.id}`} style={{ display: 'flex', flexDirection: 'column', gap: 2, padding: 14, borderTop: i ? '1px solid #E2E8F0' : 'none', textDecoration: 'none', color: '#0F172A' }}>
+                  <span style={{ fontSize: 15, fontWeight: 700 }}>{o.clinicName}</span>
+                  <span style={{ fontSize: 13, color: '#475569' }}>{o.specialtyLabel} observership · {o.place} · {o.when}</span>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
 
         {badges.length > 0 && (
           <section>

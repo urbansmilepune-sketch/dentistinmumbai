@@ -7,6 +7,7 @@
 // 'student', so no city site or dentistin.in lists them) and a profile on
 // dentistinindia.in only.
 
+import { setCollege } from '@/lib/colleges'
 import { NextResponse } from 'next/server'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { NATIONAL_HOST } from '@/config/cities'
@@ -115,6 +116,12 @@ export async function registerStudent(payload: Record<string, unknown>, admin: S
       console.error('[student/register] auth rollback failed — orphaned auth user', created.user.id, err))
     return bad('Could not create your profile. Please try again in a moment.', 500)
   }
+
+  // Match the typed college to the college list (12 Dec 2026). Best effort.
+  try {
+    const { data: me } = await admin.from('dentists').select('id').eq('email', email).maybeSingle()
+    if (me) await setCollege((me as { id: string }).id, college, admin)
+  } catch { /* fine before the student-verification SQL runs */ }
 
   const refCode = normalizeRefCode(payload?.ref)
   if (refCode) {

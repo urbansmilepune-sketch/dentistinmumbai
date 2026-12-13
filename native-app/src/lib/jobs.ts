@@ -1,7 +1,7 @@
 // Dentist jobs board in the app (4 Dec 2026). Shapes match src/lib/jobs.ts
 // on the website (JobView, Applicant); the app calls the same /api/jobs routes.
 export type Opt = { slug: string; label: string }
-export interface JobOptions { roles: Opt[]; specialties: Opt[]; experience: Opt[]; jobTypes: Opt[]; payUnits: Opt[] }
+export interface JobOptions { roles: Opt[]; specialties: Opt[]; experience: Opt[]; jobTypes: Opt[]; payUnits: Opt[]; obsOpenTo?: Opt[] }
 
 export interface Job {
   id: string; slug: string; href: string
@@ -19,11 +19,27 @@ export interface Job {
   status: 'open' | 'paused' | 'filled' | 'closed' | 'removed'; open: boolean; closeReason: string | null
   postedAt: string; postedAgo: string; expiresAt: string
   applicants: number; whatsappAlerts: boolean; isNew: boolean
+  /** Observership (12 Dec 2026); null for other roles. */
+  observership?: { openTo: 'dentists' | 'students' | 'both'; openToLabel: string; days: number; seats: number | null; fee: number; free: boolean } | null
 }
 
 export interface Applicant {
   id: string; status: string; note: string | null; at: string; ago: string; conversationId: string | null
-  dentist: { id: string; name: string; slug: string; photo: string | null; line: string; verified: boolean; phone: string | null }
+  startDate?: string | null
+  dentist: { id: string; name: string; slug: string; photo: string | null; line: string; verified: boolean; phone: string | null; student?: boolean }
+}
+
+/** 'YYYY-MM-DD' → '12 Jan 2027'. */
+export const niceDate = (d: string | null | undefined) => d ? new Date(d + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : ''
+/** The next N days as 'YYYY-MM-DD' (local), starting tomorrow. */
+export function nextDays(n: number): string[] {
+  const out: string[] = []
+  const t = new Date()
+  for (let i = 1; i <= n; i++) {
+    const d = new Date(t.getFullYear(), t.getMonth(), t.getDate() + i)
+    out.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`)
+  }
+  return out
 }
 
 export const WEEK = [{ d: 1, l: 'Mon' }, { d: 2, l: 'Tue' }, { d: 3, l: 'Wed' }, { d: 4, l: 'Thu' }, { d: 5, l: 'Fri' }, { d: 6, l: 'Sat' }, { d: 0, l: 'Sun' }]

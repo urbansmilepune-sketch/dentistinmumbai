@@ -33,6 +33,8 @@ async function shareCard(url: string, name: string) {
 interface Row {
   rank: number; entryId: string; title: string; name: string; cityName: string | null
   likes: number; gap: number | null; mine: boolean; qualified?: boolean; liked: boolean; photo: string | null; caseId: string | null
+  /** Followers this entrant needs (100, or 25 for a student; 12 Dec 2026). */
+  need?: number
 }
 interface Data {
   enabled: boolean
@@ -52,7 +54,10 @@ interface Data {
   weeklyOn?: boolean
   week?: { label: string; name: string; end: string; minEntries: number; lastWinner: { entryId: string; title: string; name: string; cityName: string | null; likes: number; weekLabel: string } | null } | null
   entry?: { open: boolean; weekOnly: boolean } | null
+  /** My College track (12 Dec 2026): Mr / Miss Dentist of the student's college. */
+  college?: { name: string; minEntries: number; mr: CollegeTitle | null; miss: CollegeTitle | null } | null
 }
+interface CollegeTitle { entryId: string; name: string; title: string; likes: number }
 
 const GREEN = '#16A34A'
 const STAGE = '#0B3F73'
@@ -304,6 +309,20 @@ export default function Contests() {
           <Text style={st.hint}>{data.excellence.name}{data.excellence.reason ? ` · ${data.excellence.reason}` : ''}</Text>
         </Card>
       ) : null}
+      {data.college ? (
+        <Card style={{ gap: 6, borderColor: C.orange, backgroundColor: '#FDF0E6' }}>
+          <Text style={{ fontSize: 14, fontWeight: '800', color: C.ink }}>Mr Dentist and Miss Dentist · {data.college.name}</Text>
+          {data.college.mr || data.college.miss ? ([['Mr Dentist', data.college.mr], ['Miss Dentist', data.college.miss]] as const).map(([label, t]) => t ? (
+            <Pressable key={label} onPress={() => { tap(); Linking.openURL(webUrl(`/contests/e/${t.entryId}`)).catch(() => {}) }}>
+              <Text style={{ fontSize: 13, fontWeight: '700', color: '#9A3412' }}>{label}{data.contest?.likesOpen ? ' so far' : ''}</Text>
+              <Text style={st.rowTitle}>{t.name}</Text>
+              <Text style={st.hint}>{t.title} · {t.likes} {t.likes === 1 ? 'like' : 'likes'}</Text>
+            </Pressable>
+          ) : null) : (
+            <Text style={st.hint}>The top man and top woman of your college by likes this month. Starts once {data.college.minEntries} students of your college have entered ({data.total} so far). Invite your classmates.</Text>
+          )}
+        </Card>
+      ) : null}
       {wk?.lastWinner ? (
         <Card style={{ gap: 4, borderColor: C.orange, backgroundColor: '#FDF0E6' }}>
           <Text style={{ fontSize: 13, fontWeight: '700', color: C.ink }}>Last Week’s Best · {wk.lastWinner.weekLabel}</Text>
@@ -417,7 +436,7 @@ export default function Contests() {
               {r.photo ? <Image source={{ uri: r.photo }} style={st.thumb} /> : <View style={st.thumb} />}
               <View style={{ flex: 1, minWidth: 0 }}>
                 <Text style={st.rowTitle} numberOfLines={1}>{r.title}</Text>
-                <Text style={st.hint} numberOfLines={1}>{r.mine ? 'You' : r.name}{r.cityName ? ` · ${r.cityName}` : ''}{r.qualified === false ? ` · Race to ${data.rules.minFollowers}` : ''}</Text>
+                <Text style={st.hint} numberOfLines={1}>{r.mine ? 'You' : r.name}{r.cityName ? ` · ${r.cityName}` : ''}{r.qualified === false ? ` · Race to ${r.need ?? data.rules.minFollowers}` : ''}</Text>
               </View>
               <View style={{ alignItems: 'flex-end', minWidth: 52 }}>
                 <Text style={st.rowLikes}>{r.likes}</Text>

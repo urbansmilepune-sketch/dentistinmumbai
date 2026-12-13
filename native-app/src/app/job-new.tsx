@@ -18,15 +18,18 @@ const nice = (t: string) => { const [h, m] = t.split(':').map(Number); const ap 
 const UNIT_HINT: Record<string, string> = { month: '₹ a month', visit: '₹ a visit', day: '₹ a day', share: '% of treatment' }
 
 export default function JobNew() {
-  const { id } = useLocalSearchParams<{ id?: string }>()
+  const { id, role: roleParam } = useLocalSearchParams<{ id?: string; role?: string }>()
   const editing = !!id
   const [opt, setOpt] = useState<JobOptions | null>(null)
   const [blocked, setBlocked] = useState<string | null>(null)
   const [f, setF] = useState({
-    role: '', specialty: 'general', experience: 'any', jobType: 'full_time',
-    workDays: [1, 2, 3, 4, 5, 6] as number[], startTime: '10:00', endTime: '19:00',
+    role: roleParam === 'observership' ? 'observership' : '', specialty: 'general', experience: 'any', jobType: 'full_time',
+    workDays: [1, 2, 3, 4, 5, 6] as number[], startTime: '10:00', endTime: roleParam === 'observership' ? '14:00' : '19:00',
     payUnit: 'month', payMin: '', payMax: '', negotiable: false, about: '', whatsappAlerts: true,
+    // Observership (12 Dec 2026)
+    obsOpenTo: 'both', obsDays: '3', obsSeats: '2', free: true, fee: '',
   })
+  const obs = f.role === 'observership'
   const [busy, setBusy] = useState(false)
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF(x => ({ ...x, [k]: v }))
 
@@ -43,6 +46,9 @@ export default function JobNew() {
           workDays: j.workDays, startTime: j.startTime.slice(0, 5), endTime: j.endTime.slice(0, 5),
           payUnit: j.payUnit, payMin: String(j.payMin), payMax: String(j.payMax), negotiable: j.negotiable,
           about: j.about || '', whatsappAlerts: j.whatsappAlerts,
+          obsOpenTo: j.observership?.openTo || 'both', obsDays: String(j.observership?.days || 3),
+          obsSeats: j.observership?.seats ? String(j.observership.seats) : '',
+          free: j.observership ? j.observership.free : true, fee: j.observership && !j.observership.free ? String(j.observership.fee) : '',
         })
       }).catch(e => setBlocked((e as Error).message))
     }
@@ -57,9 +63,12 @@ export default function JobNew() {
   async function submit() {
     if (!f.role) return Alert.alert('Pick a role')
     if (!f.workDays.length) return Alert.alert('Pick the working days')
-    if (!Number(f.payMin) || !Number(f.payMax)) return Alert.alert('Add the salary range', 'Jobs with pay get far more replies. You can also tick Negotiable.')
+    if (obs) {
+      if (!Number(f.obsDays)) return Alert.alert('Add the days per visit')
+      if (!f.free && !Number(f.fee)) return Alert.alert('Add the fee', 'Or choose Free.')
+    } else if (!Number(f.payMin) || !Number(f.payMax)) return Alert.alert('Add the salary range', 'Jobs with pay get far more replies. You can also tick Negotiable.')
     setBusy(true)
-    const body = { ...f, payMin: Number(f.payMin), payMax: Number(f.payMax) }
+    const body = { ...f, payMin: Number(f.payMin), payMax: Number(f.payMax), obsDays: Number(f.obsDays), obsSeats: f.obsSeats ? Number(f.obsSeats) : null, fee: f.free ? 0 : Number(f.fee) }
     try {
       if (editing) {
         await send(`/api/jobs/${id}`, body, 'PATCH')
@@ -67,6 +76,12 @@ export default function JobNew() {
       } else {
         const r = await send<{ job: Job; matched?: number }>('/api/jobs', body)
         const n = r.matched || 0
+        if (obs) {
+          Alert.alert('Observership Posted', 'It’s live on dentistIN. Requests come to My Jobs and Messages.', [
+            { text: 'OK', onPress: () => router.replace({ pathname: '/job/[id]', params: { id: r.job.id } }) },
+          ])
+          return
+        }
         Alert.alert('Job Posted', n ? `${n} Open to Work dentist${n === 1 ? '' : 's'} nearby will get one alert about it. Applicants come to My Jobs and Messages.` : 'It’s live on dentistIN. Applicants come to My Jobs and Messages.', [
           { text: 'OK', onPress: () => router.replace({ pathname: '/job/[id]', params: { id: r.job.id } }) },
         ])
@@ -76,7 +91,7 @@ export default function JobNew() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }} edges={['top']}>
-      <TopBar title={editing ? 'Edit Job' : 'Post a Job'} />
+      <TopBar title={editing ? 'Edit Job' : obs ? 'Post an Observership' : 'Post a Job'} />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={{ padding: 12, gap: 10, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
           {blocked ? <Card><Text style={st.body}>{blocked}</Text></Card>
@@ -85,14 +100,23 @@ export default function JobNew() {
               <Card style={{ gap: 8 }}>
                 <Text style={st.label}>Role</Text>
                 <View style={st.wrap}>{opt.roles.map(r => <Chip key={r.slug} label={r.label} on={f.role === r.slug} onPress={() => set('role', r.slug)} />)}</View>
-                <Text style={st.label}>Specialisation</Text>
+                <Text style={st.label}>{obs ? 'What They Will Watch' : 'Specialisation'}</Text>
                 <View style={st.wrap}>{opt.specialties.map(r => <Chip key={r.slug} label={r.label} on={f.specialty === r.slug} onPress={() => set('specialty', r.slug)} />)}</View>
-                <Text style={st.label}>Experience</Text>
-                <View style={st.wrap}>{opt.experience.map(r => <Chip key={r.slug} label={r.label} on={f.experience === r.slug} onPress={() => set('experience', r.slug)} />)}</View>
+                {obs ? <>
+                  <Text style={st.label}>Open To</Text>
+                  <View style={st.wrap}>{(opt.obsOpenTo || [{ slug: 'both', label: 'Dentists and Students' }, { slug: 'dentists', label: 'Dentists Only' }, { slug: 'students', label: 'Students Only' }]).map(r => <Chip key={r.slug} label={r.label} on={f.obsOpenTo === r.slug} onPress={() => set('obsOpenTo', r.slug)} />)}</View>
+                  <View style={{ flexDirection: 'row', gap: 8 }}>
+                    <View style={{ flex: 1, gap: 4 }}><Text style={st.hint}>Days per visit</Text><TextInput value={f.obsDays} onChangeText={v => set('obsDays', v.replace(/\D/g, ''))} keyboardType="number-pad" style={st.input} maxLength={2} /></View>
+                    <View style={{ flex: 1, gap: 4 }}><Text style={st.hint}>Seats a month (optional)</Text><TextInput value={f.obsSeats} onChangeText={v => set('obsSeats', v.replace(/\D/g, ''))} keyboardType="number-pad" style={st.input} maxLength={2} /></View>
+                  </View>
+                </> : <>
+                  <Text style={st.label}>Experience</Text>
+                  <View style={st.wrap}>{opt.experience.map(r => <Chip key={r.slug} label={r.label} on={f.experience === r.slug} onPress={() => set('experience', r.slug)} />)}</View>
+                </>}
               </Card>
               <Card style={{ gap: 8 }}>
-                <Text style={st.label}>Working Time</Text>
-                <View style={st.wrap}>{opt.jobTypes.map(r => <Chip key={r.slug} label={r.label} on={f.jobType === r.slug} onPress={() => set('jobType', r.slug)} />)}</View>
+                <Text style={st.label}>{obs ? 'Days and Timing' : 'Working Time'}</Text>
+                {!obs && <View style={st.wrap}>{opt.jobTypes.map(r => <Chip key={r.slug} label={r.label} on={f.jobType === r.slug} onPress={() => set('jobType', r.slug)} />)}</View>}
                 <View style={st.days}>
                   {WEEK.map(w => (
                     <Pressable key={w.d} onPress={() => { tap(); toggleDay(w.d) }} style={[st.day, f.workDays.includes(w.d) && st.dayOn]} accessibilityLabel={w.l}>
@@ -106,7 +130,16 @@ export default function JobNew() {
                   <Pressable style={st.time} onPress={() => pickTime('endTime')}><Ionicons name="time-outline" size={16} color={C.mute} /><Text style={st.timeText}>{nice(f.endTime)}</Text></Pressable>
                 </View>
               </Card>
-              <Card style={{ gap: 8 }}>
+              {obs ? <Card style={{ gap: 8 }}>
+                <Text style={st.label}>Fee, Your Choice</Text>
+                <View style={st.wrap}>
+                  <Chip label="Free" on={f.free} onPress={() => set('free', true)} />
+                  <Chip label="Paid" on={!f.free} onPress={() => set('free', false)} />
+                </View>
+                {!f.free && <TextInput value={f.fee} onChangeText={v => set('fee', v.replace(/\D/g, ''))} keyboardType="number-pad" placeholder="₹ per visit" placeholderTextColor={C.faint} style={st.input} maxLength={6} />}
+                <Text style={st.hint}>{f.free ? 'Free for the observer.' : 'Paid to you at the clinic. dentistIN takes nothing.'}</Text>
+                <Text style={st.body}>Always shown to observers: no photos of patients, watch only, patients are asked before an observer sits in.</Text>
+              </Card> : <Card style={{ gap: 8 }}>
                 <Text style={st.label}>Salary Range</Text>
                 <View style={st.wrap}>{opt.payUnits.map(r => <Chip key={r.slug} label={r.label} on={f.payUnit === r.slug} onPress={() => set('payUnit', r.slug)} />)}</View>
                 <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
@@ -116,15 +149,15 @@ export default function JobNew() {
                 </View>
                 <Text style={st.hint}>{UNIT_HINT[f.payUnit] || ''}</Text>
                 <View style={st.switchRow}><Text style={[st.body, { flex: 1 }]}>Negotiable</Text><Switch value={f.negotiable} onValueChange={v => set('negotiable', v)} /></View>
-              </Card>
+              </Card>}
               <Card style={{ gap: 8 }}>
-                <Text style={st.label}>About the Job (Optional)</Text>
+                <Text style={st.label}>{obs ? 'What They Will See (Optional)' : 'About the Job (Optional)'}</Text>
                 <TextInput value={f.about} onChangeText={v => set('about', v)} multiline maxLength={1500} placeholder="Patients a day, equipment, what you expect…" placeholderTextColor={C.faint} style={[st.input, { minHeight: 110, textAlignVertical: 'top', paddingTop: 10 }]} />
                 <Text style={st.hint}>No phone numbers here. Dentists reply by private message.</Text>
                 <View style={st.switchRow}><Text style={[st.body, { flex: 1 }]}>WhatsApp me when someone applies</Text><Switch value={f.whatsappAlerts} onValueChange={v => set('whatsappAlerts', v)} /></View>
               </Card>
-              <Button label={editing ? 'Save Changes' : 'Post Job'} busy={busy} onPress={submit} />
-              {!editing && <Text style={[st.hint, { textAlign: 'center' }]}>Free. Stays up 30 days. Open to Work dentists nearby get one alert.</Text>}
+              <Button label={editing ? 'Save Changes' : obs ? 'Post Observership' : 'Post Job'} busy={busy} onPress={submit} />
+              {!editing && !obs && <Text style={[st.hint, { textAlign: 'center' }]}>Free. Stays up 30 days. Open to Work dentists nearby get one alert.</Text>}
             </>}
         </ScrollView>
       </KeyboardAvoidingView>

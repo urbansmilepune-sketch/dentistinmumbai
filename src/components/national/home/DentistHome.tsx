@@ -37,6 +37,8 @@ import type { DentistHomeData } from '@/lib/dentistHome'
 import WeekBestCard from '../contests/WeekBestCard'
 import HomeJobsCard from '../jobs/HomeJobsCard'
 import { homeJobs, jobsEnabled } from '@/lib/jobs'
+import HomeMdsCard from '../mds/HomeMdsCard'
+import { loadDaily, mdsEnabled } from '@/lib/mdsDaily'
 import { lastWeekWinners } from '@/lib/contests'
 
 // Signed-in dentist home on dentistinindia.in (Ashish's sketch, approved
@@ -92,6 +94,8 @@ export default async function DentistHome({ data }: { data: DentistHomeData }) {
   const weekBest = await lastWeekWinners().catch(() => [])
   // Jobs card (Ashish, 10 Dec 2026): newest open jobs near the dentist.
   const jobs = await homeJobs(me.id, me.citySlug).catch(() => null)
+  // Daily MDS Question (12 Dec 2026): students, interns, No Clinic Yet; practising dentists opt in.
+  const mds = mdsEnabled() ? await loadDaily(me.id).catch(() => null) : null
 
   const header = (
     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -198,6 +202,7 @@ export default async function DentistHome({ data }: { data: DentistHomeData }) {
           <span style={{ display: 'inline-block', marginTop: 8, padding: '8px 14px', background: '#fff', borderRadius: 10, fontWeight: 700 }}>Replace Photos</span>
         </Link>
       ))}
+      {mds?.sees && <HomeMdsCard v={mds} />}
       {jobs && <HomeJobsCard jobs={jobs} kind={me.student ? 'student' : me.noClinic ? 'no_clinic' : 'clinic'} />}
       <WaitingCard items={waiting} firstName={firstName} />
       <WeekBestCard winners={weekBest} viewerId={me.id} />

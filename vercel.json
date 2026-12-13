@@ -6,6 +6,10 @@
       "schedule": "0 3 * * *"
     },
     {
+      "path": "/api/cron/mds-reminders",
+      "schedule": "30 * * * *"
+    },
+    {
       "path": "/api/cron/health-check",
       "schedule": "*/15 * * * *"
     },

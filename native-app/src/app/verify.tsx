@@ -7,6 +7,7 @@ import { Button, Card, Chip } from '../components/ui'
 import { Screen, t, useLoad } from '../components/Screen'
 import { send } from '../lib/api'
 import { C } from '../lib/theme'
+import { StudentIdCard } from '../components/StudentIdCard'
 
 interface Data { state: 'verified' | 'pending' | 'needs_details'; regNumber: string; councilState: string; note: string; student: boolean; councils: string[] }
 
@@ -29,6 +30,13 @@ export default function VerifyScreen() {
   return (
     <Screen title="Get Verified" load={load}>{() => {
       const d = load.data!
+      // Students verify with their college ID card (12 Dec 2026).
+      if (d.student) return (
+        <>
+          <Text style={t.sub}>Upload your college ID card once. When our team approves it, you become a verified student: you can join student contests, show up in your college’s ranking and ask in Ask Anonymously.</Text>
+          <StudentIdCard next={next} />
+        </>
+      )
       return (
         <>
           <Text style={t.sub}>The verified badge shows next to your name on cases, Ask dentistIN and your profile. It tells colleagues and patients we checked your State Dental Council registration.</Text>

@@ -9,7 +9,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { router } from 'expo-router'
+import { router, useLocalSearchParams } from 'expo-router'
 import { Button, Chip } from '../components/ui'
 import { publicGet, publicPost } from '../lib/api'
 import { setSession, type Session } from '../lib/auth'
@@ -48,6 +48,10 @@ export default function Register() {
   const [cities, setCities] = useState<City[]>([])
   const [place, setPlace] = useState('')
   const [code, setCode] = useState('')
+  // Invite code (12 Dec 2026): the website saved ?ref= but the app never did,
+  // so app sign-ups weren't credited to the colleague who invited them.
+  const params = useLocalSearchParams<{ ref?: string }>()
+  const [ref, setRef] = useState(typeof params.ref === 'string' ? params.ref.toUpperCase().slice(0, 64) : '')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const codeRef = useRef<TextInput>(null)
@@ -121,7 +125,8 @@ export default function Register() {
     setBusy(true)
     setError(null)
     try {
-      const r = await publicPost<{ session: Session }>('/api/app/register', noClinic ? {
+      const refCode = /^[A-Z0-9][A-Z0-9_-]{1,63}$/.test(ref.trim()) ? ref.trim() : undefined
+      const r = await publicPost<{ session: Session }>('/api/app/register', { ref: refCode, ...(noClinic ? {
         email: f.email.trim(), otp, account_type: 'no_clinic',
         name: f.name.trim(), phone: f.phone.trim(),
         specialization: f.spec, experience_years: f.exp ? Number(f.exp) : 0, mci_registration: f.council.trim(),
@@ -137,7 +142,7 @@ export default function Register() {
         name: f.name.trim(), phone: f.phone.trim(), clinic_name: f.clinic.trim(),
         specialization: f.spec, experience_years: Number(f.exp), mci_registration: f.council.trim(),
         city: city ? city.slug : 'other', town: city ? '' : placeText,
-      })
+      }) })
       await setSession(r.session)
       // A new clinic goes straight to Finish Your Profile (4 Dec 2026), like
       // the website's setup wizard. Wait for the signed-in screens to mount.
@@ -249,6 +254,8 @@ export default function Register() {
               <Field label="Years of Experience" value={f.exp} onChange={v => set('exp')(v.replace(/\D/g, '').slice(0, 2))} placeholder="e.g. 8" keyboard="number-pad" />
               <Field label="State Dental Council Registration Number" value={f.council} onChange={set('council')} placeholder="As issued by your State Dental Council" max={60} />
               </>)}
+
+              <Field label="Invite Code (Optional)" value={ref} onChange={v => setRef(v.toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 64))} placeholder="From the colleague who invited you" max={64} />
 
               {error && <Text style={st.err}>{error}</Text>}
               <Button label="Email Me a Code" onPress={sendCode} busy={busy} style={{ marginTop: 18 }} />

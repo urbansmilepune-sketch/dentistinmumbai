@@ -125,6 +125,7 @@ export default function RootLayout() {
           <Stack.Screen name="brief" />
           <Stack.Screen name="milestones" />
           <Stack.Screen name="corner" />
+          <Stack.Screen name="mds" />
           <Stack.Screen name="help" />
           <Stack.Screen name="mentors" />
           <Stack.Screen name="boards" />

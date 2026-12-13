@@ -27,6 +27,6 @@ export async function GET(request: NextRequest) {
     enabled: board.ready, ...board, signedIn: !!viewer, eligibility, inviteLink,
     // Weekly challenge: after the 25th new entries count for their week only.
     entry: board.contest ? entryOpenness(board.contest) : null,
-    rules: { minFollowers: MIN_FOLLOWERS, maxAsks: MAX_ASKS, minTrackEntries: MIN_TRACK_ENTRIES, maxEntries: MAX_ENTRIES_PER_CONTEST, minWeekEntries: MIN_WEEK_ENTRIES },
+    rules: { minFollowers: eligibility?.minFollowers ?? MIN_FOLLOWERS, maxAsks: MAX_ASKS, minTrackEntries: MIN_TRACK_ENTRIES, maxEntries: MAX_ENTRIES_PER_CONTEST, minWeekEntries: MIN_WEEK_ENTRIES },
   }, { headers: NO_STORE })
 }

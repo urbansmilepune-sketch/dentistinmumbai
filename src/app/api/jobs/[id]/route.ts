@@ -3,7 +3,7 @@
 // POST  /api/jobs/<id>           { action: 'pause' | 'resume' | 'renew' | 'close', reason?, hiredId? } (owner)
 import { NextRequest, NextResponse } from 'next/server'
 import { adminDb, getViewerDentist } from '@/lib/national'
-import { jobAction, jobsEnabled, loadJob, myApplication, readJobInput, updateJob, type JobAction } from '@/lib/jobs'
+import { applyBlockReason, jobAction, jobsEnabled, loadJob, myApplication, readJobInput, updateJob, type JobAction } from '@/lib/jobs'
 
 export const dynamic = 'force-dynamic'
 const NO_STORE = { 'Cache-Control': 'no-store' }
@@ -21,7 +21,7 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
   if (!viewer) applyReason = 'Sign in to apply.'
   else if (isOwner) applyReason = 'This is your job.'
   else if (!job.open) applyReason = 'This job is no longer taking applications.'
-  else if (viewer.student && job.role !== 'internship') applyReason = 'Students can apply to internships. This job needs a registered dentist.'
+  else applyReason = applyBlockReason(job.role, job.observership?.openTo, viewer.student ? 'student' : 'dentist')
   return NextResponse.json({ job, isOwner, applied, canApply: !applyReason && !applied, applyReason }, { headers: NO_STORE })
 }
 

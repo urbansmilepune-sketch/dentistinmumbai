@@ -11,7 +11,7 @@ export const dynamic = 'force-dynamic'
 export const metadata: Metadata = { title: 'Post a Job | DentistIn India', robots: { index: false, follow: false } }
 
 // Post a Job (?edit=<job id> edits one of yours). Dentist jobs board, 4 Dec 2026.
-export default async function NewJobPage({ searchParams }: { searchParams: Promise<{ edit?: string }> }) {
+export default async function NewJobPage({ searchParams }: { searchParams: Promise<{ edit?: string; role?: string }> }) {
   if (!(await isNationalRequest())) notFound()
   if (!jobsEnabled()) notFound()
   const sp = await searchParams
@@ -31,6 +31,9 @@ export default async function NewJobPage({ searchParams }: { searchParams: Promi
       workDays: job.workDays, startTime: job.startTime, endTime: job.endTime,
       payUnit: job.payUnit, payMin: String(job.payMin), payMax: String(job.payMax), negotiable: job.negotiable,
       about: job.about || '', whatsappAlerts: job.whatsappAlerts,
+      obsOpenTo: job.observership?.openTo || 'both', obsDays: String(job.observership?.days || 3),
+      obsSeats: job.observership?.seats ? String(job.observership.seats) : '',
+      free: job.observership ? job.observership.free : true, fee: job.observership && !job.observership.free ? String(job.observership.fee) : '',
     }
   }
 
@@ -48,7 +51,12 @@ export default async function NewJobPage({ searchParams }: { searchParams: Promi
           <JobForm
             options={JOB_OPTIONS}
             clinicLine={[poster.clinicName, poster.areaName, cityNameOf(poster.city)].filter(Boolean).join(', ')}
-            initial={initial}
+            initial={initial ?? (sp.role === 'observership' ? {
+              role: 'observership', specialty: 'general', experience: 'any', jobType: 'part_time',
+              workDays: [1, 2, 3, 4, 5, 6], startTime: '10:00', endTime: '14:00',
+              payUnit: 'visit', payMin: '', payMax: '', negotiable: false, about: '', whatsappAlerts: true,
+              obsOpenTo: 'both', obsDays: '3', obsSeats: '2', free: true, fee: '',
+            } : undefined)}
             jobId={jobId}
             openSeekers={jobId ? undefined : await countOpenSeekers(poster.city, viewer.id, db)}
           />
