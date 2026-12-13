@@ -1,0 +1,362 @@
+[
+[
+"Which organism is most strongly linked with the start of dental caries?",
+[
+"Streptococcus mutans",
+"Porphyromonas gingivalis",
+"Candida albicans",
+"Treponema denticola"
+],
+0,
+"S. mutans is acid-producing and acid-tolerant and makes glucans from sucrose, making it the classic organism for starting caries.",
+"Marsh and Martin's Oral Microbiology"
+],
+[
+"Which organism is most linked with the progression of deep dentine caries?",
+[
+"Lactobacillus",
+"Actinomyces israelii",
+"Staphylococcus aureus",
+"Neisseria"
+],
+0,
+"Lactobacilli thrive in acidic cavities and are linked with progression of established caries rather than its start.",
+"Marsh and Martin's Oral Microbiology"
+],
+[
+"Which organism is a keystone pathogen in chronic periodontitis?",
+[
+"Porphyromonas gingivalis",
+"Streptococcus sanguinis",
+"Lactobacillus acidophilus",
+"Veillonella"
+],
+0,
+"P. gingivalis is a red-complex anaerobe that alters the host response and the whole plaque community.",
+"Newman and Carranza's Clinical Periodontology"
+],
+[
+"Which bacterium is strongly linked with localised aggressive periodontitis in young people?",
+[
+"Aggregatibacter actinomycetemcomitans",
+"Streptococcus mutans",
+"Candida albicans",
+"Escherichia coli"
+],
+0,
+"A. actinomycetemcomitans, especially the JP2 clone with high leukotoxin, is linked with molar-incisor pattern periodontitis.",
+"Newman and Carranza's Clinical Periodontology"
+],
+[
+"The 'red complex' of Socransky contains P. gingivalis, Treponema denticola and:",
+[
+"Tannerella forsythia",
+"Streptococcus oralis",
+"Actinomyces naeslundii",
+"Capnocytophaga"
+],
+0,
+"The red complex (P. gingivalis, T. forsythia, T. denticola) is most strongly linked with deep pockets and bleeding.",
+"Newman and Carranza's Clinical Periodontology"
+],
+[
+"Sulphur granules in pus from a jaw infection suggest:",
+[
+"Actinomycosis",
+"Tuberculosis",
+"Candidiasis",
+"Syphilis"
+],
+0,
+"Actinomyces israelii forms yellow 'sulphur granules' and causes chronic cervicofacial infection with multiple sinuses.",
+"Ananthanarayan and Paniker's Textbook of Microbiology"
+],
+[
+"Which is the best method to sterilise dental hand instruments?",
+[
+"Autoclaving",
+"Boiling water for 5 minutes",
+"Wiping with alcohol",
+"UV cabinet"
+],
+0,
+"Steam autoclaving at 121 °C for 15 to 20 minutes or 134 °C for 3 to 5 minutes kills spores and is the standard for heat-stable instruments.",
+"Ananthanarayan and Paniker's Textbook of Microbiology"
+],
+[
+"Which organism's spores are used to check that an autoclave works?",
+[
+"Geobacillus stearothermophilus",
+"Bacillus anthracis",
+"Clostridium tetani",
+"Escherichia coli"
+],
+0,
+"Spore strips of Geobacillus stearothermophilus are used as biological indicators for steam sterilisation.",
+"Ananthanarayan and Paniker's Textbook of Microbiology"
+],
+[
+"Hot air oven sterilisation needs which temperature and time?",
+[
+"160 °C for 2 hours",
+"100 °C for 10 minutes",
+"121 °C for 15 minutes",
+"60 °C for 30 minutes"
+],
+0,
+"Dry heat is less efficient than moist heat, so it needs 160 °C for about 2 hours (or 180 °C for about 1 hour).",
+"Ananthanarayan and Paniker's Textbook of Microbiology"
+],
+[
+"Which blood-borne virus carries the greatest risk of transmission after a needlestick injury in the dental clinic?",
+[
+"Hepatitis B virus",
+"Hepatitis C",
+"HIV",
+"Hepatitis A"
+],
+0,
+"HBV has the highest risk (up to about 30% from an HBeAg-positive source without vaccination), compared with about 1.8% for HCV and 0.3% for HIV.",
+"Ananthanarayan and Paniker's Textbook of Microbiology"
+],
+[
+"Which marker shows immunity after hepatitis B vaccination?",
+[
+"Anti-HBs",
+"HBsAg",
+"HBeAg",
+"IgM anti-HBc"
+],
+0,
+"Anti-HBs (surface antibody) of 10 mIU/ml or more shows protection after vaccination.",
+"Ananthanarayan and Paniker's Textbook of Microbiology"
+],
+[
+"Herpes labialis recurs because herpes simplex virus stays latent in the:",
+[
+"Trigeminal ganglion",
+"Salivary glands",
+"Lymph nodes",
+"Oral epithelium"
+],
+0,
+"HSV-1 travels up sensory nerves and stays latent in the trigeminal ganglion, reactivating with stress, sunlight or fever.",
+"Ananthanarayan and Paniker's Textbook of Microbiology"
+],
+[
+"Koplik spots on the buccal mucosa are an early sign of:",
+[
+"Measles",
+"Mumps",
+"Chickenpox",
+"Rubella"
+],
+0,
+"Koplik spots are small white spots on a red base opposite the molars, appearing before the measles skin rash.",
+"Ananthanarayan and Paniker's Textbook of Microbiology"
+],
+[
+"Hand, foot and mouth disease is usually caused by:",
+[
+"Coxsackievirus A16",
+"Herpes simplex virus",
+"Epstein-Barr virus",
+"Varicella-zoster virus"
+],
+0,
+"Coxsackie A16 (and enterovirus 71) cause oral ulcers with vesicles on hands and feet, mostly in young children.",
+"Neville, Oral and Maxillofacial Pathology"
+],
+[
+"Herpangina, with ulcers on the soft palate and fauces, is caused by:",
+[
+"Coxsackievirus A",
+"Herpes simplex virus 1",
+"Cytomegalovirus",
+"HPV"
+],
+0,
+"Herpangina is a Coxsackie A infection causing small ulcers on the posterior mouth, unlike herpetic gingivostomatitis which involves the gums.",
+"Neville, Oral and Maxillofacial Pathology"
+],
+[
+"Oral hairy leukoplakia is caused by:",
+[
+"Epstein-Barr virus",
+"Candida albicans",
+"HPV 16",
+"Herpes simplex virus"
+],
+0,
+"EBV causes white, corrugated lesions on the lateral tongue, usually in immunosuppressed patients such as those with HIV.",
+"Neville, Oral and Maxillofacial Pathology"
+],
+[
+"Which stain identifies Mycobacterium tuberculosis?",
+[
+"Ziehl-Neelsen stain",
+"Gram stain",
+"India ink",
+"Giemsa only"
+],
+0,
+"Mycobacteria have waxy walls rich in mycolic acid and resist decolourisation with acid-alcohol.",
+"Ananthanarayan and Paniker's Textbook of Microbiology"
+],
+[
+"Gram-positive bacteria stain purple because they have:",
+[
+"A thick peptidoglycan wall",
+"An outer lipid membrane",
+"No cell wall",
+"A capsule"
+],
+0,
+"A thick peptidoglycan layer holds the crystal violet-iodine complex after alcohol decolourisation.",
+"Ananthanarayan and Paniker's Textbook of Microbiology"
+],
+[
+"Endotoxin (lipopolysaccharide) is found in the wall of:",
+[
+"Gram-negative bacteria",
+"Gram-positive bacteria",
+"Fungi",
+"Viruses"
+],
+0,
+"LPS is part of the outer membrane of Gram-negative bacteria and drives much of the inflammation in periodontitis.",
+"Ananthanarayan and Paniker's Textbook of Microbiology"
+],
+[
+"Candida albicans forms germ tubes when placed in:",
+[
+"Serum at 37 °C for 2 to 3 hours",
+"Water at room temperature",
+"Saline at 4 °C",
+"Alcohol"
+],
+0,
+"The germ tube test in serum quickly identifies C. albicans in the lab.",
+"Ananthanarayan and Paniker's Textbook of Microbiology"
+],
+[
+"Which is a Gram-positive coccus in clusters that commonly causes skin abscesses?",
+[
+"Staphylococcus aureus",
+"Streptococcus pyogenes",
+"Neisseria meningitidis",
+"Escherichia coli"
+],
+0,
+"S. aureus grows in grape-like clusters; streptococci grow in chains.",
+"Ananthanarayan and Paniker's Textbook of Microbiology"
+],
+[
+"Ludwig's angina is most often caused by:",
+[
+"Mixed oral streptococci and anaerobes",
+"Staphylococcus epidermidis alone",
+"Mycobacterium tuberculosis",
+"Viruses"
+],
+0,
+"Ludwig's angina is a fast-spreading cellulitis of both submandibular spaces, usually from a lower molar, caused by mixed oral flora.",
+"Peterson's Principles of Oral and Maxillofacial Surgery"
+],
+[
+"Primary syphilis in the mouth presents as:",
+[
+"A painless, indurated ulcer",
+"Multiple painful vesicles",
+"A white plaque that rubs off",
+"Koplik spots"
+],
+0,
+"The chancre is a painless, indurated ulcer at the site of entry, with enlarged lymph nodes.",
+"Neville, Oral and Maxillofacial Pathology"
+],
+[
+"Hutchinson's incisors (notched, screwdriver-shaped) are seen in:",
+[
+"Congenital syphilis",
+"Fluorosis",
+"Tetracycline staining",
+"Amelogenesis imperfecta"
+],
+0,
+"Treponema pallidum infection in the womb affects developing incisors and first molars (mulberry molars).",
+"Neville, Oral and Maxillofacial Pathology"
+],
+[
+"Acute necrotising ulcerative gingivitis (ANUG) is linked with fusiform bacteria and:",
+[
+"Spirochaetes",
+"Streptococcus mutans",
+"Lactobacillus",
+"Candida"
+],
+0,
+"The fusospirochaetal complex is found in ANUG, with punched-out papillae, pain, bleeding and foul smell.",
+"Newman and Carranza's Clinical Periodontology"
+],
+[
+"Which disinfectant is a high-level disinfectant used for heat-sensitive items?",
+[
+"Glutaraldehyde 2%",
+"Plain soap",
+"Ethyl alcohol 20%",
+"Normal saline"
+],
+0,
+"2% glutaraldehyde is a high-level disinfectant and with long contact can sterilise, but it is toxic and irritant.",
+"Ananthanarayan and Paniker's Textbook of Microbiology"
+],
+[
+"Which bacterium is the first to colonise a clean tooth surface?",
+[
+"Streptococcus sanguinis",
+"Porphyromonas gingivalis",
+"Treponema denticola",
+"Fusobacterium nucleatum"
+],
+0,
+"Early colonisers are mainly streptococci (S. sanguinis, S. oralis, S. mitis) and Actinomyces that bind to the pellicle.",
+"Marsh and Martin's Oral Microbiology"
+],
+[
+"Fusobacterium nucleatum in plaque is important because it:",
+[
+"Bridges early and late colonisers",
+"Is the main cause of caries",
+"Only lives in saliva",
+"Forms the acquired pellicle"
+],
+0,
+"F. nucleatum co-aggregates with both early streptococci and later anaerobes, acting as a bridge in plaque.",
+"Marsh and Martin's Oral Microbiology"
+],
+[
+"Which test is used to screen for HIV antibodies?",
+[
+"ELISA",
+"Widal test",
+"VDRL",
+"Paul-Bunnell test"
+],
+0,
+"ELISA is the usual screening test; positive results are confirmed with further tests.",
+"Ananthanarayan and Paniker's Textbook of Microbiology"
+],
+[
+"Tetanus is caused by a toxin that blocks the release of:",
+[
+"Glycine and GABA",
+"Acetylcholine at the muscle",
+"Histamine",
+"Adrenaline"
+],
+0,
+"Tetanospasmin blocks inhibitory signals in the spinal cord, causing spasm and lockjaw (trismus).",
+"Ananthanarayan and Paniker's Textbook of Microbiology"
+]
+]

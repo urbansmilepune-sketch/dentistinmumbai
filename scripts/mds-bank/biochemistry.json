@@ -1,0 +1,302 @@
+[
+[
+"Which vitamin deficiency causes scurvy, with bleeding, swollen gums?",
+[
+"Vitamin C",
+"Vitamin D",
+"Vitamin A",
+"Vitamin B1"
+],
+0,
+"Vitamin C is needed to hydroxylate proline and lysine in collagen; without it collagen is weak, causing gum bleeding and poor wound healing.",
+"Satyanarayana, Biochemistry"
+],
+[
+"Collagen contains which amino acid at about every third position?",
+[
+"Glycine",
+"Tryptophan",
+"Cysteine",
+"Methionine"
+],
+0,
+"Collagen has a repeating Gly-X-Y sequence; glycine is small enough to fit in the centre of the triple helix.",
+"Satyanarayana, Biochemistry"
+],
+[
+"Which mineral is the main inorganic component of enamel?",
+[
+"Hydroxyapatite",
+"Calcium carbonate",
+"Calcium fluoride",
+"Magnesium phosphate"
+],
+0,
+"Enamel is about 96% mineral by weight, mainly hydroxyapatite, Ca10(PO4)6(OH)2.",
+"Ten Cate's Oral Histology"
+],
+[
+"Fluoride makes enamel more resistant to acid by forming:",
+[
+"Fluorapatite",
+"Calcium carbonate",
+"Brushite",
+"Whitlockite"
+],
+0,
+"Fluoride replaces hydroxyl groups to form fluorapatite or fluorhydroxyapatite, which dissolves at a lower pH.",
+"Fejerskov, Dental Caries"
+],
+[
+"Vitamin D deficiency in children causes:",
+[
+"Rickets",
+"Scurvy",
+"Beriberi",
+"Pellagra"
+],
+0,
+"Lack of vitamin D impairs bone mineralisation, causing rickets in children and osteomalacia in adults. It can also delay tooth eruption and cause enamel defects.",
+"Satyanarayana, Biochemistry"
+],
+[
+"Angular cheilitis and a magenta tongue are classic signs of deficiency of:",
+[
+"Vitamin B2",
+"Vitamin K",
+"Vitamin E",
+"Vitamin A"
+],
+0,
+"Riboflavin (vitamin B2) deficiency causes angular cheilitis, cheilosis, glossitis and a magenta-coloured tongue.",
+"Satyanarayana, Biochemistry"
+],
+[
+"Pellagra (dermatitis, diarrhoea, dementia) results from deficiency of:",
+[
+"Niacin",
+"Thiamine",
+"Folic acid",
+"Biotin"
+],
+0,
+"Niacin (B3) deficiency causes pellagra; the tongue is often red and painful.",
+"Satyanarayana, Biochemistry"
+],
+[
+"Which sugar is most cariogenic because bacteria use it to make sticky glucans?",
+[
+"Sucrose",
+"Xylitol",
+"Sorbitol",
+"Lactose"
+],
+0,
+"Streptococcus mutans uses glucosyltransferase to make extracellular glucans from sucrose, helping plaque stick to teeth.",
+"Marsh and Martin's Oral Microbiology"
+],
+[
+"Xylitol helps prevent caries mainly because:",
+[
+"Oral bacteria cannot ferment it to acid",
+"It kills all oral bacteria",
+"It hardens enamel directly",
+"It is a source of fluoride"
+],
+0,
+"Xylitol is a sugar alcohol that S. mutans cannot ferment, so no acid is made; it may also reduce mutans counts over time.",
+"Fejerskov, Dental Caries"
+],
+[
+"The end product of anaerobic glycolysis in muscle is:",
+[
+"Lactate",
+"Pyruvate only",
+"Acetyl CoA",
+"Ethanol"
+],
+0,
+"Without oxygen, pyruvate is reduced to lactate to regenerate NAD+, letting glycolysis continue.",
+"Satyanarayana, Biochemistry"
+],
+[
+"Which enzyme is the main marker of liver cell injury in blood?",
+[
+"ALT",
+"Amylase",
+"Creatine kinase-MB",
+"Lipase"
+],
+0,
+"ALT (alanine aminotransferase) is concentrated in liver cells, so a rise is fairly specific for liver injury.",
+"Satyanarayana, Biochemistry"
+],
+[
+"Which enzyme rises in blood in acute pancreatitis and also in mumps?",
+[
+"Amylase",
+"ALP",
+"Troponin",
+"ALT"
+],
+0,
+"Serum amylase rises when pancreatic or salivary tissue is inflamed, so mumps parotitis can also raise it.",
+"Satyanarayana, Biochemistry"
+],
+[
+"Serum alkaline phosphatase is markedly raised in which bone disease?",
+[
+"Paget's disease of bone",
+"Osteoporosis",
+"Multiple myeloma",
+"Hypophosphatasia"
+],
+0,
+"Paget's disease has very high bone turnover with a marked rise in ALP. ALP is usually normal in osteoporosis and myeloma, and low in hypophosphatasia.",
+"Satyanarayana, Biochemistry"
+],
+[
+"Haemoglobin A1c reflects average blood glucose over about:",
+[
+"2 to 3 months",
+"1 day",
+"1 week",
+"1 year"
+],
+0,
+"HbA1c reflects glycation over the red cell life span, about the previous 8 to 12 weeks.",
+"Satyanarayana, Biochemistry"
+],
+[
+"Which vitamin is fat soluble?",
+[
+"Vitamin E",
+"Vitamin C",
+"Vitamin B12",
+"Folic acid"
+],
+0,
+"Vitamins A, D, E and K are fat soluble; B vitamins and C are water soluble.",
+"Satyanarayana, Biochemistry"
+],
+[
+"Vitamin B12 absorption needs which factor from the stomach?",
+[
+"Intrinsic factor",
+"Pepsin",
+"Gastrin",
+"Secretin"
+],
+0,
+"Intrinsic factor from parietal cells binds B12 for absorption in the terminal ileum; its lack causes pernicious anaemia with a smooth, sore tongue.",
+"Satyanarayana, Biochemistry"
+],
+[
+"Which amino acid is a precursor of melanin?",
+[
+"Tyrosine",
+"Tryptophan",
+"Glycine",
+"Histidine"
+],
+0,
+"Tyrosinase converts tyrosine to DOPA and then to melanin.",
+"Satyanarayana, Biochemistry"
+],
+[
+"The main organic component of dentin is:",
+[
+"Type I collagen",
+"Type II collagen",
+"Amelogenin",
+"Keratin"
+],
+0,
+"Dentin's organic matrix is about 90% type I collagen.",
+"Ten Cate's Oral Histology"
+],
+[
+"Amelogenins are proteins found in:",
+[
+"Developing enamel",
+"Mature dentin",
+"Cementum",
+"Pulp"
+],
+0,
+"Amelogenins are the main proteins of the developing enamel matrix and are removed during maturation.",
+"Ten Cate's Oral Histology"
+],
+[
+"What is the earliest eye symptom of vitamin A deficiency?",
+[
+"Night blindness",
+"Cataract",
+"Glaucoma",
+"Retinal detachment"
+],
+0,
+"Vitamin A is needed for rhodopsin; night blindness is the earliest sign.",
+"Satyanarayana, Biochemistry"
+],
+[
+"Which of these is an essential amino acid?",
+[
+"Lysine",
+"Alanine",
+"Glutamate",
+"Serine"
+],
+0,
+"Lysine cannot be made by the body and must come from food.",
+"Satyanarayana, Biochemistry"
+],
+[
+"The energy currency of the cell is:",
+[
+"ATP",
+"Glucose",
+"NAD+",
+"Glycogen"
+],
+0,
+"ATP stores energy in its phosphate bonds and powers most cell work.",
+"Satyanarayana, Biochemistry"
+],
+[
+"Folic acid deficiency causes which type of anaemia?",
+[
+"Megaloblastic anaemia",
+"Microcytic hypochromic anaemia",
+"Sickle cell anaemia",
+"Haemolytic anaemia"
+],
+0,
+"Folate is needed for DNA synthesis; lack of it causes large, immature red cells (megaloblastic anaemia), often with glossitis.",
+"Satyanarayana, Biochemistry"
+],
+[
+"Iron deficiency anaemia gives which kind of red cells?",
+[
+"Microcytic hypochromic",
+"Macrocytic",
+"Normocytic normochromic",
+"Target cells only"
+],
+0,
+"Low iron means less haemoglobin per cell, so cells are small and pale.",
+"Satyanarayana, Biochemistry"
+],
+[
+"Which bond holds the two strands of DNA together?",
+[
+"Hydrogen bonds between bases",
+"Peptide bonds",
+"Disulphide bonds",
+"Glycosidic bonds"
+],
+0,
+"Complementary base pairs are joined by hydrogen bonds: 2 between A and T, 3 between G and C.",
+"Satyanarayana, Biochemistry"
+]
+]

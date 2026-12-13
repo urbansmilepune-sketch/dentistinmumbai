@@ -1,0 +1,542 @@
+[
+[
+"Which gypsum product is commonly used for making dies?",
+[
+"Type IV die stone",
+"Type I impression plaster",
+"Type II model plaster",
+"Type III dental stone"
+],
+0,
+"Type IV die stone has a low water-powder ratio, high strength and hardness and low setting expansion. Type V is even stronger but has higher setting expansion.",
+"Anusavice, Phillips' Science of Dental Materials"
+],
+[
+"Why is plaster weaker than stone?",
+[
+"It needs more water to mix, leaving more pores",
+"It is a different chemical",
+"It sets faster",
+"It has no calcium sulphate"
+],
+0,
+"Both are calcium sulphate hemihydrate, but plaster's porous particles need more water, which leaves voids after setting.",
+"Anusavice, Phillips' Science of Dental Materials"
+],
+[
+"Adding potassium sulphate to gypsum does what to setting time?",
+[
+"Speeds it up",
+"Slows it down",
+"No effect",
+"Stops setting completely"
+],
+0,
+"Potassium sulphate is an accelerator; borax is a retarder.",
+"Anusavice, Phillips' Science of Dental Materials"
+],
+[
+"Alginate sets by which reaction?",
+[
+"Cross-linking of sodium alginate by calcium ions",
+"Heat-induced polymerisation",
+"Addition of platinum catalyst",
+"Evaporation of water"
+],
+0,
+"Calcium sulphate releases calcium ions that cross-link alginate chains into insoluble calcium alginate; trisodium phosphate delays the reaction to give working time.",
+"Anusavice, Phillips' Science of Dental Materials"
+],
+[
+"Alginate impressions should be poured quickly because of:",
+[
+"Syneresis and imbibition changing their shape",
+"Their high cost",
+"Their bad smell",
+"Chemical reaction with stone"
+],
+0,
+"Alginate loses water (syneresis) or absorbs water (imbibition), so it should be poured within about 10 to 15 minutes.",
+"Anusavice, Phillips' Science of Dental Materials"
+],
+[
+"Which impression material is most dimensionally stable and can be poured more than once?",
+[
+"Addition silicone (polyvinyl siloxane)",
+"Alginate",
+"Condensation silicone",
+"Impression compound"
+],
+0,
+"Addition silicones have no by-product and very low shrinkage, so they stay accurate for days and allow repeat pours.",
+"Anusavice, Phillips' Science of Dental Materials"
+],
+[
+"Latex gloves can stop addition silicone from setting because of:",
+[
+"Sulphur compounds poisoning the platinum catalyst",
+"Powder getting into the mix",
+"Heat from the hands",
+"Moisture"
+],
+0,
+"Sulphur in latex inhibits the chloroplatinic acid catalyst; use vinyl gloves or wash hands.",
+"Anusavice, Phillips' Science of Dental Materials"
+],
+[
+"Condensation silicones are less accurate over time because they release:",
+[
+"Ethyl alcohol as a by-product",
+"Hydrogen gas",
+"Water",
+"Nothing"
+],
+0,
+"Evaporation of the alcohol by-product causes shrinkage, so they should be poured promptly.",
+"Anusavice, Phillips' Science of Dental Materials"
+],
+[
+"Hydrogen gas released from some addition silicones can cause:",
+[
+"Bubbles on the surface of the stone model",
+"Shrinkage of the impression",
+"Discolouration of teeth",
+"Allergy"
+],
+0,
+"Waiting before pouring or using materials with palladium scavengers prevents surface bubbles.",
+"Anusavice, Phillips' Science of Dental Materials"
+],
+[
+"Which impression material is most hydrophilic before setting?",
+[
+"Polyether",
+"Condensation silicone",
+"Addition silicone without surfactant",
+"Polysulphide"
+],
+0,
+"Polyether is naturally hydrophilic, giving good detail in moist conditions; it is also stiff after setting.",
+"Anusavice, Phillips' Science of Dental Materials"
+],
+[
+"Dental amalgam is an alloy of mercury with mainly:",
+[
+"Silver, tin and copper",
+"Gold and platinum",
+"Nickel and chromium",
+"Zinc and titanium"
+],
+0,
+"Amalgam alloy powder is mainly silver, tin and copper, sometimes with zinc.",
+"Anusavice, Phillips' Science of Dental Materials"
+],
+[
+"The weakest and most corrosion-prone phase in conventional amalgam is:",
+[
+"Gamma-2 (Sn7-8Hg)",
+"Gamma (Ag3Sn)",
+"Gamma-1 (Ag2Hg3)",
+"Eta (Cu6Sn5)"
+],
+0,
+"High-copper alloys eliminate the gamma-2 phase, improving strength and corrosion resistance.",
+"Anusavice, Phillips' Science of Dental Materials"
+],
+[
+"Delayed expansion of zinc-containing amalgam happens when:",
+[
+"It is contaminated with moisture during placement",
+"It is placed too dry",
+"It is overheated",
+"It is polished early"
+],
+0,
+"Water reacts with zinc to release hydrogen gas, causing expansion days later and post-operative pain.",
+"Anusavice, Phillips' Science of Dental Materials"
+],
+[
+"Composite resins usually use which monomer as the base?",
+[
+"Bis-GMA",
+"Methyl methacrylate only",
+"Polyacrylic acid",
+"Eugenol"
+],
+0,
+"Bis-GMA is a large monomer with low shrinkage; TEGDMA is added to reduce viscosity.",
+"Anusavice, Phillips' Science of Dental Materials"
+],
+[
+"The initiator in light-cured composites is:",
+[
+"Camphorquinone",
+"Benzoyl peroxide only",
+"Tertiary amine only",
+"Hydroquinone"
+],
+0,
+"Camphorquinone absorbs blue light around 470 nm and, with an amine, starts polymerisation.",
+"Anusavice, Phillips' Science of Dental Materials"
+],
+[
+"Polymerisation shrinkage stress in composites can be reduced by:",
+[
+"Placing in small increments of about 2 mm",
+"Placing in one 6 mm bulk always",
+"Using no bonding agent",
+"Curing for 1 second"
+],
+0,
+"Incremental layering lowers the C-factor stress and ensures full depth of cure.",
+"Sturdevant's Art and Science of Operative Dentistry"
+],
+[
+"The C-factor is the ratio of:",
+[
+"Bonded to unbonded surfaces of a restoration",
+"Composite to filler",
+"Light intensity to time",
+"Enamel to dentin"
+],
+0,
+"High C-factor cavities (like a Class I) have more bonded walls and more shrinkage stress.",
+"Sturdevant's Art and Science of Operative Dentistry"
+],
+[
+"Enamel is usually etched with phosphoric acid at about:",
+[
+"35 to 37%",
+"5%",
+"70%",
+"90%"
+],
+0,
+"35 to 37% phosphoric acid for about 15 to 30 seconds creates microporosities for resin tags.",
+"Sturdevant's Art and Science of Operative Dentistry"
+],
+[
+"The hybrid layer is formed when resin:",
+[
+"Infiltrates demineralised dentin collagen",
+"Bonds to enamel rods only",
+"Reacts with calcium in saliva",
+"Fills pulp chambers"
+],
+0,
+"Resin mixed with exposed collagen in etched dentin forms the hybrid layer described by Nakabayashi.",
+"Sturdevant's Art and Science of Operative Dentistry"
+],
+[
+"Glass ionomer cement bonds to tooth by:",
+[
+"Chemical (ionic) bonding to calcium",
+"Mechanical tags only",
+"Light curing",
+"Heat"
+],
+0,
+"Polyacrylic acid carboxyl groups bond with calcium in enamel and dentin.",
+"Anusavice, Phillips' Science of Dental Materials"
+],
+[
+"A key advantage of glass ionomer cement is:",
+[
+"Fluoride release",
+"Highest strength of all materials",
+"Best polish",
+"No moisture sensitivity"
+],
+0,
+"GIC releases and takes up fluoride, useful in high-caries patients; it is weaker than composite.",
+"Anusavice, Phillips' Science of Dental Materials"
+],
+[
+"Zinc oxide eugenol should not be used under composite because:",
+[
+"Eugenol inhibits resin polymerisation",
+"It is too hard",
+"It releases fluoride",
+"It bonds too strongly"
+],
+0,
+"Eugenol is a free radical scavenger and interferes with resin setting.",
+"Anusavice, Phillips' Science of Dental Materials"
+],
+[
+"Which luting cement is mixed slowly in small increments over a large area of a cool glass slab?",
+[
+"Zinc phosphate",
+"Zinc oxide eugenol",
+"Calcium hydroxide",
+"Polycarboxylate"
+],
+0,
+"Zinc phosphate is mixed slowly in small increments on a cool slab to dissipate heat and extend working time.",
+"Anusavice, Phillips' Science of Dental Materials"
+],
+[
+"Calcium hydroxide liners have a pH of about:",
+[
+"11 to 12",
+"7",
+"4",
+"2"
+],
+0,
+"High pH is antibacterial and stimulates reparative dentin, but calcium hydroxide dissolves over time.",
+"Anusavice, Phillips' Science of Dental Materials"
+],
+[
+"MTA (mineral trioxide aggregate) is mainly made of:",
+[
+"Tricalcium and dicalcium silicate",
+"Zinc oxide and eugenol",
+"Glass and polyacrylic acid",
+"Gold powder"
+],
+0,
+"MTA is a calcium silicate cement with bismuth oxide for radiopacity, used for perforations, pulpotomy and root-end fills.",
+"Torabinejad, Mineral Trioxide Aggregate"
+],
+[
+"Heat-cure acrylic denture base is processed with:",
+[
+"Benzoyl peroxide activated by heat",
+"Camphorquinone and light",
+"Platinum catalyst",
+"Eugenol"
+],
+0,
+"Heat breaks down benzoyl peroxide to free radicals that start polymerising methyl methacrylate.",
+"Anusavice, Phillips' Science of Dental Materials"
+],
+[
+"Gaseous porosity in thick parts of an acrylic denture is due to:",
+[
+"Heating too fast so monomer boils",
+"Too little pressure",
+"Too much powder",
+"Using cold water"
+],
+0,
+"If the resin goes above about 100.8 °C before setting, monomer boils, causing pores in thick sections.",
+"Anusavice, Phillips' Science of Dental Materials"
+],
+[
+"Self-cure acrylic has more residual monomer than heat-cure, which can cause:",
+[
+"Tissue irritation",
+"Better strength",
+"Less colour change",
+"No difference"
+],
+0,
+"Higher residual monomer in cold-cure resin can irritate tissues and lowers strength.",
+"Anusavice, Phillips' Science of Dental Materials"
+],
+[
+"Which alloy is commonly used for removable partial denture frameworks?",
+[
+"Cobalt-chromium",
+"Pure gold",
+"Copper-zinc",
+"Silver-tin"
+],
+0,
+"Co-Cr is stiff, light and cheap, suited for thin frameworks.",
+"Anusavice, Phillips' Science of Dental Materials"
+],
+[
+"Nickel-titanium wires are useful in orthodontics and endodontics because of:",
+[
+"Superelasticity and shape memory",
+"High stiffness",
+"Low cost only",
+"Easy soldering"
+],
+0,
+"NiTi can bend far and return to shape, giving light continuous forces and flexible files.",
+"Anusavice, Phillips' Science of Dental Materials"
+],
+[
+"Which ceramic has the highest flexural strength among these?",
+[
+"Zirconia (yttria-stabilised)",
+"Feldspathic porcelain",
+"Leucite-reinforced glass ceramic",
+"Lithium disilicate"
+],
+0,
+"Y-TZP zirconia has flexural strength around 900 to 1200 MPa due to transformation toughening.",
+"Anusavice, Phillips' Science of Dental Materials"
+],
+[
+"Lithium disilicate restorations are bonded after etching with:",
+[
+"Hydrofluoric acid",
+"Phosphoric acid only",
+"Citric acid",
+"No etching is ever needed"
+],
+0,
+"Hydrofluoric acid (about 5%) etches the glass phase, followed by silane, for a strong resin bond.",
+"Anusavice, Phillips' Science of Dental Materials"
+],
+[
+"Silane coupling agent is used to bond resin to:",
+[
+"Glass ceramics and porcelain",
+"Gold",
+"Amalgam",
+"Zinc phosphate"
+],
+0,
+"Silane links the silica in ceramics to the methacrylate in resin cement.",
+"Anusavice, Phillips' Science of Dental Materials"
+],
+[
+"In porcelain-fused-to-metal crowns, the porcelain bonds to the metal mainly by:",
+[
+"Chemical bond through metal oxides",
+"Mechanical retention only",
+"Resin cement",
+"Silane"
+],
+0,
+"A thin oxide layer formed during degassing bonds chemically with the porcelain.",
+"Anusavice, Phillips' Science of Dental Materials"
+],
+[
+"The coefficient of thermal expansion of a PFM metal should be:",
+[
+"Slightly higher than the porcelain",
+"Much lower than the porcelain",
+"Exactly zero",
+"Unrelated"
+],
+0,
+"Slightly higher metal expansion puts porcelain under helpful compression on cooling.",
+"Anusavice, Phillips' Science of Dental Materials"
+],
+[
+"Investment for casting high-melting alloys is usually bound by:",
+[
+"Phosphate",
+"Gypsum",
+"Wax",
+"Alginate"
+],
+0,
+"Gypsum-bonded investments break down above about 700 °C, so phosphate-bonded investments are used for base metal and metal-ceramic alloys.",
+"Anusavice, Phillips' Science of Dental Materials"
+],
+[
+"Casting shrinkage of alloy is compensated by:",
+[
+"Expansion of the investment",
+"Making the wax pattern smaller",
+"Cooling the mould",
+"Adding mercury"
+],
+0,
+"Setting, hygroscopic and thermal expansion of the investment enlarge the mould to match the alloy's shrinkage on cooling.",
+"Anusavice, Phillips' Science of Dental Materials"
+],
+[
+"A sprue should be attached to the wax pattern at:",
+[
+"The bulkiest part of the pattern",
+"The thinnest margin",
+"The occlusal tip of a cusp",
+"Anywhere with a sharp angle"
+],
+0,
+"Attaching at the thickest part allows molten metal to flow from thick to thin and avoids porosity.",
+"Anusavice, Phillips' Science of Dental Materials"
+],
+[
+"Commercial gutta-percha points are made mainly of:",
+[
+"Zinc oxide",
+"Pure gutta-percha",
+"Silver",
+"Calcium hydroxide"
+],
+0,
+"Commercial points are roughly 60 to 75% zinc oxide and about 20% gutta-percha, with waxes and radiopacifiers.",
+"Cohen's Pathways of the Pulp"
+],
+[
+"Which property describes a material's ability to be permanently deformed under tension, e.g. drawn into a wire, without breaking?",
+[
+"Ductility",
+"Brittleness",
+"Hardness",
+"Resilience"
+],
+0,
+"Ductility is the ability to be drawn into a wire under tension; malleability is the same under compression.",
+"Anusavice, Phillips' Science of Dental Materials"
+],
+[
+"Creep is a problem mainly in which restorative material?",
+[
+"Low-copper amalgam",
+"Zirconia",
+"Gold alloy",
+"Glass ionomer"
+],
+0,
+"Creep in low-copper amalgam leads to marginal breakdown; high-copper alloys creep much less.",
+"Anusavice, Phillips' Science of Dental Materials"
+],
+[
+"Flowable composites have lower filler content, which means:",
+[
+"More shrinkage and lower strength",
+"Higher strength",
+"No shrinkage",
+"Better wear resistance"
+],
+0,
+"Less filler improves flow but increases polymerisation shrinkage and reduces wear resistance.",
+"Anusavice, Phillips' Science of Dental Materials"
+],
+[
+"Resin-modified glass ionomer differs from conventional GIC because it:",
+[
+"Also sets by light-cured resin polymerisation",
+"Has no fluoride",
+"Contains no glass",
+"Cannot bond to tooth"
+],
+0,
+"RMGIC adds HEMA and photoinitiators, giving a quick light-cured set plus the acid-base reaction.",
+"Anusavice, Phillips' Science of Dental Materials"
+],
+[
+"Which wax is used to make inlay patterns?",
+[
+"Type I or II inlay wax",
+"Boxing wax",
+"Sticky wax",
+"Utility wax"
+],
+0,
+"Inlay wax is formulated for direct or indirect patterns with controlled flow and burnout.",
+"Anusavice, Phillips' Science of Dental Materials"
+],
+[
+"The wavelength of light used by most dental curing units is about:",
+[
+"450 to 480 nm (blue)",
+"250 nm (UV)",
+"700 nm (red)",
+"900 nm (infrared)"
+],
+0,
+"Blue light near 470 nm matches camphorquinone's absorption peak.",
+"Anusavice, Phillips' Science of Dental Materials"
+]
+]

@@ -1,0 +1,314 @@
+[
+[
+"The optimum fluoride level in drinking water recommended in India is:",
+[
+"0.5-0.8 ppm",
+"1.5-2 ppm",
+"3 ppm",
+"0.1 ppm"
+],
+0,
+"Indian textbooks (Park, Peter) give 0.5-0.8 ppm as optimum for India because of hot climate and high water intake. The upper permissible limit is 1.5 ppm.",
+"Peter S, Essentials of Preventive and Community Dentistry"
+],
+[
+"Dean's fluorosis index score of 'very mild' means:",
+[
+"Opaque white areas on less than 25% of the tooth",
+"Opaque white areas on up to 50% of the tooth",
+"Brown stain on all surfaces",
+"Pitting on all surfaces"
+],
+0,
+"Dean's index: normal 0, questionable 0.5, very mild 1 (under 25%), mild 2 (under 50%), moderate 3 (all surfaces, brown stain), severe 4 (pitting).",
+"Dean 1942; Peter S, Essentials of Preventive and Community Dentistry"
+],
+[
+"A community fluorosis index (CFI) above what value is a public health problem?",
+[
+"0.6",
+"0.1",
+"2.0",
+"4.0"
+],
+0,
+"Dean's CFI: 0-0.4 negative, 0.4-0.6 borderline, above 0.6 public health concern.",
+"Peter S, Essentials of Preventive and Community Dentistry"
+],
+[
+"The Nalgonda technique is used for:",
+[
+"Defluoridation of water",
+"Fluoridation of salt",
+"Water chlorination",
+"Iodisation"
+],
+0,
+"Developed at NEERI, Nagpur: adds alum, lime and bleaching powder to remove fluoride from water.",
+"Peter S, Essentials of Preventive and Community Dentistry"
+],
+[
+"DMFT index was introduced by:",
+[
+"Klein, Palmer and Knutson",
+"Dean",
+"Russell",
+"Greene and Vermillion"
+],
+0,
+"Klein, Palmer and Knutson (1938) introduced DMF. Greene and Vermillion introduced the OHI-S.",
+"Peter S, Essentials of Preventive and Community Dentistry"
+],
+[
+"The Simplified Oral Hygiene Index (OHI-S) examines:",
+[
+"Six surfaces of six index teeth",
+"All teeth",
+"Only molars",
+"Only incisors"
+],
+0,
+"OHI-S uses buccal surfaces of 16 and 26, labial surfaces of 11 and 31, and lingual surfaces of 36 and 46, scoring debris and calculus 0-3.",
+"Greene and Vermillion 1964"
+],
+[
+"The WHO index age groups for oral health surveys include:",
+[
+"5, 12, 15, 35-44 and 65-74 years",
+"1, 3, 7 and 21 years",
+"10 and 50 years only",
+"18 years only"
+],
+0,
+"WHO index ages: 5, 12, 15, 35-44 and 65-74. 12 years is the global monitoring age for caries.",
+"WHO Oral Health Surveys, 5th ed"
+],
+[
+"The global monitoring age for dental caries comparison (WHO) is:",
+[
+"12 years",
+"5 years",
+"15 years",
+"35 years"
+],
+0,
+"At 12 years most permanent teeth have erupted, and children are easy to reach through schools.",
+"WHO Oral Health Surveys"
+],
+[
+"Sensitivity of a screening test is the ability to identify:",
+[
+"Those who have the disease",
+"Those who do not have the disease",
+"Those with false positive results",
+"The prevalence of disease"
+],
+0,
+"Sensitivity = TP/(TP+FN): the ability to correctly identify those with the disease. Specificity = TN/(TN+FP): the ability to correctly identify those without it.",
+"Park's Textbook of Preventive and Social Medicine"
+],
+[
+"The best study design to establish a cause-effect relationship is:",
+[
+"Randomised controlled trial",
+"Case report",
+"Cross-sectional survey",
+"Ecological study"
+],
+0,
+"RCTs control confounding by randomisation and give the strongest single-study evidence. Systematic reviews of RCTs rank higher.",
+"Park's Textbook of Preventive and Social Medicine"
+],
+[
+"In a case-control study, the measure of association is the:",
+[
+"Odds ratio",
+"Relative risk",
+"Incidence rate",
+"Attributable risk"
+],
+0,
+"Case-control studies start from outcome, so incidence cannot be measured. The odds ratio estimates relative risk.",
+"Park's Textbook of Preventive and Social Medicine"
+],
+[
+"Incidence of a disease is defined as:",
+[
+"New cases in a population at risk over a period",
+"Total cases at a point in time",
+"Deaths due to disease",
+"Cases per hospital"
+],
+0,
+"Incidence counts new cases over time. Prevalence counts all existing cases at a time point. Prevalence = incidence x duration.",
+"Park's Textbook of Preventive and Social Medicine"
+],
+[
+"The level of prevention that pit and fissure sealants belong to is:",
+[
+"Primary prevention",
+"Secondary prevention",
+"Tertiary prevention",
+"Rehabilitation"
+],
+0,
+"Leavell and Clark: health promotion and specific protection (such as sealants) are primary; early diagnosis and treatment secondary; disability limitation and rehabilitation tertiary.",
+"Leavell and Clark; Peter S"
+],
+[
+"Atraumatic restorative treatment (ART) uses:",
+[
+"Hand instruments and glass ionomer cement",
+"High-speed handpiece and composite",
+"Amalgam with rotary instruments",
+"Laser and resin"
+],
+0,
+"ART, developed by Frencken in Tanzania, removes caries with hand instruments and restores with high-viscosity GIC, suited to field settings.",
+"Frencken et al. 1996"
+],
+[
+"The first dental college in India was established in:",
+[
+"Kolkata in 1920",
+"Mumbai in 1938",
+"Chennai in 1953",
+"Delhi in 1960"
+],
+0,
+"Dr R. Ahmed founded the Calcutta Dental College in 1920. He is called the father of Indian dentistry.",
+"Peter S, Essentials of Preventive and Community Dentistry"
+],
+[
+"The Dentists Act in India was passed in:",
+[
+"1948",
+"1920",
+"1956",
+"1972"
+],
+0,
+"The Dentists Act, 1948 set up the Dental Council of India to regulate dental education and practice.",
+"Dentists Act 1948"
+],
+[
+"The National Oral Health Programme (NOHP) in India was launched in:",
+[
+"2014-15",
+"1980",
+"2000",
+"2020"
+],
+0,
+"NOHP was launched under the National Health Mission in 2014-15 to improve oral health services in public health facilities.",
+"MoHFW, National Oral Health Programme"
+],
+[
+"Water fluoridation's main caries-preventive effect today is considered to be:",
+[
+"Topical effect",
+"Systemic pre-eruptive effect",
+"Antibacterial killing of all S. mutans",
+"Increased saliva flow"
+],
+0,
+"Current evidence shows fluoride works mainly topically, by reducing demineralisation and enhancing remineralisation.",
+"Featherstone 1999; Peter S"
+],
+[
+"In India, the most common cause of tooth loss in adults over 40 is generally:",
+[
+"Periodontal disease",
+"Trauma",
+"Orthodontic extraction",
+"Developmental anomalies"
+],
+0,
+"Caries leads tooth loss in younger people; periodontal disease becomes a main cause in older adults.",
+"Peter S, Essentials of Preventive and Community Dentistry"
+],
+[
+"Tobacco cessation counselling commonly uses the:",
+[
+"5 A's",
+"ABCDE",
+"SOAP",
+"PICO"
+],
+0,
+"The 5 A's (Ask, Advise, Assess, Assist, Arrange) are the standard brief intervention for tobacco users. The 5 R's are used for those not ready to quit.",
+"WHO tobacco cessation guidelines"
+],
+[
+"COTPA 2003 in India deals with:",
+[
+"Control of tobacco products and advertising",
+"Dental education standards",
+"Water fluoridation",
+"Biomedical waste"
+],
+0,
+"The Cigarettes and Other Tobacco Products Act, 2003 bans smoking in public places, sale to minors and near schools, and requires health warnings.",
+"COTPA 2003"
+],
+[
+"Under biomedical waste rules in India, extracted teeth go into the:",
+[
+"Yellow bag",
+"Black bag",
+"Blue box",
+"Red bag"
+],
+0,
+"BMW Rules 2016: yellow for anatomical waste including extracted teeth; red for contaminated plastics; white translucent container for sharps; blue for glassware and metallic implants.",
+"Bio-Medical Waste Management Rules 2016"
+],
+[
+"Used needles and scalpel blades are discarded in a:",
+[
+"White puncture-proof container",
+"Yellow bag",
+"Black bag",
+"Red bag"
+],
+0,
+"Sharps go into white (translucent) puncture-proof, leak-proof, tamper-proof containers under BMW Rules 2016.",
+"Bio-Medical Waste Management Rules 2016"
+],
+[
+"The p-value of less than 0.05 means:",
+[
+"Results this extreme would occur less than 5% of the time if the null hypothesis were true",
+"The result must be clinically important",
+"The study is 95% accurate overall",
+"The null hypothesis has been proved true"
+],
+0,
+"The p-value is the probability of getting results at least this extreme if the null hypothesis were true. Statistical significance is not clinical significance.",
+"Park's Textbook; Mahajan's Methods in Biostatistics"
+],
+[
+"The measure of central tendency least affected by extreme values is the:",
+[
+"Median",
+"Mean",
+"Range",
+"Standard deviation"
+],
+0,
+"The median is the middle value and resists outliers. The mean is pulled by extreme values.",
+"Mahajan's Methods in Biostatistics"
+],
+[
+"Chi-square test is used to compare:",
+[
+"Proportions between groups",
+"Means of two groups",
+"Correlation of two continuous variables",
+"Survival times"
+],
+0,
+"Chi-square tests association between categorical variables. The t-test compares two means; ANOVA compares three or more means.",
+"Mahajan's Methods in Biostatistics"
+]
+]

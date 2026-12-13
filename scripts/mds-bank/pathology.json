@@ -1,0 +1,422 @@
+[
+[
+"Which cell is the hallmark of acute inflammation?",
+[
+"Neutrophil",
+"Plasma cell",
+"Lymphocyte",
+"Eosinophil"
+],
+0,
+"Neutrophils arrive first and dominate in the first 6 to 24 hours of acute inflammation.",
+"Robbins Basic Pathology"
+],
+[
+"Which cell is the most characteristic of chronic inflammation?",
+[
+"Macrophage",
+"Neutrophil",
+"Basophil",
+"Platelet"
+],
+0,
+"The macrophage is the dominant cell of chronic inflammation, along with lymphocytes and plasma cells, with tissue repair happening at the same time.",
+"Robbins Basic Pathology"
+],
+[
+"Caseous necrosis is typical of which disease?",
+[
+"Tuberculosis",
+"Myocardial infarction",
+"Acute pancreatitis",
+"Gangrene of the foot"
+],
+0,
+"Caseous (cheese-like) necrosis is characteristic of tuberculous granulomas.",
+"Robbins Basic Pathology"
+],
+[
+"Fat necrosis is typical of which condition?",
+[
+"Acute pancreatitis",
+"Brain infarct",
+"Tuberculosis",
+"Myocardial infarct"
+],
+0,
+"Pancreatic lipases released in acute pancreatitis digest fat, forming chalky calcium soaps.",
+"Robbins Basic Pathology"
+],
+[
+"Liquefactive necrosis is typical of infarction in which organ?",
+[
+"Brain",
+"Heart",
+"Kidney",
+"Spleen"
+],
+0,
+"Brain infarcts liquefy because brain tissue has little structural protein and much enzymatic digestion; most other solid organs show coagulative necrosis.",
+"Robbins Basic Pathology"
+],
+[
+"Programmed cell death without inflammation is called:",
+[
+"Apoptosis",
+"Necrosis",
+"Gangrene",
+"Autolysis"
+],
+0,
+"Apoptosis is controlled cell death; the cell shrinks and is removed without causing inflammation.",
+"Robbins Basic Pathology"
+],
+[
+"A granuloma is a collection of:",
+[
+"Epithelioid macrophages",
+"Neutrophils",
+"Mast cells",
+"Fibroblasts only"
+],
+0,
+"A granuloma is a focus of activated (epithelioid) macrophages, often with giant cells and a rim of lymphocytes.",
+"Robbins Basic Pathology"
+],
+[
+"Langhans giant cells, with nuclei in a horseshoe, are seen in:",
+[
+"Tuberculosis",
+"Giant cell tumour of bone",
+"Herpes infection",
+"Foreign body reaction only"
+],
+0,
+"Langhans-type giant cells with peripheral horseshoe nuclei are typical of TB granulomas.",
+"Robbins Basic Pathology"
+],
+[
+"Increase in the number of cells in an organ is called:",
+[
+"Hyperplasia",
+"Hypertrophy",
+"Metaplasia",
+"Atrophy"
+],
+0,
+"Hyperplasia is more cells; hypertrophy is bigger cells.",
+"Robbins Basic Pathology"
+],
+[
+"Change of one adult cell type into another is called:",
+[
+"Metaplasia",
+"Dysplasia",
+"Anaplasia",
+"Hyperplasia"
+],
+0,
+"Metaplasia, such as columnar to squamous epithelium in smokers' airways, is reversible if the cause stops.",
+"Robbins Basic Pathology"
+],
+[
+"Lack of differentiation of tumour cells is called:",
+[
+"Anaplasia",
+"Metaplasia",
+"Hyperplasia",
+"Hypertrophy"
+],
+0,
+"Anaplasia means cells lose their normal features; it is a hallmark of malignancy.",
+"Robbins Basic Pathology"
+],
+[
+"Which is the most important feature that separates a malignant tumour from a benign one?",
+[
+"Metastasis",
+"Large size",
+"Fast growth",
+"Pain"
+],
+0,
+"Metastasis means the tumour is definitely malignant; benign tumours never metastasise.",
+"Robbins Basic Pathology"
+],
+[
+"Carcinomas usually spread first by which route?",
+[
+"Lymphatics",
+"Blood",
+"Along nerves only",
+"Through the air"
+],
+0,
+"Carcinomas typically spread to regional lymph nodes first; sarcomas tend to spread through blood.",
+"Robbins Basic Pathology"
+],
+[
+"Which tumour suppressor gene is most often mutated in human cancers, including oral cancer?",
+[
+"TP53",
+"RAS",
+"MYC",
+"HER2"
+],
+0,
+"p53, the 'guardian of the genome', is mutated in about half of all cancers, including many oral squamous cell carcinomas.",
+"Robbins Basic Pathology"
+],
+[
+"Healing of a clean surgical wound with edges brought together is called:",
+[
+"Healing by first intention",
+"Healing by second intention",
+"Organisation",
+"Regeneration of nerves"
+],
+0,
+"Primary intention healing occurs when wound edges are close, with little granulation tissue and a thin scar.",
+"Robbins Basic Pathology"
+],
+[
+"Granulation tissue is made of new capillaries and:",
+[
+"Fibroblasts",
+"Neutrophils only",
+"Epithelial cells",
+"Adipocytes"
+],
+0,
+"Granulation tissue is new small vessels, proliferating fibroblasts and loose matrix, often with inflammatory cells.",
+"Robbins Basic Pathology"
+],
+[
+"Which factor most delays wound healing?",
+[
+"Infection",
+"Good blood supply",
+"Adequate protein intake",
+"Young age"
+],
+0,
+"Infection is the single most important local cause of delayed wound healing.",
+"Robbins Basic Pathology"
+],
+[
+"Amyloid shows apple-green birefringence with which stain under polarised light?",
+[
+"Congo red",
+"PAS",
+"Gram stain",
+"Ziehl-Neelsen"
+],
+0,
+"Congo red-stained amyloid gives apple-green birefringence under polarised light.",
+"Robbins Basic Pathology"
+],
+[
+"Type I hypersensitivity (anaphylaxis) is mediated by:",
+[
+"IgE",
+"IgG",
+"T cells",
+"Immune complexes"
+],
+0,
+"IgE on mast cells binds the allergen, causing release of histamine and other mediators within minutes.",
+"Robbins Basic Pathology"
+],
+[
+"A tuberculin (Mantoux) reaction is which type of hypersensitivity?",
+[
+"Type IV (delayed)",
+"Type I",
+"Type II",
+"Type III"
+],
+0,
+"The Mantoux test is a T-cell mediated delayed reaction, peaking at 48 to 72 hours.",
+"Robbins Basic Pathology"
+],
+[
+"Contact allergy to nickel in an orthodontic wire is which type of hypersensitivity?",
+[
+"Type IV",
+"Type I",
+"Type II",
+"Type III"
+],
+0,
+"Allergic contact dermatitis or stomatitis from metals is T-cell mediated (type IV).",
+"Robbins Basic Pathology"
+],
+[
+"An embolus most commonly arises from:",
+[
+"Deep vein thrombosis",
+"Air in the veins",
+"Fat after fracture",
+"Amniotic fluid"
+],
+0,
+"Most emboli are thromboemboli, especially from deep leg veins, which can lodge in the lungs.",
+"Robbins Basic Pathology"
+],
+[
+"Shock caused by severe infection is called:",
+[
+"Septic shock",
+"Cardiogenic shock",
+"Hypovolaemic shock",
+"Neurogenic shock"
+],
+0,
+"Septic shock comes from widespread infection causing vasodilation, leaky vessels and low blood pressure.",
+"Robbins Basic Pathology"
+],
+[
+"Which is a benign tumour of fat?",
+[
+"Lipoma",
+"Liposarcoma",
+"Fibroma",
+"Leiomyoma"
+],
+0,
+"Lipoma is a benign fat tumour; liposarcoma is its malignant counterpart.",
+"Robbins Basic Pathology"
+],
+[
+"The suffix '-sarcoma' means a malignant tumour of:",
+[
+"Mesenchymal tissue",
+"Epithelium",
+"Blood cells",
+"Nerve sheath only"
+],
+0,
+"Sarcomas arise from mesenchymal tissue; carcinomas arise from epithelium.",
+"Robbins Basic Pathology"
+],
+[
+"Which of these is a premalignant oral lesion with the highest risk of turning malignant?",
+[
+"Erythroplakia",
+"Fordyce spots",
+"Linea alba",
+"Leukoedema"
+],
+0,
+"Erythroplakia has a much higher rate of dysplasia or carcinoma than leukoplakia. The others are harmless variants.",
+"Neville, Oral and Maxillofacial Pathology"
+],
+[
+"Calcification in dead or damaged tissue with normal serum calcium is called:",
+[
+"Dystrophic calcification",
+"Metastatic calcification",
+"Heterotopic ossification",
+"Physiological mineralisation"
+],
+0,
+"Dystrophic calcification is in damaged tissue despite normal calcium; metastatic calcification is in normal tissue due to high calcium.",
+"Robbins Basic Pathology"
+],
+[
+"Enlargement of the masseter in a person who habitually clenches is an example of:",
+[
+"Hypertrophy",
+"Hyperplasia",
+"Metaplasia",
+"Dysplasia"
+],
+0,
+"Skeletal muscle cells hardly divide, so they adapt to increased workload by getting bigger (hypertrophy), like a bodybuilder's muscles.",
+"Robbins Basic Pathology"
+],
+[
+"Which chemical mediator causes the early increase in vascular permeability in acute inflammation?",
+[
+"Histamine",
+"Interleukin-10",
+"Collagen",
+"Insulin"
+],
+0,
+"Histamine from mast cells causes immediate vasodilation and leaky venules.",
+"Robbins Basic Pathology"
+],
+[
+"Pus is made mostly of:",
+[
+"Neutrophils and necrotic debris",
+"Lymphocytes and plasma cells",
+"Red cells and platelets",
+"Fibroblasts and collagen"
+],
+0,
+"Pus (purulent exudate) is neutrophils, necrotic debris and fluid, usually due to pyogenic bacteria.",
+"Robbins Basic Pathology"
+],
+[
+"Which virus is linked to a subset of oropharyngeal squamous cell carcinomas?",
+[
+"Human papillomavirus type 16",
+"Hepatitis A virus",
+"Rotavirus",
+"Measles virus"
+],
+0,
+"HPV-16 drives many oropharyngeal (tonsil and tongue base) cancers, which tend to have a better outlook.",
+"Neville, Oral and Maxillofacial Pathology"
+],
+[
+"Epstein-Barr virus is linked with which tumour?",
+[
+"Burkitt lymphoma",
+"Ameloblastoma",
+"Pleomorphic adenoma",
+"Osteosarcoma"
+],
+0,
+"EBV is linked with Burkitt lymphoma, nasopharyngeal carcinoma and oral hairy leukoplakia.",
+"Robbins Basic Pathology"
+],
+[
+"What is the commonest cause of death in diabetes?",
+[
+"Cardiovascular disease",
+"Hypoglycaemia",
+"Oral infection",
+"Ketoacidosis"
+],
+0,
+"Diabetes speeds up atherosclerosis, so heart attack and stroke are the leading causes of death.",
+"Robbins Basic Pathology"
+],
+[
+"Which is a feature of dysplasia in epithelium?",
+[
+"Abnormal mitoses above the basal layer",
+"Normal maturation from base to surface",
+"Uniform small nuclei",
+"Orderly cell layering"
+],
+0,
+"Dysplasia shows disordered maturation, nuclear changes and mitoses above the basal layer; it is graded mild, moderate or severe.",
+"Neville, Oral and Maxillofacial Pathology"
+],
+[
+"The common route of spread of osteosarcoma is to the:",
+[
+"Lungs via blood",
+"Regional lymph nodes first",
+"Skin",
+"Brain first"
+],
+0,
+"Sarcomas such as osteosarcoma spread mainly through the blood, most often to the lungs.",
+"Robbins Basic Pathology"
+]
+]

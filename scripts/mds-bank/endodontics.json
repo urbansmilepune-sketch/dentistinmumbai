@@ -1,0 +1,530 @@
+[
+[
+"Lingering pain after a cold stimulus is removed suggests:",
+[
+"Irreversible pulpitis",
+"Reversible pulpitis",
+"Normal pulp",
+"Pulp necrosis"
+],
+0,
+"In reversible pulpitis pain stops within seconds of removing the stimulus; lingering pain means irreversible pulpitis.",
+"Cohen's Pathways of the Pulp"
+],
+[
+"A tooth that does not respond to cold or electric tests most likely has:",
+[
+"Pulp necrosis",
+"Reversible pulpitis",
+"Hyperaemia",
+"Normal pulp"
+],
+0,
+"No response suggests necrosis, though calcified canals, recent trauma and immature teeth can give false negatives.",
+"Cohen's Pathways of the Pulp"
+],
+[
+"Pulse oximetry tests pulp vitality by measuring:",
+[
+"Blood flow (oxygen saturation)",
+"Nerve response",
+"Temperature",
+"Tooth mobility"
+],
+0,
+"It measures pulpal blood supply, so it can show vitality in traumatised teeth with temporarily lost nerve response.",
+"Cohen's Pathways of the Pulp"
+],
+[
+"Which is the most reliable sign of a cracked tooth?",
+[
+"Pain on releasing biting pressure",
+"Constant pain at night",
+"Swelling",
+"Discolouration"
+],
+0,
+"Rebound pain on release, often tested with a Tooth Slooth on one cusp at a time, is typical of cracked tooth.",
+"Cohen's Pathways of the Pulp"
+],
+[
+"The access cavity of a maxillary first molar is usually:",
+[
+"Triangular, with the base towards the buccal",
+"Oval buccolingually",
+"Round in the centre",
+"Rectangular mesiodistally"
+],
+0,
+"Triangular (or trapezoidal to include MB2), with the base buccal and apex palatal, following the canal orifices.",
+"Cohen's Pathways of the Pulp"
+],
+[
+"MB2 in a maxillary first molar is usually found:",
+[
+"Mesiopalatal to MB1",
+"Distal to the distobuccal canal",
+"Buccal to MB1",
+"Under the palatal canal"
+],
+0,
+"MB2 lies on or near the line from MB1 to the palatal orifice, often under a dentin shelf.",
+"Cohen's Pathways of the Pulp"
+],
+[
+"Working length is usually set at:",
+[
+"About 0.5 to 1 mm short of the radiographic apex",
+"Exactly at the radiographic apex",
+"2 mm beyond the apex",
+"5 mm short of the apex"
+],
+0,
+"The apical constriction usually lies 0.5 to 1 mm from the radiographic apex; electronic apex locators help find it.",
+"Cohen's Pathways of the Pulp"
+],
+[
+"Modern electronic apex locators work by measuring:",
+[
+"Impedance at different frequencies",
+"Temperature",
+"Light reflection",
+"Bacterial count"
+],
+0,
+"Frequency-dependent impedance ratios find the apical foramen fairly accurately even in wet canals.",
+"Cohen's Pathways of the Pulp"
+],
+[
+"The ISO taper of a standard hand K-file is:",
+[
+"0.02 (2%)",
+"0.04",
+"0.06",
+"0.10"
+],
+0,
+"Standard ISO hand files increase 0.02 mm in diameter per mm of length.",
+"Grossman's Endodontic Practice"
+],
+[
+"The number of a K-file (e.g. #25) refers to:",
+[
+"The tip diameter in hundredths of a millimetre",
+"The length in mm",
+"The taper",
+"The number of flutes"
+],
+0,
+"#25 means a tip diameter of 0.25 mm.",
+"Grossman's Endodontic Practice"
+],
+[
+"The balanced force technique uses which file motion?",
+[
+"Clockwise then counter-clockwise rotation with apical pressure",
+"Push-pull filing only",
+"Full 360° clockwise reaming only",
+"Vertical tapping"
+],
+0,
+"Roane's technique: a quarter turn clockwise to engage, then a counter-clockwise turn with pressure to cut, keeping the file centred.",
+"Cohen's Pathways of the Pulp"
+],
+[
+"The crown-down technique cleans the canal:",
+[
+"From the coronal part first, moving apically",
+"From the apex first",
+"Only at the apex",
+"Without irrigation"
+],
+0,
+"Shaping the coronal portion first reduces debris pushed out of the apex and lets files reach length more easily.",
+"Cohen's Pathways of the Pulp"
+],
+[
+"The most widely used root canal irrigant that dissolves organic tissue is:",
+[
+"Sodium hypochlorite",
+"Chlorhexidine",
+"Saline",
+"EDTA"
+],
+0,
+"NaOCl (0.5 to 6%) dissolves pulp tissue and kills bacteria; chlorhexidine does not dissolve tissue.",
+"Cohen's Pathways of the Pulp"
+],
+[
+"EDTA is used in root canals to:",
+[
+"Remove the smear layer by chelating calcium",
+"Dissolve pulp tissue",
+"Kill Enterococcus only",
+"Seal the canal"
+],
+0,
+"17% EDTA removes the inorganic smear layer; it is used with NaOCl for full cleaning.",
+"Cohen's Pathways of the Pulp"
+],
+[
+"Mixing chlorhexidine with sodium hypochlorite produces:",
+[
+"A brown precipitate (parachloroaniline)",
+"A clear harmless solution",
+"Oxygen bubbles only",
+"A white foam that helps cleaning"
+],
+0,
+"The orange-brown precipitate can block tubules and may be toxic; flush with saline between them.",
+"Cohen's Pathways of the Pulp"
+],
+[
+"Sudden severe pain, swelling and bruising during irrigation suggests:",
+[
+"Sodium hypochlorite accident",
+"Allergy to gutta-percha",
+"Air embolism",
+"Normal post-operative reaction"
+],
+0,
+"Hypochlorite pushed past the apex causes tissue damage; stop, irrigate with saline, give analgesia and cold packs, and monitor.",
+"Cohen's Pathways of the Pulp"
+],
+[
+"Which organism is most often found in teeth with failed root canal treatment?",
+[
+"Enterococcus faecalis",
+"Streptococcus mutans",
+"Porphyromonas gingivalis",
+"Lactobacillus casei"
+],
+0,
+"E. faecalis survives high pH and starvation and invades dentin tubules.",
+"Cohen's Pathways of the Pulp"
+],
+[
+"Calcium hydroxide is used as an intracanal medicament because of its:",
+[
+"High pH that kills bacteria",
+"Strong smell",
+"Radiopacity only",
+"Ability to seal permanently"
+],
+0,
+"pH around 12.5 kills most bacteria and dissolves some tissue; it is placed between visits.",
+"Cohen's Pathways of the Pulp"
+],
+[
+"Obturation with a master cone plus accessory cones compacted with a spreader is called:",
+[
+"Cold lateral condensation",
+"Warm vertical compaction",
+"Thermoplastic injection",
+"Single cone technique"
+],
+0,
+"Lateral condensation is simple and well studied; vertical warm compaction gives better filling of irregularities.",
+"Grossman's Endodontic Practice"
+],
+[
+"The 'tug-back' of a master cone shows:",
+[
+"It fits snugly at working length",
+"It is too short",
+"The canal is wet",
+"The apex is open"
+],
+0,
+"Slight resistance on withdrawal shows the cone binds at the apical part of the canal.",
+"Grossman's Endodontic Practice"
+],
+[
+"A tooth with an open apex and necrotic pulp in a young patient may be treated by:",
+[
+"Apexification or regenerative endodontics",
+"Routine root canal with lateral condensation",
+"Extraction always",
+"Pulpotomy"
+],
+0,
+"Apexification creates an apical barrier (MTA plug or calcium hydroxide); regenerative endodontics aims for continued root growth.",
+"Cohen's Pathways of the Pulp"
+],
+[
+"Apexogenesis means:",
+[
+"Keeping the pulp alive so the root keeps forming",
+"Forming a hard barrier at the apex of a dead tooth",
+"Removing the root tip",
+"Root canal of a primary tooth"
+],
+0,
+"In vital immature teeth, partial or cervical pulpotomy lets the root complete its growth.",
+"Cohen's Pathways of the Pulp"
+],
+[
+"Direct pulp capping works best when:",
+[
+"Small mechanical exposure in a symptom-free tooth",
+"Large carious exposure with pus",
+"Tooth with spontaneous pain",
+"Necrotic tooth"
+],
+0,
+"Small mechanical exposures in asymptomatic teeth have the best outcome; MTA or calcium silicate is preferred.",
+"Cohen's Pathways of the Pulp"
+],
+[
+"Cvek pulpotomy is used for:",
+[
+"Crown fracture with pulp exposure in a young permanent incisor",
+"Primary molars with caries",
+"Necrotic adult teeth",
+"Root fractures"
+],
+0,
+"Removing 1 to 2 mm of inflamed pulp and capping with calcium hydroxide or MTA has a high success rate.",
+"Cohen's Pathways of the Pulp"
+],
+[
+"The most common cause of endodontic failure is:",
+[
+"Persistent bacteria from poor cleaning or leakage",
+"Patient's age",
+"Using rubber dam",
+"Type of local anaesthetic"
+],
+0,
+"Missed canals, poor shaping and coronal leakage leave bacteria behind, causing persistent periapical disease.",
+"Cohen's Pathways of the Pulp"
+],
+[
+"Internal resorption on X-ray appears as:",
+[
+"A round, smooth widening of the canal that stays centred on angle change",
+"An irregular radiolucency that moves with angle change",
+"A radiopaque mass",
+"A widened PDL only"
+],
+0,
+"Internal resorption balloons out from the canal and stays centred; external resorption shifts with tube angle and the canal is seen through it.",
+"Cohen's Pathways of the Pulp"
+],
+[
+"A 'pink tooth of Mummery' is a sign of:",
+[
+"Internal resorption in the crown",
+"Fluorosis",
+"Pulp necrosis",
+"Tetracycline staining"
+],
+0,
+"Granulation tissue showing through thin crown dentin gives a pink tinge.",
+"Cohen's Pathways of the Pulp"
+],
+[
+"Which material is preferred for perforation repair?",
+[
+"MTA or other calcium silicate cement",
+"Zinc oxide eugenol",
+"Amalgam",
+"Gutta-percha only"
+],
+0,
+"Calcium silicate cements seal well in moist conditions and are biocompatible.",
+"Torabinejad, Mineral Trioxide Aggregate"
+],
+[
+"During root-end surgery the root is usually resected about:",
+[
+"3 mm from the apex, with little or no bevel",
+"1 mm from the apex at 45°",
+"Half the root length",
+"At the CEJ"
+],
+0,
+"Removing 3 mm removes most apical ramifications and lateral canals; a minimal bevel exposes fewer tubules.",
+"Cohen's Pathways of the Pulp"
+],
+[
+"The root-end cavity in modern surgery is prepared with:",
+[
+"Ultrasonic tips, about 3 mm deep along the canal",
+"A round bur across the root",
+"A hand file",
+"A laser only"
+],
+0,
+"Ultrasonic tips make a clean, centred class I preparation for the root-end filling.",
+"Cohen's Pathways of the Pulp"
+],
+[
+"A sinus tract from a non-vital tooth should be traced using:",
+[
+"A gutta-percha cone inserted and an X-ray",
+"Probing only",
+"Pulse oximetry",
+"Transillumination"
+],
+0,
+"A GP point in the tract on an X-ray shows which tooth is the source.",
+"Cohen's Pathways of the Pulp"
+],
+[
+"Symptomatic apical periodontitis presents with:",
+[
+"Pain on biting or percussion",
+"No symptoms at all",
+"Only a sinus tract",
+"Pain only to sweets"
+],
+0,
+"Inflammation of the periapical tissue makes the tooth tender to biting and percussion.",
+"AAE Glossary of Endodontic Terms"
+],
+[
+"During periapical surgery, the mental nerve is most at risk near the apices of:",
+[
+"Mandibular premolars",
+"Maxillary central incisors",
+"Maxillary canines",
+"Maxillary first premolars"
+],
+0,
+"The mental foramen lies near the mandibular premolar apices, so flaps and osteotomy need care.",
+"Cohen's Pathways of the Pulp"
+],
+[
+"Which file system relies on a single file used with reciprocating motion?",
+[
+"WaveOne or Reciproc systems",
+"Hand K-files only",
+"Hedström files",
+"Barbed broaches"
+],
+0,
+"Reciprocating single-file systems rotate back and forth, reducing stress on the file.",
+"Cohen's Pathways of the Pulp"
+],
+[
+"Hedström files cut mainly by:",
+[
+"Pulling (filing) motion",
+"Rotating clockwise fully",
+"Pushing",
+"Watch-winding"
+],
+0,
+"H-files have sharp flutes for pulling strokes; rotating them can cause fracture.",
+"Grossman's Endodontic Practice"
+],
+[
+"A barbed broach is used to:",
+[
+"Remove pulp tissue from wide canals",
+"Enlarge the canal",
+"Find the apex",
+"Carry sealer"
+],
+0,
+"Barbs catch and pull out pulp tissue; they are fragile and should not bind in the canal.",
+"Grossman's Endodontic Practice"
+],
+[
+"Which tooth is most often discoloured after trauma?",
+[
+"Maxillary central incisor",
+"Mandibular first molar",
+"Maxillary first premolar",
+"Mandibular canine"
+],
+0,
+"Upper central incisors are injured most, and bleeding or necrosis in the pulp darkens the crown.",
+"Andreasen, Textbook and Color Atlas of Traumatic Injuries to the Teeth"
+],
+[
+"The walking bleach technique uses:",
+[
+"Sodium perborate inside the pulp chamber",
+"Hydrofluoric acid",
+"EDTA",
+"Calcium hydroxide only"
+],
+0,
+"Sodium perborate with water is sealed in the chamber over a cervical barrier and changed weekly.",
+"Cohen's Pathways of the Pulp"
+],
+[
+"A cervical barrier is placed before internal bleaching to prevent:",
+[
+"External cervical resorption",
+"Crown fracture",
+"Pulp regeneration",
+"Staining of the gums"
+],
+0,
+"Bleach leaking through cervical dentin can trigger resorption, so a 2 mm barrier is placed at the CEJ level.",
+"Cohen's Pathways of the Pulp"
+],
+[
+"Pulp stones are seen on X-ray as:",
+[
+"Radiopaque masses in the pulp chamber",
+"Radiolucent areas at the apex",
+"Widened PDL",
+"Lost lamina dura"
+],
+0,
+"Pulp stones are common, often harmless, but can block canal orifices.",
+"Cohen's Pathways of the Pulp"
+],
+[
+"The main advantage of rubber dam in root canal treatment is:",
+[
+"Preventing contamination and protecting the airway",
+"Making the tooth numb",
+"Reducing chair time only",
+"Holding the X-ray film"
+],
+0,
+"Rubber dam keeps saliva out, protects the patient from swallowing files and irrigants, and is the standard of care.",
+"Cohen's Pathways of the Pulp"
+],
+[
+"A flare-up after root canal treatment is:",
+[
+"Pain or swelling needing an unscheduled visit",
+"Always caused by allergy",
+"Expected in every case",
+"Only seen in vital teeth"
+],
+0,
+"Flare-ups occur in a small percentage of cases, more often with pre-operative pain and necrotic teeth with lesions.",
+"Cohen's Pathways of the Pulp"
+],
+[
+"Which type of root fracture has the best outlook?",
+[
+"Horizontal fracture in the apical third",
+"Vertical root fracture",
+"Horizontal fracture in the cervical third",
+"Oblique fracture to the furcation"
+],
+0,
+"Apical third fractures often heal with hard tissue; vertical fractures usually need extraction.",
+"Andreasen, Textbook and Color Atlas of Traumatic Injuries to the Teeth"
+],
+[
+"A vertical root fracture often shows on X-ray as:",
+[
+"A J-shaped or halo radiolucency along the root",
+"A round apical lesion only",
+"No change ever",
+"A radiopaque mass"
+],
+0,
+"Bone loss along the side of the root (J-shaped) and a narrow deep pocket suggest vertical root fracture.",
+"Cohen's Pathways of the Pulp"
+]
+]
