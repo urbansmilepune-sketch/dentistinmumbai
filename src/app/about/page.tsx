@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { headers } from 'next/headers'
 import { getCityBySlug, cityBrandName, cityBrandTld, cityOrigin, NATIONAL_ORIGIN } from '@/config/cities'
 import NationalAbout from '@/components/national/NationalAbout'
-import { COMPANY, COMPANY_ADDRESS_ONE_LINE } from '@/config/company'
+import { COMPANY, COMPANY_ADDRESS_ONE_LINE, COMPANY_SOCIAL_LINKS } from '@/config/company'
 
 export const dynamic = 'force-dynamic'
 
@@ -83,7 +83,7 @@ export default async function AboutPage() {
               addressCountry: COMPANY.country,
             },
             areaServed: { '@type': 'City', name: city.cityName },
-            parentOrganization: { '@type': 'Organization', name: 'DentistIn India', url: NATIONAL_ORIGIN },
+            parentOrganization: { '@type': 'Organization', name: 'DentistIn India', url: NATIONAL_ORIGIN, sameAs: COMPANY_SOCIAL_LINKS },
           }) }}
         />
         <section style={{ background: 'linear-gradient(135deg, #1877F2, #1877F2)', padding: '60px 20px' }}>
