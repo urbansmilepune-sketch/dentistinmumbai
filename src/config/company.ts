@@ -16,6 +16,14 @@ export const COMPANY = {
   phoneHref: 'tel:+919272097210',
 } as const
 
+// dentistIN's own social profiles (not a clinic's), used as schema.org
+// sameAs so Google and AI tools tie the pages to the brand. Supplied by
+// Ashish, 14 Dec 2026. Add LinkedIn / Instagram / YouTube here when ready.
+export const COMPANY_SOCIAL_LINKS: string[] = [
+  'https://www.facebook.com/profile.php?id=61589427223917',
+  'https://www.instagram.com/dentistin.ig/',
+]
+
 export const COMPANY_ADDRESS_ONE_LINE = COMPANY.addressLines.join(', ')
 
 /** Domain, brand, origin and contact email for the legal pages (/privacy,

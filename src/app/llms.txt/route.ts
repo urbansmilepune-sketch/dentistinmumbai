@@ -23,6 +23,10 @@ function textResponse(body: string) {
   })
 }
 
+// These two domains 308 to dentistinmumbai.in (next.config.ts redirects),
+// so they aren't separate sites to list.
+const REDIRECTED_TO_MUMBAI = new Set(['dentistinthane.com', 'dentistinnavimumbai.in'])
+
 const company = `Run by ${COMPANY.legalName}, ${COMPANY_ADDRESS_ONE_LINE}. Contact: ${COMPANY.email}, ${COMPANY.phoneDisplay}.`
 
 export async function GET() {
@@ -30,7 +34,7 @@ export async function GET() {
   const host = h.get('x-forwarded-host') || h.get('host')
 
   if (isNationalHost(host)) {
-    const cities = LIVE_CITY_CONFIGS.map(c => `- [Dentists in ${c.cityName}](${cityOrigin(c)}): find and book a dentist in ${c.cityName}`).join('\n')
+    const cities = LIVE_CITY_CONFIGS.filter(c => !REDIRECTED_TO_MUMBAI.has(c.domain)).map(c => `- [Dentists in ${c.cityName}](${cityOrigin(c)}): find and book a dentist in ${c.cityName}`).join('\n')
     return textResponse(`# DentistIn India
 
 > DentistIn India (dentistinindia.in) is a professional network for dentists in India. Dentists share clinical cases, follow colleagues, ask for second opinions and find events, courses and jobs. Patients find and book a dentist on the city sites listed below. ${company}
