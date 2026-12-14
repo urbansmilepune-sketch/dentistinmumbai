@@ -46,7 +46,7 @@ export default async function NationalAbout() {
   const totalCities       = liveCities + COMING_SOON_CITIES.length
 
   const STATS = [
-    { value: totalDentists.toLocaleString('en-IN'),     label: 'Verified Dentists' },
+    { value: totalDentists.toLocaleString('en-IN'),     label: 'Dentists Listed' },
     { value: totalPatients.toLocaleString('en-IN'),     label: 'Patients on Platform' },
     { value: totalAppointments.toLocaleString('en-IN'), label: 'Appointments Booked' },
     { value: `${liveCities} / ${totalCities}`,          label: 'Cities live / planned' },
