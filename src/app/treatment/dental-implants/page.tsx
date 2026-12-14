@@ -8,6 +8,7 @@ import { getAreaTreatmentCompleteCounts } from '@/lib/cache/public-pages'
 import SiteHeader from '@/components/SiteHeader'
 import DentistResultCard, { type ResultDentist } from '@/components/DentistResultCard'
 import { NAVY, NAVY_SOFT, TEAL } from '@/app/dentist/[slug]/profileTheme'
+import { fairOrder, todayIST } from '@/lib/treatmentGuides'
 
 // Bespoke landing page for Dental Implants, the biggest search we rank far
 // for ("dental implants in pune" and variants: ~2,100 impressions at position
@@ -23,6 +24,8 @@ import { NAVY, NAVY_SOFT, TEAL } from '@/app/dentist/[slug]/profileTheme'
 export const dynamic = 'force-dynamic'
 
 const SLUG = 'dental-implants'
+// A published implant fee below this is almost always a consultation charge.
+const FEE_FLOOR = 8000
 
 export async function generateMetadata(): Promise<Metadata> {
   const h = await headers()
@@ -82,8 +85,7 @@ export default async function DentalImplantsPage() {
       .eq('is_active', true)
       .eq('city', citySlug)
       .eq('dentist_treatments.treatment_id', treatment.id)
-      .order('rank_score', { ascending: false })
-      .limit(6),
+      .limit(1000),
     getAreaTreatmentCompleteCounts(citySlug),
   ])
   const rows = (rowsRaw || []) as unknown as FeeRow[]
@@ -97,7 +99,7 @@ export default async function DentalImplantsPage() {
     cur.offering++
     const f = r.dentist_treatments?.[0]?.fee_from
     const t = r.dentist_treatments?.[0]?.fee_to
-    if (typeof f === 'number' && f > 0) {
+    if (typeof f === 'number' && f >= FEE_FLOOR) {
       cur.feeCount++
       cur.minFrom = Math.min(cur.minFrom, f)
       cur.maxTo = Math.max(cur.maxTo, typeof t === 'number' && t > 0 ? t : f)
@@ -121,10 +123,13 @@ export default async function DentalImplantsPage() {
 
   // The card only reads the shared dentist fields; the fee embed is read
   // here for the per-card note.
-  const topDentists = ((topRaw || []) as unknown as (Omit<ResultDentist, 'dentist_treatments'> & { dentist_treatments?: { fee_from: number | null }[] })[]).map(d => {
+  const allDentists = ((topRaw || []) as unknown as (Omit<ResultDentist, 'dentist_treatments'> & { dentist_treatments?: { fee_from: number | null }[] })[]).map(d => {
     const f = d.dentist_treatments?.[0]?.fee_from
-    return { ...d, dentist_treatments: undefined, _feeFrom: typeof f === 'number' && f > 0 ? f : null }
+    return { ...d, dentist_treatments: undefined, _feeFrom: typeof f === 'number' && f >= FEE_FLOOR ? f : null }
   })
+  // Fair order: fee-publishers first, then a daily shuffle. Nobody (team
+  // accounts included) is pinned on top by rank_score.
+  const topDentists = fairOrder(allDentists).slice(0, 6)
   const noteFor = (d: { _feeFrom: number | null }) =>
     d._feeFrom !== null ? `Implants from ${inr(d._feeFrom)}` : 'Offers dental implants'
 
@@ -135,7 +140,7 @@ export default async function DentalImplantsPage() {
     { q: `How long does dental implant treatment take?`, a: `Usually 3 to 6 months from start to finish: a check-up and 3D scan, placing the implant, 2 to 4 months for it to bond with the bone, then fitting the crown. In some cases a same-day (immediate load) implant is possible.` },
     { q: `How long do dental implants last?`, a: `With good cleaning and regular check-ups, implants commonly last 15 years or more, and many last a lifetime. The crown on top may need replacing after 10 to 15 years.` },
     { q: `Who should not get dental implants?`, a: `Uncontrolled diabetes, heavy smoking, active gum disease or very thin jaw bone can affect healing. Your dentist checks these with a 3D scan before recommending an implant; bone grafting can often solve thin bone.` },
-    { q: `Can I pay for dental implants in EMI in ${C}?`, a: `Many ${C} clinics offer EMI on implants. Look for dentists marked EMI on DentistIn or ask the clinic before treatment starts.` },
+    { q: `Can I pay for dental implants in EMI in ${C}?`, a: `Many ${C} clinics offer EMI on implants. Look for dentists marked EMI on dentistIN or ask the clinic before treatment starts.` },
     { q: `Does health insurance cover dental implants?`, a: `Usually not. Most Indian health policies exclude dental treatment unless it follows an accident. Check your policy wording before planning treatment.` },
   ]
 
@@ -146,8 +151,7 @@ export default async function DentalImplantsPage() {
     description: `Dental implants in ${C} cost ₹25,000 to ₹60,000 per tooth with crown. Compare verified fees from dentists across ${C}.`,
     url: `${origin}/treatment/${SLUG}`,
     medicalAudience: { '@type': 'MedicalAudience', audienceType: 'Patient' },
-    lastReviewed: '2026-11-06',
-    about: { '@type': 'MedicalProcedure', name: 'Dental Implant', procedureType: 'Surgical' },
+        about: { '@type': 'MedicalProcedure', name: 'Dental Implant', procedureType: 'Surgical' },
   }
   const faqSchema = {
     '@context': 'https://schema.org',
@@ -283,9 +287,9 @@ export default async function DentalImplantsPage() {
 
           {/* LIVE FEE DATA */}
           <div style={card}>
-            <h2 style={h2}>What {C} dentists on DentistIn charge for implants</h2>
+            <h2 style={h2}>What {C} dentists on dentistIN charge for implants</h2>
             <p style={p}>
-              Starting fees that dentists registered on DentistIn publish on their profiles. This table updates by itself
+              Starting fees that dentists registered on dentistIN publish on their profiles. This table updates by itself
               as dentists add or change their fees.
             </p>
             {feeAreas.length > 0 ? (
@@ -402,11 +406,11 @@ export default async function DentalImplantsPage() {
 
           {/* ABOUT THESE PRICES */}
           <div style={{ ...card, marginBottom: 0, background: '#F8FAFC' }}>
-            <h2 style={{ ...h2, fontSize: 18 }}>About these prices</h2>
+            <h2 style={{ ...h2, fontSize: 18 }}>Where These Fees Come From</h2>
             <p style={{ ...p, marginBottom: 0 }}>
-              Ranges come from published {C} clinic prices and the fees DentistIn dentists list on their profiles,
-              November 2026. Your cost depends on your case. This page is general information, not a diagnosis; your
-              dentist will advise after a check-up.
+              Published fees come from dentists listed on dentistIN in {C}, as of {todayIST()}. Typical ranges come
+              from public price lists of dental clinics in large Indian cities (Nov 2026). No single dentist wrote,
+              reviewed or endorses this page. Your cost depends on your case; your dentist will advise after a check-up.
               {lowestFee !== null ? ` The lowest published implant fee in ${C} right now is ${inr(lowestFee)}.` : ''}
             </p>
           </div>

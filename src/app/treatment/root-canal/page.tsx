@@ -6,21 +6,25 @@ import { createClient } from '@/lib/supabase/server'
 import { getCityBySlug, cityOrigin } from '@/config/cities'
 import SiteHeader from '@/components/SiteHeader'
 import { NAVY, NAVY_SOFT, TEAL } from '@/app/dentist/[slug]/profileTheme'
+import { todayIST } from '@/lib/treatmentGuides'
 
-// Bespoke, medically-reviewed landing page for Root Canal Treatment. This is a
+// Bespoke landing page for Root Canal Treatment. This is a
 // STATIC route segment (/treatment/root-canal) that intentionally overrides the
 // dynamic /treatment/[slug] template for this one slug — the editorial content,
-// crown-cost guidance, FAQ, and E-E-A-T review byline are hand-authored and
+// crown-cost guidance and FAQ are hand-authored and
 // can't come from the generic template. Every other treatment still renders via
 // [slug].
 //
 // City-aware, like the rest of the public site: the canonical, hero city name,
 // the live fee table, and the "find a dentist" links all resolve from the
-// current domain (x-city-slug). The RCT education and the Dr. Dighade review
-// byline are constant across cities. headers() forces dynamic rendering.
+// current domain (x-city-slug). The RCT education is constant across cities.
+// No dentist or team member is shown as author or reviewer (Ashish, 6 Nov +
+// 14 Dec 2026). headers() forces dynamic rendering.
 export const dynamic = 'force-dynamic'
 
 const SLUG = 'root-canal'
+// A published RCT fee below this is almost always a consultation charge.
+const FEE_FLOOR = 1000
 
 export async function generateMetadata(): Promise<Metadata> {
   const h = await headers()
@@ -80,7 +84,7 @@ export default async function RootCanalPage() {
     cur.offering++
     const f = r.dentist_treatments?.[0]?.fee_from
     const t = r.dentist_treatments?.[0]?.fee_to
-    if (typeof f === 'number' && f > 0) {
+    if (typeof f === 'number' && f >= FEE_FLOOR) {
       cur.feeCount++
       cur.minFrom = Math.min(cur.minFrom, f)
       cur.maxTo = Math.max(cur.maxTo, typeof t === 'number' && t > 0 ? t : f)
@@ -116,7 +120,6 @@ export default async function RootCanalPage() {
     description: `Root canal treatment cost in ${C} ranges from ₹3,000 to ₹8,000 per tooth. Compare verified fees from dentists across ${C}.`,
     url: `${origin}/treatment/${SLUG}`,
     medicalAudience: { '@type': 'MedicalAudience', audienceType: 'Patient' },
-    lastReviewed: '2026-07-09',
     about: { '@type': 'MedicalProcedure', name: 'Root Canal Treatment', alternateName: 'RCT', procedureType: 'Therapeutic' },
   }
   const faqSchema = {
@@ -202,9 +205,9 @@ export default async function RootCanalPage() {
 
           {/* LIVE FEE DATA — dynamic */}
           <div style={card}>
-            <h2 style={h2}>Live fee data from DentistIn-verified dentists in {C}</h2>
+            <h2 style={h2}>Fees {C} Dentists Publish on dentistIN</h2>
             <p style={p}>
-              The fees below come directly from dentists registered on DentistIn who have published their root canal
+              The fees below come directly from dentists listed on dentistIN who have published their root canal
               charges. This data updates as more dentists join.
             </p>
             {feeAreas.length > 0 ? (
@@ -222,7 +225,7 @@ export default async function RootCanalPage() {
                   </tbody>
                 </table>
                 <p style={{ fontSize: 12.5, color: 'var(--muted)', fontStyle: 'italic', margin: '12px 0 0' }}>
-                  Fees last updated: July 2026. <Link href={`/dentists?treatment=${SLUG}`} style={{ color: TEAL }}>See all dentists offering root canal in {C} →</Link>
+                  Live data, as of {todayIST()}. <Link href={`/dentists?treatment=${SLUG}`} style={{ color: TEAL }}>See all dentists offering root canal in {C} →</Link>
                 </p>
               </>
             ) : (
@@ -333,7 +336,7 @@ export default async function RootCanalPage() {
           {/* FIND A DENTIST */}
           <div style={card}>
             <h2 style={h2}>Find a Root Canal Dentist in {C}</h2>
-            <p style={p}>DentistIn lists verified dentists offering root canal treatment across {C}, with published fee ranges where available.</p>
+            <p style={p}>dentistIN lists dentists offering root canal treatment across {C}, with published fee ranges where available.</p>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               {offeringAreas.map(a => (
                 <Link key={a.slug} href={`/area/${a.slug}/${SLUG}`} style={{ color: TEAL, fontWeight: 600, fontSize: 15 }}>
@@ -362,10 +365,11 @@ export default async function RootCanalPage() {
           {/* ABOUT THESE FEES — no single dentist is featured as a reviewer;
               every listed dentist is treated the same (Ashish, 6 Nov 2026). */}
           <div style={{ ...card, marginBottom: 0, background: '#F8FAFC' }}>
-            <h2 style={{ ...h2, fontSize: 18 }}>About these fees</h2>
+            <h2 style={{ ...h2, fontSize: 18 }}>Where These Fees Come From</h2>
             <p style={{ ...p, marginBottom: 0 }}>
-              Fee data is sourced directly from dentists registered on DentistIn and reflects published rates as of July
-              2026. Fees may vary by dentist and case complexity — always confirm with your clinic before booking.
+              Published fees come from dentists listed on dentistIN in {C}, as of {todayIST()}. Typical ranges come from
+              public price lists of dental clinics in large Indian cities. No single dentist wrote, reviewed or endorses
+              this page. Fees vary by dentist and case, so always confirm with your clinic before booking.
               {lowestFee !== null ? ` The lowest published root canal fee in ${C} right now is ${inr(lowestFee)}.` : ''}
             </p>
           </div>
