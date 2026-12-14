@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
   alternates: { canonical: `${NATIONAL_ORIGIN}/join` },
-  title: 'Claim Your Verified Dentist Profile | Dentist In India',
+  title: { absolute: 'Claim Your Verified Dentist Profile | Dentist In India' },
   description: 'Create your verified profile in 5 minutes. Publish clinical cases, get peer review from verified colleagues, and get listed on your city directory.',
   ...nationalPreview({
     title: 'Join DentistIn India',

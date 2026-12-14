@@ -48,19 +48,19 @@ export async function generateMetadata(): Promise<Metadata> {
   const { inOpeningPhase } = await getOpeningState(city)
   if (inOpeningPhase) {
     return {
-      title: `Dentist in ${city.cityName} | Book Verified Dentists | ${brand}`,
+      title: { absolute: `Dentist in ${city.cityName} | Book Verified Dentists | ${brand}` },
       description: `Find and book dentists in ${city.cityName} on ${brand}. Dentists in ${city.cityName} can list their clinic free.`,
       alternates: { canonical: `${origin}/` },
       robots: { index: false, follow: true, googleBot: { index: false, follow: true } },
     }
   }
   return {
-    title: `Dentist in ${city.cityName} | Book Verified Dentists | ${brand}`,
+    title: { absolute: `Dentist in ${city.cityName} | Book Verified Dentists | ${brand}` },
     description: `Find and book the best dentists in ${city.cityName}. Registration-checked clinics, fees shown upfront, free online booking. Book your dental appointment today.`,
     keywords: `dentist in ${city.cityName}, dental clinic ${city.cityName}, best dentist ${city.cityName}, dental implants ${city.cityName}, root canal ${city.cityName}, teeth whitening ${city.cityName}, orthodontist ${city.cityName}`,
     alternates: { canonical: `${origin}/` },
     openGraph: {
-      title: `Dentist in ${city.cityName} | ${brand}`,
+      title: { absolute: `Dentist in ${city.cityName} | ${brand}` },
       description: `Book verified dentists in ${city.cityName} online. Compare fees and timings, book free.`,
       url: `${origin}/`,
       siteName: brand,

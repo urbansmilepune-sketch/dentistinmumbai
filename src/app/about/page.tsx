@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { headers } from 'next/headers'
 import { getCityBySlug, cityBrandName, cityBrandTld, cityOrigin, NATIONAL_ORIGIN } from '@/config/cities'
 import NationalAbout from '@/components/national/NationalAbout'
+import { COMPANY, COMPANY_ADDRESS_ONE_LINE } from '@/config/company'
 
 export const dynamic = 'force-dynamic'
 
@@ -13,18 +14,18 @@ export async function generateMetadata(): Promise<Metadata> {
     const description = 'Dentist In India is a national dental network built by dental professionals — one verified platform for every Indian city, on a mission to make quality dental care accessible to every Indian.'
     const url = `${NATIONAL_ORIGIN}/about`
     return {
-      title, description,
+      title: { absolute: title }, description,
       alternates: { canonical: url },
       openGraph: { title, description, url, siteName: 'dentistinindia.in', type: 'website', locale: 'en_IN' },
       twitter: { card: 'summary', title, description },
     }
   }
   const city = getCityBySlug(h.get('x-city-slug'))
-  const title = `About Us | ${city.domain}`
-  const description = `${city.domain} is ${city.cityName}'s most trusted dental directory. Built by dental professionals to help patients find verified dentists and help dentists grow their practice.`
+  const title = `About ${cityBrandName(city)}${cityBrandTld(city)}: who runs it and how we check dentists`
+  const description = `${city.domain} is run by Dentaura Prime LLP, Pune. Every dentist's State Dental Council registration, clinic address and phone are checked before the profile goes live. Free for patients.`
   const url = `${cityOrigin(city)}/about`
   return {
-    title,
+    title: { absolute: title },
     description,
     alternates: { canonical: url },
     openGraph: { title, description, url, siteName: city.domain, type: 'website', locale: 'en_IN' },
@@ -42,6 +43,8 @@ export default async function AboutPage() {
     return <NationalAbout />
   }
   const city = getCityBySlug(h.get('x-city-slug'))
+  const brand = `${cityBrandName(city)}${cityBrandTld(city)}`
+  const origin = cityOrigin(city)
 
   return (
     <>
@@ -59,11 +62,35 @@ export default async function AboutPage() {
       </header>
 
       <main style={{ background: 'var(--bg)', minHeight: '100vh' }}>
+        {/* Who runs the site, as data for Google and AI assistants. Health
+            sites are judged on who stands behind them (Dec 2026 SEO audit). */}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'Organization',
+            name: brand,
+            legalName: COMPANY.legalName,
+            url: origin,
+            email: `admin@${city.domain}`,
+            telephone: COMPANY.phoneHref.replace('tel:', ''),
+            address: {
+              '@type': 'PostalAddress',
+              streetAddress: COMPANY.street,
+              addressLocality: COMPANY.locality,
+              addressRegion: COMPANY.region,
+              postalCode: COMPANY.postalCode,
+              addressCountry: COMPANY.country,
+            },
+            areaServed: { '@type': 'City', name: city.cityName },
+            parentOrganization: { '@type': 'Organization', name: 'DentistIn India', url: NATIONAL_ORIGIN },
+          }) }}
+        />
         <section style={{ background: 'linear-gradient(135deg, #1877F2, #1877F2)', padding: '60px 20px' }}>
           <div className="container" style={{ textAlign: 'center' }}>
-            <h1 style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 'clamp(2rem, 4vw, 3rem)', color: '#fff', marginBottom: 16 }}>About {city.domain}</h1>
-            <p style={{ color: 'rgba(255,255,255,0.8)', fontSize: 18, maxWidth: 560, margin: '0 auto' }}>
-              {city.cityName}&apos;s most trusted platform for finding verified dentists — built by dental professionals.
+            <h1 style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 'clamp(2rem, 4vw, 3rem)', color: '#fff', marginBottom: 16 }}>About {brand}</h1>
+            <p style={{ color: 'rgba(255,255,255,0.85)', fontSize: 18, maxWidth: 560, margin: '0 auto' }}>
+              A free dentist directory for {city.cityName}, run by {COMPANY.legalName}, Pune.
             </p>
           </div>
         </section>
@@ -72,42 +99,32 @@ export default async function AboutPage() {
           <div className="container" style={{ maxWidth: 760 }}>
             <div style={{ background: '#fff', borderRadius: 16, border: '1px solid var(--border)', padding: '48px' }}>
 
-              <h2 style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 24, marginBottom: 16 }}>Our Mission</h2>
+              <h2 style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 24, marginBottom: 16 }}>What This Site Does</h2>
               <p style={{ fontSize: 16, color: 'var(--text-secondary)', lineHeight: 1.8, marginBottom: 32 }}>
-                {city.domain} was built to solve a simple but frustrating problem: {city.cityName} has thousands of excellent dentists, but patients can&apos;t find them — and dentists can&apos;t reach patients who are searching online. We built the bridge.
+                {city.domain} lists dentists in {city.cityName} by area and treatment, with their fees, timings, clinic address and registration number. You can book an appointment or WhatsApp the clinic for free. You pay the dentist at the clinic for treatment; we charge patients nothing.
               </p>
 
-              <h2 style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 24, marginBottom: 16 }}>What We Do</h2>
-              <p style={{ fontSize: 16, color: 'var(--text-secondary)', lineHeight: 1.8, marginBottom: 24 }}>
-                We verify every dentist before listing them. Every profile includes State Dental Council registration, real patient reviews, transparent fees, and direct booking — so patients can make informed decisions without calling 10 clinics.
-              </p>
-              <p style={{ fontSize: 16, color: 'var(--text-secondary)', lineHeight: 1.8, marginBottom: 32 }}>
-                For dentists, we provide a complete digital presence — a full clinic profile indexed on Google, appointment booking, WhatsApp connect, patient reviews, and a dashboard to manage their practice.
-              </p>
+              <h2 style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 24, marginBottom: 16 }}>How We Check Dentists</h2>
+              <ol style={{ fontSize: 16, color: 'var(--text-secondary)', lineHeight: 1.8, marginBottom: 32, paddingLeft: 22 }}>
+                <li style={{ marginBottom: 8 }}>Every dentist gives us their State Dental Council registration number, and it is shown on their profile so you can check it yourself.</li>
+                <li style={{ marginBottom: 8 }}>A dentist gets the Registration Verified tick only after we have checked that number with the council.</li>
+                <li style={{ marginBottom: 8 }}>Each profile shows the clinic address, map location and phone, so you can reach the clinic directly.</li>
+                <li style={{ marginBottom: 8 }}>Fees are the ones the dentist publishes. Your final cost is set by the dentist after a check-up.</li>
+                <li>Profiles with too little information are kept out of Google until the dentist completes them.</li>
+              </ol>
 
-              <h2 style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 24, marginBottom: 16 }}>Who We Are</h2>
+              <h2 style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 24, marginBottom: 16 }}>Who Runs It</h2>
               <p style={{ fontSize: 16, color: 'var(--text-secondary)', lineHeight: 1.8, marginBottom: 32 }}>
-                {city.domain} is built by dental professionals — practitioners who run their own clinics and have lived the gap between patients searching online and dentists trying to reach them. Every product decision is shaped by people who understand dental from both sides of the chair.
+                {city.domain} is part of the DentistIn network of city sites and <a href={NATIONAL_ORIGIN} style={{ color: 'var(--blue)' }}>dentistinindia.in</a>, the network where dentists across India share cases. It is operated by {COMPANY.legalName}, a Pune company built with practising dentists.
               </p>
-
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 20, marginBottom: 40 }}>
-                {[
-                  { value: '80+', label: `${city.cityName} Areas` },
-                  { value: '15+', label: 'Treatments' },
-                  { value: '100%', label: 'Free for Patients' },
-                  { value: '24hrs', label: 'Profile Go-Live' },
-                ].map(stat => (
-                  <div key={stat.label} style={{ textAlign: 'center', padding: '20px', background: 'var(--bg)', borderRadius: 12, border: '1px solid var(--border)' }}>
-                    <div style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 28, color: 'var(--blue)' }}>{stat.value}</div>
-                    <div style={{ fontSize: 13, color: 'var(--muted)', marginTop: 4 }}>{stat.label}</div>
-                  </div>
-                ))}
-              </div>
 
               <div style={{ borderTop: '1px solid var(--border)', paddingTop: 32 }}>
                 <h2 style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 24, marginBottom: 16 }}>Contact Us</h2>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 10, fontSize: 15, color: 'var(--text-secondary)' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 10, fontSize: 15, color: 'var(--text-secondary)', lineHeight: 1.6 }}>
+                  <div><strong>{COMPANY.legalName}</strong></div>
+                  <div>{COMPANY_ADDRESS_ONE_LINE}</div>
                   <div>📧 <a href={`mailto:admin@${city.domain}`} style={{ color: 'var(--blue)' }}>admin@{city.domain}</a></div>
+                  <div>📞 <a href={COMPANY.phoneHref} style={{ color: 'var(--blue)' }}>{COMPANY.phoneDisplay}</a></div>
                 </div>
               </div>
             </div>
@@ -116,7 +133,7 @@ export default async function AboutPage() {
       </main>
 
       <footer style={{ background: '#0A1628', padding: '32px 20px', color: 'rgba(255,255,255,0.6)', textAlign: 'center' }}>
-        <p style={{ fontSize: 13 }}>© {new Date().getFullYear()} DentistIn. All rights reserved.</p>
+        <p style={{ fontSize: 13 }}>© {new Date().getFullYear()} {COMPANY.legalName}. All rights reserved.</p>
       </footer>
     </>
   )

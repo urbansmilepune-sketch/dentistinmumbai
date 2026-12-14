@@ -11,7 +11,7 @@ import SetupForm from './SetupForm'
 export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
-  title: 'My consultant profile | Dentist In India',
+  title: { absolute: 'My consultant profile | Dentist In India' },
   robots: { index: false, follow: false },
 }
 

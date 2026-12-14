@@ -14,7 +14,7 @@ import { feeLabel, feeUnitLabel, inr } from '@/lib/consultantFees'
 export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
-  title: 'Visiting Consultant | Dentist In India',
+  title: { absolute: 'Visiting Consultant | Dentist In India' },
   robots: { index: false, follow: false },
 }
 

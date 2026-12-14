@@ -9,7 +9,7 @@ import { getSpecialty } from '@/lib/dentalSpecialties'
 export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
-  title: 'My saved cases | Dentist In India',
+  title: { absolute: 'My saved cases | Dentist In India' },
   robots: { index: false, follow: false },
 }
 

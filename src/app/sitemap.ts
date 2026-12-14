@@ -10,6 +10,8 @@ import { getOpeningState } from '@/lib/cityOpening'
 import { SPECIALTIES } from '@/lib/dentalSpecialties'
 import { caseSlug } from '@/lib/caseSlug'
 import { adminDb } from '@/lib/national'
+import { isIndexableNationalProfile } from '@/lib/expertProfile'
+import { isIndexableCase } from '@/lib/caseSummary'
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const h = await headers()
@@ -24,41 +26,49 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if (isNationalHost(host)) {
     const now = new Date()
     const nationalPages: MetadataRoute.Sitemap = [
-      { url: NATIONAL_ORIGIN,                       lastModified: now, changeFrequency: 'daily',   priority: 1.0 },
-      { url: `${NATIONAL_ORIGIN}/cities`,           lastModified: now, changeFrequency: 'weekly',  priority: 0.9 },
+      { url: NATIONAL_ORIGIN,                       changeFrequency: 'daily',   priority: 1.0 },
+      { url: `${NATIONAL_ORIGIN}/cities`,           changeFrequency: 'weekly',  priority: 0.9 },
       // /cases is the public case library again (indexable since 26 Nov
       // 2026); approved cases are also listed below by their readable slug.
-      { url: `${NATIONAL_ORIGIN}/cases`,            lastModified: now, changeFrequency: 'daily',   priority: 0.9 },
-      { url: `${NATIONAL_ORIGIN}/insights`,         lastModified: now, changeFrequency: 'daily',   priority: 0.9 },
-      { url: `${NATIONAL_ORIGIN}/dental-tourism`,   lastModified: now, changeFrequency: 'monthly', priority: 0.85 },
-      { url: `${NATIONAL_ORIGIN}/for-dentists`,     lastModified: now, changeFrequency: 'weekly',  priority: 0.85 },
-      { url: `${NATIONAL_ORIGIN}/about`,            lastModified: now, changeFrequency: 'monthly', priority: 0.6 },
-      { url: `${NATIONAL_ORIGIN}/events`,           lastModified: now, changeFrequency: 'daily',   priority: 0.85 },
-      ...SPECIALTIES.map(s => ({ url: `${NATIONAL_ORIGIN}/experts?t=${s.slug}`, lastModified: now, changeFrequency: 'weekly' as const, priority: 0.8 })),
+      { url: `${NATIONAL_ORIGIN}/cases`,            changeFrequency: 'daily',   priority: 0.9 },
+      { url: `${NATIONAL_ORIGIN}/insights`,         changeFrequency: 'daily',   priority: 0.9 },
+      { url: `${NATIONAL_ORIGIN}/dental-tourism`,   changeFrequency: 'monthly', priority: 0.85 },
+      { url: `${NATIONAL_ORIGIN}/for-dentists`,     changeFrequency: 'weekly',  priority: 0.85 },
+      { url: `${NATIONAL_ORIGIN}/about`,            changeFrequency: 'monthly', priority: 0.6 },
+      { url: `${NATIONAL_ORIGIN}/events`,           changeFrequency: 'daily',   priority: 0.85 },
+      ...SPECIALTIES.map(s => ({ url: `${NATIONAL_ORIGIN}/experts?t=${s.slug}`, changeFrequency: 'weekly' as const, priority: 0.8 })),
     ]
     // Approved case + professional-profile URLs — fetched via the
     // user-bound client; case_photos RLS doesn't gate the cases.id read.
     // Approved cases only (their public summary is indexable since
     // 26 Nov 2026); pending, rejected and drafts never appear. Service role
     // so the dentist city join isn't hidden by RLS; only approved rows read.
-    const { data: activeDentists } = await supabase.from('dentists').select('slug, city').eq('is_active', true).limit(5000)
-    // Students' profiles are noindex (3 Dec 2026): leave them out.
-    const profilePages: MetadataRoute.Sitemap = (activeDentists || []).filter((d: any) => d.city !== 'student' && d.city !== 'no-clinic').map((d: any) => ({
-      url: `${NATIONAL_ORIGIN}/professional/${d.slug}`,
-      lastModified: now,
-      changeFrequency: 'weekly' as const,
-      priority: 0.7,
-    }))
     const { data: approvedCases, error: casesErr } = await adminDb()
       .from('cases')
-      .select('id, title, created_at, dentists!dentist_id(city)')
+      .select('id, title, description, created_at, dentist_id, dentists!dentist_id(city)')
       .eq('status', 'approved')
       .order('created_at', { ascending: false })
       .limit(1000)
     if (casesErr) console.error('[sitemap] approved cases query failed', casesErr)
-    const casePages: MetadataRoute.Sitemap = (approvedCases || []).map((c: any) => ({
+    const casesByDentist = new Map<string, number>()
+    for (const c of (approvedCases || []) as any[]) casesByDentist.set(c.dentist_id, (casesByDentist.get(c.dentist_id) || 0) + 1)
+    const { data: activeDentists } = await supabase.from('dentists').select('id, slug, city, bio, professional_bio').eq('is_active', true).limit(5000)
+    // Students' profiles are noindex (3 Dec 2026): leave them out. Profiles
+    // with no About and no approved case are noindex too (13 Dec 2026), so
+    // the sitemap lists only the ones the page itself lets Google index.
+    const profilePages: MetadataRoute.Sitemap = (activeDentists || [])
+      .filter((d: any) => d.city !== 'student' && d.city !== 'no-clinic')
+      .filter((d: any) => isIndexableNationalProfile(d, casesByDentist.get(d.id) || 0))
+      .map((d: any) => ({
+        url: `${NATIONAL_ORIGIN}/professional/${d.slug}`,
+        changeFrequency: 'weekly' as const,
+        priority: 0.7,
+      }))
+    // Only cases whose public summary is long enough to be indexed (the
+    // case page uses the same isIndexableCase rule).
+    const casePages: MetadataRoute.Sitemap = (approvedCases || []).filter((c: any) => isIndexableCase(c.description)).map((c: any) => ({
       url: `${NATIONAL_ORIGIN}/cases/${caseSlug({ id: c.id, title: c.title, city: c.dentists?.city })}`,
-      lastModified: c.created_at ? new Date(c.created_at) : now,
+      lastModified: c.created_at ? new Date(c.created_at) : undefined,
       changeFrequency: 'monthly' as const,
       priority: 0.6,
     }))
@@ -68,7 +78,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       const { data: openJobs } = await adminDb().from('jobs').select('slug, updated_at')
         .eq('status', 'open').gt('expires_at', now.toISOString()).order('created_at', { ascending: false }).limit(1000)
       jobPages = [
-        { url: `${NATIONAL_ORIGIN}/jobs`, lastModified: now, changeFrequency: 'daily', priority: 0.85 },
+        { url: `${NATIONAL_ORIGIN}/jobs`, changeFrequency: 'daily', priority: 0.85 },
         ...((openJobs || []) as Array<{ slug: string; updated_at: string }>).map(j => ({
           url: `${NATIONAL_ORIGIN}/jobs/${j.slug}`, lastModified: new Date(j.updated_at), changeFrequency: 'daily' as const, priority: 0.7,
         })),
@@ -98,7 +108,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // No updated_at / created_at column on `areas` — selecting one 42703s, and
     // PostgREST returns data: null for the whole query, which silently emptied
     // BOTH areaPages and areaTreatmentPages from every city sitemap. Select
-    // only columns that exist and let lastModified fall back to now.
+    // only columns that exist and leave lastModified out (no real date).
     supabase.from('areas').select('id, slug').eq('is_active', true).eq('city', city.citySlug),
     supabase
       .from('dentists')
@@ -121,12 +131,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
 
   const staticPages: MetadataRoute.Sitemap = [
-    { url: BASE, lastModified: new Date(), changeFrequency: 'daily', priority: 1.0 },
-    { url: `${BASE}/dentists`, lastModified: new Date(), changeFrequency: 'daily', priority: 0.9 },
-    { url: `${BASE}/for-dentists`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.8 },
-    { url: `${BASE}/about`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.5 },
-    { url: `${BASE}/contact`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.5 },
-    { url: `${BASE}/articles`, lastModified: new Date(), changeFrequency: 'daily', priority: 0.7 },
+    { url: BASE, changeFrequency: 'daily', priority: 1.0 },
+    { url: `${BASE}/dentists`, changeFrequency: 'daily', priority: 0.9 },
+    { url: `${BASE}/for-dentists`, changeFrequency: 'weekly', priority: 0.8 },
+    { url: `${BASE}/about`, changeFrequency: 'monthly', priority: 0.5 },
+    { url: `${BASE}/contact`, changeFrequency: 'monthly', priority: 0.5 },
+    { url: `${BASE}/articles`, changeFrequency: 'daily', priority: 0.7 },
   ]
 
   // Every area with at least one active dentist — the same rule the area
@@ -135,7 +145,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     .filter(area => (areaLiveCounts[String(area.id)] ?? 0) >= 1)
     .map(area => ({
       url: `${BASE}/area/${area.slug}`,
-      lastModified: new Date(),
       changeFrequency: 'daily' as const,
       priority: 0.85,
     }))
@@ -148,17 +157,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .filter(t => (atCompleteCounts[`${area.id}:${t.id}`] ?? 0) >= 3)
       .map(t => ({
         url: `${BASE}/area/${area.slug}/${t.slug}`,
-        lastModified: new Date(),
         changeFrequency: 'weekly' as const,
         priority: 0.75,
       }))
   )
 
   // Treatment hubs are flagship pages — always listed so the crawler finds
-  // them (Section 2). No updated_at column on treatments, so lastmod stays now.
+  // them (Section 2). No updated_at column on treatments, so lastmod is left out (a fake "now" teaches Google to ignore it).
   const treatmentPages: MetadataRoute.Sitemap = (treatments || []).map(t => ({
     url: `${BASE}/treatment/${t.slug}`,
-    lastModified: new Date(),
     changeFrequency: 'weekly' as const,
     priority: 0.8,
   }))
@@ -177,7 +184,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }))
     .map(d => ({
       url: `${BASE}/dentist/${d.slug}`,
-      lastModified: d.created_at ? new Date(d.created_at) : new Date(),
+      lastModified: d.created_at ? new Date(d.created_at) : undefined,
       changeFrequency: 'weekly' as const,
       priority: 0.8,
     }))
@@ -193,7 +200,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .limit(2000)
     for (const c of (cRows || []) as any[]) {
       if (consultantCitySlug(c.student_place) !== city.citySlug || !isIndexableConsultant(c)) continue
-      consultantPages.push({ url: `${BASE}/dentist/${c.slug}`, lastModified: c.created_at ? new Date(c.created_at) : new Date(), changeFrequency: 'weekly' as const, priority: 0.5 })
+      consultantPages.push({ url: `${BASE}/dentist/${c.slug}`, lastModified: c.created_at ? new Date(c.created_at) : undefined, changeFrequency: 'weekly' as const, priority: 0.5 })
     }
   }
 
@@ -201,7 +208,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     .filter(a => a.slug && a.dentist.slug)
     .map(a => ({
       url: `${BASE}/dentist/${a.dentist.slug}/articles/${a.slug}`,
-      lastModified: a.published_at ? new Date(a.published_at) : new Date(),
+      lastModified: a.published_at ? new Date(a.published_at) : undefined,
       changeFrequency: 'monthly' as const,
       priority: 0.6,
     }))
@@ -209,7 +216,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Cluster landing pages — currently just Pune's Pimpri-Chinchwad (PCMC)
   // umbrella at /pcmc, which only exists on the Pune domain.
   const clusterPages: MetadataRoute.Sitemap = city.citySlug === 'pune'
-    ? [{ url: `${BASE}/pcmc`, lastModified: new Date(), changeFrequency: 'daily' as const, priority: 0.85 }]
+    ? [{ url: `${BASE}/pcmc`, changeFrequency: 'daily' as const, priority: 0.85 }]
     : []
 
   // Booking pages (/book/[slug]) are intentionally excluded: they're

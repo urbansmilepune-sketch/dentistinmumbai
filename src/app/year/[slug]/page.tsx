@@ -25,7 +25,7 @@ export async function generateMetadata({ params, searchParams }: { params: Promi
   const { slug } = await params
   const year = parseYear((await searchParams).y)
   const d = await loadDentist(slug)
-  if (!d) return { title: 'Year in Review | DentistIn India', robots: { index: false, follow: false } }
+  if (!d) return { title: { absolute: 'Year in Review | DentistIn India' }, robots: { index: false, follow: false } }
   const title = `${drName(d.name)}'s ${year} on DentistIn India`
   const img = `${NATIONAL_ORIGIN}/api/og/year/${d.slug}?y=${year}`
   return {

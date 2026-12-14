@@ -7,7 +7,7 @@ import { getViewerDentist, isNationalRequest } from '@/lib/national'
 import { messagesEnabled } from '@/lib/dentistMessages'
 
 export const dynamic = 'force-dynamic'
-export const metadata: Metadata = { title: 'Messages | DentistIn India', robots: { index: false, follow: false } }
+export const metadata: Metadata = { title: { absolute: 'Messages | DentistIn India' }, robots: { index: false, follow: false } }
 
 // /messages/<conversation id> — one chat (phone alerts and WhatsApp links land here).
 export default async function ChatPage({ params }: { params: Promise<{ id: string }> }) {

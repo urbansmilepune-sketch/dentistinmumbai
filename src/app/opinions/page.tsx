@@ -7,7 +7,7 @@ import { getViewerDentist, isNationalRequest, ui } from '@/lib/national'
 import { loadAskedOfMe } from '@/lib/opinions'
 
 export const dynamic = 'force-dynamic'
-export const metadata: Metadata = { title: 'Opinions asked of you | Dentist In India', robots: { index: false, follow: false } }
+export const metadata: Metadata = { title: { absolute: 'Opinions asked of you | Dentist In India' }, robots: { index: false, follow: false } }
 
 // /opinions — colleagues who asked this dentist for an opinion (last 14
 // days). The "asked for your opinion" alert links here.

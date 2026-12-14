@@ -231,12 +231,22 @@ export default async function PcmcPage() {
     ],
   }
   const collectionSchema = {
+    // A list page, not a clinic: CollectionPage + ItemList of the profiles
+    // shown (Dec 2026 SEO pass; MedicalBusiness here misdescribed the page).
     '@context': 'https://schema.org',
-    '@type': 'MedicalBusiness',
+    '@type': 'CollectionPage',
     name: `Dentists in ${PCMC_LABEL}`,
-    areaServed: 'Pimpri-Chinchwad, Pune',
     url: `${origin}/pcmc`,
+    about: { '@type': 'Place', name: 'Pimpri-Chinchwad, Pune' },
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: list.length,
+      itemListElement: list.slice(0, 20).map((d: { slug: string; name: string }, i: number) => ({
+        '@type': 'ListItem', position: i + 1, name: d.name, url: `${origin}/dentist/${d.slug}`,
+      })),
+    },
   }
+
   const faqSchema = {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',

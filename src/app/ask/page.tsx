@@ -13,7 +13,7 @@ import AskForm from './AskForm'
 export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
-  title: 'Ask DentistIn | Dentist In India',
+  title: { absolute: 'Ask DentistIn | Dentist In India' },
   robots: { index: false, follow: false },
 }
 

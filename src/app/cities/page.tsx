@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
   alternates: { canonical: `${NATIONAL_ORIGIN}/cities` },
-  title: 'All Cities | Dentist In India',
+  title: { absolute: 'All Cities | Dentist In India' },
   description: `Find verified dentists across ${LIVE_CITY_CONFIGS.length + OPENING_CITY_CONFIGS.length} Indian cities. Browse the full network by state.`,
 }
 

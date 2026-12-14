@@ -26,7 +26,7 @@ type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ by?: str
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const { id } = await params
   const by = normalizeInviteCode((await searchParams).by)
-  const base: Metadata = { title: 'Ask DentistIn | Dentist In India', robots: { index: false, follow: false } }
+  const base: Metadata = { title: { absolute: 'Ask DentistIn | Dentist In India' }, robots: { index: false, follow: false } }
   if (!UUID.test(id)) return base
   const { data: row } = await adminDb().from('ask_questions').select('question, status, source_count').eq('id', id).maybeSingle()
   if (!row || (row.status !== 'answered' && row.status !== 'no_evidence')) return base

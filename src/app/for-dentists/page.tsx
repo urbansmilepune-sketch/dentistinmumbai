@@ -21,7 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
     const description = 'State Dental Council-verified directory across 13 live cities with zero commission. Pick your city, register in 5 minutes, go live in 24 hours.'
     const url = `${NATIONAL_ORIGIN}/for-dentists`
     return {
-      title, description,
+      title: { absolute: title }, description,
       alternates: { canonical: url },
       openGraph: { title, description, url, siteName: 'dentistinindia.in', type: 'website', locale: 'en_IN' },
       twitter: { card: 'summary', title, description },
@@ -39,7 +39,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const description = `Join ${listedCount} dentists already listed on ${city.cityName}'s fastest growing dental directory. Free forever. No commission. Get patient enquiries from day 1.`
   const url = `https://${city.domain}/for-dentists`
   return {
-    title,
+    title: { absolute: title },
     description,
     alternates: { canonical: url },
     openGraph: {

@@ -13,7 +13,7 @@ import { CollegeForm, TeacherBox, RemoveTeacher } from '@/components/national/lo
 // 2): "these are my people". My college and BDS year, my batchmates, others
 // from my college, and the teachers who trained me.
 export const dynamic = 'force-dynamic'
-export const metadata: Metadata = { title: 'My Batch | DentistIn India', robots: { index: false, follow: false } }
+export const metadata: Metadata = { title: { absolute: 'My Batch | DentistIn India' }, robots: { index: false, follow: false } }
 
 export default async function BatchPage() {
   if (!(await isNationalRequest())) redirect('/api/auth/india-handoff?next=home')

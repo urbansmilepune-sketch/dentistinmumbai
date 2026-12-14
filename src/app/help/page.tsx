@@ -12,7 +12,7 @@ import { alertWhen } from '@/components/national/AlertLine'
 // dentistinindia.in/help (6 Dec 2026, features dentists will love):
 // Help in a crisis. See src/lib/help.ts.
 export const dynamic = 'force-dynamic'
-export const metadata: Metadata = { title: 'Help a Colleague | DentistIn India', robots: { index: false, follow: false } }
+export const metadata: Metadata = { title: { absolute: 'Help a Colleague | DentistIn India' }, robots: { index: false, follow: false } }
 
 function digits(p: string): string {
   const d = p.replace(/\D/g, '')

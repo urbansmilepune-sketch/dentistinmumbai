@@ -20,7 +20,7 @@ import { isNationalHost, NATIONAL_ORIGIN } from '@/config/cities'
 export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
-  title: 'Labs & Vendors | Dentist In India',
+  title: { absolute: 'Labs & Vendors | Dentist In India' },
   description: 'Lab, distributor and equipment-technician recommendations from verified dentists across India.',
   alternates: { canonical: `${NATIONAL_ORIGIN}/vendors` },
   robots: { index: false, follow: true, googleBot: { index: false, follow: true } },

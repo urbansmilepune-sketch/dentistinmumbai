@@ -7,7 +7,7 @@ import { getViewerDentist, isNationalRequest, ui } from '@/lib/national'
 import { jobsEnabled, myJobs, posterFor } from '@/lib/jobs'
 
 export const dynamic = 'force-dynamic'
-export const metadata: Metadata = { title: 'My Jobs | DentistIn India', robots: { index: false, follow: false } }
+export const metadata: Metadata = { title: { absolute: 'My Jobs | DentistIn India' }, robots: { index: false, follow: false } }
 
 const STATUS: Record<string, [string, string, string]> = {
   open: ['Open', '#DCFCE7', '#166534'], paused: ['Paused', '#FEF3C7', '#92400E'],

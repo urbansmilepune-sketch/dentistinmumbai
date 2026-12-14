@@ -11,7 +11,7 @@ import EventForm from './EventForm'
 export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
-  title: 'List a dental event or course | DentistIn India',
+  title: { absolute: 'List a dental event or course | DentistIn India' },
   description: 'List your dental conference, seminar, CDE program or course on DentistIn India. Free to list, or Featured with alerts to dentists.',
   robots: { index: false, follow: true },
 }

@@ -11,7 +11,7 @@ export const dynamic = 'force-dynamic'
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params
   const cert = jobsEnabled() ? await loadObservershipCert(id) : null
-  if (!cert) return { title: 'Certificate not found | dentistIN', robots: { index: false, follow: false } }
+  if (!cert) return { title: { absolute: 'Certificate not found | dentistIN' }, robots: { index: false, follow: false } }
   const title = `${cert.observer.name}: ${cert.title} at ${cert.clinicName} | dentistIN`
   return {
     title: { absolute: title },

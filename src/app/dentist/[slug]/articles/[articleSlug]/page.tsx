@@ -23,17 +23,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const city = getCityBySlug(dentist.city)
   const drName = normalizeDrName(dentist.name)
-  const areaName = dentist.areas?.name || city.cityName
-  const clinic = dentist.clinic_name || 'Dental Clinic'
 
-  const title = `${article.title} | ${drName}, ${clinic}, ${areaName}`
+  const title = `${article.title} | ${drName}`
   const description = articleDescription(article.content, 155)
   const url = `${cityOrigin(city)}/dentist/${slug}/articles/${articleSlug}`
 
   // The page only renders for a published article (notFound otherwise), so
   // index/follow is always correct here.
   return {
-    title,
+    // Article title + author only: the clinic, area and domain made these
+    // 120-150 characters and Google cut them mid-word.
+    title: { absolute: title },
     description,
     alternates: { canonical: url },
     openGraph: {

@@ -8,7 +8,7 @@ import { rupees } from '@/lib/eventPricing'
 export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
-  title: 'Your Listing | DentistIn India',
+  title: { absolute: 'Your Listing | DentistIn India' },
   robots: { index: false, follow: false },
 }
 

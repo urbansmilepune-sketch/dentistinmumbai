@@ -12,7 +12,7 @@ import { loadStudentIdInfo } from '@/lib/colleges'
 
 export const dynamic = 'force-dynamic'
 export const metadata: Metadata = {
-  title: 'Get Verified | Dentist In India',
+  title: { absolute: 'Get Verified | Dentist In India' },
   robots: { index: false, follow: false },
 }
 

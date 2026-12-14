@@ -10,7 +10,7 @@ import { drName } from '@/lib/dentistName'
 // a POST so WhatsApp's link-preview robot (which only GETs) can't sign in.
 export const dynamic = 'force-dynamic'
 export const metadata: Metadata = {
-  title: 'Finish your case | Dentist In India',
+  title: { absolute: 'Finish your case | Dentist In India' },
   robots: { index: false, follow: false },
 }
 

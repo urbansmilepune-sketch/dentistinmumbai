@@ -17,7 +17,7 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
   const filtered = Object.values(sp).some(v => typeof v === 'string' && v !== '')
   const on = jobsEnabled()
   return {
-    title: 'Dentist jobs in India: associate, consultant and locum | DentistIn India',
+    title: { absolute: 'Dentist jobs in India: associate, consultant and locum | DentistIn India' },
     description: 'Jobs for dentists posted by clinics on DentistIn: associate dentist, visiting consultant, locum, teaching and internships, with working hours and salary. Apply free with your profile.',
     alternates: { canonical: `${NATIONAL_ORIGIN}/jobs` },
     robots: { index: on && !filtered, follow: true },

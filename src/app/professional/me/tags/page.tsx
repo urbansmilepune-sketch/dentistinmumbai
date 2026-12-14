@@ -7,7 +7,7 @@ import TagSettingsForm from './TagSettingsForm'
 export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
-  title: 'Tag Settings | dentistIN',
+  title: { absolute: 'Tag Settings | dentistIN' },
   robots: { index: false, follow: false },
 }
 

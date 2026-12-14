@@ -9,7 +9,7 @@ import { getViewerDentist, isNationalRequest } from '@/lib/national'
 import { COMMUNITY_KINDS, DEFAULT_RULES, PRIVACY_OPTIONS, canStart, communitiesEnabled } from '@/lib/communities'
 
 export const dynamic = 'force-dynamic'
-export const metadata: Metadata = { title: 'Start A Community | DentistIn India', robots: { index: false, follow: false } }
+export const metadata: Metadata = { title: { absolute: 'Start A Community | DentistIn India' }, robots: { index: false, follow: false } }
 
 // /communities/new: verified dentists start a community (up to 2 each).
 export default async function NewCommunityPage() {

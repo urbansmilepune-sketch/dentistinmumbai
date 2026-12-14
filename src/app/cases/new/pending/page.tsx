@@ -3,7 +3,7 @@ import Link from 'next/link'
 import NationalShell from '@/components/national/NationalShell'
 
 export const metadata: Metadata = {
-  title: 'Case Submitted | Dentist In India',
+  title: { absolute: 'Case Submitted | Dentist In India' },
   robots: { index: false, follow: false },
 }
 

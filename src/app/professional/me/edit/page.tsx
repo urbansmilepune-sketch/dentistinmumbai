@@ -7,7 +7,7 @@ import EditForm from './EditForm'
 export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
-  title: 'Edit professional profile | Dentist In India',
+  title: { absolute: 'Edit professional profile | Dentist In India' },
   robots: { index: false, follow: false },
 }
 

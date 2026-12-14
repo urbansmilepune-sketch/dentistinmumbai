@@ -8,7 +8,7 @@ import { getViewerDentist, isNationalRequest, ui } from '@/lib/national'
 import { loadOnePost } from '@/lib/dentistHome'
 
 export const dynamic = 'force-dynamic'
-export const metadata: Metadata = { title: 'Post | DentistIn India', robots: { index: false, follow: false } }
+export const metadata: Metadata = { title: { absolute: 'Post | DentistIn India' }, robots: { index: false, follow: false } }
 
 // /posts/<id> (7 Dec 2026): one Question or Update with every reply, the
 // same as the app's post screen. Reply and welcome alerts link here.

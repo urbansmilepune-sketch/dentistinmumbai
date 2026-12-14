@@ -10,7 +10,7 @@ import { loadNextNight, loadPastNights, nightWhen } from '@/lib/caseNights'
 // dentistinindia.in/case-night (6 Dec 2026, features dentists will love,
 // round 2): one case, one senior, one evening a week. See src/lib/caseNights.ts.
 export const dynamic = 'force-dynamic'
-export const metadata: Metadata = { title: 'Case Night | DentistIn India', robots: { index: false, follow: false } }
+export const metadata: Metadata = { title: { absolute: 'Case Night | DentistIn India' }, robots: { index: false, follow: false } }
 
 export default async function CaseNightPage() {
   if (!(await isNationalRequest())) redirect('/api/auth/india-handoff?next=home')

@@ -30,7 +30,7 @@ import { cleanName, drName } from '@/lib/dentistName'
 import { isStudent, personName, studentLine } from '@/lib/student'
 import StudentTag from '@/components/national/StudentTag'
 import { caseSlug, casePath, isCaseUuid, shortIdFromSlug, uuidRangeForShortId } from '@/lib/caseSlug'
-import { summaryText } from '@/lib/caseSummary'
+import { summaryText, isIndexableCase, caseSearchTitle } from '@/lib/caseSummary'
 import { recordCaseView } from '@/lib/weeklyActivity'
 import { expertHeadline } from '@/lib/expertProfile'
 import Avatar from '@/components/national/home/Avatar'
@@ -153,7 +153,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const { id } = await params
   const data = await loadCase(id)
   if (!data || data.row.status !== 'approved') {
-    return { title: 'Case | Dentist In India', robots: { index: false, follow: false } }
+    return { title: { absolute: 'Case | Dentist In India' }, robots: { index: false, follow: false } }
   }
   const spec = getSpecialty(data.row.specialty)
   const dentistName = data.row.dentists?.name ? personName(data.row.dentists.name, data.row.dentists) : 'a verified dentist'
@@ -175,12 +175,14 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const ogUrl = `${NATIONAL_ORIGIN}/cases/${slugFor(data.row)}`
   const ogImage = `${NATIONAL_ORIGIN}/api/og/case/${slugFor(data.row)}`
   return {
-    title: { absolute: `${data.row.title}${cityName && !data.row.title.toLowerCase().includes(cityName.toLowerCase()) ? `, ${cityName}` : ''} | Dentist In India` },
+    title: { absolute: caseSearchTitle(data.row.title, spec?.label || null, cityName || null) },
     description: pageDescription,
     alternates: { canonical: ogUrl },
     // Approved cases are indexable since 26 Nov 2026: signed-out visitors
-    // and Google get a text-only public summary (PublicCaseSummary).
-    robots: { index: true, follow: true },
+    // and Google get a text-only public summary (PublicCaseSummary). Since
+    // 13 Dec 2026 only when that summary has 60+ characters (isIndexableCase,
+    // same rule as the sitemap).
+    robots: isIndexableCase(data.row.description) ? { index: true, follow: true } : { index: false, follow: true },
     openGraph: {
       title: ogTitle,
       description: ogDescription,

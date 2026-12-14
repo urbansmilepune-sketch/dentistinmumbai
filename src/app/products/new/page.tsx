@@ -10,7 +10,7 @@ import { PRODUCT_CATEGORIES } from '@/lib/products'
 import AddProductForm from './AddProductForm'
 
 export const dynamic = 'force-dynamic'
-export const metadata: Metadata = { title: 'Recommend a Product | DentistIn India', robots: { index: false, follow: false } }
+export const metadata: Metadata = { title: { absolute: 'Recommend a Product | DentistIn India' }, robots: { index: false, follow: false } }
 
 // Step 1 of recommending a product that may not be listed yet: find it, or
 // add it (name, brand, category). Then the product page opens the

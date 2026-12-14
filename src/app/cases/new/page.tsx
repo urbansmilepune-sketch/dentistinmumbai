@@ -9,7 +9,7 @@ import { cleanDraft, type CaseDraftData } from '@/lib/caseDraft'
 export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
-  title: 'Post a Clinical Case | Dentist In India',
+  title: { absolute: 'Post a Clinical Case | Dentist In India' },
   description: 'Share a verified clinical case with the dental community on Dentist In India.',
   robots: { index: false, follow: false },
 }
