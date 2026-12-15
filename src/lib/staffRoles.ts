@@ -48,11 +48,11 @@ export const ROLE_LABEL: Record<StaffRole, string> = {
 /** One line on what each role can open, for Invite, Change Role and the email. */
 export const ROLE_SUMMARY: Record<StaffRole, string> = {
   owner: 'Everything, like you, except changing the team',
-  head_dentist: 'All patients, plans, lab work and clinic dentistry tools',
+  head_dentist: 'All patients, plans, lab work and enquiries',
   associate_dentist: 'Patients, visits, treatment plans, lab work',
   dental_assistant: 'Schedule, patient files, lab work, consent forms',
-  reception: 'Schedule, patients, billing, recalls',
-  sales_executive: 'Appointments, calendar and patient details',
+  reception: 'Schedule, patients, billing, recalls, enquiries',
+  sales_executive: 'Enquiries given to them, appointments and patient details',
 }
 
 type Rule = { prefix: string; roles: StaffRole[] }
@@ -82,6 +82,7 @@ const RULES: Rule[] = [
   { prefix: `${D}/photos`,             roles: CLINICAL },
   { prefix: `${D}/treatments`,         roles: CLINICAL },
   { prefix: `${D}/articles`,           roles: CLINICAL },
+  { prefix: `${D}/leads`,              roles: ['head_dentist', 'reception', 'sales_executive'] },
   { prefix: `${D}/reviews`,            roles: ['head_dentist', 'associate_dentist', 'reception', 'sales_executive'] },
 ]
 

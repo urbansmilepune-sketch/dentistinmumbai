@@ -99,8 +99,9 @@ export default function AppointmentsPage() {
   const [saving, setSaving] = useState(false)
   const [addError, setAddError] = useState<string | null>(null)
   const [form, setForm] = useState({
-    patient_name: '',
-    patient_phone: '',
+    // Prefilled from an enquiry's Book Consult button (?name=&phone=).
+    patient_name: searchParams.get('name') ?? '',
+    patient_phone: searchParams.get('phone') ?? '',
     appt_date: todayIsoLocal(),
     time_slot: '',
     treatment_id: '',
