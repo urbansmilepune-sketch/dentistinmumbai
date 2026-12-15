@@ -34,6 +34,10 @@
       "schedule": "*/5 * * * *"
     },
     {
+      "path": "/api/cron/enquiry-reminders",
+      "schedule": "45 2 * * *"
+    },
+    {
       "path": "/api/cron/appointment-reminders-morning",
       "schedule": "30 2 * * *"
     },
