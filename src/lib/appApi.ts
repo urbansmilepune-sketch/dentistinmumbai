@@ -117,7 +117,11 @@ export async function dentistByEmail(db: SupabaseClient, email: string): Promise
   return d ? { id: d.id, email, name: d.name ?? '', slug: d.slug ?? '' } : null
 }
 
-export type StaffRole = 'owner' | 'associate_dentist' | 'reception'
+// Six roles since 15 Dec 2026 (src/lib/staffRoles.ts). roleBlocked() stays
+// closed for a role a route doesn't list, so the newer roles see nothing in
+// the app until its screens are given to them.
+export type { StaffRole } from './staffRoles'
+import type { StaffRole } from './staffRoles'
 
 /** ilike that matches the text exactly: emails can hold "_" (a wildcard). */
 const exactLike = (s: string) => s.replace(/[\\%_]/g, '\\$&')

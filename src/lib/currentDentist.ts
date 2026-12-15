@@ -23,7 +23,8 @@ type AnySupabase = {
   from: (table: string) => any
 }
 
-export type StaffRole = 'owner' | 'associate_dentist' | 'reception'
+import type { StaffRole } from './staffRoles'
+export type { StaffRole }
 
 export type CurrentDentist<T = { id: string }> = T & {
   // `staffRole` is null when the signed-in user IS the dentist; it carries
