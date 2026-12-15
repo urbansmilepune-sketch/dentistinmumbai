@@ -83,6 +83,8 @@ const RULES: Rule[] = [
   { prefix: `${D}/treatments`,         roles: CLINICAL },
   { prefix: `${D}/articles`,           roles: CLINICAL },
   { prefix: `${D}/leads`,              roles: ['head_dentist', 'reception', 'sales_executive'] },
+  // The enquiry report shows the whole clinic's numbers: owner and Co-Owner only.
+  { prefix: `${D}/leads/report`,       roles: [] },
   { prefix: `${D}/reviews`,            roles: ['head_dentist', 'associate_dentist', 'reception', 'sales_executive'] },
 ]
 

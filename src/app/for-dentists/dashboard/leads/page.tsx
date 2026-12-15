@@ -49,7 +49,7 @@ function LeadsInner() {
   const [tab, setTab] = useState<Tab>('today')
   const [query, setQuery] = useState('')
   const [sourceFilter, setSourceFilter] = useState<LeadSource | ''>('')
-  const [mineOnly, setMineOnly] = useState(false)
+  const [mineOnly, setMineOnly] = useState(() => searchParams.get('mine') === '1')
   const [showAdd, setShowAdd] = useState(() => searchParams.get('new') === '1')
 
   const load = useCallback(async (dentistId: string) => {
@@ -110,6 +110,11 @@ function LeadsInner() {
           <h1 style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 24, margin: 0, color: '#0F172A' }}>Enquiries</h1>
           <p style={{ fontSize: 13, color: '#475569', margin: '2px 0 0' }}>Calls, WhatsApp, walk-ins and website bookings from people who aren&apos;t patients yet</p>
         </div>
+        {ctx && (ctx.role === null || ctx.role === 'owner') && (
+          <Link href={`${D}/leads/report`} style={{ minHeight: 44, padding: '0 14px', borderRadius: 12, border: '1px solid #CBD5E1', background: '#fff', color: '#0F172A', fontWeight: 700, fontSize: 14, display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }}>
+            Report
+          </Link>
+        )}
         <button type="button" onClick={() => setShowAdd(true)} disabled={!ctx}
           style={{ minHeight: 44, padding: '0 18px', border: 'none', borderRadius: 12, background: '#EF8232', color: '#0F172A', fontWeight: 800, fontSize: 15, fontFamily: 'var(--font-body)', cursor: 'pointer' }}>
           + New Enquiry

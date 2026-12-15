@@ -37,27 +37,31 @@ function sectionsFor(domain: string, email: string) {
       content: `When you book an appointment or send an enquiry, your name, phone number, and email are shared with the relevant dental clinic. This is necessary to fulfil your booking. The clinic is responsible for their own data handling practices.`,
     },
     {
-      title: '4. Cookies',
+      title: '4. Enquiries Kept by Clinics',
+      content: `Clinics on ${domain} can keep a simple record of people who call, message, walk in or book online before they become patients (an "enquiry"): name, phone number, how you heard of the clinic, the treatment you asked about, and notes of calls. Only that clinic and the team members it allows can see it; it is never shared with other clinics. A website booking from a new number is added to that clinic's record automatically. You can ask the clinic to erase your enquiry at any time: the clinic owner can erase it in one step, which removes your name, number, email and notes for good. Enquiries that did not go ahead are erased automatically after two years.`,
+    },
+    {
+      title: '5. Cookies',
       content: `We use cookies to maintain your session, remember your preferences, and collect anonymous analytics data via Google Analytics 4. You can disable cookies in your browser settings, though this may affect platform functionality.`,
     },
     {
-      title: '5. Data Security',
+      title: '6. Data Security',
       content: `Your data is stored securely on Supabase (PostgreSQL) hosted on AWS infrastructure in the Mumbai region. We use industry-standard encryption in transit (HTTPS) and at rest. Access to personal data is restricted to authorised personnel only.`,
     },
     {
-      title: '6. Your Rights',
+      title: '7. Your Rights',
       content: `You have the right to: access the personal data we hold about you; request correction of incorrect data; request deletion of your data; opt out of marketing communications. To exercise any of these rights, contact us at ${email}.`,
     },
     {
-      title: '7. Third-Party Services',
+      title: '8. Third-Party Services',
       content: `We use the following third-party services: Google Analytics (usage analytics), Supabase (database), Razorpay (payments), MSG91 (SMS), Resend (email). Each has their own privacy policy which governs their use of data.`,
     },
     {
-      title: '8. Changes to This Policy',
+      title: '9. Changes to This Policy',
       content: `We may update this Privacy Policy from time to time. We will notify registered users of significant changes by email. Continued use of the platform after changes constitutes acceptance of the updated policy.`,
     },
     {
-      title: '9. Contact',
+      title: '10. Contact',
       content: `For any privacy-related questions, contact us at ${email}.`,
     },
   ]
@@ -82,7 +86,7 @@ export default async function PrivacyPage() {
         <div className="container" style={{ maxWidth: 760 }}>
           <div style={{ marginBottom: 40 }}>
             <h1 style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 'clamp(1.8rem, 4vw, 2.5rem)', marginBottom: 8 }}>Privacy Policy</h1>
-            <p style={{ color: 'var(--muted)', fontSize: 14 }}>Last updated: May 2026</p>
+            <p style={{ color: 'var(--muted)', fontSize: 14 }}>Last updated: December 2026</p>
           </div>
 
           <div style={{ background: '#fff', border: '1px solid var(--border)', borderRadius: 16, padding: '48px' }}>

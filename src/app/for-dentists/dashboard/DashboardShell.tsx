@@ -9,6 +9,7 @@ import { ADMIN_WHATSAPP } from '@/components/SupportButton'
 import { NAVY, TEAL, TEAL_DARK, TEAL_SOFT } from '@/app/dentist/[slug]/profileTheme'
 import BugReportButton from './BugReportButton'
 import { useIndiaAlerts, indiaHref } from './useIndiaAlerts'
+import { useLeadsDue } from './useLeadsDue'
 import { HomeIcon, CalendarIcon, PatientsIcon, RupeeIcon, MenuIcon, PlusIcon, ChevronIcon, CloseIcon } from './dashIcons'
 import { roleCanOpen, ROLE_LABEL, type StaffRole } from '@/lib/staffRoles'
 export type { StaffRole }
@@ -113,6 +114,9 @@ export default function DashboardShell({ dentist, completionPct, staffRole = nul
   const isDentist = staffRole === null
   const india = useIndiaAlerts(isDentist)
   const indiaLink = indiaHref(india.unseen > 0 ? 'alerts' : 'home')
+  // Enquiry call-backs due today or overdue (badge + header chip).
+  const canSeeLeads = roleCanOpen(staffRole, `${D}/leads`)
+  const leadsDue = useLeadsDue(canSeeLeads, pathname)
   const indiaPill = (n: number) => n > 0 && (
     <span style={{ minWidth: 20, height: 20, padding: '0 6px', borderRadius: 99, background: '#DC2626', color: '#fff', fontSize: 11, fontWeight: 800, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>{n > 99 ? '99+' : n}</span>
   )
@@ -188,6 +192,7 @@ export default function DashboardShell({ dentist, completionPct, staffRole = nul
         }}>
         <span>{item.label}</span>
         {item.href === `${D}/appointments` && pendingPill(pendingCount)}
+        {item.href === `${D}/leads` && pendingPill(leadsDue.total)}
       </Link>
     )
   }
@@ -286,7 +291,7 @@ export default function DashboardShell({ dentist, completionPct, staffRole = nul
           <div key={g.label}>
             {g.label && <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--muted)', padding: '0 4px 6px' }}>{g.label}</div>}
             {card(g.items.map((item, i) => moreRow(item.href,
-              <Link href={item.href} onClick={() => setMoreOpen(false)} style={rowStyle}>{rowText(item.label, item.hint)}{chev}</Link>, i === 0)))}
+              <Link href={item.href} onClick={() => setMoreOpen(false)} style={rowStyle}>{rowText(item.label, item.href === `${D}/leads` && leadsDue.total > 0 ? `${leadsDue.total} call-back${leadsDue.total === 1 ? '' : 's'} due` : item.hint, undefined)}{item.href === `${D}/leads` && pendingPill(leadsDue.total)}{chev}</Link>, i === 0)))}
           </div>
         ))}
         <div>
@@ -360,6 +365,12 @@ export default function DashboardShell({ dentist, completionPct, staffRole = nul
               </div>
             )}
           </div>
+          {canSeeLeads && leadsDue.total > 0 && (
+            <Link href={`${D}/leads`} aria-label={`${leadsDue.today} enquiry call-backs due today, ${leadsDue.overdue} overdue`}
+              style={{ display: 'inline-flex', alignItems: 'center', gap: 7, height: 38, padding: '0 12px', borderRadius: 10, background: '#FFF4EC', color: '#9A4A12', border: '1px solid #F8C9A6', fontWeight: 700, fontSize: 13.5, textDecoration: 'none', whiteSpace: 'nowrap' }}>
+              {leadsDue.total} Call-Back{leadsDue.total === 1 ? '' : 's'} Due
+            </Link>
+          )}
           {isDentist && (
             <a href={indiaLink} aria-label={india.unseen ? `My India profile, ${india.unseen} new alerts` : 'My India Profile'}
               style={{ display: 'inline-flex', alignItems: 'center', gap: 7, height: 38, padding: '0 12px', borderRadius: 10, background: '#EFF6FF', color: '#1D4ED8', border: '1px solid #BFDBFE', fontWeight: 700, fontSize: 13.5, textDecoration: 'none', whiteSpace: 'nowrap' }}>

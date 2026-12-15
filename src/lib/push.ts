@@ -257,3 +257,29 @@ export async function sendTestAlert(row: SubRow): Promise<'sent' | 'gone' | 'fai
     tag: 'din-test',
   })
 }
+
+/**
+ * One person's phones only (enquiry call-back reminder, 15 Dec 2026):
+ * 'owner' = the clinic owner dentist's phones; { email } = one team member's
+ * phones (store app and web). No patient details go in these. Never throws.
+ */
+export async function notifyPerson(dentistId: string, who: 'owner' | { email: string }, msg: PushMessage): Promise<void> {
+  try {
+    if (await adminViewMessagesOff()) return
+    const { origin } = await clinicOrigin(dentistId)
+    const app = notifyApp(dentistId, { ...msg, url: absolute(msg.url, origin) }, who)
+    const web = (async () => {
+      if (!configure()) return
+      const db = pushAdmin()
+      let q = db.from(PUSH_TABLE).select('id, endpoint, p256dh, auth, prefs, user_email, is_owner').eq('dentist_id', dentistId)
+      q = q.eq('is_owner', who === 'owner')
+      const { data, error } = await q
+      if (error || !data?.length) return
+      const rows = (data as SubRow[]).filter(r => who === 'owner' || (r.user_email || '').toLowerCase() === who.email.toLowerCase())
+      await Promise.allSettled(rows.map(r => sendToRow(db, r, msg)))
+    })()
+    await Promise.allSettled([app, web])
+  } catch (err: any) { // eslint-disable-line @typescript-eslint/no-explicit-any
+    console.error('[push] notifyPerson threw', err?.message)
+  }
+}

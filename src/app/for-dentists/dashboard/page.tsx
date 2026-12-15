@@ -15,6 +15,7 @@ import { NAVY, TEAL, TEAL_DARK, TEAL_SOFT, BRAND_GRADIENT } from '@/app/dentist/
 import GrowthTools from './GrowthTools'
 import IndiaProfileCard from './IndiaProfileCard'
 import { GBP_ADDED_EVENT, GOOGLE_VISIT_EVENT } from '@/lib/googleBooking'
+import { roleCanOpen } from '@/lib/staffRoles'
 import { PlusIcon, CalendarIcon, QrIcon, StarIcon, BadgeIcon, ChevronIcon, SearchIcon, CheckIcon } from './dashIcons'
 
 export const dynamic = 'force-dynamic'
@@ -184,6 +185,24 @@ export default async function DashboardPage() {
   ])
 
   const todayList = ((todayAppts ?? []) as unknown) as Appt[]
+
+  // Enquiry call-backs (enquiry tracker part 3). Read as the signed-in
+  // person, so the database limits a Patient Coordinator to their own.
+  const leads = { overdue: 0, today: 0, fresh: 0 }
+  if (roleCanOpen(dentist.__staffRole ?? null, `${D}/leads`)) {
+    const start = new Date(`${todayIso}T00:00:00+05:30`).toISOString()
+    const end = new Date(`${todayIso}T23:59:59.999+05:30`).toISOString()
+    const open = () => supabase.from('clinic_leads').select('id', { count: 'exact', head: true })
+      .eq('dentist_id', dentist.id).is('erased_at', null).not('status', 'in', '(converted,lost)')
+    const [o, t, n] = await Promise.all([
+      open().lt('next_follow_up_at', start),
+      open().gte('next_follow_up_at', start).lte('next_follow_up_at', end),
+      open().eq('status', 'new').is('next_follow_up_at', null),
+    ])
+    leads.overdue = o.error ? 0 : o.count ?? 0
+    leads.today = t.error ? 0 : t.count ?? 0
+    leads.fresh = n.error ? 0 : n.count ?? 0
+  }
 
   // Review link status for today's visits marked Done: asked / reviewed.
   const doneIds = todayList.filter(a => a.status === 'completed').map(a => a.id)
@@ -547,6 +566,24 @@ export default async function DashboardPage() {
   // link is on their Google listing; after that it becomes a row in
   // "Get more patients" with the month's visits from Google.
   const gbpAdded = (gbpAddedCount ?? 0) > 0
+  const leadsCard = (leads.overdue + leads.today + leads.fresh) > 0 && (
+    <section style={{ background: '#fff', border: '1.5px solid #F8C9A6', borderRadius: 16, padding: 16, display: 'grid', gap: 10 }}>
+      <h3 style={{ margin: 0, fontFamily: 'var(--font-heading)', fontSize: 17, lineHeight: 1.25, fontWeight: 800 }}>Enquiries To Call</h3>
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        {[
+          { n: leads.overdue, label: 'overdue', bg: '#FEE2E2', fg: '#991B1B' },
+          { n: leads.today, label: 'due today', bg: '#FFF4EC', fg: '#9A4A12' },
+          { n: leads.fresh, label: 'new, not called', bg: '#EEF5FF', fg: '#0B5BC4' },
+        ].filter(x => x.n > 0).map(x => (
+          <span key={x.label} style={{ background: x.bg, color: x.fg, borderRadius: 999, padding: '4px 10px', fontSize: 13, fontWeight: 700 }}>{x.n} {x.label}</span>
+        ))}
+      </div>
+      <Link href={`${D}/leads`} style={{ height: 46, borderRadius: 12, background: '#EF8232', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: 14, textDecoration: 'none' }}>
+        Open Enquiries
+      </Link>
+    </section>
+  )
+
   const googleCard = !gbpAdded && dentist.slug && (
     <section style={{ background: '#fff', border: `1.5px solid ${TEAL}`, borderRadius: 16, padding: 16, display: 'grid', gap: 10 }}>
       <span style={{ justifySelf: 'start', background: '#D9EDFB', color: TEAL_DARK, fontWeight: 800, fontSize: 11, letterSpacing: '0.05em', textTransform: 'uppercase', padding: '3px 8px', borderRadius: 6 }}>New</span>
@@ -680,6 +717,7 @@ export default async function DashboardPage() {
         <div style={{ display: 'grid', gap: 16 }}>
           {setupBar}
           {todayCard}
+          {leadsCard}
           {googleCard}
           <div className="dh-pub-left">{publishCard}</div>
           {needsReply}
