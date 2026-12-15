@@ -22,9 +22,9 @@ import { createClient as createServiceClient } from '@supabase/supabase-js'
 import { getDentistOwner } from '@/lib/dentistSession'
 import { sendStaffInviteEmail } from '@/lib/email'
 import { CITY_CONFIGS, type CitySlug, DEFAULT_CITY } from '@/config/cities'
+import { isStaffRole, type StaffRole } from '@/lib/staffRoles'
 
-const ROLES = ['owner', 'associate_dentist', 'reception'] as const
-type Role = typeof ROLES[number]
+type Role = StaffRole
 
 function admin() {
   return createServiceClient(
@@ -62,7 +62,17 @@ export async function GET() {
     .neq('status', 'inactive')
     .order('invited_at', { ascending: false })
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
-  return NextResponse.json({ staff: data ?? [] })
+
+  // Role History (15 Dec 2026): written by a trigger on clinic_staff. Before
+  // the Phase 0 SQL is run the table doesn't exist; the page then just shows
+  // no history instead of failing.
+  const { data: history } = await db
+    .from('clinic_staff_role_changes')
+    .select('id, staff_id, staff_name, old_role, new_role, old_status, new_status, changed_by_name, changed_at')
+    .eq('dentist_id', owner.id)
+    .order('changed_at', { ascending: false })
+    .limit(30)
+  return NextResponse.json({ staff: data ?? [], history: history ?? [] })
 }
 
 export async function POST(request: NextRequest) {
@@ -88,7 +98,7 @@ export async function POST(request: NextRequest) {
   if (!email || !email.includes('@')) {
     return NextResponse.json({ error: 'Valid email is required' }, { status: 400 })
   }
-  if (!ROLES.includes(role)) {
+  if (!isStaffRole(role)) {
     return NextResponse.json({ error: 'Invalid role' }, { status: 400 })
   }
   if (email === owner.email?.toLowerCase()) {
@@ -121,6 +131,7 @@ export async function POST(request: NextRequest) {
       .from('clinic_staff')
       .update({
         status: 'pending', role, name,
+        updated_by_name: owner.name || null,
         invited_at: new Date().toISOString(),
         accepted_at: null,
         invite_token,
@@ -132,7 +143,7 @@ export async function POST(request: NextRequest) {
   } else {
     const { data: inserted, error: insErr } = await db
       .from('clinic_staff')
-      .insert({ dentist_id: owner.id, email, name, role, status: 'pending', invite_token, location_id })
+      .insert({ dentist_id: owner.id, email, name, role, status: 'pending', invite_token, location_id, updated_by_name: owner.name || null })
       .select('id')
       .single()
     if (insErr) return NextResponse.json({ error: insErr.message }, { status: 500 })

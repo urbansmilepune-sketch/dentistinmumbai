@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/client'
 import FeatureGate from '@/components/FeatureGate'
 import UpgradeBanner from '@/components/UpgradeBanner'
 import { effectiveTier, tierMeets, type Tier } from '@/lib/tier'
+import { ASSIGNABLE_ROLES, ROLE_LABEL, ROLE_SUMMARY, type StaffRole } from '@/lib/staffRoles'
 
 // Tier-based staff seat limits. Gating is enforced at the UI layer here and
 // must be mirrored on the API (POST /api/dentist/staff) once the server-side
@@ -14,7 +15,7 @@ const STAFF_LIMIT: Record<Tier, number> = {
   free: 0, silver: 3, gold: Infinity, featured: Infinity,
 }
 
-type Role = 'owner' | 'associate_dentist' | 'reception'
+type Role = StaffRole
 
 interface StaffRow {
   id: string
@@ -27,40 +28,54 @@ interface StaffRow {
   clinic_locations: { id: string; clinic_name: string | null } | null
 }
 
+interface HistoryRow {
+  id: string
+  staff_id: string | null
+  staff_name: string | null
+  old_role: Role | null
+  new_role: Role | null
+  old_status: string | null
+  new_status: string | null
+  changed_by_name: string | null
+  changed_at: string
+}
+
 interface LocationOption {
   id: string
   name: string | null
   is_primary: boolean
 }
 
-const ROLE_META: Record<Role, { label: string; color: string; bg: string; border: string; permissions: string[] }> = {
-  reception: {
-    label: 'Reception',
-    color: '#1D4ED8', bg: '#DBEAFE', border: '#BFDBFE',
-    permissions: [
-      'Book and reschedule appointments',
-      'Check-in patients at the front desk',
-      'Create invoices and record payments',
-    ],
-  },
-  associate_dentist: {
-    label: 'Associate Dentist',
-    color: '#7E22CE', bg: '#F3E8FF', border: '#E9D5FF',
-    permissions: [
-      'Write EMR notes and treatment plans',
-      'Issue prescriptions',
-      'View patient history and timelines',
-    ],
-  },
-  owner: {
-    label: 'Owner',
-    color: '#92400E', bg: '#FEF3C7', border: '#FDE68A',
-    permissions: ['Full access — everything Reception and Associate Dentist can do, plus billing, staff, and clinic settings'],
-  },
+// Pill colours per role, from the three brand colours (blue #1877F2,
+// orange #EF8232, dark #0F172A). Labels and summaries: src/lib/staffRoles.ts.
+const ROLE_COLORS: Record<Role, { color: string; bg: string; border: string }> = {
+  owner:             { color: '#0F172A', bg: '#E2E8F0', border: '#CBD5E1' },
+  head_dentist:      { color: '#0B5BC4', bg: '#E7F0FE', border: '#BFD7FB' },
+  associate_dentist: { color: '#0B5BC4', bg: '#F0F6FF', border: '#D6E6FC' },
+  dental_assistant:  { color: '#334155', bg: '#F1F5F9', border: '#E2E8F0' },
+  reception:         { color: '#9A4A12', bg: '#FDEEE3', border: '#F8D3B5' },
+  sales_executive:   { color: '#9A4A12', bg: '#FFF6EF', border: '#FBE2CE' },
+}
+
+const ROLE_META: Record<Role, { label: string; color: string; bg: string; border: string; permissions: string[] }> =
+  Object.fromEntries(ASSIGNABLE_ROLES.map(r => [r, { label: ROLE_LABEL[r], ...ROLE_COLORS[r], permissions: [ROLE_SUMMARY[r]] }])) as Record<Role, { label: string; color: string; bg: string; border: string; permissions: string[] }>
+
+function historyText(h: HistoryRow): string {
+  const who = h.staff_name || 'Team member'
+  const role = (r: Role | null) => (r && ROLE_LABEL[r]) || r || ''
+  if (!h.old_status && !h.old_role) return `${who} invited as ${role(h.new_role)}`
+  if (h.old_role && h.new_role && h.old_role !== h.new_role) return `${who}: ${role(h.old_role)} → ${role(h.new_role)}`
+  if (h.new_status === 'active' && h.old_status === 'pending') return `${who} accepted the invite`
+  if (h.new_status === 'inactive') return `${who} removed`
+  if (h.new_status === 'pending') return `${who} invited again as ${role(h.new_role)}`
+  return `${who} updated`
 }
 
 export default function StaffPage() {
   const [staff, setStaff] = useState<StaffRow[]>([])
+  const [history, setHistory] = useState<HistoryRow[]>([])
+  const [roleEdit, setRoleEdit] = useState<{ id: string; name: string; role: Role } | null>(null)
+  const [roleSaving, setRoleSaving] = useState(false)
   const [loading, setLoading] = useState(true)
   const [inviteOpen, setInviteOpen] = useState(false)
   const [inviteEmail, setInviteEmail] = useState('')
@@ -78,6 +93,7 @@ export default function StaffPage() {
     const res = await fetch('/api/dentist/staff', { cache: 'no-store' })
     const data = await res.json().catch(() => ({ staff: [] }))
     setStaff(data.staff ?? [])
+    setHistory(data.history ?? [])
     setLoading(false)
   }
 
@@ -156,6 +172,25 @@ export default function StaffPage() {
     await load()
   }
 
+  async function saveRole() {
+    if (!roleEdit) return
+    setRoleSaving(true)
+    const res = await fetch(`/api/dentist/staff/${roleEdit.id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ role: roleEdit.role }),
+    })
+    setRoleSaving(false)
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}))
+      flashToast(`Role change failed: ${data?.error || 'unknown error'}`)
+      return
+    }
+    flashToast(`${roleEdit.name} is now ${ROLE_LABEL[roleEdit.role]}`)
+    setRoleEdit(null)
+    await load()
+  }
+
   async function removeStaff(id: string) {
     if (!confirm('Remove this staff member? They will lose access immediately.')) return
     const res = await fetch(`/api/dentist/staff/${id}`, { method: 'DELETE' })
@@ -175,7 +210,7 @@ export default function StaffPage() {
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20, flexWrap: 'wrap', gap: 12 }}>
         <div>
           <h1 style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 24, marginBottom: 4 }}>Staff Access</h1>
-          <p style={{ fontSize: 14, color: 'var(--muted)' }}>Invite your reception desk and associate dentists. Each gets their own login with the right permissions.</p>
+          <p style={{ fontSize: 14, color: 'var(--muted)' }}>Invite your dentists, assistants, reception and patient coordinator. Each gets their own login and sees only the pages for their role.</p>
         </div>
         <button
           onClick={() => { if (!canInvite) return; setError(null); setInviteOpen(true) }}
@@ -202,7 +237,7 @@ export default function StaffPage() {
 
       {/* Permissions cheat-sheet */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 12, marginBottom: 24 }}>
-        {(['reception', 'associate_dentist', 'owner'] as Role[]).map(r => {
+        {ASSIGNABLE_ROLES.map(r => {
           const meta = ROLE_META[r]
           return (
             <div key={r} style={{ background: '#fff', border: '1px solid var(--border)', borderRadius: 14, padding: 16 }}>
@@ -257,7 +292,11 @@ export default function StaffPage() {
                       <div style={{ fontSize: 12, color: 'var(--muted)' }}>{s.email}</div>
                     </td>
                     <td style={cell}>
-                      <span style={{ ...rolePill, color: meta.color, background: meta.bg, border: `1px solid ${meta.border}` }}>{meta.label}</span>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                        <span style={{ ...rolePill, color: meta?.color, background: meta?.bg, border: `1px solid ${meta?.border}` }}>{meta?.label ?? s.role}</span>
+                        <button type="button" onClick={() => setRoleEdit({ id: s.id, name: s.name || s.email.split('@')[0], role: s.role })}
+                          style={{ ...subtleBtn, padding: '5px 10px', fontSize: 12 }}>Change Role</button>
+                      </div>
                     </td>
                     {locations.length > 0 && (
                       <td style={cell}>
@@ -290,6 +329,60 @@ export default function StaffPage() {
       )}
       </FeatureGate>
 
+      {history.length > 0 && (
+        <div style={{ marginTop: 24, background: '#fff', border: '1px solid var(--border)', borderRadius: 14, padding: 16 }}>
+          <h2 style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 16, margin: '0 0 10px' }}>Role History</h2>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            {history.map(h => (
+              <div key={h.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', fontSize: 13, color: 'var(--text-secondary)', borderTop: '1px solid var(--border)', paddingTop: 8 }}>
+                <span>{historyText(h)}</span>
+                <span style={{ color: 'var(--muted)', fontSize: 12, whiteSpace: 'nowrap' }}>
+                  {new Date(h.changed_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' })}
+                  {h.changed_by_name ? ` · ${h.changed_by_name}` : ''}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {roleEdit && (
+        <div style={modalBackdrop} onClick={() => !roleSaving && setRoleEdit(null)}>
+          <div style={modalCard} onClick={e => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Change Role">
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 20px', borderBottom: '1px solid var(--border)' }}>
+              <div>
+                <h2 style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 18 }}>Change Role</h2>
+                <div style={{ fontSize: 13, color: 'var(--muted)' }}>{roleEdit.name}</div>
+              </div>
+              <button onClick={() => !roleSaving && setRoleEdit(null)} aria-label="Close" style={{ background: 'none', border: 'none', fontSize: 22, cursor: 'pointer', color: 'var(--muted)', minWidth: 44, minHeight: 44 }}>✕</button>
+            </div>
+            <div style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 8 }}>
+              {ASSIGNABLE_ROLES.map(r => (
+                <label key={r} style={{
+                  display: 'flex', alignItems: 'flex-start', gap: 10, padding: 12, borderRadius: 10,
+                  border: `1.5px solid ${roleEdit.role === r ? 'var(--blue)' : 'var(--border)'}`,
+                  background: roleEdit.role === r ? 'var(--blue-light)' : '#fff', cursor: 'pointer',
+                }}>
+                  <input type="radio" name="change-role" value={r} checked={roleEdit.role === r}
+                    onChange={() => setRoleEdit({ ...roleEdit, role: r })} style={{ accentColor: 'var(--blue)', marginTop: 2 }} />
+                  <div style={{ flex: 1 }}>
+                    <div style={{ fontWeight: 700, fontSize: 14, marginBottom: 2 }}>{ROLE_LABEL[r]}</div>
+                    <div style={{ fontSize: 12, color: 'var(--muted)' }}>{ROLE_SUMMARY[r]}</div>
+                  </div>
+                </label>
+              ))}
+              <div style={{ background: '#FDEEE3', color: '#7A3A0E', borderRadius: 10, padding: '10px 12px', fontSize: 12, lineHeight: 1.4 }}>
+                Saved in Role History with your name. It takes effect the next time they open a page.
+              </div>
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, padding: '14px 20px', borderTop: '1px solid var(--border)' }}>
+              <button onClick={() => !roleSaving && setRoleEdit(null)} style={subtleBtn} disabled={roleSaving}>Cancel</button>
+              <button onClick={saveRole} disabled={roleSaving} style={{ ...primaryBtn, opacity: roleSaving ? 0.7 : 1 }}>{roleSaving ? 'Saving…' : 'Save Role'}</button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {inviteOpen && (
         <div style={modalBackdrop} onClick={() => !submitting && setInviteOpen(false)}>
           <div style={modalCard} onClick={e => e.stopPropagation()}>
@@ -306,7 +399,7 @@ export default function StaffPage() {
               </Field>
               <Field label="Role *">
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                  {(['reception', 'associate_dentist', 'owner'] as Role[]).map(r => (
+                  {ASSIGNABLE_ROLES.map(r => (
                     <label key={r} style={{
                       display: 'flex', alignItems: 'flex-start', gap: 10,
                       padding: 12, borderRadius: 10,

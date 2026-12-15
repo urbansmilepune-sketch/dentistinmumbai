@@ -9,6 +9,7 @@ import { headers } from 'next/headers'
 import { getCityByDomain } from '@/config/cities'
 import { INVITE_TTL_MS } from '@/app/api/staff/accept/route'
 import AcceptForm from './AcceptForm'
+import { ROLE_LABEL as STAFF_ROLE_LABEL } from '@/lib/staffRoles'
 
 export const dynamic = 'force-dynamic'
 
@@ -16,11 +17,7 @@ interface PageProps {
   searchParams: Promise<{ token?: string }>
 }
 
-const ROLE_LABEL: Record<string, string> = {
-  owner: 'Clinic Owner',
-  associate_dentist: 'Associate Dentist',
-  reception: 'Reception',
-}
+const ROLE_LABEL: Record<string, string> = STAFF_ROLE_LABEL
 
 function admin() {
   return createServiceClient(

@@ -2,6 +2,7 @@ import { Resend } from 'resend'
 import { CITY_CONFIGS, DEFAULT_CITY, NATIONAL_HOST, type CitySlug } from '@/config/cities'
 
 import { adminViewMessagesOff } from '@/lib/adminView'
+import { ROLE_LABEL, type StaffRole } from '@/lib/staffRoles'
 
 const realResend = new Resend(process.env.RESEND_API_KEY)
 // While the owner admin is inside a dentist's clinic panel (src/lib/adminView.ts)
@@ -207,15 +208,11 @@ export async function sendStaffInviteEmail(data: {
   invite_url: string
   clinic_name: string
   owner_name: string
-  role: 'owner' | 'associate_dentist' | 'reception'
+  role: StaffRole
   city?: string
 }) {
   const city = resolveCity(data.city)
-  const roleLabel = data.role === 'reception'
-    ? 'Reception'
-    : data.role === 'associate_dentist'
-      ? 'Associate Dentist'
-      : 'Clinic Owner'
+  const roleLabel = ROLE_LABEL[data.role] ?? 'Team Member'
   return resend.emails.send({
     from: getCityFrom(city.citySlug),
     to: data.to_email,

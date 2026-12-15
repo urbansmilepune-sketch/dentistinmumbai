@@ -479,7 +479,7 @@ export default async function DashboardPage() {
       <span><b>{head}</b> {rest}</span>
     </li>
   )
-  const publishCard = dentist.__staffRole !== 'reception' && (
+  const publishCard = (!dentist.__staffRole || ['owner', 'head_dentist', 'associate_dentist'].includes(dentist.__staffRole)) && (
     <section style={{ background: '#fff', border: '1.5px solid #99E6DA', borderRadius: 16, overflow: 'hidden' }}>
       <div style={{ background: 'linear-gradient(160deg, #EAF6FF 0%, #FFFFFF 70%)', padding: '14px 16px 12px', display: 'grid', gap: 8 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, fontWeight: 800, letterSpacing: '0.06em', textTransform: 'uppercase', color: TEAL_DARK }}>

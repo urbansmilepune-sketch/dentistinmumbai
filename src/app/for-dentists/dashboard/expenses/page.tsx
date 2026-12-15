@@ -17,6 +17,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { downloadSalarySlipPdf, type SalarySlip } from '@/lib/salarySlipPdf'
+import { ROLE_LABEL as STAFF_ROLE_LABEL } from '@/lib/staffRoles'
 
 const MONTHS = [
   'January', 'February', 'March', 'April', 'May', 'June',
@@ -41,11 +42,7 @@ const CATEGORY_META: Record<CategoryKey, { label: string; icon: string; color: s
 
 const PAYMENT_MODES = ['Cash', 'Card', 'UPI', 'Bank Transfer', 'Cheque'] as const
 
-const ROLE_LABEL: Record<string, string> = {
-  owner: 'Owner',
-  associate_dentist: 'Associate Dentist',
-  reception: 'Reception',
-}
+const ROLE_LABEL: Record<string, string> = STAFF_ROLE_LABEL
 
 interface Expense {
   id: string

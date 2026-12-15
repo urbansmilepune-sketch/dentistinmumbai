@@ -5,17 +5,14 @@
 // then hands it here.
 import { jsPDF } from 'jspdf' // v4: named export (see invoicePdf.ts)
 import { getCityBySlug } from '@/config/cities'
+import { ROLE_LABEL as STAFF_ROLE_LABEL } from './staffRoles'
 
 const MONTHS = [
   'January','February','March','April','May','June',
   'July','August','September','October','November','December',
 ]
 
-const ROLE_LABEL: Record<string, string> = {
-  owner: 'Owner',
-  associate_dentist: 'Associate Dentist',
-  reception: 'Reception',
-}
+const ROLE_LABEL: Record<string, string> = STAFF_ROLE_LABEL
 
 function formatCurrency(amount: number): string {
   return 'Rs.' + Number(amount || 0).toLocaleString('en-IN')

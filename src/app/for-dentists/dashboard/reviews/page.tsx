@@ -66,7 +66,7 @@ export default async function DentistReviewsPage() {
   const rows = (data ?? []) as Row[]
   const live = rows.filter(r => r.status === 'approved')
   const waiting = rows.filter(r => r.status === 'pending')
-  const canReply = dentist.__staffRole !== 'reception'
+  const canReply = !dentist.__staffRole || ['owner', 'head_dentist', 'associate_dentist'].includes(dentist.__staffRole)
 
   const city = getCityBySlug(dentist.city)
   const profileUrl = dentist.slug ? `https://${city.domain}/dentist/${dentist.slug}` : ''

@@ -10,29 +10,29 @@ import { NAVY, TEAL, TEAL_DARK, TEAL_SOFT } from '@/app/dentist/[slug]/profileTh
 import BugReportButton from './BugReportButton'
 import { useIndiaAlerts, indiaHref } from './useIndiaAlerts'
 import { HomeIcon, CalendarIcon, PatientsIcon, RupeeIcon, MenuIcon, PlusIcon, ChevronIcon, CloseIcon } from './dashIcons'
-export type StaffRole = 'owner' | 'associate_dentist' | 'reception'
+import { roleCanOpen, ROLE_LABEL, type StaffRole } from '@/lib/staffRoles'
+export type { StaffRole }
 
+// Which team roles see each item (and may open its page by address) is
+// decided in one place, src/lib/staffRoles.ts. The clinic owner
+// (staffRole = null) always sees everything.
 type NavItem = {
   href: string
   label: string
   hint?: string
-  // Roles allowed to see the item when a staff member (not the clinic owner)
-  // is signed in. The clinic owner (staffRole = null) always sees everything.
-  staffRoles?: StaffRole[]
 }
 
 type NavGroup = { label: string | null; items: NavItem[] }
 
 const D = '/for-dentists/dashboard'
-const ALL: StaffRole[] = ['owner', 'associate_dentist', 'reception']
 
 // The four daily pages. Shown at the top of the desktop sidebar and as the
 // mobile bottom bar (with "More" as the fifth slot).
 const PRIMARY: NavItem[] = [
-  { href: D,                   label: 'Home',         staffRoles: ALL },
-  { href: `${D}/appointments`, label: 'Appointments', staffRoles: ALL },
-  { href: `${D}/patients`,     label: 'Patients',     staffRoles: ALL },
-  { href: `${D}/billing`,      label: 'Billing',      staffRoles: ['owner', 'reception'] },
+  { href: D,                   label: 'Home' },
+  { href: `${D}/appointments`, label: 'Appointments' },
+  { href: `${D}/patients`,     label: 'Patients' },
+  { href: `${D}/billing`,      label: 'Billing' },
 ]
 
 // Everything else, grouped so a dentist can find a page by what it is for.
@@ -40,36 +40,36 @@ const PRIMARY: NavItem[] = [
 // message on WhatsApp directly, and nothing writes to the enquiries table.
 const GROUPS: NavGroup[] = [
   { label: 'My Clinic Profile', items: [
-    { href: `${D}/profile`,    label: 'Edit Profile', hint: 'Name, bio, fees, phone', staffRoles: ['owner'] },
-    { href: `${D}/photos`,     label: 'Photos', staffRoles: ['owner', 'associate_dentist'] },
-    { href: `${D}/treatments`, label: 'Treatments and Fees', staffRoles: ['owner', 'associate_dentist'] },
-    { href: `${D}/hours`,      label: 'Working Hours', staffRoles: ['owner'] },
-    { href: `${D}/locations`,  label: 'Locations', staffRoles: ['owner'] },
+    { href: `${D}/profile`,    label: 'Edit Profile', hint: 'Name, bio, fees, phone' },
+    { href: `${D}/photos`,     label: 'Photos' },
+    { href: `${D}/treatments`, label: 'Treatments and Fees' },
+    { href: `${D}/hours`,      label: 'Working Hours' },
+    { href: `${D}/locations`,  label: 'Locations' },
   ] },
   { label: 'Patient Care', items: [
-    { href: `${D}/visit`,          label: "Today's Visits", hint: 'Who is waiting, start a visit', staffRoles: ALL },
-    { href: `${D}/pending-plans`,  label: 'Pending Plans', hint: 'Treatment waiting for patients', staffRoles: ['owner', 'associate_dentist'] },
-    { href: `${D}/calendar`,       label: 'Calendar', staffRoles: ALL },
-    { href: `${D}/recalls`,        label: 'Recalls', hint: 'Patients due for a check-up', staffRoles: ['owner', 'reception'] },
-    { href: `${D}/lab-work`,       label: 'Lab Work', staffRoles: ['owner', 'associate_dentist'] },
-    { href: `${D}/consent-forms`,  label: 'Consent Forms', staffRoles: ALL },
-    { href: `${D}/leaflets`,       label: 'Patient Leaflets', hint: 'Aftercare sheets with your logo', staffRoles: ALL },
-    { href: `${D}/emr-templates`,  label: 'EMR Templates', staffRoles: ['owner', 'associate_dentist'] },
-    { href: `${D}/communications`, label: 'Messages to Patients', staffRoles: ['owner'] },
+    { href: `${D}/visit`,          label: "Today's Visits", hint: 'Who is waiting, start a visit' },
+    { href: `${D}/pending-plans`,  label: 'Pending Plans', hint: 'Treatment waiting for patients' },
+    { href: `${D}/calendar`,       label: 'Calendar' },
+    { href: `${D}/recalls`,        label: 'Recalls', hint: 'Patients due for a check-up' },
+    { href: `${D}/lab-work`,       label: 'Lab Work' },
+    { href: `${D}/consent-forms`,  label: 'Consent Forms' },
+    { href: `${D}/leaflets`,       label: 'Patient Leaflets', hint: 'Aftercare sheets with your logo' },
+    { href: `${D}/emr-templates`,  label: 'EMR Templates' },
+    { href: `${D}/communications`, label: 'Messages to Patients' },
   ] },
   { label: 'Money and Stock', items: [
-    { href: `${D}/expenses`,  label: 'Expenses', staffRoles: ['owner'] },
-    { href: `${D}/inventory`, label: 'Inventory', staffRoles: ['owner'] },
-    { href: `${D}/staff`,     label: 'Staff', staffRoles: ['owner'] },
+    { href: `${D}/expenses`,  label: 'Expenses' },
+    { href: `${D}/inventory`, label: 'Inventory' },
+    { href: `${D}/staff`,     label: 'Staff' },
   ] },
   { label: 'Grow', items: [
-    { href: `${D}/reviews`,   label: 'Patient Reviews', hint: 'Your rating, replies, ask for reviews', staffRoles: ALL },
-    { href: `${D}/analytics`, label: 'Analytics', hint: 'Views and clicks over time', staffRoles: ['owner'] },
-    { href: `${D}/articles`,  label: 'Articles', staffRoles: ['owner', 'associate_dentist'] },
-    { href: `${D}/badge`,     label: 'Website Badge', staffRoles: ['owner'] },
+    { href: `${D}/reviews`,   label: 'Patient Reviews', hint: 'Your rating, replies, ask for reviews' },
+    { href: `${D}/analytics`, label: 'Analytics', hint: 'Views and clicks over time' },
+    { href: `${D}/articles`,  label: 'Articles' },
+    { href: `${D}/badge`,     label: 'Website Badge' },
   ] },
   { label: 'Settings', items: [
-    { href: `${D}/notifications`, label: 'Notifications', hint: 'Phone alerts for bookings', staffRoles: ALL },
+    { href: `${D}/notifications`, label: 'Notifications', hint: 'Phone alerts for bookings' },
   ] },
 ]
 
@@ -82,7 +82,7 @@ const PRIMARY_ICONS: Record<string, React.ReactNode> = {
 
 function visible(items: NavItem[], staffRole: StaffRole | null): NavItem[] {
   if (!staffRole) return items
-  return items.filter(item => !item.staffRoles || item.staffRoles.includes(staffRole))
+  return items.filter(item => roleCanOpen(staffRole, item.href))
 }
 
 function isActivePath(pathname: string, href: string) {
@@ -369,7 +369,15 @@ export default function DashboardShell({ dentist, completionPct, staffRole = nul
         </div>
 
         <div className="dash-content" style={{ flex: 1, overflowY: 'auto', padding: '24px' }}>
-          {children}
+          {staffRole && !roleCanOpen(staffRole, pathname) ? (
+            <div style={{ maxWidth: 440, margin: '40px auto', background: '#fff', border: '1px solid var(--border)', borderRadius: 16, padding: 24, textAlign: 'center' }}>
+              <h1 style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 20, margin: '0 0 8px' }}>Your Role Can&apos;t Open This Page</h1>
+              <p style={{ fontSize: 14, color: 'var(--muted)', margin: '0 0 18px', lineHeight: 1.5 }}>
+                You are signed in as {ROLE_LABEL[staffRole]}. Ask the clinic owner if you need this page.
+              </p>
+              <Link href={D} style={{ display: 'inline-flex', alignItems: 'center', height: 44, padding: '0 20px', borderRadius: 10, background: TEAL, color: '#fff', fontWeight: 700, fontSize: 14, textDecoration: 'none' }}>Go to Home</Link>
+            </div>
+          ) : children}
         </div>
       </div>
 
