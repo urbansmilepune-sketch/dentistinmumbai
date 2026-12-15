@@ -17,6 +17,7 @@ import { PlusIcon, WhatsAppIcon, RupeeIcon, RecallIcon, PhoneIcon, DotsIcon, Ale
 import MedicineNameInput from '@/components/MedicineNameInput'
 import { fetchMedicineHistory, type PastMedicine } from '@/lib/medicineHistory'
 import { findBloodThinner, recordedState } from '@/lib/medicineWarnings'
+import { LEAD_SOURCE_LABEL, fmtDay as fmtLeadDay, type LeadSource } from '@/lib/leads'
 
 // The patient page has 4 tabs. Old section ids still work as ?tab= deep links:
 // they open the tab that now holds that section.
@@ -199,6 +200,9 @@ export default function PatientDetailPage() {
   const [nextAppt, setNextAppt] = useState<{ appt_date: string; time_slot: string | null } | null>(null)
   const [imageCount, setImageCount] = useState<number | null>(null)
   const [consentCount, setConsentCount] = useState<number | null>(null)
+  // "Came from" line: the enquiry this patient started as (enquiry tracker).
+  // Roles without enquiry access get no row from the database, so no line.
+  const [cameFrom, setCameFrom] = useState<{ id: string; source: string; created_at: string } | null>(null)
   const [menuOpen, setMenuOpen] = useState(false)
   const [showAllVisits, setShowAllVisits] = useState(false)
   // Shown in the sticky tab bar once the safety card scrolls off a phone screen.
@@ -258,7 +262,9 @@ export default function PatientDetailPage() {
           .order('appt_date', { ascending: true }).order('time_slot', { ascending: true }).limit(1),
         supabase.from('patient_images').select('id', { count: 'exact', head: true }).eq('patient_id', patientId).eq('dentist_id', dentist.id),
         supabase.from('consent_forms').select('id', { count: 'exact', head: true }).eq('patient_id', patientId).eq('dentist_id', dentist.id),
-      ]).then(([rc, ap, im, cf]) => {
+        supabase.from('clinic_leads').select('id, source, created_at').eq('patient_id', patientId).eq('dentist_id', dentist.id).is('erased_at', null).order('created_at', { ascending: true }).limit(1),
+      ]).then(([rc, ap, im, cf, ld]) => {
+        if (!ld.error) setCameFrom((ld.data?.[0] as { id: string; source: string; created_at: string } | undefined) ?? null)
         if (!rc.error) setNextRecall(rc.data?.[0]?.due_date || null)
         if (!ap.error) setNextAppt(ap.data?.[0] || null)
         if (!im.error) setImageCount(im.count ?? null)
@@ -572,6 +578,11 @@ export default function PatientDetailPage() {
       <div style={{ minWidth: 0 }}>
         <h1 style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 20, margin: 0, lineHeight: 1.2 }}>{patient.name}</h1>
         {meta && <div style={{ fontSize: 13, color: 'var(--muted)' }}>{meta}</div>}
+        {cameFrom && (
+          <Link href={`/for-dentists/dashboard/leads/${cameFrom.id}`} style={{ fontSize: 12.5, color: 'var(--muted)', textDecoration: 'none' }}>
+            Came from: <b style={{ color: '#0F172A' }}>{LEAD_SOURCE_LABEL[cameFrom.source as LeadSource] ?? cameFrom.source}</b>, enquired {fmtLeadDay(cameFrom.created_at)}
+          </Link>
+        )}
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 4 }}>
           {due > 0 && <span style={{ fontSize: 12, fontWeight: 700, padding: '2px 8px', borderRadius: 999, background: AMBER_BG, border: `1px solid ${AMBER_LINE}`, color: AMBER_INK }}>{rupees(due)} due</span>}
           {lastVisit?.visit_date && <span style={{ fontSize: 12, fontWeight: 700, padding: '2px 8px', borderRadius: 999, background: 'var(--bg)', border: '1px solid var(--border)', color: 'var(--muted)' }}>Last visit {fmtDay(dayOf(lastVisit.visit_date))}</span>}
