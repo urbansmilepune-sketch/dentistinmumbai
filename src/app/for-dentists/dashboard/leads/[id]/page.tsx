@@ -18,7 +18,7 @@ import { addLeadEvent, updateLead } from '../leadActions'
 import { useLeadContext, assigneeName } from '../useLeadContext'
 
 const D = '/for-dentists/dashboard'
-type Sheet = null | 'call' | 'note' | 'followup' | 'lost' | 'worth'
+type Sheet = null | 'call' | 'note' | 'followup' | 'lost' | 'worth' | 'erase'
 
 const EVENT_TITLE: Record<LeadEvent['kind'], string> = {
   created: 'Enquiry Added', call: 'Call', whatsapp: 'WhatsApp Opened', note: 'Note', status_change: 'Status Changed',
@@ -123,6 +123,18 @@ export default function LeadDetailPage() {
     if (ok) setSheet(null)
   }
 
+  // Erase on the person's request (owner or Co-Owner). The database wipes
+  // name, phone, email and notes, keeps the counts, and logs the erasure.
+  async function eraseLead() {
+    if (!lead) return
+    setBusy(true)
+    const { data, error: err } = await createClient().rpc('erase_clinic_lead', { p_lead: lead.id, p_reason: note.trim() || null })
+    setBusy(false)
+    if (err || data !== true) { flash(err?.message || 'Only the clinic owner can erase an enquiry.'); return }
+    setSheet(null)
+    router.push(`${D}/leads`)
+  }
+
   async function changeStatus(s: LeadStatus) {
     if (!lead || s === lead.status) return
     if (s === 'lost') { openSheet('lost'); return }
@@ -171,8 +183,18 @@ export default function LeadDetailPage() {
     )
   }
 
+  if (lead.erased_at) {
+    return (
+      <div style={{ maxWidth: 520, margin: '40px auto', textAlign: 'center' }}>
+        <p style={{ color: '#475569', fontSize: 14 }}>This enquiry was erased on {fmtDay(lead.erased_at)} at the person&apos;s request.</p>
+        <Link href={`${D}/leads`} style={{ color: '#1877F2', fontWeight: 700 }}>Back to Enquiries</Link>
+      </div>
+    )
+  }
+
   const wa = whatsappLink(lead.phone, `Hello${lead.name ? ` ${lead.name}` : ''}, this is ${ctx.clinicName}. Thank you for your enquiry.`)
   const canAssign = ctx.role !== 'sales_executive'
+  const canErase = ctx.role === null || ctx.role === 'owner'
   const box: React.CSSProperties = { background: '#F5F7FA', borderRadius: 10, padding: '8px 10px', minWidth: 0 }
   const small: React.CSSProperties = { fontSize: 11, color: '#475569', display: 'block' }
   const sel: React.CSSProperties = { width: '100%', minHeight: 32, border: 'none', background: 'transparent', fontSize: 13, fontWeight: 700, fontFamily: 'var(--font-body)', color: '#0F172A', padding: 0 }
@@ -278,12 +300,21 @@ export default function LeadDetailPage() {
         </div>
       </div>
 
+      {canErase && (
+        <div style={{ textAlign: 'center', marginTop: 16 }}>
+          <button type="button" onClick={() => openSheet('erase')}
+            style={{ background: 'none', border: 'none', color: '#991B1B', fontSize: 13, fontWeight: 600, fontFamily: 'var(--font-body)', cursor: 'pointer', textDecoration: 'underline', minHeight: 40 }}>
+            Erase This Enquiry
+          </button>
+        </div>
+      )}
+
       {sheet && (
         <div onClick={() => !busy && setSheet(null)} style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.55)', zIndex: 1100, display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}>
           <div role="dialog" aria-modal="true" onClick={e => e.stopPropagation()}
             style={{ background: '#fff', width: '100%', maxWidth: 520, maxHeight: '90vh', overflowY: 'auto', borderRadius: '20px 20px 0 0', padding: '14px 16px 20px', display: 'flex', flexDirection: 'column', gap: 12, boxSizing: 'border-box' }}>
             <h2 style={{ margin: 0, fontSize: 18, fontWeight: 800, color: '#0F172A' }}>
-              {sheet === 'call' ? 'Log Call' : sheet === 'note' ? 'Add Note' : sheet === 'followup' ? 'Call Back Date' : sheet === 'lost' ? 'Mark Lost' : 'Treatment Worth'}
+              {sheet === 'call' ? 'Log Call' : sheet === 'note' ? 'Add Note' : sheet === 'followup' ? 'Call Back Date' : sheet === 'lost' ? 'Mark Lost' : sheet === 'erase' ? 'Erase This Enquiry' : 'Treatment Worth'}
             </h2>
 
             {sheet === 'call' && <>
@@ -301,6 +332,12 @@ export default function LeadDetailPage() {
               </div>
               {noteBox('Anything else (optional)')}
             </>}
+            {sheet === 'erase' && <>
+              <p style={{ margin: 0, fontSize: 14, color: '#334155', lineHeight: 1.5 }}>
+                Use this when the person asks you to remove their details. Their name, phone number, email and every note are wiped for good. The enquiry still counts in your numbers, with no personal details. This cannot be undone.
+              </p>
+              {noteBox('Why (optional), e.g. asked on the phone')}
+            </>}
             {sheet === 'worth' && (
               <label style={{ fontSize: 13, color: '#475569' }}>
                 Expected treatment value in rupees
@@ -313,9 +350,9 @@ export default function LeadDetailPage() {
               <button type="button" onClick={() => setSheet(null)} disabled={busy}
                 style={{ flex: 1, minHeight: 48, borderRadius: 12, border: '1px solid #CBD5E1', background: '#fff', fontWeight: 700, fontSize: 15, fontFamily: 'var(--font-body)', cursor: 'pointer' }}>Cancel</button>
               <button type="button" disabled={busy || (sheet === 'note' && !note.trim()) || (sheet === 'lost' && !lostReason) || (sheet === 'followup' && !pickDay && nextDays === null)}
-                onClick={sheet === 'call' ? saveCall : sheet === 'note' ? saveNote : sheet === 'followup' ? saveFollowUp : sheet === 'lost' ? saveLost : saveWorth}
-                style={{ flex: 2, minHeight: 48, borderRadius: 12, border: 'none', background: '#1877F2', color: '#fff', fontWeight: 700, fontSize: 15, fontFamily: 'var(--font-body)', cursor: 'pointer', opacity: busy ? 0.7 : 1 }}>
-                {busy ? 'Saving…' : 'Save'}
+                onClick={sheet === 'call' ? saveCall : sheet === 'note' ? saveNote : sheet === 'followup' ? saveFollowUp : sheet === 'lost' ? saveLost : sheet === 'erase' ? eraseLead : saveWorth}
+                style={{ flex: 2, minHeight: 48, borderRadius: 12, border: 'none', background: sheet === 'erase' ? '#991B1B' : '#1877F2', color: '#fff', fontWeight: 700, fontSize: 15, fontFamily: 'var(--font-body)', cursor: 'pointer', opacity: busy ? 0.7 : 1 }}>
+                {busy ? 'Saving…' : sheet === 'erase' ? 'Erase For Good' : 'Save'}
               </button>
             </div>
           </div>

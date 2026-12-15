@@ -17,6 +17,7 @@ import { sendBookingReceivedWhatsApp, sendNewAppointmentWhatsApp } from '@/lib/w
 import { isDemoEmail } from '@/lib/demo'
 import { guardRequest } from '@/lib/apiGuards'
 import { notifyClinic, shortName, whenLabel } from '@/lib/push'
+import { createWebsiteBookingLead } from '@/lib/leadAuto'
 
 function generateRef(): string {
   const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'
@@ -156,6 +157,7 @@ export async function POST(request: NextRequest) {
     // refused by a missing policy.
     const phoneDigits = String(patient_phone || '').replace(/\D/g, '')
     let resolvedPatientId: string | null = null
+    let wasExistingPatient = false
     if (phoneDigits.length >= 4) {
       const tail = phoneDigits.slice(-10)
       const { data: existingPatient } = await supabase
@@ -166,6 +168,7 @@ export async function POST(request: NextRequest) {
         .limit(1)
         .maybeSingle()
       if (existingPatient?.id) {
+        wasExistingPatient = true
         resolvedPatientId = existingPatient.id
       } else {
         const { data: createdPatient, error: createPatientErr } = await supabase
@@ -234,6 +237,18 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: 'This slot is already booked. Please choose another time.' }, { status: 409 })
       }
       return NextResponse.json({ error: 'Failed to create booking' }, { status: 500 })
+    }
+
+    // A booking from someone who is not yet a patient becomes an enquiry
+    // (enquiry tracker, 15 Dec 2026). After the response; never blocks.
+    if (!wasExistingPatient && data?.id) {
+      const apptId = data.id as string
+      after(() => createWebsiteBookingLead(supabase, {
+        dentistId: dentist_id, name: patient_name ?? null, phone: String(patient_phone || ''),
+        email: normalizedEmail ?? null, patientId: resolvedPatientId, appointmentId: apptId,
+        locationId: normalizedLocationId ?? null, treatmentId: treatment_id || null,
+        treatmentName: treatment_id ? treatmentName : null,
+      }))
     }
 
     // Phone alert to the clinic (owner + reception) — runs after the
