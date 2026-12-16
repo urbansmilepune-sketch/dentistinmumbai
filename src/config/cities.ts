@@ -180,6 +180,25 @@ export const OPENING_CITY_CONFIGS: CityConfig[] = Object.values(CITY_CONFIGS).fi
 /** The catch-all site for towns with no city site (dentistin.in). */
 export const CATCH_ALL_CITY: CitySlug = 'india'
 
+// Cities whose domain forwards to another city site (the host redirects in
+// next.config.ts). A dentist saved with one of these cities can't be shown on
+// their own domain, so their pages live on the site it forwards to. Sending a
+// visitor to the forwarding domain instead made a loop: dentistinthane.com
+// 308s to dentistinmumbai.in, which sent the profile back to Thane (GSC
+// "Redirect error", Dec 2026).
+const SERVED_BY: Partial<Record<CitySlug, CitySlug>> = { thane: 'mumbai', navimumbai: 'mumbai' }
+
+/** The city site that actually shows pages for this city. */
+export function servingCity(city: CityConfig): CityConfig {
+  const target = SERVED_BY[city.citySlug]
+  return target ? CITY_CONFIGS[target] : city
+}
+
+/** This city's slug plus every city whose pages it shows. */
+export function citySlugsServedBy(city: CityConfig): CitySlug[] {
+  return [city.citySlug, ...(Object.keys(SERVED_BY) as CitySlug[]).filter(s => SERVED_BY[s] === city.citySlug)]
+}
+
 export const CITY_BY_DOMAIN: Record<string, CityConfig> = Object.fromEntries(
   Object.values(CITY_CONFIGS).map(c => [c.domain, c])
 )

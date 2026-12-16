@@ -1,7 +1,7 @@
 import { MetadataRoute } from 'next'
 import { headers } from 'next/headers'
 import { createClient } from '@/lib/supabase/server'
-import { getCityByDomain, cityOrigin, isNationalHost, NATIONAL_ORIGIN, CATCH_ALL_CITY } from '@/config/cities'
+import { getCityByDomain, cityOrigin, isNationalHost, NATIONAL_ORIGIN, CATCH_ALL_CITY, citySlugsServedBy } from '@/config/cities'
 import { getCityAreaDentistCounts, getAreaTreatmentCompleteCounts } from '@/lib/cache/public-pages'
 import { isIndexableProfile } from '@/lib/profileCompletion'
 import { consultantCitySlug, consultantPlaceFilter, isIndexableConsultant } from '@/lib/consultant'
@@ -114,7 +114,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .from('dentists')
       .select('slug, created_at, profile_photo, cover_photo, bio, whatsapp, maps_embed')
       .eq('is_active', true)
-      .eq('city', city.citySlug),
+      // Includes cities this site shows pages for (Thane, Navi Mumbai on Mumbai).
+      .in('city', citySlugsServedBy(city)),
     supabase.from('treatments').select('id, slug'),
     getCityAreaDentistCounts(city.citySlug),
     getAreaTreatmentCompleteCounts(city.citySlug),
