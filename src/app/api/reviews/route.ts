@@ -1,36 +1,27 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
+import { sendSMS } from '@/lib/sms'
+import { guardRequest } from '@/lib/apiGuards'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
   process.env.SUPABASE_SERVICE_ROLE_KEY!
 )
 
-// Send OTP via MSG91 OTP API v5.
-// Required env: MSG91_AUTH_KEY, MSG91_OTP_TEMPLATE_ID. Optional: MSG91_SENDER_ID
-// (DLT-registered header; overrides the template default if set).
-async function sendOTP(phone: string, otp: string) {
-  if (!process.env.MSG91_AUTH_KEY) {
-    console.log('[OTP Dev Mode] OTP for', phone, ':', otp)
-    return true
-  }
-  const params = new URLSearchParams({
-    template_id: process.env.MSG91_OTP_TEMPLATE_ID || '',
-    mobile: `91${phone}`,
-    otp,
-  })
-  if (process.env.MSG91_SENDER_ID) params.set('sender', process.env.MSG91_SENDER_ID)
-  try {
-    const res = await fetch(`https://control.msg91.com/api/v5/otp?${params.toString()}`, {
-      method: 'POST',
-      headers: { authkey: process.env.MSG91_AUTH_KEY, 'Content-Type': 'application/json' },
-    })
-    if (!res.ok) console.error('[MSG91 OTP]', res.status, await res.text().catch(() => ''))
-    return res.ok
-  } catch (err) {
-    console.error('[MSG91 OTP] network error', err)
+// Send the review OTP by SMS with the same DLT flow template the
+// /api/reviews/otp route uses (MSG91_TEMPLATE_ID_REVIEW_OTP, set in Vercel).
+// The old MSG91 OTP-API call read MSG91_OTP_TEMPLATE_ID, which was never set,
+// and its result was ignored, so the profile "Write a Review" form said
+// "OTP sent" while no SMS went out (launch test, 16 Dec 2026).
+async function sendOTP(phone: string, otp: string): Promise<boolean> {
+  const tpl = process.env.MSG91_TEMPLATE_ID_REVIEW_OTP || process.env.MSG91_TEMPLATE_ID_DENTIST_OTP
+  if (!tpl) {
+    console.error('[reviews] no review OTP SMS template set')
     return false
   }
+  const result = await sendSMS(phone, tpl, [otp])
+  if (!result.success) console.error('[reviews] OTP SMS failed', result)
+  return !!result.success
 }
 
 // POST /api/reviews — step 1: send OTP, step 2: verify OTP and submit review
@@ -39,6 +30,9 @@ export async function POST(request: NextRequest) {
   const { action } = body
 
   if (action === 'send_otp') {
+    // Each send is a paid SMS to a real number: cap per connection.
+    const limited = guardRequest(request, 'reviews-otp', { max: 5, windowMs: 15 * 60 * 1000, message: 'Too many codes requested. Please wait a few minutes.' })
+    if (limited) return limited
     const { phone } = body
     if (!phone || !/^\d{10}$/.test(phone.replace(/\s/g, ''))) {
       return NextResponse.json({ error: 'Valid 10-digit phone required' }, { status: 400 })
@@ -50,11 +44,15 @@ export async function POST(request: NextRequest) {
       phone: phone.replace(/\s/g, ''), otp, expires_at, verified: false
     }, { onConflict: 'phone' })
 
-    await sendOTP(phone.replace(/\s/g, ''), otp)
+    const sent = await sendOTP(phone.replace(/\s/g, ''), otp)
+    if (!sent) return NextResponse.json({ error: 'Could not send the code right now. Please try again in a few minutes.' }, { status: 502 })
     return NextResponse.json({ success: true, message: 'OTP sent' })
   }
 
   if (action === 'submit_review') {
+    // Stops guessing the 6-digit code by brute force.
+    const limited = guardRequest(request, 'reviews-submit', { max: 10, windowMs: 15 * 60 * 1000, message: 'Too many tries. Please wait a few minutes.' })
+    if (limited) return limited
     const { phone, otp, dentist_id, patient_name, rating, review_text, treatment } = body
     if (!phone || !otp || !dentist_id || !patient_name || !rating || !review_text) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 })

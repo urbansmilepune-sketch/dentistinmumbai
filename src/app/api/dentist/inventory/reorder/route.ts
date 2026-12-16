@@ -65,6 +65,10 @@ export async function POST(request: NextRequest) {
     if (channel !== 'whatsapp' && channel !== 'dentalsamaan') {
       return NextResponse.json({ error: 'Unsupported reorder channel' }, { status: 400 })
     }
+    // DentalSamaan ordering is not switched on yet (Ashish, 16 Dec 2026).
+    if (channel === 'dentalsamaan') {
+      return NextResponse.json({ error: 'Online ordering is not available yet. Use WhatsApp Supplier.' }, { status: 400 })
+    }
     const quantityRaw = body.quantity
     const quantity = quantityRaw == null || quantityRaw === '' ? null : Number(quantityRaw)
     if (quantity != null && (!Number.isFinite(quantity) || quantity <= 0)) {

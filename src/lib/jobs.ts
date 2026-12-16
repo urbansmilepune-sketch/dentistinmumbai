@@ -541,7 +541,7 @@ export async function loadApplicants(ownerId: string, jobId: string, db: Supabas
   const apps = (data || []) as any[]
   const ids = apps.map(a => a.dentist_id)
   const { data: ds } = ids.length
-    ? await db.from('dentists').select('id, name, slug, profile_photo, is_verified, qualifications, experience_years, city, open_to_work_place, phone, whatsapp, account_type, college, course').in('id', ids)
+    ? await db.from('dentists').select('id, name, slug, profile_photo, is_verified, qualifications, experience_years, city, open_to_work_place, phone, whatsapp, account_type, college, student_course').in('id', ids)
     : { data: [] as any[] }
   const byId = new Map((ds || []).map((d: any) => [d.id, d]))
   const now = Date.now()
@@ -556,7 +556,7 @@ export async function loadApplicants(ownerId: string, jobId: string, db: Supabas
       startDate: a.start_date || null,
       dentist: {
         id: a.dentist_id, name: student ? (cleanName(d.name) || 'Student') : drName(d.name, 'Dentist'), slug: d.slug || '', photo: d.profile_photo || null,
-        line: student ? ['Student', d.course, where].filter(Boolean).join(' · ') : [d.qualifications, years, where].filter(Boolean).join(' · '),
+        line: student ? ['Student', d.student_course, where].filter(Boolean).join(' · ') : [d.qualifications, years, where].filter(Boolean).join(' · '),
         verified: !!d.is_verified,
         phone: a.share_phone ? (d.whatsapp || d.phone || null) : null,
         student,
