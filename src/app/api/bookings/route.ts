@@ -47,6 +47,27 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 })
     }
 
+    // Server-side checks the booking form already does, so a direct API call
+    // (or an old cached page) can't store a junk row (launch test, 16 Dec 2026).
+    if (typeof patient_name !== 'string' || !patient_name.trim() || patient_name.trim().length > 100) {
+      return NextResponse.json({ error: 'Please enter your name.' }, { status: 400 })
+    }
+    const phoneDigitsOnly = String(patient_phone).replace(/\D/g, '')
+    if (phoneDigitsOnly.length < 10 || phoneDigitsOnly.length > 13) {
+      return NextResponse.json({ error: 'Please enter a valid 10-digit phone number.' }, { status: 400 })
+    }
+    if (typeof appt_date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(appt_date) || Number.isNaN(Date.parse(`${appt_date}T00:00:00Z`))) {
+      return NextResponse.json({ error: 'Please pick a valid date.' }, { status: 400 })
+    }
+    // Today in India; a date before it can't be booked.
+    const istToday = new Date(Date.now() + 5.5 * 60 * 60 * 1000).toISOString().slice(0, 10)
+    if (appt_date < istToday) {
+      return NextResponse.json({ error: 'That date has passed. Please pick today or a later day.' }, { status: 400 })
+    }
+    if (typeof time_slot !== 'string' || time_slot.length > 20) {
+      return NextResponse.json({ error: 'Please pick a time.' }, { status: 400 })
+    }
+
     // location_id is optional. When present, the clash check below scopes
     // to that single branch so two patients can hold 10 AM at two different
     // branches. When absent (single-branch dentist or legacy caller), the
@@ -85,9 +106,14 @@ export async function POST(request: NextRequest) {
     // despite is_active = false.
     const { data: targetDentist } = await supabase
       .from('dentists')
-      .select('email')
+      .select('email, is_active')
       .eq('id', dentist_id)
       .maybeSingle()
+    // A removed / paused profile can still be reached from an old link or a
+    // cached page; don't take a booking the clinic will never see.
+    if (!targetDentist || targetDentist.is_active === false) {
+      return NextResponse.json({ error: 'This clinic is not taking online bookings right now.' }, { status: 404 })
+    }
     if (isDemoEmail(targetDentist?.email)) {
       return NextResponse.json(
         { error: 'This is a demo profile. Bookings are not available.' },

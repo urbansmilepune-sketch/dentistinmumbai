@@ -128,7 +128,7 @@ export async function POST(request: NextRequest) {
         .insert({
           dentist_id: owner.id,
           item_id: itemId,
-          channel: 'dentalsamaan',
+          channel: 'ds_platform', // DB check allows ds_platform, not 'dentalsamaan'
           quantity: qty,
           status: 'pending',
           ds_product_slug: slug,
