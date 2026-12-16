@@ -6,7 +6,7 @@ import { headers } from 'next/headers'
 import { getDentistProfileData, getCityAreas, resolveCurrentSlug, getAreaTreatmentCompleteCounts } from '@/lib/cache/public-pages'
 import { getDentistPublishedArticles } from '@/lib/publicArticles'
 import { topicLabel as articleTopicLabel } from '@/lib/articles'
-import { getCityBySlug, cityOrigin, cityBrandName } from '@/config/cities'
+import { getCityBySlug, cityOrigin, cityBrandName, servingCity } from '@/config/cities'
 import SiteHeader from '@/components/SiteHeader'
 import { whatsappLink } from '@/lib/phone'
 import { buildMapsIframe } from '@/lib/maps'
@@ -177,7 +177,7 @@ export default async function DentistProfilePage({ params }: Props) {
   if (isConsultant(dentist)) {
     const cSlug = consultantCitySlug(dentist.student_place)
     if (!cSlug) notFound()
-    const home = getCityBySlug(cSlug)
+    const home = servingCity(getCityBySlug(cSlug))
     if (home.domain !== city.domain) redirect(`https://${home.domain}/dentist/${slug}`)
     return <ConsultantProfile dentist={dentist} city={city} />
   }
@@ -190,7 +190,7 @@ export default async function DentistProfilePage({ params }: Props) {
   // otherwise render under the Mumbai brand (wrong header, wrong logo,
   // wrong "All Dentists" link) and split SEO between two hosts. 308 keeps
   // the slug, swaps the origin.
-  const dentistCityConfig = getCityBySlug(dentist.city)
+  const dentistCityConfig = servingCity(getCityBySlug(dentist.city))
   if (dentistCityConfig.domain !== city.domain) {
     redirect(`https://${dentistCityConfig.domain}/dentist/${slug}`)
   }

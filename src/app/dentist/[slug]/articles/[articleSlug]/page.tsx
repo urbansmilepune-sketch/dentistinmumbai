@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { headers } from 'next/headers'
-import { getCityBySlug, cityOrigin } from '@/config/cities'
+import { getCityBySlug, cityOrigin, servingCity } from '@/config/cities'
 import SiteHeader from '@/components/SiteHeader'
 import { getPublicArticle } from '@/lib/publicArticles'
 import { sanitizeArticleHtml, articleDescription, topicLabel } from '@/lib/articles'
@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!result) return {}
   const { dentist, article } = result
 
-  const city = getCityBySlug(dentist.city)
+  const city = servingCity(getCityBySlug(dentist.city))
   const drName = normalizeDrName(dentist.name)
 
   const title = `${article.title} | ${drName}`
