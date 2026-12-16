@@ -34,7 +34,7 @@ export default function OpeningNotifyForm({ citySlug, areas }: { citySlug: strin
   if (state === 'sent') {
     return (
       <div className="op-sent" role="status">
-        Done. We&apos;ll message you on WhatsApp when you can book a dentist{area ? ` in ${area}` : ''}.
+        Done. We&apos;ll message you on WhatsApp when dentists join{area ? ` in ${area}` : ''}.
       </div>
     )
   }
@@ -57,14 +57,14 @@ export default function OpeningNotifyForm({ citySlug, areas }: { citySlug: strin
           type="tel"
           inputMode="numeric"
           autoComplete="tel-national"
-          placeholder="10-digit mobile"
+          placeholder="98765 43210"
           value={phone}
           onChange={e => setPhone(e.target.value)}
           required
         />
       </label>
       <button className="op-wa" type="submit" disabled={state === 'sending'}>
-        {state === 'sending' ? 'Saving…' : 'Notify Me on WhatsApp'}
+        {state === 'sending' ? 'Saving…' : 'Tell Me When'}
       </button>
       {state === 'error' && <p className="op-err" role="alert">{error}</p>}
     </form>

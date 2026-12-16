@@ -1,114 +1,92 @@
 import Link from 'next/link'
 import SiteHeader from '@/components/SiteHeader'
 import OpeningNotifyForm from '@/components/opening/OpeningNotifyForm'
-import { LIVE_CITY_CONFIGS, NATIONAL_ORIGIN, OPENING_MIN_DENTISTS, cityBrandName, type CityConfig } from '@/config/cities'
-import { NAVY, TEAL, TEAL_DARK } from '@/app/dentist/[slug]/profileTheme'
+import { NATIONAL_ORIGIN, type CityConfig } from '@/config/cities'
 
-// Homepage for a city that is still signing up its first dentists
-// (CityConfig.opening, fewer than OPENING_MIN_DENTISTS active). Two jobs:
-// get local dentists to register, and collect patients' WhatsApp numbers so
-// they hear when booking opens. Kept out of search until the city switches
-// to the full homepage (see src/lib/cityOpening.ts).
+// Homepage for a city site with no dentists listed yet (Ashish, 16 Dec 2026,
+// first-visit review). Before this, an empty city showed the full search
+// homepage ("Find the Best Dentist in <City>", "Registration Checked") and a
+// patient's search found nobody. Now it says honestly that dentists are
+// coming, keeps the patient's WhatsApp number for when they join, and asks
+// local dentists to list their clinic.
+//
+// Wording is Ashish's own pick: headline "Real Dentists in <City>, Coming
+// Soon", subheadline "Book with a verified dentist near you, soon".
+// City sites that have dentists are not touched (Ashish: "dont change
+// anything in city website which has dentist").
 
-const WAITING_MIN = 10
+const INK = '#0F172A'
+const BLUE = '#1877F2'
+const ORANGE = '#EF8232'
 
-export default function CityOpeningHome({ city, areas, dentistCount, waitingCount }: {
-  city: CityConfig
-  areas: string[]
-  dentistCount: number
-  waitingCount: number
-}) {
-  const joined = Math.min(dentistCount, OPENING_MIN_DENTISTS)
-  const liveExamples = LIVE_CITY_CONFIGS.filter(c => ['pune', 'mumbai', 'bangalore'].includes(c.citySlug)).map(c => c.cityName)
-  const moreLive = LIVE_CITY_CONFIGS.length - liveExamples.length
-
+export default function CityOpeningHome({ city, areas }: { city: CityConfig; areas: string[] }) {
   return (
     <>
       <SiteHeader city={city} hideSearch patientOnly />
       <main className="op">
-        <section className="op-hero">
-          <div className="op-wrap">
-            <span className="op-tag">Now opening in {city.cityName}</span>
-            <h1>Find a trusted dentist in <em>{city.cityName}</em></h1>
-            <p className="op-lead">
-              We&apos;re signing up verified {city.cityName} dentists now. Leave your number and we&apos;ll message you on WhatsApp when booking opens in your area.
-            </p>
-            <OpeningNotifyForm citySlug={city.citySlug} areas={areas} />
-            {waitingCount >= WAITING_MIN && (
-              <p className="op-fine">{waitingCount} people in {city.cityName} are waiting</p>
-            )}
-          </div>
-        </section>
+        <div className="op-grid">
+          <section className="op-main" aria-labelledby="op-title">
+            <span className="op-tag">Opening in {city.cityName}</span>
+            <h1 id="op-title">Real Dentists in {city.cityName}, Coming Soon</h1>
+            <p className="op-lead">Book with a verified dentist near you, soon.</p>
 
-        <section className="op-sec">
-          <div className="op-wrap">
-            <div className="op-dentist">
-              <h2>Are you a dentist in {city.cityName}?</h2>
-              <ul className="op-ticks">
-                <li>Free clinic listing on {cityBrandName(city)}{city.domain.slice(city.domain.indexOf('.'))}</li>
-                <li>Patients book you directly, zero commission</li>
-                <li>Register in 2 minutes with your State Dental Council number</li>
-              </ul>
-              <div className="op-count">
-                <span><b>{joined} of {OPENING_MIN_DENTISTS}</b> founding dentists</span>
-                <span className="op-bar" aria-hidden="true"><i style={{ width: `${(joined / OPENING_MIN_DENTISTS) * 100}%` }} /></span>
-              </div>
-              <Link className="op-btn" href="/for-dentists/register">Register Your Clinic Free</Link>
-            </div>
-          </div>
-        </section>
-
-        {areas.length > 0 && (
-          <section className="op-sec op-sec-tight">
-            <div className="op-wrap">
-              <h2 className="op-h2">Areas we&apos;re covering</h2>
-              <div className="op-areas">
-                {areas.slice(0, 12).map(a => <span key={a} className="op-ar">{a}</span>)}
-              </div>
+            <div className="op-card">
+              <h2>Need a dentist in {city.cityName}?</h2>
+              <p>Leave your WhatsApp number. We message you once dentists in your area join. No spam.</p>
+              <OpeningNotifyForm citySlug={city.citySlug} areas={areas} />
             </div>
           </section>
-        )}
+
+          <aside className="op-dentist" aria-labelledby="op-dentist-title">
+            <span className="op-dtag">For dentists in {city.cityName}</span>
+            <h2 id="op-dentist-title">Are you a dentist in {city.cityName}?</h2>
+            <p>Be one of the first listed. Free, and you get the clinic app too: appointments, bills and prescriptions.</p>
+            <Link className="op-btn" href="/for-dentists/register">List My Clinic Free</Link>
+          </aside>
+        </div>
       </main>
 
       <footer className="op-foot">
         <div className="op-wrap">
-          Part of <a href={NATIONAL_ORIGIN}>DentistInIndia.in</a> · Live in {liveExamples.join(', ')}{moreLive > 0 ? ` and ${moreLive} more cities` : ''}
+          {city.domain} is part of <a href={NATIONAL_ORIGIN}>dentistIN</a>
         </div>
       </footer>
 
       <style>{`
-        .op{overflow-x:hidden;background:#fff}
-        .op-wrap{max-width:640px;margin:0 auto;padding:0 16px}
-        .op-hero{background:linear-gradient(160deg,${NAVY} 0%,#13253A 100%);color:#fff;padding:28px 0 26px}
-        .op-tag{display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#7CC4F2;background:rgba(56,182,255,.12);border:1px solid rgba(56,182,255,.35);border-radius:99px;padding:4px 10px}
-        .op-hero h1{font-size:28px;line-height:1.12;margin:12px 0 8px;letter-spacing:-.025em;text-wrap:balance;color:#fff}
-        .op-hero h1 em{font-style:normal;color:#1877F2}
-        .op-lead{font-size:14px;color:#CBD5E1;margin:0 0 16px;max-width:52ch}
-        .op-form{display:grid;gap:10px;max-width:440px}
-        .op-field{display:grid;gap:4px;font-size:12px;font-weight:600;color:#CBD5E1}
-        .op-field select,.op-field input{font:inherit;font-size:15px;font-weight:500;color:${NAVY};background:#fff;border:0;border-radius:12px;padding:12px}
-        .op-wa{font:inherit;font-size:15px;font-weight:800;background:#25D366;color:#053B1E;border:0;border-radius:12px;padding:13px;cursor:pointer}
+        .op{overflow-x:hidden;background:#fff;color:${INK}}
+        .op-wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+        .op-grid{max-width:1120px;margin:0 auto;padding:32px 20px 40px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:48px;align-items:start}
+        .op-main{display:flex;flex-direction:column;gap:14px}
+        .op-tag{align-self:flex-start;font-size:13px;font-weight:700;background:#FDEBDD;color:#7C3A0A;border-radius:999px;padding:6px 12px}
+        .op-main h1{font-family:var(--font-heading);font-size:48px;line-height:1.08;font-weight:800;letter-spacing:-.02em;margin:0;text-wrap:balance;color:${INK}}
+        .op-lead{font-size:19px;line-height:1.5;color:#334155;margin:0}
+        .op-card{margin-top:8px;border:1.5px solid #E2E8F0;border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:10px;max-width:560px}
+        .op-card h2{font-size:19px;font-weight:700;margin:0;color:${INK}}
+        .op-card>p{font-size:15.5px;line-height:1.5;color:#334155;margin:0}
+        .op-form{display:grid;gap:10px}
+        .op-field{display:grid;gap:4px;font-size:13px;font-weight:600;color:#334155}
+        .op-field select,.op-field input{font:inherit;font-size:16px;font-weight:500;color:${INK};background:#fff;border:1.5px solid #CBD5E1;border-radius:12px;padding:12px 14px;min-height:50px;box-sizing:border-box;width:100%}
+        .op-wa{font:inherit;font-size:18px;font-weight:700;background:${BLUE};color:#fff;border:0;border-radius:12px;min-height:52px;cursor:pointer}
         .op-wa:disabled{opacity:.7}
-        .op-wa:focus-visible,.op-btn:focus-visible{outline:3px solid ${TEAL};outline-offset:2px}
-        .op-err{color:#FCA5A5;font-size:13px;margin:0}
-        .op-sent{background:rgba(37,211,102,.14);border:1px solid rgba(37,211,102,.5);border-radius:12px;padding:14px;font-size:14px;max-width:440px}
-        .op-fine{font-size:12px;color:#94A3B8;margin:10px 0 0}
-        .op-sec{padding:24px 0}
-        .op-sec-tight{padding-top:0}
-        .op-dentist{border:1.5px solid ${TEAL};background:#EAF6FF;border-radius:16px;padding:18px;display:grid;gap:12px}
-        .op-dentist h2,.op-h2{font-size:19px;font-weight:800;color:${NAVY};margin:0;letter-spacing:-.01em}
-        .op-ticks{list-style:none;margin:0;padding:0;display:grid;gap:7px;font-size:14px;color:#334155}
-        .op-ticks li{display:flex;gap:8px}
-        .op-ticks li::before{content:"✓";flex:none;width:18px;height:18px;border-radius:50%;background:${TEAL};color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;margin-top:1px}
-        .op-count{display:flex;align-items:center;gap:10px;font-size:13px;color:#334155}
-        .op-bar{flex:1;height:8px;border-radius:99px;background:#CBD5E1;overflow:hidden}
-        .op-bar i{display:block;height:100%;background:${TEAL};border-radius:99px}
-        .op-btn{display:block;text-align:center;background:${TEAL};color:#fff;font-weight:800;font-size:15px;border-radius:12px;padding:13px;text-decoration:none}
-        .op-btn:hover{background:${TEAL_DARK}}
-        .op-areas{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-        .op-ar{border:1px solid #E2E8F0;border-radius:99px;padding:5px 11px;font-size:13px;font-weight:600;color:${NAVY}}
-        .op-foot{background:#F8FAFC;border-top:1px solid #E2E8F0;padding:16px 0;font-size:12.5px;color:#64748B}
-        .op-foot a{color:${TEAL_DARK};font-weight:700}
+        .op-wa:focus-visible,.op-btn:focus-visible{outline:3px solid ${INK};outline-offset:2px}
+        .op-err{color:#B91C1C;font-size:14px;margin:0}
+        .op-sent{background:#ECFDF5;border:1px solid #6EE7B7;color:#065F46;border-radius:12px;padding:14px;font-size:15px}
+        .op-dentist{margin-top:44px;background:${INK};border-radius:22px;padding:32px;display:flex;flex-direction:column;gap:12px}
+        .op-dtag{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:${ORANGE}}
+        .op-dentist h2{font-size:28px;line-height:1.15;font-weight:800;color:#fff;margin:0}
+        .op-dentist p{font-size:16px;line-height:1.5;color:#CBD5E1;margin:0}
+        .op-btn{align-self:flex-start;display:inline-flex;align-items:center;min-height:52px;padding:0 26px;background:${ORANGE};color:${INK};font-weight:800;font-size:18px;border-radius:12px;text-decoration:none;margin-top:6px}
+        .op-foot{background:#F8FAFC;border-top:1px solid #E2E8F0;padding:16px 0;font-size:13px;color:#475569}
+        .op-foot a{color:#0F5FCC;font-weight:700}
+        @media (max-width:860px){
+          .op-grid{grid-template-columns:1fr;gap:18px;padding:22px 16px 28px}
+          .op-main h1{font-size:30px}
+          .op-lead{font-size:17px}
+          .op-card{padding:18px}
+          .op-dentist{margin-top:0;padding:20px;border-radius:18px}
+          .op-dentist h2{font-size:20px}
+          .op-btn{align-self:stretch;justify-content:center}
+        }
       `}</style>
     </>
   )

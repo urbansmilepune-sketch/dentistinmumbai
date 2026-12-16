@@ -1,7 +1,7 @@
 // Sign in: mobile number (code on WhatsApp, SMS if WhatsApp fails),
 // email code, or Google. Same accounts and codes as the website.
 import { useEffect, useRef, useState } from 'react'
-import { Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
+import { Image, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { router } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'
@@ -112,7 +112,10 @@ export default function Login() {
         <ScrollView contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">
           <View style={st.hero}>
             <Image source={require('../../assets/wordmark-white.png')} style={st.logo} resizeMode="contain" accessibilityLabel="dentistIN" />
-            <Text style={st.tag}>Your clinic and India&apos;s dentists, in one app</Text>
+            {/* First-screen wording picked by Ashish (16 Dec 2026): say who the
+                app is for before asking anyone to sign in. */}
+            <Text style={st.title} accessibilityRole="header">The Super App for Dentists</Text>
+            <Text style={st.tag}>Manage your clinic. Connect with the dental community. Get found by patients.</Text>
           </View>
 
           <View style={st.sheet}>
@@ -168,10 +171,18 @@ export default function Login() {
               </>
             )}
             <View style={{ flex: 1 }} />
-            <Text style={st.foot}>
-              New to dentistIN?{' '}
-              <Text style={{ color: C.tealDark, fontWeight: '700' }} onPress={() => router.push('/register')}>Create Account</Text>
-            </Text>
+            {!sentTo && (
+              <>
+                <Text style={st.newTo}>New to dentistIN?</Text>
+                <Button label="Create Free Account" kind="ghost" onPress={() => router.push('/register')} style={{ marginTop: 8 }} />
+              </>
+            )}
+            {/* Patients who install the app by mistake get a way out to their
+                city's booking site (dentistinindia.in opens the city picker). */}
+            <Pressable accessibilityRole="link" onPress={() => { Linking.openURL('https://dentistinindia.in').catch(() => {}) }} style={st.patient}>
+              <Text style={st.patientH}>Looking for a dentist?</Text>
+              <Text style={st.patientT}>This app is for dentists. <Text style={{ color: C.tealDark, fontWeight: '700' }}>Find a dentist near you ›</Text></Text>
+            </Pressable>
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -180,9 +191,10 @@ export default function Login() {
 }
 
 const st = StyleSheet.create({
-  hero: { paddingHorizontal: 24, paddingTop: 36, paddingBottom: 32 },
+  hero: { paddingHorizontal: 24, paddingTop: 32, paddingBottom: 28 },
   logo: { width: 200, height: 40, marginTop: 8 },
-  tag: { color: 'rgba(255,255,255,0.92)', fontSize: 16, marginTop: 12 },
+  title: { color: '#fff', fontSize: 26, fontWeight: '800', marginTop: 14, letterSpacing: -0.4 },
+  tag: { color: 'rgba(255,255,255,0.95)', fontSize: 16, lineHeight: 23, marginTop: 6 },
   sheet: { flex: 1, backgroundColor: '#fff', borderTopLeftRadius: 26, borderTopRightRadius: 26, padding: 24, paddingBottom: 32 },
   h: { fontSize: 22, fontWeight: '800', color: C.ink, letterSpacing: -0.3 },
   note: { fontSize: 14.5, color: C.mute, marginTop: 4 },
@@ -198,5 +210,8 @@ const st = StyleSheet.create({
   or: { flexDirection: 'row', alignItems: 'center', gap: 10, marginVertical: 18 },
   orLine: { flex: 1, height: 1, backgroundColor: C.line },
   orText: { color: C.mute, fontSize: 13 },
-  foot: { textAlign: 'center', color: C.mute, fontSize: 14, marginTop: 24 },
+  newTo: { textAlign: 'center', color: C.mute, fontSize: 14, marginTop: 24 },
+  patient: { marginTop: 20, backgroundColor: '#FDEBDD', borderRadius: 14, paddingVertical: 12, paddingHorizontal: 14, minHeight: TAP },
+  patientH: { fontSize: 15, fontWeight: '700', color: C.ink },
+  patientT: { fontSize: 14, color: '#334155', marginTop: 2, lineHeight: 20 },
 })
