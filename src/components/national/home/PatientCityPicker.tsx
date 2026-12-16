@@ -1,7 +1,9 @@
 'use client'
 
-// "Looking for a dentist? Pick your city" strip on the signed-out
-// dentistinindia.in home (Ashish, 16 Dec 2026, first-visit review). Opens a
+// "Looking for a Dentist?" box on the signed-out dentistinindia.in home
+// (Ashish, 16 Dec 2026, first-visit review; was a top strip until the same
+// day's tidy-up). Shows the four busiest cities as buttons and a search
+// field that opens a
 // city picker: a search box ("Type or choose your city") over the cities
 // that have dentists now, with real counts. Typing a city with no dentists
 // yet shows "Coming soon" and the nearest city that has dentists.
@@ -59,13 +61,34 @@ export default function PatientCityPicker({ cities }: { cities: PickerCity[] }) 
 
   return (
     <>
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        style={{ width: '100%', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 8, minHeight: 44, padding: '0 16px', background: '#FDEBDD', color: INK, border: 'none', fontSize: 15, fontWeight: 600, cursor: 'pointer', fontFamily: 'var(--font-body)' }}
-      >
-        Looking for a dentist? <span style={{ color: LINK, fontWeight: 800 }}>Pick your city ›</span>
-      </button>
+      <div className="pcp-box">
+        <style>{`
+          .pcp-box{background:#FDEBDD;border-radius:20px;padding:28px 30px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:28px;align-items:center}
+          @media (max-width:860px){.pcp-box{grid-template-columns:1fr;gap:14px;padding:20px 18px}}
+        `}</style>
+        <div>
+          <h2 style={{ margin: 0, fontFamily: 'var(--font-heading)', fontSize: 26, fontWeight: 800, lineHeight: 1.2, color: INK }}>Looking for a Dentist?</h2>
+          <p style={{ margin: '6px 0 0', fontSize: 16, color: '#334155', lineHeight: 1.5 }}>Choose your city. Fees and timings shown, free to book.</p>
+        </div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }}>
+          <button
+            type="button"
+            onClick={() => setOpen(true)}
+            aria-haspopup="dialog"
+            style={{ display: 'flex', alignItems: 'center', gap: 10, minHeight: 52, padding: '0 16px', borderRadius: 12, background: '#fff', border: '1.5px solid #CBD5E1', color: '#64748B', fontSize: 16, cursor: 'pointer', fontFamily: 'var(--font-body)', textAlign: 'left', width: '100%' }}
+          >
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#475569" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></svg>
+            Type or choose your city
+          </button>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+            {live.slice(0, 4).map((c, i) => (
+              <a key={c.slug} href={`https://${c.domain}`} style={{ display: 'inline-flex', alignItems: 'center', gap: 8, minHeight: 44, padding: '0 16px', borderRadius: 12, background: '#fff', border: '1.5px solid #CBD5E1', color: INK, fontWeight: 700, fontSize: 16, textDecoration: 'none' }}>
+                {c.name} <span style={{ fontWeight: 500, color: '#64748B', fontSize: 13 }}>{i === 0 ? `${c.count} dentists` : c.count}</span>
+              </a>
+            ))}
+          </div>
+        </div>
+      </div>
 
       {open && (
         <div role="dialog" aria-modal="true" aria-labelledby="pcp-title" style={{ position: 'fixed', inset: 0, zIndex: 1000, display: 'flex', alignItems: 'flex-start', justifyContent: 'center', padding: '6vh 12px 12px' }}>
