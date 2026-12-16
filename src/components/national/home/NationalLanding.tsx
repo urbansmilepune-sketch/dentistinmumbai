@@ -1,108 +1,127 @@
 import Link from 'next/link'
-import { LIVE_CITY_CONFIGS, OPENING_CITY_CONFIGS, CITY_CONFIGS, type CityConfig } from '@/config/cities'
+import { LIVE_CITY_CONFIGS, OPENING_CITY_CONFIGS } from '@/config/cities'
 import NationalShell from '../NationalShell'
 import { jobsEnabled } from '@/lib/jobs'
-import { STATE_PATHS, LIVE_DOTS, SOON_DOTS, VB_W, VB_H } from '../indiaMapData'
-import { SPECIALTIES } from '@/lib/dentalSpecialties'
-import LoginBox from './LoginBox'
-import PatientsMenu from './PatientsMenu'
+import { getSpecialty } from '@/lib/dentalSpecialties'
+import { adminDb } from '@/lib/national'
+import { casePath } from '@/lib/caseSlug'
+import { getCityDentistCounts } from '@/lib/cityDentistCounts'
+import PatientCityPicker, { type PickerCity } from './PatientCityPicker'
 
-// dentistinindia.in home for signed-out visitors (Ashish's sketch, Nov 2026):
-// India map + "India's first social platform for dentists" on the left, the
-// dentist login on the right, "Register your profile" under it and "For
-// patients" in the header. The strip under the fold stays public on purpose:
-// it gives Google real text and crawlable links to every city site.
+// dentistinindia.in home for signed-out visitors.
 //
-// No dentist/case counts and no "opening soon" (Ashish, 26 Nov 2026): every
-// city domain works, and "coming soon" made dentists think they had to wait.
-// Cities we don't own a domain for yet are simply not shown.
+// 16 Dec 2026 (Ashish, first-visit review): proof first, login second.
+// Headline "Showcase Your Best Work to Dentists Across India" with Join Free
+// as the big button and three recent real cases beside it; login is a small
+// link in the header. Patients get one strip at the top, "Looking for a
+// dentist? Pick your city", which opens a city picker of cities that have
+// dentists (PatientCityPicker). Replaced the India map + login box (Nov 2026)
+// and the "India's first" claim, which we can't prove.
+//
+// Public cases show title, treatment and reply count only: no photos,
+// X-rays or patient details, the same rule as the public /cases list.
+// The strip under the fold stays public on purpose: it gives Google real
+// text and crawlable links to every city site.
 
-const PATIENT_TREATMENTS = ['implants', 'endodontics', 'orthodontics', 'cosmetic', 'periodontics', 'pediatric']
+const INK = '#0F172A'
+const BLUE = '#1877F2'
+const LINK = '#0F5FCC'
 
-export default function NationalLanding() {
-  const treatments = PATIENT_TREATMENTS
-    .map(slug => SPECIALTIES.find(s => s.slug === slug))
-    .filter((s): s is NonNullable<typeof s> => !!s)
-    .map(s => ({ slug: s.slug, label: s.label }))
-  const cities = LIVE_CITY_CONFIGS.slice(0, 10).map(c => ({ name: c.cityName, domain: c.domain }))
+async function loadRecentCases(): Promise<Array<{ id: string; title: string; label: string; replies: number; href: string }>> {
+  const db = adminDb()
+  const { data, error } = await db
+    .from('cases')
+    .select('id, title, specialty, created_at, dentists!dentist_id(city)')
+    .eq('status', 'approved')
+    .order('created_at', { ascending: false })
+    .limit(20)
+  if (error || !data?.length) return []
+  const rows = data as unknown as Array<{ id: string; title: string | null; specialty: string | null; dentists: { city: string | null } | null }>
+  const ids = rows.map(r => r.id)
+  const { data: comments } = await db.from('case_comments').select('case_id').in('case_id', ids)
+  const replies: Record<string, number> = {}
+  for (const c of (comments ?? []) as Array<{ case_id: string }>) replies[c.case_id] = (replies[c.case_id] ?? 0) + 1
+  // Cases with a discussion first, newest first among equals.
+  return rows
+    .map((r, i) => ({ r, i, n: replies[r.id] ?? 0 }))
+    .sort((a, b) => (b.n - a.n) || (a.i - b.i))
+    .slice(0, 3)
+    .map(({ r, n }) => ({
+      id: r.id,
+      title: String(r.title || 'Case').slice(0, 110),
+      label: getSpecialty(r.specialty)?.label ?? 'General Dentistry',
+      replies: n,
+      href: casePath({ id: r.id, title: r.title, city: r.dentists?.city }),
+    }))
+}
 
-  const configs = CITY_CONFIGS as Record<string, CityConfig>
+export default async function NationalLanding() {
   const allCities = [...LIVE_CITY_CONFIGS, ...OPENING_CITY_CONFIGS]
-  const dots = [...LIVE_DOTS, ...SOON_DOTS]
-    .filter(d => configs[d.slug]?.domain)
-    .map(d => ({ slug: d.slug, name: d.name, x: d.x, y: d.y, domain: configs[d.slug].domain }))
+  const [cases, counts] = await Promise.all([loadRecentCases(), getCityDentistCounts()])
+  const pickerCities: PickerCity[] = allCities.map(c => ({
+    slug: c.citySlug, name: c.cityName, domain: c.domain, count: counts[c.citySlug] ?? 0, lat: c.lat, lng: c.lng,
+  }))
+
+  const headerLinks = (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+      <Link href="/for-dentists/login" style={{ fontSize: 15, fontWeight: 700, color: LINK, textDecoration: 'none', padding: '10px 4px' }}>Log In</Link>
+      <Link href="/join" style={{ display: 'inline-flex', alignItems: 'center', minHeight: 42, padding: '0 18px', borderRadius: 10, background: BLUE, color: '#fff', fontWeight: 700, fontSize: 15, textDecoration: 'none' }}>Join Free</Link>
+    </div>
+  )
 
   return (
-    <NationalShell hideNav right={<PatientsMenu treatments={treatments} cities={cities} />}>
+    <>
+    <PatientCityPicker cities={pickerCities} />
+    <NationalShell hideNav right={headerLinks}>
       <style>{`
-        .nh-login{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:40px;align-items:center;max-width:1200px;margin:0 auto;padding:32px 24px 28px}
-        .nh-map{position:relative;min-height:640px}
-        .nh-map svg{position:absolute;left:0;top:30px;height:610px;width:auto;max-width:100%}
-        .nh-hero{position:absolute;left:55%;top:0;max-width:340px;display:flex;flex-direction:column;gap:12px}
-        .nh-hero h1{font-size:36px}
+        .nh-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:start;max-width:1200px;margin:0 auto;padding:56px 24px 48px}
+        .nh-hero{display:flex;flex-direction:column;gap:18px;padding-top:8px}
+        .nh-hero h1{font-size:50px}
         .nh-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:28px}
-        .nh-ring{transform-box:fill-box;transform-origin:center;animation:nhring 2.4s ease-out infinite}
-        @keyframes nhring{0%{transform:scale(1);opacity:.6}100%{transform:scale(3.2);opacity:0}}
-        @media (prefers-reduced-motion:reduce){.nh-ring{animation:none;opacity:0}}
         @media (max-width:860px){
-          .nh-login{grid-template-columns:1fr;gap:20px;padding:20px 16px}
-          .nh-map{min-height:0;display:flex;flex-direction:column;gap:14px}
-          .nh-map svg{position:static;height:300px;align-self:center}
-          .nh-hero{position:static;max-width:none;order:-1;gap:8px}
-          .nh-hero h1{font-size:28px}
+          .nh-top{grid-template-columns:1fr;gap:28px;padding:24px 16px 28px}
+          .nh-hero{gap:12px}
+          .nh-hero h1{font-size:30px}
           .nh-strip{grid-template-columns:1fr;gap:16px}
         }
       `}</style>
 
-      <section className="nh-login">
-        <div className="nh-map">
-          <svg viewBox={`0 0 ${VB_W} ${VB_H}`} role="img" aria-label="Map of India showing DentistIn city sites">
-            {STATE_PATHS.map(p => <path key={p.name} d={p.d} fill="#DCE5F2" stroke="#fff" strokeWidth={2} />)}
-            {dots.map((d, i) => (
-              <a key={d.slug} href={`https://${d.domain}`} aria-label={`Dentists in ${d.name}`}>
-                <title>{`Dentists in ${d.name}`}</title>
-                {/* A pulse on every fourth dot keeps 60+ cities from flickering. */}
-                {i % 4 === 0 && <circle className="nh-ring" cx={d.x} cy={d.y} r={8} fill="none" stroke="#1D4ED8" strokeWidth={3} style={{ animationDelay: `${(i % 12) * 0.17}s` }} />}
-                <circle cx={d.x} cy={d.y} r={8} fill="#1D4ED8" />
-              </a>
-            ))}
-          </svg>
-          <div className="nh-hero">
-            <h1 style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, lineHeight: 1.1, letterSpacing: '-0.02em', margin: 0, color: '#0F1923', textWrap: 'balance' }}>
-              India&apos;s first social platform for <span style={{ color: '#1D4ED8' }}>dentists</span>
-            </h1>
-            <p style={{ margin: 0, fontSize: 16, color: '#334155', lineHeight: 1.55 }}>
-              Share cases, get second opinions from dentists across India, and build a name patients can find.
-            </p>
+      <section className="nh-top">
+        <div className="nh-hero">
+          <h1 style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, lineHeight: 1.08, letterSpacing: '-0.02em', margin: 0, color: INK, textWrap: 'balance' }}>
+            Showcase Your Best Work to Dentists Across India
+          </h1>
+          <p style={{ margin: 0, fontSize: 18, color: '#334155', lineHeight: 1.55 }}>
+            Build your case portfolio. Connect with the dental community. Become a name patients trust.
+          </p>
+          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 4 }}>
+            <Link href="/join" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minHeight: 54, padding: '0 32px', borderRadius: 12, background: BLUE, color: '#fff', fontSize: 19, fontWeight: 700, textDecoration: 'none', flex: '1 1 160px', maxWidth: 240 }}>Join Free</Link>
+            <Link href="/cases" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minHeight: 54, padding: '0 24px', borderRadius: 12, border: '1.5px solid #CBD5E1', color: INK, fontSize: 17, fontWeight: 700, textDecoration: 'none', flex: '1 1 140px', maxWidth: 200 }}>Browse Cases</Link>
           </div>
+          <p style={{ margin: 0, fontSize: 15, color: '#475569' }}>
+            Already on a city site? Your profile is waiting. <Link href="/claim" style={{ color: LINK, fontWeight: 700 }}>Claim it</Link>
+          </p>
         </div>
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 14, minWidth: 0 }}>
-          <h2 style={{ fontFamily: 'var(--font-heading)', fontSize: 13, fontWeight: 800, letterSpacing: '0.08em', textTransform: 'uppercase', margin: 0, color: '#334155' }}>Dentist Login</h2>
-          <LoginBox />
-          <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start', padding: '16px 18px', background: '#FEF3C7', border: '1px solid #FDE68A', borderRadius: 14 }}>
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#78350F" strokeWidth="2" aria-hidden="true" style={{ flex: 'none', marginTop: 2 }}><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4 4-6 8-6s8 2 8 6" /><path d="M19 3v4M21 5h-4" /></svg>
-            <p style={{ margin: 0, fontSize: 13.5, color: '#78350F', lineHeight: 1.5 }}>
-              <strong style={{ display: 'block', fontSize: 15, color: '#0F1923', marginBottom: 2 }}>
-                Not a user yet? <Link href="/claim" style={{ color: '#1D4ED8' }}>Register Your Profile</Link>
-              </strong>
-              Already listed on a DentistIn city site? Your profile is waiting. Claim it in 2 minutes, free.
-            </p>
+        {cases.length > 0 && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }}>
+            <h2 style={{ margin: 0, fontSize: 13, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: '#475569' }}>Recent Cases</h2>
+            {cases.map(c => {
+              return (
+                <Link key={c.id} href={c.href} style={{ display: 'flex', gap: 14, alignItems: 'center', padding: 14, border: '1.5px solid #E2E8F0', borderRadius: 16, textDecoration: 'none', color: INK, background: '#fff' }}>
+                  <span aria-hidden="true" style={{ flex: 'none', width: 56, height: 56, borderRadius: 12, background: '#E7F0FE', display: 'grid', placeItems: 'center' }}>
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke={LINK} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="5" width="18" height="14" rx="2" /><circle cx="8.5" cy="10" r="1.5" /><path d="m21 15-5-5L5 19" /></svg>
+                  </span>
+                  <span style={{ minWidth: 0 }}>
+                    <span style={{ display: 'block', fontSize: 16.5, fontWeight: 700, lineHeight: 1.3 }}>{c.title}</span>
+                    <span style={{ display: 'block', fontSize: 14, color: '#475569', marginTop: 3 }}>{c.label}{c.replies > 0 ? ` · ${c.replies} repl${c.replies === 1 ? 'y' : 'ies'}` : ''}</span>
+                  </span>
+                </Link>
+              )
+            })}
+            <Link href="/cases" style={{ fontSize: 15.5, fontWeight: 700, color: LINK, textDecoration: 'none', padding: '4px 0' }}>See all cases ›</Link>
           </div>
-          {/* Jobs for signed-out visitors (Ashish, 10 Dec 2026, jobs-highlight screen 6). */}
-          {jobsEnabled() && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10, padding: '16px 18px', background: '#FFF4EB', border: '1px solid #FBD3B0', borderRadius: 14 }}>
-              <p style={{ margin: 0, fontSize: 13.5, color: '#475569', lineHeight: 1.5 }}>
-                <strong style={{ display: 'block', fontSize: 15, color: '#0F172A', marginBottom: 2 }}>Looking for a Dentist Job?</strong>
-                Clinics post associate, consultant, locum and internship jobs here. New graduate? Make a free profile and turn on Open to Work to get alerts.
-              </p>
-              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                <Link href="/jobs" style={{ flex: '1 1 140px', display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 44, borderRadius: 10, background: '#1877F2', color: '#fff', fontWeight: 800, fontSize: 14.5, textDecoration: 'none' }}>See Dentist Jobs</Link>
-                <Link href="/for-dentists/login?next=/jobs/new" style={{ flex: '1 1 140px', display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 44, borderRadius: 10, background: '#EF8232', color: '#fff', fontWeight: 800, fontSize: 14.5, textDecoration: 'none' }}>Post a Job</Link>
-              </div>
-            </div>
-          )}
-        </div>
+        )}
       </section>
 
       <section style={{ borderTop: '1px solid #E2E8F0', background: '#fff', padding: '28px 16px 32px' }}>
@@ -133,5 +152,6 @@ export default function NationalLanding() {
         </div>
       </section>
     </NationalShell>
+    </>
   )
 }

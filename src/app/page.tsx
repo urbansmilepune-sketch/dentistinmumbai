@@ -14,6 +14,7 @@ import { NAVY, TEAL, TEAL_DARK } from '@/app/dentist/[slug]/profileTheme'
 import { getOpenStatus } from '@/lib/openStatus'
 import { plausibleFromFee } from '@/lib/treatmentPrices'
 import { getOpeningState } from '@/lib/cityOpening'
+import CityOpeningHome from '@/components/opening/CityOpeningHome'
 
 // Per-host metadata. dentistinindia.in gets network-framed copy; every
 // city domain gets a "Dentist in <City>" search title tuned for the
@@ -159,6 +160,14 @@ export default async function HomePage() {
   // clinic" banner for dentists. robots/sitemap still hold it out of Google
   // until it has OPENING_MIN_DENTISTS dentists.
   const { inOpeningPhase: newCity } = await getOpeningState(city)
+
+  // No dentist listed at all: an honest "coming soon" page instead of a
+  // search that finds nobody (Ashish, 16 Dec 2026). Cities with even one
+  // dentist keep the full homepage unchanged.
+  const homeData = await getCityHomeData(city.citySlug)
+  if (homeData.dentistCount === 0) {
+    return <CityOpeningHome city={city} areas={homeData.areas.map(a => a.name)} />
+  }
 
   const brandName = cityBrandName(city)
   const FAQ_ITEMS = faqItemsFor(city.cityName)
