@@ -65,6 +65,10 @@ export async function POST(request: NextRequest) {
     if (channel !== 'whatsapp' && channel !== 'dentalsamaan') {
       return NextResponse.json({ error: 'Unsupported reorder channel' }, { status: 400 })
     }
+    // DentalSamaan ordering is not switched on yet (Ashish, 16 Dec 2026).
+    if (channel === 'dentalsamaan') {
+      return NextResponse.json({ error: 'Online ordering is not available yet. Use WhatsApp Supplier.' }, { status: 400 })
+    }
     const quantityRaw = body.quantity
     const quantity = quantityRaw == null || quantityRaw === '' ? null : Number(quantityRaw)
     if (quantity != null && (!Number.isFinite(quantity) || quantity <= 0)) {
@@ -128,7 +132,7 @@ export async function POST(request: NextRequest) {
         .insert({
           dentist_id: owner.id,
           item_id: itemId,
-          channel: 'ds_platform', // DB check allows ds_platform, not 'dentalsamaan'
+          channel: 'dentalsamaan',
           quantity: qty,
           status: 'pending',
           ds_product_slug: slug,

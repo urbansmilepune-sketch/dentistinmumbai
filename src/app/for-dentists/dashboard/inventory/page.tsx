@@ -513,10 +513,7 @@ export default function InventoryPage() {
                     style={{ ...rowBtn, background: '#DCFCE7', color: '#166534' }}>+ Restock</button>
                   <button onClick={() => openUse(it)} disabled={busyRow === it.id || it.current_stock <= 0}
                     style={{ ...rowBtn, background: '#E0E7FF', color: '#3730A3', opacity: it.current_stock <= 0 ? 0.5 : 1 }}>− Use</button>
-                  {(s.kind === 'low' || s.kind === 'critical') && (
-                    <button onClick={() => reorder(it, 'dentalsamaan')} disabled={busyRow === it.id}
-                      style={{ ...rowBtn, background: 'var(--blue)', color: '#fff' }}>📦 Order Supplies</button>
-                  )}
+                  {/* DentalSamaan "Order Supplies" button hidden until that integration is switched on. */}
                   <button onClick={() => reorder(it, 'whatsapp')} disabled={busyRow === it.id}
                     style={{ ...rowBtn, background: '#25D366', color: '#fff' }}>💬 WhatsApp Supplier</button>
                   <button onClick={() => openEdit(it)} disabled={busyRow === it.id} style={ghostBtn}>✏ Edit</button>
