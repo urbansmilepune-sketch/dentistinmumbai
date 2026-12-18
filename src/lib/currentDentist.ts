@@ -21,6 +21,30 @@
 type AnySupabase = {
   auth: { getUser: () => Promise<{ data: { user: { email?: string | null } | null } }> }
   from: (table: string) => any
+  rpc?: (fn: string, args?: Record<string, unknown>) => any
+}
+
+// dentists.signature_url is private (18 Dec 2026): signed-in users can't
+// select it, so any other clinic's signature can't be scraped. The clinic's
+// own signature comes from clinic_signature_url(), which only answers for the
+// signed-in dentist's own row or their active staff's clinic.
+const SIG = /(^|,)\s*signature_url\s*(?=,|$)/
+
+export function stripSignature(fields: string): { fields: string; wantsSignature: boolean } {
+  if (!SIG.test(fields)) return { fields, wantsSignature: false }
+  return { fields: fields.replace(SIG, '').replace(/^\s*,/, '').trim(), wantsSignature: true }
+}
+
+export async function clinicSignatureUrl(supabase: AnySupabase, dentistId: string): Promise<string | null> {
+  if (!supabase.rpc) return null
+  const { data } = await supabase.rpc('clinic_signature_url', { p_dentist_id: dentistId })
+  return typeof data === 'string' && data ? data : null
+}
+
+/** Select from dentists with signature_url filled in safely when asked for. */
+export async function withSignature<R extends { id: string } | null>(supabase: AnySupabase, wants: boolean, row: R): Promise<R> {
+  if (!wants || !row) return row
+  return { ...row, signature_url: await clinicSignatureUrl(supabase, row.id) }
 }
 
 import type { StaffRole } from './staffRoles'
@@ -40,6 +64,8 @@ export async function resolveCurrentDentist<T extends { id: string } = { id: str
 ): Promise<CurrentDentist<T> | null> {
   const { data: { user } } = await supabase.auth.getUser()
   if (!user?.email) return null
+  const { fields, wantsSignature } = stripSignature(selectFields)
+  selectFields = fields
 
   // Branch profiles can share one email: use the oldest (main) profile, the
   // same as the app, instead of failing when more than one row matches.
@@ -51,7 +77,8 @@ export async function resolveCurrentDentist<T extends { id: string } = { id: str
     .limit(1)
   const ownDentist = ownRows?.[0]
   if (ownDentist) {
-    return { ...(ownDentist as unknown as T), __staffRole: null }
+    const row = await withSignature(supabase, wantsSignature, ownDentist as { id: string })
+    return { ...(row as unknown as T), __staffRole: null }
   }
 
   const { data: staffRow } = await supabase
@@ -69,5 +96,6 @@ export async function resolveCurrentDentist<T extends { id: string } = { id: str
     .maybeSingle()
   if (!ownerDentist) return null
 
-  return { ...(ownerDentist as unknown as T), __staffRole: staffRow.role as StaffRole }
+  const row = await withSignature(supabase, wantsSignature, ownerDentist as { id: string })
+  return { ...(row as unknown as T), __staffRole: staffRow.role as StaffRole }
 }

@@ -1,3 +1,9 @@
+// Signed-in users (authenticated role) can read every dentists column except
+// signature_url, gstin, open_to_work*, invite_code, verify_note,
+// student_id_note and ref (18 Dec 2026). A NEW dentists column needs
+//   grant select (new_column) on public.dentists to authenticated;
+// unless it is private too.
+//
 // Columns of public.dentists that logged-out visitors (the anon role) may
 // read. Since the security check of 9 Dec 2026
 // (security-check-dec5/2-run-in-supabase.sql) anon has SELECT on these

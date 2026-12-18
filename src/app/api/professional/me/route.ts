@@ -5,7 +5,7 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
-import { SKILL_OPTIONS, isMissingColumnError } from '@/lib/national'
+import { SKILL_OPTIONS, isMissingColumnError, adminDb } from '@/lib/national'
 import { normalizeRefCode } from '@/lib/invites'
 
 function cap(v: unknown, max: number): string | null {
@@ -58,7 +58,9 @@ export async function PATCH(request: NextRequest) {
   // the claim.
   const refCode = payload.claim === true ? normalizeRefCode(payload.ref) : null
   if (refCode) {
-    const { error: refErr } = await supabase
+    // Service client: ref and invite_code are private columns signed-in users
+    // can't read (18 Dec 2026). Still scoped to this user's own row by email.
+    const { error: refErr } = await adminDb()
       .from('dentists')
       .update({ ref: refCode })
       .eq('email', user.email)

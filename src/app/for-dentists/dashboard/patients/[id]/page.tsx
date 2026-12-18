@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react'
 import { createClient } from '@/lib/supabase/client'
+import { withSignature } from '@/lib/currentDentist'
 import { useRouter, useParams, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import PerioChart from '@/components/dental/PerioChart'
@@ -221,11 +222,12 @@ export default function PatientDetailPage() {
       const supabase = createClient()
       const { data: { user } } = await supabase.auth.getUser()
       if (!user) { router.push('/for-dentists/login'); return }
-      const { data: dentist } = await supabase
+      const { data: dentistRow } = await supabase
         .from('dentists')
-        .select('id, name, degree, clinic_name, phone, whatsapp, address, mci_number, city, areas(name), clinic_logo_url, signature_url, stamp_updated_at')
+        .select('id, name, degree, clinic_name, phone, whatsapp, address, mci_number, city, areas(name), clinic_logo_url, stamp_updated_at')
         .eq('email', user.email)
         .single()
+      const dentist = await withSignature(supabase, true, dentistRow)
       if (!dentist) return
       setDentistId(dentist.id)
       setDentistName(dentist.name)
