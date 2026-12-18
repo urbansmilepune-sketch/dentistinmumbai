@@ -6,11 +6,12 @@
 // /api/cloudinary/upload route.
 import { NextRequest, NextResponse } from 'next/server'
 import { appClinicClient, fail, roleBlocked } from '@/lib/appApi'
+import { clinicSignatureUrl } from '@/lib/currentDentist'
 import { getCityBySlug } from '@/config/cities'
 
 export const dynamic = 'force-dynamic'
 
-const COLS = 'slug, city, name, gender, maps_embed, sub_area, clinic_logo_url, signature_url, stamp_updated_at, areas(name), clinic_name, qualifications, degree, experience_years, bio, phone, whatsapp, website, address, consultation_fee, mci_number, emi_available, languages, specialties, why_choose_us, profile_photo, cover_photo'
+const COLS = 'slug, city, name, gender, maps_embed, sub_area, clinic_logo_url, stamp_updated_at, areas(name), clinic_name, qualifications, degree, experience_years, bio, phone, whatsapp, website, address, consultation_fee, mci_number, emi_available, languages, specialties, why_choose_us, profile_photo, cover_photo'
 const LANGUAGES = ['English', 'Hindi', 'Marathi', 'Gujarati', 'Tamil', 'Telugu', 'Kannada', 'Bengali', 'Urdu']
 const SPECIALTIES = ['General Dentistry', 'Orthodontics', 'Endodontics', 'Periodontology', 'Prosthodontics', 'Oral Surgery', 'Pediatric Dentistry', 'Cosmetic Dentistry', 'Implantology', 'Oral Medicine']
 const GENDERS = ['male', 'female', 'other', 'prefer not to say']
@@ -20,7 +21,10 @@ export async function GET() {
   const c = await appClinicClient()
   if (!c) return fail('Please sign in again.', 401)
   if (roleBlocked(c.role, [])) return fail('Only the clinic owner can open this.', 403)
-  const { data, error } = await c.supabase.from('dentists').select(COLS).eq('id', c.dentist.id).maybeSingle()
+  const { data: row, error } = await c.supabase.from('dentists').select(COLS).eq('id', c.dentist.id).maybeSingle()
+  // signature_url is private to signed-in users (18 Dec 2026): read it through
+  // clinic_signature_url(), which answers only for this clinic.
+  const data = row ? { ...(row as Record<string, unknown>), signature_url: await clinicSignatureUrl(c.supabase, c.dentist.id) } : row
   if (error || !data) return fail('Could not load your profile. Please try again.', 500)
   const d = data as Record<string, unknown>
   const s = (k: string) => (d[k] == null ? '' : String(d[k]))

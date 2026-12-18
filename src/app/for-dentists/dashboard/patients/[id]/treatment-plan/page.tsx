@@ -21,6 +21,7 @@ import Link from 'next/link'
 import { useParams, useRouter } from 'next/navigation'
 import { jsPDF } from 'jspdf' // v4: named export (see src/lib/invoicePdf.ts)
 import { createClient } from '@/lib/supabase/client'
+import { withSignature } from '@/lib/currentDentist'
 import { getCityBySlug } from '@/config/cities'
 import { loadImageData, loadStampImage, fitImage, type PdfImage } from '@/lib/pdfImage'
 
@@ -160,11 +161,12 @@ export default function TreatmentPlanPage() {
         const supabase = createClient()
         const { data: { user } } = await supabase.auth.getUser()
         if (!user) { router.push('/for-dentists/login'); return }
-        const { data: dRow } = await supabase
+        const { data: dRowBase } = await supabase
           .from('dentists')
-          .select('id, name, degree, clinic_name, phone, whatsapp, address, mci_number, city, areas(name), signature_url, stamp_updated_at')
+          .select('id, name, degree, clinic_name, phone, whatsapp, address, mci_number, city, areas(name), stamp_updated_at')
           .eq('email', user.email)
           .single()
+        const dRow = await withSignature(supabase, true, dRowBase)
         if (!dRow) { router.push('/for-dentists/login'); return }
         setDentist(dRow as unknown as Dentist)
         const dMeta = dRow as unknown as Dentist

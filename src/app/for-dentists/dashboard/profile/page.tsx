@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
 import QRCode from 'qrcode'
 import { createClient } from '@/lib/supabase/client'
+import { withSignature } from '@/lib/currentDentist'
 import { useRouter } from 'next/navigation'
 import { getCityBySlug } from '@/config/cities'
 import { buildMapsIframe, classifyMapsInput, extractMapsIframeSrc, hasValidEmbedPb } from '@/lib/maps'
@@ -108,11 +109,12 @@ export default function EditProfilePage() {
       const { data: { user } } = await supabase.auth.getUser()
       if (!user) { router.push('/for-dentists/login'); return }
 
-      const { data: dentist } = await supabase
+      const { data: dentistRow } = await supabase
         .from('dentists')
-        .select('id, slug, name, clinic_name, qualifications, degree, experience_years, gender, bio, phone, whatsapp, website, address, consultation_fee, mci_number, emi_available, languages, specialties, maps_embed, why_choose_us, city, working_hours, phone_verified, profile_photo, clinic_logo_url, signature_url, stamp_updated_at')
+        .select('id, slug, name, clinic_name, qualifications, degree, experience_years, gender, bio, phone, whatsapp, website, address, consultation_fee, mci_number, emi_available, languages, specialties, maps_embed, why_choose_us, city, working_hours, phone_verified, profile_photo, clinic_logo_url, stamp_updated_at')
         .eq('email', user.email)
         .single()
+      const dentist = await withSignature(supabase, true, dentistRow)
 
       if (dentist) {
         setDentistId(dentist.id)
