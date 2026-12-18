@@ -138,7 +138,7 @@ export default function DentistCard({ dentist: d, view }: DentistCardProps) {
             <div>
               <div style={{ fontSize: 11, color: 'var(--muted)' }}>From</div>
               <div style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: 16, color: 'var(--text)' }}>
-                {d.consultation_fee ? `₹${d.consultation_fee}` : 'Call'}
+                {d.consultation_fee ? `₹${d.consultation_fee}` : 'On Enquiry'}
               </div>
             </div>
             <div style={{ display: 'flex', gap: 8 }}>
@@ -194,7 +194,7 @@ export default function DentistCard({ dentist: d, view }: DentistCardProps) {
           <div style={{ textAlign: 'right', flexShrink: 0 }}>
             <div style={{ fontSize: 12, color: 'var(--muted)' }}>Consultation</div>
             <div style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 20, color: 'var(--text)' }}>
-              {d.consultation_fee ? `₹${d.consultation_fee}` : 'Call for Price'}
+              {d.consultation_fee ? `₹${d.consultation_fee}` : 'Fee on Enquiry'}
             </div>
             {rating > 0 && (
               <div style={{ display: 'flex', alignItems: 'center', gap: 4, justifyContent: 'flex-end', marginTop: 4 }}>

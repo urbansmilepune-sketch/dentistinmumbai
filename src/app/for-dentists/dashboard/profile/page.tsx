@@ -13,6 +13,8 @@ import StampEditorModal from './StampEditorModal'
 import { stampImageSrc } from '@/lib/pdfImage'
 import { indiaHref } from '../useIndiaAlerts'
 import WhatsAppNumberPrompt, { resolveWhatsApp, sameIndianNumber } from '@/components/WhatsAppNumberPrompt'
+import PatientVisibilitySwitches from '@/components/PatientVisibilitySwitches'
+import { cleanHiddenFields, type VisibilityKey } from '@/lib/patientVisibility'
 
 const HOURS_DAYS: { key: string; label: string }[] = [
   { key: 'mon', label: 'Monday' },
@@ -38,6 +40,10 @@ export default function EditProfilePage() {
   const [slug, setSlug] = useState('')
   const [qrDataUrl, setQrDataUrl] = useState('')
   const [siteBase, setSiteBase] = useState('https://dentistinmumbai.in')
+  // What Patients See (18 Dec 2026). Read on its own so the rest of the page
+  // still loads if the column is missing; saved only when it was read.
+  const [hiddenFields, setHiddenFields] = useState<VisibilityKey[]>([])
+  const [visLoaded, setVisLoaded] = useState(false)
 
   // Profile-photo upload + crop. The dentist picks a file → we open the crop
   // modal on a local object URL → on Save we render the 1:1 crop to a Blob and
@@ -128,6 +134,12 @@ export default function EditProfilePage() {
         setClinicLogo((dentist as any).clinic_logo_url || null)
         setSignature((dentist as any).signature_url || null)
         setStampAt((dentist as any).stamp_updated_at || null)
+        const { data: visRow, error: visErr } = await supabase
+          .from('dentists').select('hidden_fields').eq('id', dentist.id).maybeSingle()
+        if (!visErr && visRow) {
+          setHiddenFields(cleanHiddenFields((visRow as { hidden_fields?: unknown }).hidden_fields))
+          setVisLoaded(true)
+        }
         setForm({
           name: dentist.name || '',
           clinic_name: dentist.clinic_name || '',
@@ -564,12 +576,18 @@ export default function EditProfilePage() {
       .eq('id', dentistId)
       .select('id')
 
-    setSaving(false)
-    if (updateError) { setError(`Save failed: ${updateError.message}`); return }
+    if (updateError) { setSaving(false); setError(`Save failed: ${updateError.message}`); return }
     if (!data || data.length === 0) {
+      setSaving(false)
       setError('Save failed — no row was updated. Check that you are signed in as the dentist whose profile you are editing.')
       return
     }
+    if (visLoaded) {
+      const { error: visErr } = await supabase
+        .from('dentists').update({ hidden_fields: hiddenFields }).eq('id', dentistId)
+      if (visErr) { setSaving(false); setError(`Profile saved, but "What Patients See" did not save: ${visErr.message}`); return }
+    }
+    setSaving(false)
     setSaved(true)
     setTimeout(() => setSaved(false), 3000)
   }
@@ -1174,6 +1192,30 @@ export default function EditProfilePage() {
           </p>
         )}
       </div>
+
+      {/* What Patients See (18 Dec 2026): dentist hides items from the
+          public profile. Name, clinic, area and Book always show. */}
+      {visLoaded && (
+        <div style={sectionStyle}>
+          <h2 style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: 17, marginBottom: 6 }}>What Patients See</h2>
+          <p style={{ fontSize: 13, color: 'var(--muted)', marginBottom: 14, lineHeight: 1.5 }}>
+            Choose what shows on your public profile. Hidden items stay saved for your prescriptions and bills.
+          </p>
+          <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '.06em', color: '#64748B', marginBottom: 2 }}>ALWAYS SHOWN</div>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 0', borderBottom: '1px solid #F1F5F9', fontSize: 14 }}>
+            <span>Name, Clinic, Area, Book Button</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#64748B" strokeWidth="2" strokeLinecap="round" role="img" aria-label="Always shown"><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 018 0v4" /></svg>
+          </div>
+          <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '.06em', color: '#64748B', margin: '14px 0 2px' }}>YOU CHOOSE</div>
+          <PatientVisibilitySwitches hidden={hiddenFields} onChange={setHiddenFields} />
+          <div style={{ marginTop: 14, background: '#FFF4EB', borderRadius: 10, padding: '10px 12px', fontSize: 13, lineHeight: 1.45, color: '#7A3A0B' }}>
+            Tip: profiles with phone, fee and registration number get more bookings. Patients trust what they can see.
+          </div>
+          <p style={{ fontSize: 12, color: 'var(--muted)', marginTop: 10 }}>
+            Press Save Changes to apply. {slug && <a href={`${siteBase}/dentist/${slug}`} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--blue)', fontWeight: 600 }}>Preview As Patient</a>}
+          </p>
+        </div>
+      )}
 
       {/* Booking QR */}
       <div style={sectionStyle}>

@@ -18,6 +18,7 @@ import DentistResultCard from '@/components/DentistResultCard'
 import { isOpenNowFromHours } from '@/lib/time'
 import { haversineKm } from '@/lib/distance'
 import { NAVY, NAVY_SOFT, TEAL } from '@/app/dentist/[slug]/profileTheme'
+import { applyPatientVisibility } from '@/lib/patientVisibility'
 
 // headers()-based city resolution forces dynamic rendering. Previous
 // generateStaticParams + ISR have been removed; per-city traffic is small
@@ -276,7 +277,7 @@ export default async function AreaPage({ params, searchParams }: { params: Promi
       id, slug, name, clinic_name, qualifications, experience_years,
       gender, consultation_fee, emi_available, is_verified, tier,
       profile_photo, whatsapp, phone, working_hours, lat, lng,
-      avg_rating, review_count,
+      avg_rating, review_count, hidden_fields,
       areas(name, slug),
       dentist_treatments(treatments(name, slug))
     `)
@@ -312,7 +313,9 @@ export default async function AreaPage({ params, searchParams }: { params: Promi
   dentistQuery = dentistQuery.limit(50)
 
   const { data: dentistsRaw } = await dentistQuery
-  let list = (dentistsRaw || []) as any[]
+  // What patients see (18 Dec 2026): blank hidden items; a dentist who hid
+  // their gender drops out of a gender filter.
+  let list = (dentistsRaw || []).map(d => applyPatientVisibility(d)).filter((d: any) => !genderFilter || d.gender) as any[]
 
   // Distance enrichment + sort when coords are present. Dentists without
   // coords sink to the bottom; among those with coords, closest first.

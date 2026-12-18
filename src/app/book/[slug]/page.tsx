@@ -6,6 +6,7 @@ import { createClient } from '@/lib/supabase/server'
 import { getCityBySlug, cityOrigin } from '@/config/cities'
 import BookingFlow from './BookingFlow'
 import GoogleVisitTracker from './GoogleVisitTracker'
+import { applyPatientVisibility, isHidden } from '@/lib/patientVisibility'
 
 export const dynamic = 'force-dynamic'
 
@@ -91,6 +92,15 @@ export default async function PublicBookingPage({ params, searchParams }: Props)
     const acctType = (acct as { account_type?: string } | null)?.account_type
     if (acctType === 'student' || acctType === 'no_clinic') notFound()
   }
+  // What patients see (18 Dec 2026): a separate read like the one above, so a
+  // missing column never blocks bookings. Hours stay (the slot grid needs them).
+  let hiddenRow: { hidden_fields?: unknown } = {}
+  {
+    const { data: vis } = await supabase.from('dentists').select('hidden_fields').eq('id', dentist.id).maybeSingle()
+    if (vis) hiddenRow = vis as { hidden_fields?: unknown }
+  }
+  const shown = applyPatientVisibility({ phone: dentist.phone, whatsapp: dentist.whatsapp, profile_photo: dentist.profile_photo, hidden_fields: hiddenRow.hidden_fields })
+  const chatNumber = isHidden(hiddenRow, 'whatsapp') ? '' : (shown.whatsapp || shown.phone || '')
 
   // Multi-branch support: a dentist with >1 clinic_locations rows shows a
   // branch picker in BookingFlow, and the picked branch's working_hours
@@ -148,7 +158,7 @@ export default async function PublicBookingPage({ params, searchParams }: Props)
             background: 'var(--blue-light)', display: 'flex', alignItems: 'center', justifyContent: 'center',
             fontSize: 28, border: '2px solid #fff', boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
           }}>
-            {dentist.profile_photo ? <img src={dentist.profile_photo} alt={dentist.name ?? ''} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : '👨‍⚕️'}
+            {shown.profile_photo ? <img src={shown.profile_photo} alt={dentist.name ?? ''} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : '👨‍⚕️'}
           </div>
           <div style={{ flex: 1, minWidth: 0 }}>
             <h2 style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 18, marginBottom: 4 }}>{dentist.name}</h2>
@@ -165,7 +175,7 @@ export default async function PublicBookingPage({ params, searchParams }: Props)
           dentistName={dentist.name ?? ''}
           clinicName={dentist.clinic_name ?? ''}
           areaName={areaName}
-          dentistPhone={dentist.whatsapp || dentist.phone || ''}
+          dentistPhone={chatNumber}
           workingHours={dentist.working_hours ?? null}
           treatments={treatments}
           initialTreatmentId={matchedTreatment?.id ?? null}

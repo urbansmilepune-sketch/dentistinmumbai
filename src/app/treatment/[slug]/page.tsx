@@ -13,6 +13,7 @@ import {
   TREATMENT_GUIDES, believableFees, feeStats, fairOrder, inr, todayIST,
   type Faq,
 } from '@/lib/treatmentGuides'
+import { applyPatientVisibility } from '@/lib/patientVisibility'
 
 // City-wide treatment page (/treatment/[slug]) on every city site. Root canal
 // and dental implants have bespoke pages; every other treatment renders here
@@ -87,7 +88,7 @@ export default async function TreatmentPage({ params }: Props) {
       .select(`
         id, slug, name, clinic_name, qualifications, experience_years,
         gender, consultation_fee, emi_available, is_verified, verified_at, tier,
-        profile_photo, working_hours, avg_rating, review_count,
+        profile_photo, working_hours, avg_rating, review_count, hidden_fields,
         areas(id, name, slug),
         dentist_treatments!inner(fee_from, fee_to, treatment_id)
       `)
@@ -98,7 +99,8 @@ export default async function TreatmentPage({ params }: Props) {
     getAreaTreatmentCompleteCounts(city.citySlug),
     supabase.from('treatments').select('name, slug').order('sort_order'),
   ])
-  const rows = (rowsRaw || []) as unknown as Row[]
+  // What patients see (18 Dec 2026): hidden prices drop out of the stats too.
+  const rows = (rowsRaw || []).map(d => applyPatientVisibility(d)) as unknown as Row[]
   const total = rows.length
 
   const list = rows.map(r => {
