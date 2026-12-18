@@ -9,6 +9,7 @@ import SiteHeader from '@/components/SiteHeader'
 import DentistResultCard, { type ResultDentist } from '@/components/DentistResultCard'
 import { NAVY, NAVY_SOFT, TEAL } from '@/app/dentist/[slug]/profileTheme'
 import { fairOrder, todayIST } from '@/lib/treatmentGuides'
+import { applyPatientVisibility } from '@/lib/patientVisibility'
 
 // Bespoke landing page for Dental Implants, the biggest search we rank far
 // for ("dental implants in pune" and variants: ~2,100 impressions at position
@@ -67,7 +68,7 @@ export default async function DentalImplantsPage() {
   const [{ data: rowsRaw }, { data: topRaw }, atCounts] = await Promise.all([
     supabase
       .from('dentists')
-      .select('id, areas(id, name, slug), dentist_treatments!inner(fee_from, fee_to, treatment_id)')
+      .select('id, hidden_fields, areas(id, name, slug), dentist_treatments!inner(fee_from, fee_to, treatment_id)')
       .eq('is_active', true)
       .eq('city', citySlug)
       .eq('dentist_treatments.treatment_id', treatment.id)
@@ -78,7 +79,7 @@ export default async function DentalImplantsPage() {
         id, slug, name, clinic_name, qualifications, experience_years,
         gender, consultation_fee, emi_available, is_verified, tier,
         profile_photo, whatsapp, phone, working_hours, lat, lng,
-        avg_rating, review_count,
+        avg_rating, review_count, hidden_fields,
         areas(name, slug),
         dentist_treatments!inner(fee_from, fee_to, treatment_id)
       `)
@@ -88,7 +89,8 @@ export default async function DentalImplantsPage() {
       .limit(1000),
     getAreaTreatmentCompleteCounts(citySlug),
   ])
-  const rows = (rowsRaw || []) as unknown as FeeRow[]
+  // What patients see (18 Dec 2026): hidden prices drop out of the stats too.
+  const rows = (rowsRaw || []).map(d => applyPatientVisibility(d)) as unknown as FeeRow[]
   const isLive = (areaId: number) => (atCounts[`${areaId}:${treatment.id}`] ?? 0) >= 3
 
   const areaMap = new Map<string, AreaAgg>()
@@ -123,7 +125,7 @@ export default async function DentalImplantsPage() {
 
   // The card only reads the shared dentist fields; the fee embed is read
   // here for the per-card note.
-  const allDentists = ((topRaw || []) as unknown as (Omit<ResultDentist, 'dentist_treatments'> & { dentist_treatments?: { fee_from: number | null }[] })[]).map(d => {
+  const allDentists = ((topRaw || []).map(d => applyPatientVisibility(d)) as unknown as (Omit<ResultDentist, 'dentist_treatments'> & { dentist_treatments?: { fee_from: number | null }[] })[]).map(d => {
     const f = d.dentist_treatments?.[0]?.fee_from
     return { ...d, dentist_treatments: undefined, _feeFrom: typeof f === 'number' && f >= FEE_FLOOR ? f : null }
   })

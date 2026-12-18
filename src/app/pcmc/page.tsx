@@ -12,6 +12,7 @@ import AreaFAQAccordion from '@/app/area/[slug]/AreaFAQAccordion'
 import { dentistCountLabel } from '@/lib/dentistCount'
 import { isOpenNowFromHours } from '@/lib/time'
 import { NAVY, NAVY_SOFT, TEAL } from '@/app/dentist/[slug]/profileTheme'
+import { applyPatientVisibility } from '@/lib/patientVisibility'
 
 // PCMC (Pimpri-Chinchwad Municipal Corporation) umbrella landing page. NOT an
 // `areas` row — it aggregates the constituent PCMC sub-locality areas into one
@@ -70,7 +71,7 @@ const DENTIST_SELECT = `
   id, slug, name, clinic_name, qualifications, experience_years,
   gender, consultation_fee, emi_available, is_verified, tier,
   profile_photo, whatsapp, phone, working_hours, lat, lng,
-  avg_rating, review_count, area_id,
+  avg_rating, review_count, area_id, hidden_fields,
   areas(name, slug),
   dentist_treatments(fee_from, fee_to, treatments(name, slug))
 `
@@ -132,7 +133,7 @@ export default async function PcmcPage() {
   if (error) console.error('[pcmc] dentists query failed', error.message)
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const list = (dentistsRaw || []) as any[]
+  const list = (dentistsRaw || []).map(d => applyPatientVisibility(d)) as any[]
   const rows = list as Row[]
   const totalCount = list.length
 

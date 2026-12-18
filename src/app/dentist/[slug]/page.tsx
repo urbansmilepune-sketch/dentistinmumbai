@@ -32,6 +32,7 @@ import { isCouncilChecked, councilLabel } from '@/lib/verification'
 import WhyChoose from './WhyChoose'
 import TreatmentsList from './TreatmentsList'
 import ReviewsSection from './ReviewsSection'
+import { isHidden } from '@/lib/patientVisibility'
 import LocationSection from './LocationSection'
 import SimilarDentists from './SimilarDentists'
 import StickyBookBar from './StickyBookBar'
@@ -72,7 +73,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   // Index gate: only a near-empty profile (under 40%, i.e. fewer than two of
   // the five essentials) is noindexed. Shared with the sitemap via
   // isIndexableProfile so the two can't drift.
-  const indexable = isIndexableProfile({
+  // Raw values, before the dentist's hide choices, so hiding the photo or map
+  // never noindexes the profile (18 Dec 2026).
+  const indexable = isIndexableProfile(cached?.indexSignals ?? {
     profile_photo: d.profile_photo,
     cover_photo: d.cover_photo,
     bio: d.bio,
@@ -208,7 +211,8 @@ export default async function DentistProfilePage({ params }: Props) {
   // rendering the button entirely. Falls back to the regular phone number
   // when the dedicated whatsapp column is empty.
   const waPrefill = `Hi ${dentist.name}, I found you on ${city.domain} and would like to book an appointment.`
-  const waUrl = whatsappLink(dentist.whatsapp || dentist.phone, waPrefill)
+  // Hidden WhatsApp button (18 Dec 2026): no fallback to the phone number.
+  const waUrl = isHidden(dentist, 'whatsapp') ? null : whatsappLink(dentist.whatsapp || dentist.phone, waPrefill)
   const avgRating = approvedReviews.length > 0
     ? (approvedReviews.reduce((sum: number, r: any) => sum + r.rating, 0) / approvedReviews.length).toFixed(1) : null
 

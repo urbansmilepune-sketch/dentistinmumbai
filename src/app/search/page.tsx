@@ -14,6 +14,7 @@ import { normalizeSearchQuery, nameMatchesQuery, aliasedTreatmentSlugs } from '@
 import { dentistCountLabel } from '@/lib/dentistCount'
 import { NAVY, NAVY_SOFT, TEAL } from '@/app/dentist/[slug]/profileTheme'
 import { logSearchMiss } from '@/lib/adminTracking'
+import { applyPatientVisibility } from '@/lib/patientVisibility'
 
 // headers()-based city resolution forces dynamic rendering, same as the area
 // and treatment pages.
@@ -130,7 +131,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
         id, slug, name, clinic_name, qualifications, experience_years,
         gender, consultation_fee, emi_available, is_verified, tier,
         profile_photo, whatsapp, phone, working_hours, lat, lng,
-        avg_rating, review_count,
+        avg_rating, review_count, hidden_fields,
         areas(name, slug),
         dentist_treatments(treatments(name, slug))
       `)
@@ -156,7 +157,8 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
     dentistQuery = dentistQuery.limit(50)
 
     const { data: dentistsRaw } = await dentistQuery
-    list = (dentistsRaw || []) as any[]
+    // What patients see (18 Dec 2026).
+    list = (dentistsRaw || []).map(d => applyPatientVisibility(d)).filter((d: any) => !genderFilter || d.gender) as any[]
 
     // Distance enrichment + sort when coords are present (closest first;
     // coordless dentists sink to the bottom).

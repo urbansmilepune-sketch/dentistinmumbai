@@ -2,6 +2,7 @@ import { unstable_cache } from 'next/cache'
 import { createAnonClient } from '@/lib/supabase/anon'
 import { PUBLIC_DENTIST_COLUMNS } from '@/lib/publicDentistColumns'
 import { completionPct } from '@/lib/profileCompletion'
+import { applyPatientVisibility, applyLocationVisibility, isHidden } from '@/lib/patientVisibility'
 
 // Cached data fetchers for the two public-facing pages that don't need
 // live data: the city homepage and the dentist profile. The route shells
@@ -103,10 +104,13 @@ export type DentistProfileData = {
   approvedReviews: DentistProfileReview[]
   locations: DentistProfileLocation[]
   similarDentists: SimilarDentist[]
+  // The five index-gate fields BEFORE the dentist's hide choices are
+  // applied, so hiding the photo or map never noindexes a profile.
+  indexSignals: { profile_photo: string | null; cover_photo: string | null; bio: string | null; whatsapp: string | null; maps_embed: string | null }
 }
 
 const DENTIST_LIST_SELECT =
-  'id, name, slug, clinic_name, area_id, consultation_fee, experience_years, tier, is_verified, profile_photo, areas(name)'
+  'id, name, slug, clinic_name, area_id, consultation_fee, experience_years, tier, is_verified, profile_photo, hidden_fields, areas(name)'
 
 export const PREMIUM_FLOOR = 50
 
@@ -166,8 +170,8 @@ export function getCityHomeData(citySlug: string): Promise<CityHomeData> {
         treatments: (treatments ?? []) as CityTreatment[],
         premiumCount: premiumCount ?? 0,
         dentistCount: dentistCount ?? 0,
-        allActiveDentists: (allActiveDentists ?? []) as unknown as FeaturedDentist[],
-        curatedDentists: (curatedDentists ?? []) as unknown as FeaturedDentist[],
+        allActiveDentists: (allActiveDentists ?? []).map(d => applyPatientVisibility(d)) as unknown as FeaturedDentist[],
+        curatedDentists: (curatedDentists ?? []).map(d => applyPatientVisibility(d)) as unknown as FeaturedDentist[],
       }
     },
     ['city-home-data', citySlug],
@@ -198,7 +202,7 @@ async function fetchApprovedReviews(supabase: ReturnType<typeof createAnonClient
 export const getDentistProfileData = unstable_cache(
   async (slug: string): Promise<DentistProfileData | null> => {
     const supabase = createAnonClient()
-    const { data: dentist } = await supabase
+    const { data: rawDentist } = await supabase
       .from('dentists')
       .select(
         `${PUBLIC_DENTIST_COLUMNS}, areas(name, slug), dentist_treatments(fee_from, fee_to, treatments(id, name, slug, icon)), gallery_photos(id, url, caption, category)`,
@@ -207,13 +211,23 @@ export const getDentistProfileData = unstable_cache(
       .eq('is_active', true)
       .single()
 
-    if (!dentist) return null
+    if (!rawDentist) return null
+    const raw = rawDentist as any
+    const indexSignals = {
+      profile_photo: raw.profile_photo ?? null,
+      cover_photo: raw.cover_photo ?? null,
+      bio: raw.bio ?? null,
+      whatsapp: raw.whatsapp ?? null,
+      maps_embed: raw.maps_embed ?? null,
+    }
+    // What patients see (18 Dec 2026): blank whatever the dentist hid.
+    const dentist = applyPatientVisibility(raw)
     // Dental students have no page on any patient site (3 Dec 2026). No Clinic
     // Yet dentists do since 9 Dec 2026, in consultant mode on the city site of
     // the town they typed (src/lib/consultant.ts): the page checks the host.
     if ((dentist as { account_type?: string }).account_type === 'student') return null
     if ((dentist as { account_type?: string }).account_type === 'no_clinic') {
-      return { dentist, approvedReviews: [], locations: [], similarDentists: [] } as unknown as DentistProfileData
+      return { dentist, approvedReviews: [], locations: [], similarDentists: [], indexSignals } as unknown as DentistProfileData
     }
 
     // Reviews + locations + similar dentists share the same cache TTL as the
@@ -231,7 +245,7 @@ export const getDentistProfileData = unstable_cache(
         .order('created_at'),
       supabase
         .from('dentists')
-        .select('id, name, slug, clinic_name, consultation_fee, profile_photo, specialties, qualifications, areas(name)')
+        .select('id, name, slug, clinic_name, consultation_fee, profile_photo, specialties, qualifications, hidden_fields, areas(name)')
         .eq('is_active', true)
         .eq('city', (dentist as any).city)
         .neq('slug', slug)
@@ -241,9 +255,10 @@ export const getDentistProfileData = unstable_cache(
 
     return {
       dentist,
-      approvedReviews: (approvedReviews ?? []) as unknown as DentistProfileReview[],
-      locations: (locations ?? []) as unknown as DentistProfileLocation[],
-      similarDentists: (similarDentists ?? []) as unknown as SimilarDentist[],
+      approvedReviews: (isHidden(raw, 'reviews') ? [] : (approvedReviews ?? [])) as unknown as DentistProfileReview[],
+      locations: (locations ?? []).map(l => applyLocationVisibility(l, raw)) as unknown as DentistProfileLocation[],
+      similarDentists: (similarDentists ?? []).map(sd => applyPatientVisibility(sd)) as unknown as SimilarDentist[],
+      indexSignals,
     }
   },
   ['dentist-profile-data'],
@@ -582,7 +597,7 @@ export function getHomeSpotlightDentists(citySlug: string): Promise<HomeSpotligh
       const supabase = createAnonClient()
       const { data, error } = await supabase
         .from('dentists')
-        .select('id, slug, name, clinic_name, qualifications, experience_years, gender, consultation_fee, is_verified, profile_photo, working_hours, avg_rating, review_count, areas(name, slug), dentist_treatments(treatment_id)')
+        .select('id, slug, name, clinic_name, qualifications, experience_years, gender, consultation_fee, is_verified, profile_photo, working_hours, avg_rating, review_count, hidden_fields, areas(name, slug), dentist_treatments(treatment_id)')
         .eq('is_active', true)
         .eq('city', citySlug)
         .not('profile_photo', 'is', null)
@@ -593,7 +608,9 @@ export function getHomeSpotlightDentists(citySlug: string): Promise<HomeSpotligh
         console.error('[getHomeSpotlightDentists]', error.message)
         return []
       }
-      return ((data ?? []) as unknown as HomeSpotlightDentist[]).filter(d => !!d.profile_photo && d.profile_photo.trim() !== '')
+      // Hidden photo / fee (18 Dec 2026) drop out here, like an empty one.
+      return ((data ?? []) as unknown[]).map(d => applyPatientVisibility(d) as HomeSpotlightDentist)
+        .filter(d => !!d.profile_photo && d.profile_photo.trim() !== '' && !!d.consultation_fee)
     },
     ['home-spotlight-v2', citySlug],
     { revalidate: 300, tags: ['city-home', 'dentists'] },
@@ -616,13 +633,13 @@ export function getHomeReviews(citySlug: string): Promise<{ total: number; avera
   return unstable_cache(
     async () => {
       const supabase = createAnonClient()
-      type Row = { id: string | number; patient_name: string | null; rating: number | null; review_text: string | null; treatment: string | null; dentists: { name: string; slug: string } | null }
+      type Row = { id: string | number; patient_name: string | null; rating: number | null; review_text: string | null; treatment: string | null; dentists: { name: string; slug: string; hidden_fields?: unknown } | null }
       const PAGE = 1000
       const rows: Row[] = []
       for (let from = 0; ; from += PAGE) {
         const { data, error } = await supabase
           .from('reviews')
-          .select('id, patient_name, rating, review_text, treatment, created_at, dentists!inner(name, slug, city, is_active)')
+          .select('id, patient_name, rating, review_text, treatment, created_at, dentists!inner(name, slug, city, is_active, hidden_fields)')
           .eq('status', 'approved')
           .eq('dentists.city', citySlug)
           .eq('dentists.is_active', true)
@@ -633,7 +650,8 @@ export function getHomeReviews(citySlug: string): Promise<{ total: number; avera
           return { total: 0, average: null, latest: [] }
         }
         const page = (data ?? []) as unknown as Row[]
-        rows.push(...page)
+        // Dentists who hid their reviews (18 Dec 2026) are left out.
+        rows.push(...page.filter(r => !isHidden(r.dentists, 'reviews')))
         if (page.length < PAGE) break
       }
       const rated = rows.filter((r): r is Row & { rating: number } => typeof r.rating === 'number' && r.rating > 0)

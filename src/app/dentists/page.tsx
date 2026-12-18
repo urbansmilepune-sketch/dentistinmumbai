@@ -13,6 +13,7 @@ import SortSelect from './SortSelect'
 import { haversineKm } from '@/lib/distance'
 import { isOpenNowFromHours } from '@/lib/time'
 import NationalDentistsDiscover from '@/components/national/NationalDentistsDiscover'
+import { applyPatientVisibility } from '@/lib/patientVisibility'
 
 // headers() forces dynamic rendering; ISR revalidate is therefore moot.
 export const dynamic = 'force-dynamic'
@@ -158,7 +159,7 @@ export default async function DentistsPage({ searchParams }: { searchParams: Pro
       gender, consultation_fee, emi_available, is_verified, tier,
       profile_photo, whatsapp, phone, working_hours,
       lat, lng, specialties, languages,
-      avg_rating, review_count,
+      avg_rating, review_count, hidden_fields,
       areas(name, slug),
       dentist_treatments(treatments(name, slug))
     `, { count: 'exact' })
@@ -283,7 +284,7 @@ export default async function DentistsPage({ searchParams }: { searchParams: Pro
   let consultants: Array<{ id: string; slug: string; name: string; qualifications: string | null; specialties: string[] | null; experience_years: number | null; profile_photo: string | null }> = []
   if (page === 1 && !clinicOnlyFilter && citySlug !== CATCH_ALL_CITY) {
     let cq = supabase.from('dentists')
-      .select('id, slug, name, qualifications, specialties, experience_years, profile_photo, gender, student_place')
+      .select('id, slug, name, qualifications, specialties, experience_years, profile_photo, gender, student_place, hidden_fields')
       .eq('is_active', true).eq('account_type', 'no_clinic')
       .or(consultantPlaceFilter(citySlug as CitySlug))
       .order('rank_score', { ascending: false })
@@ -292,12 +293,14 @@ export default async function DentistsPage({ searchParams }: { searchParams: Pro
     if (genderFilter) cq = cq.ilike('gender', genderFilter)
     const { data: cRows, error: cErr } = await cq
     if (cErr) console.error('[dentists] consultant read failed', cErr.message)
-    consultants = ((cRows || []) as any[]).filter(r => consultantCitySlug(r.student_place) === citySlug)
+    consultants = ((cRows || []) as any[]).map(r => applyPatientVisibility(r)).filter(r => consultantCitySlug(r.student_place) === citySlug && (!genderFilter || r.gender))
   }
 
   // Distance enrichment + in-memory sort/pagination when coords are present.
   type DentistRow = { id: string; lat: number | null; lng: number | null; [k: string]: unknown }
-  let dentists = (rawDentists ?? []) as unknown as DentistRow[]
+  // What patients see (18 Dec 2026). Gender-filter misses from hidden gender
+  // are dropped here (counts can be off by those few).
+  let dentists = (rawDentists ?? []).map(d => applyPatientVisibility(d)).filter((d: any) => !genderFilter || d.gender) as unknown as DentistRow[]
   let totalCount = count || 0
   let totalPages = Math.ceil(totalCount / PER_PAGE)
   // True only when coords were requested AND at least one result actually has

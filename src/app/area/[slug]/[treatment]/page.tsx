@@ -15,6 +15,7 @@ import DentistResultCard from '@/components/DentistResultCard'
 import { isOpenNowFromHours } from '@/lib/time'
 import { haversineKm } from '@/lib/distance'
 import { NAVY, NAVY_SOFT, TEAL } from '@/app/dentist/[slug]/profileTheme'
+import { applyPatientVisibility } from '@/lib/patientVisibility'
 
 // Mirrors the parent /area/[slug] page: headers()-based city resolution forces
 // dynamic rendering, so no generateStaticParams / ISR here.
@@ -253,7 +254,7 @@ export default async function AreaTreatmentPage({ params, searchParams }: { para
       id, slug, name, clinic_name, qualifications, experience_years,
       gender, consultation_fee, emi_available, is_verified, tier,
       profile_photo, whatsapp, phone, working_hours, lat, lng,
-      avg_rating, review_count,
+      avg_rating, review_count, hidden_fields,
       areas(name, slug),
       dentist_treatments!inner(fee_from, fee_to, treatment_id)
     `)
@@ -279,7 +280,8 @@ export default async function AreaTreatmentPage({ params, searchParams }: { para
 
   // Surface this treatment's fee_from on each row for the card note, the stat
   // row, and the lowest-fee sort.
-  let list = (dentistsRaw || []).map((d: any) => ({
+  // What patients see (18 Dec 2026).
+  let list = (dentistsRaw || []).map(d => applyPatientVisibility(d)).filter((d: any) => !genderFilter || d.gender).map((d: any) => ({
     ...d,
     _feeFrom: (typeof d.dentist_treatments?.[0]?.fee_from === 'number' ? d.dentist_treatments[0].fee_from : null) as number | null,
   }))

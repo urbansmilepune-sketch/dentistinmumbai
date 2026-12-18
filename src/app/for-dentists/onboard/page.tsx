@@ -25,6 +25,8 @@ import {
   setupSteps, setupPct, isSetupLive, firstMissingLiveStep, draftBio, SETUP_TREATMENTS,
   DEFAULT_SETUP_HOURS, SETUP_LATER_COOKIE, SETUP_LATER_SECONDS, BIO_MIN,
 } from '@/lib/setupSteps'
+import PatientVisibilitySwitches from '@/components/PatientVisibilitySwitches'
+import { cleanHiddenFields, SETUP_VISIBILITY_KEYS, type VisibilityKey } from '@/lib/patientVisibility'
 
 const NAVY = '#0F172A'
 const TEAL = '#1877F2'
@@ -73,6 +75,9 @@ export default function OnboardWizard() {
   const [cityName, setCityName] = useState('')
   const [isVerified, setIsVerified] = useState(false)
   const [hadHours, setHadHours] = useState(false)
+  // What patients see (18 Dec 2026): read separately; saved only if read.
+  const [hiddenFields, setHiddenFields] = useState<VisibilityKey[]>([])
+  const [visLoaded, setVisLoaded] = useState(false)
   const [form, setForm] = useState({
     name: '',
     clinic_name: '',
@@ -118,6 +123,13 @@ export default function OnboardWizard() {
       if (!d) { router.push('/for-dentists/register'); return }
       const row = d as any
       setDentistId(row.id)
+      const { data: visRow, error: visErr } = await supabase
+        .from('dentists').select('hidden_fields').eq('id', row.id).maybeSingle()
+      if (cancelled) return
+      if (!visErr && visRow) {
+        setHiddenFields(cleanHiddenFields((visRow as { hidden_fields?: unknown }).hidden_fields))
+        setVisLoaded(true)
+      }
 
       const { data: myLinks } = await supabase
         .from('dentist_treatments').select('treatment_id').eq('dentist_id', row.id)
@@ -344,6 +356,7 @@ export default function OnboardWizard() {
       const patch: Record<string, unknown> = { bio }
       if (!hadHours) patch.working_hours = DEFAULT_SETUP_HOURS
       await save(patch)
+      if (visLoaded) await save({ hidden_fields: hiddenFields })
       if (!hadHours) setHadHours(true)
       const s = { ...saved, bio }
       setSaved(s)
@@ -749,6 +762,14 @@ export default function OnboardWizard() {
                     <input type="file" accept="image/*" style={{ display: 'none' }}
                       onChange={e => { const file = e.target.files?.[0]; if (file) uploadPhoto(file, 'cover') }} />
                   </label>
+                  {visLoaded && (
+                    <>
+                      <div style={{ fontSize: 12, fontWeight: 700, color: MUTED, textTransform: 'uppercase', letterSpacing: '0.06em' }}>What Should Patients See?</div>
+                      <p style={{ ...sub, fontSize: 14 }}>Everything is shown by default. Untick anything you want to keep private. You can change this any time in Edit Profile.</p>
+                      <PatientVisibilitySwitches variant="check" keys={SETUP_VISIBILITY_KEYS} hidden={hiddenFields} onChange={setHiddenFields} disabled={busy} />
+                      <p style={{ ...sub, fontSize: 13 }}>Your name, clinic, area and the Book button always show, so patients can still reach you. More choices (prices, reviews, hours) are in <a href="/for-dentists/dashboard/profile" style={{ color: TEAL_DARK, fontWeight: 700 }}>Edit Profile</a>.</p>
+                    </>
+                  )}
                   <button type="button" style={form.bio.trim().length >= BIO_MIN && !busy ? btn : btnOff}
                     disabled={busy || form.bio.trim().length < BIO_MIN} onClick={saveAbout}>
                     {busy ? 'Saving…' : 'Done'}
