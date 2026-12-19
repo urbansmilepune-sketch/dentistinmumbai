@@ -5,11 +5,10 @@ import Link from 'next/link'
 import TodayWhatsAppButton, { type TodayAppt } from './TodayWhatsAppButton'
 import AutoRefresh from '@/components/AutoRefresh'
 import RecentApptActions from './RecentApptActions'
-import ProfileQRCard from './ProfileQRCard'
 import RequestReviewCard from './RequestReviewCard'
 import AskReviewButton from './AskReviewButton'
 import { resolveCurrentDentist } from '@/lib/currentDentist'
-import { getCityBySlug } from '@/config/cities'
+import { getCityBySlug, servingCity } from '@/config/cities'
 import { setupSteps, setupPct, isSetupLive } from '@/lib/setupSteps'
 import { NAVY, TEAL, TEAL_DARK, TEAL_SOFT, BRAND_GRADIENT } from '@/app/dentist/[slug]/profileTheme'
 import GrowthTools from './GrowthTools'
@@ -88,7 +87,9 @@ export default async function DashboardPage() {
   const todayIso = istTodayIso()
   const todayLabel = istTodayLabel()
   const clinicName = (dentist as any).clinic_name || dentist.name || ''
-  const dentistCity = getCityBySlug((dentist as any).city)
+  // servingCity: Thane / Navi Mumbai profiles live on dentistinmumbai.in, so
+  // the QR must point there and not at a forwarding domain.
+  const dentistCity = servingCity(getCityBySlug((dentist as any).city))
   // Public profile URL for the QR card / review request / badge, on the
   // dentist's own city domain (never a hardcoded host).
   const profileUrl = dentist.slug ? `https://${dentistCity.domain}/dentist/${dentist.slug}` : ''
@@ -448,7 +449,7 @@ export default async function DashboardPage() {
       </div>
       {todayList.length === 0 ? (
         <div style={{ borderTop: '1px solid var(--border)', padding: '18px 16px', fontSize: 13, color: 'var(--muted)' }}>
-          No appointments today. Share your profile QR at the front desk so patients can book you directly.
+          No appointments today. Print your Booking QR Card for the clinic wall so patients can book you directly.
         </div>
       ) : todayList.map(a => {
         const pill = STATUS_PILL[a.status] || { bg: '#F1F5F9', text: '#475569', label: a.status }
@@ -664,7 +665,7 @@ export default async function DashboardPage() {
     </section>
   )
 
-  // "Get more patients": one list. Rows that hold a tool (QR, review
+  // "Get more patients": one list. Rows that hold a tool (review
   // request, badge) open in place with <details>, so the home page stays
   // short until the dentist asks for the tool.
   const growRow = (icon: React.ReactNode, title: string, sub: string) => (
@@ -682,11 +683,12 @@ export default async function DashboardPage() {
   const growCard = (
     <section style={card}>
       <div style={cardHead}><h3 style={h3}>Get More Patients</h3></div>
-      {profileUrl && (
-        <details className="dh-grow">
-          <summary style={rowStyle}>{growRow(<QrIcon />, 'Share Your Profile', 'QR code for your reception desk')}</summary>
-          <div style={{ padding: '0 12px 4px' }}><ProfileQRCard profileUrl={profileUrl} clinicName={clinicName} /></div>
-        </details>
+      {/* One QR only (Ashish, 19 Dec 2026): the printable Booking QR Card
+          in Edit Profile. The plain profile-sharing QR was removed. */}
+      {dentist.slug && (
+        <Link href={`${D}/profile#booking-qr`} style={rowStyle}>
+          {growRow(<QrIcon />, 'Booking QR Card', 'Print it for your clinic wall')}
+        </Link>
       )}
       {profileUrl && (
         <details className="dh-grow">

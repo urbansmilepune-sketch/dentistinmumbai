@@ -6,7 +6,7 @@ import QRCode from 'qrcode'
 import { createClient } from '@/lib/supabase/client'
 import { withSignature } from '@/lib/currentDentist'
 import { useRouter } from 'next/navigation'
-import { getCityBySlug } from '@/config/cities'
+import { getCityBySlug, servingCity } from '@/config/cities'
 import { buildMapsIframe, classifyMapsInput, extractMapsIframeSrc, hasValidEmbedPb } from '@/lib/maps'
 import PhotoCropModal from './PhotoCropModal'
 import StampEditorModal from './StampEditorModal'
@@ -125,7 +125,7 @@ export default function EditProfilePage() {
       if (dentist) {
         setDentistId(dentist.id)
         setSlug(dentist.slug || '')
-        setSiteBase(`https://${getCityBySlug((dentist as any).city).domain}`)
+        setSiteBase(`https://${servingCity(getCityBySlug((dentist as any).city)).domain}`)
         setWorkingHours((dentist as any).working_hours || null)
         setPhoneVerified(!!(dentist as any).phone_verified)
         // Blank WhatsApp used to show an empty box; treat it as "same as phone".
@@ -173,6 +173,13 @@ export default function EditProfilePage() {
     return arr.includes(value) ? arr.filter(v => v !== value) : [...arr, value]
   }
 
+  // The dashboard's "Booking QR Card" row links to #booking-qr. The page
+  // renders after an async load, so the browser's own hash jump misses it.
+  useEffect(() => {
+    if (loading || window.location.hash !== '#booking-qr') return
+    document.getElementById('booking-qr')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }, [loading])
+
   // Generate the booking-page QR whenever the dentist's slug becomes available.
   useEffect(() => {
     if (!slug) return
@@ -206,7 +213,7 @@ export default function EditProfilePage() {
     let qrUrl: string
     try {
       qrUrl = await QRCode.toDataURL(fullBookingUrl, {
-        width: 560,
+        width: 1080,
         margin: 1,
         errorCorrectionLevel: 'H',
         color: { dark: '#0F1923', light: '#FFFFFF' },
@@ -222,13 +229,19 @@ export default function EditProfilePage() {
       })
     } catch { return }
 
+    // Layout is drawn in 400×600 units but rendered at 4× (1600×2400 px) so
+    // the card prints sharp on A5/A4 for the clinic wall; at 1× it blurred
+    // when printed bigger than a postcard.
     const W = 400
     const H = 600
+    const SCALE = 4
     const canvas = document.createElement('canvas')
-    canvas.width = W
-    canvas.height = H
+    canvas.width = W * SCALE
+    canvas.height = H * SCALE
     const ctx = canvas.getContext('2d')
     if (!ctx) return
+    ctx.scale(SCALE, SCALE)
+    ctx.imageSmoothingEnabled = false
 
     const FONT_STACK = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'
     const BLUE = '#1877F2'
@@ -1218,7 +1231,7 @@ export default function EditProfilePage() {
       )}
 
       {/* Booking QR */}
-      <div style={sectionStyle}>
+      <div id="booking-qr" style={{ ...sectionStyle, scrollMarginTop: 80 }}>
         <h2 style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: 17, marginBottom: 6 }}>Your Booking QR Card</h2>
         <p style={{ fontSize: 13, color: 'var(--muted)', marginBottom: 18 }}>
           Download a branded card with your name, clinic, and booking QR — patients scan to land directly on your booking page. <strong>Print for reception, share on WhatsApp, or post on social.</strong>
