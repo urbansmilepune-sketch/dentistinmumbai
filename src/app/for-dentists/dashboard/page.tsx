@@ -9,7 +9,7 @@ import ProfileQRCard from './ProfileQRCard'
 import RequestReviewCard from './RequestReviewCard'
 import AskReviewButton from './AskReviewButton'
 import { resolveCurrentDentist } from '@/lib/currentDentist'
-import { getCityBySlug } from '@/config/cities'
+import { getCityBySlug, servingCity } from '@/config/cities'
 import { setupSteps, setupPct, isSetupLive } from '@/lib/setupSteps'
 import { NAVY, TEAL, TEAL_DARK, TEAL_SOFT, BRAND_GRADIENT } from '@/app/dentist/[slug]/profileTheme'
 import GrowthTools from './GrowthTools'
@@ -88,7 +88,9 @@ export default async function DashboardPage() {
   const todayIso = istTodayIso()
   const todayLabel = istTodayLabel()
   const clinicName = (dentist as any).clinic_name || dentist.name || ''
-  const dentistCity = getCityBySlug((dentist as any).city)
+  // servingCity: Thane / Navi Mumbai profiles live on dentistinmumbai.in, so
+  // the QR must point there and not at a forwarding domain.
+  const dentistCity = servingCity(getCityBySlug((dentist as any).city))
   // Public profile URL for the QR card / review request / badge, on the
   // dentist's own city domain (never a hardcoded host).
   const profileUrl = dentist.slug ? `https://${dentistCity.domain}/dentist/${dentist.slug}` : ''

@@ -70,7 +70,7 @@ export default function ProfileQRCard({
             Share Your Profile
           </h2>
           <p style={{ fontSize: 14, color: 'var(--muted)', marginBottom: 14 }}>
-            Patients scan this to book appointments
+            Patients scan this to open your profile and book. For the clinic wall, print the Booking QR Card from Edit Profile.
           </p>
           <a
             href={profileUrl}

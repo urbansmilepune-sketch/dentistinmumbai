@@ -6,7 +6,7 @@ import QRCode from 'qrcode'
 import { createClient } from '@/lib/supabase/client'
 import { withSignature } from '@/lib/currentDentist'
 import { useRouter } from 'next/navigation'
-import { getCityBySlug } from '@/config/cities'
+import { getCityBySlug, servingCity } from '@/config/cities'
 import { buildMapsIframe, classifyMapsInput, extractMapsIframeSrc, hasValidEmbedPb } from '@/lib/maps'
 import PhotoCropModal from './PhotoCropModal'
 import StampEditorModal from './StampEditorModal'
@@ -125,7 +125,7 @@ export default function EditProfilePage() {
       if (dentist) {
         setDentistId(dentist.id)
         setSlug(dentist.slug || '')
-        setSiteBase(`https://${getCityBySlug((dentist as any).city).domain}`)
+        setSiteBase(`https://${servingCity(getCityBySlug((dentist as any).city)).domain}`)
         setWorkingHours((dentist as any).working_hours || null)
         setPhoneVerified(!!(dentist as any).phone_verified)
         // Blank WhatsApp used to show an empty box; treat it as "same as phone".
@@ -206,7 +206,7 @@ export default function EditProfilePage() {
     let qrUrl: string
     try {
       qrUrl = await QRCode.toDataURL(fullBookingUrl, {
-        width: 560,
+        width: 1080,
         margin: 1,
         errorCorrectionLevel: 'H',
         color: { dark: '#0F1923', light: '#FFFFFF' },
@@ -222,13 +222,19 @@ export default function EditProfilePage() {
       })
     } catch { return }
 
+    // Layout is drawn in 400×600 units but rendered at 4× (1600×2400 px) so
+    // the card prints sharp on A5/A4 for the clinic wall; at 1× it blurred
+    // when printed bigger than a postcard.
     const W = 400
     const H = 600
+    const SCALE = 4
     const canvas = document.createElement('canvas')
-    canvas.width = W
-    canvas.height = H
+    canvas.width = W * SCALE
+    canvas.height = H * SCALE
     const ctx = canvas.getContext('2d')
     if (!ctx) return
+    ctx.scale(SCALE, SCALE)
+    ctx.imageSmoothingEnabled = false
 
     const FONT_STACK = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'
     const BLUE = '#1877F2'
