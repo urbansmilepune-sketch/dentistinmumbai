@@ -173,6 +173,13 @@ export default function EditProfilePage() {
     return arr.includes(value) ? arr.filter(v => v !== value) : [...arr, value]
   }
 
+  // The dashboard's "Booking QR Card" row links to #booking-qr. The page
+  // renders after an async load, so the browser's own hash jump misses it.
+  useEffect(() => {
+    if (loading || window.location.hash !== '#booking-qr') return
+    document.getElementById('booking-qr')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }, [loading])
+
   // Generate the booking-page QR whenever the dentist's slug becomes available.
   useEffect(() => {
     if (!slug) return
@@ -1224,7 +1231,7 @@ export default function EditProfilePage() {
       )}
 
       {/* Booking QR */}
-      <div style={sectionStyle}>
+      <div id="booking-qr" style={{ ...sectionStyle, scrollMarginTop: 80 }}>
         <h2 style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: 17, marginBottom: 6 }}>Your Booking QR Card</h2>
         <p style={{ fontSize: 13, color: 'var(--muted)', marginBottom: 18 }}>
           Download a branded card with your name, clinic, and booking QR — patients scan to land directly on your booking page. <strong>Print for reception, share on WhatsApp, or post on social.</strong>
