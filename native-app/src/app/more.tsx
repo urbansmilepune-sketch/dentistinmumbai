@@ -1,6 +1,7 @@
 // More (App Home v2, 3 Dec 2026): the 4th box on the Home clinic card opens
 // four shortcuts, kept short on purpose (Ashish, 3 Dec 2026).
 import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { ASK_DENTISTIN_ON } from '../lib/config'
 import { router } from 'expo-router'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Ionicons } from '@expo/vector-icons'
@@ -21,7 +22,7 @@ export default function More() {
     <View style={[st.wrap, { paddingBottom: Math.max(insets.bottom, 16) + 8 }]}>
       <Text style={st.title}>More</Text>
       <View style={st.grid}>
-        {ITEMS.map(i => (
+        {ITEMS.filter(x => ASK_DENTISTIN_ON || x.label !== 'Ask dentistIN').map(i => (
           <Pressable key={i.label} style={({ pressed }) => [st.cell, pressed && { opacity: 0.7 }]} accessibilityRole="button" accessibilityLabel={i.label}
             onPress={() => { tap(); router.back(); i.go() }}>
             <View style={[st.icon, { backgroundColor: i.bg }]}><Ionicons name={i.icon} size={26} color={i.fg} /></View>

@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Alert, KeyboardAvoidingView, Platform, Pressable, RefreshControl, ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { useLocalSearchParams } from 'expo-router'
+import { router, useLocalSearchParams } from 'expo-router'
 import { Image } from 'expo-image'
 import { Ionicons } from '@expo/vector-icons'
 import { TopBar } from '../../components/TopBar'
@@ -13,6 +13,7 @@ import { SayThanks } from '../../components/SayThanks'
 import { MentionText, TaggedBar, useMentions } from '../../components/Tagging'
 import { Poll, topicLine } from '../../components/PostCard'
 import { PhotoViewer } from '../../components/PhotoViewer'
+import { reportOrBlock } from '../../components/ReportBlock'
 import { api, send } from '../../lib/api'
 import { shareMarkedPhoto } from '../../lib/markedPhoto'
 import { webUrl } from '../../lib/config'
@@ -129,6 +130,12 @@ export default function PostView() {
                     </View>
                     <Text style={st.meta}>{[data.author.city, timeAgo(data.createdAt)].filter(Boolean).join(' · ')}</Text>
                   </View>
+                  {/* Report or block (Apple rule 1.2, 22 Dec 2026). Blocked authors' posts disappear. */}
+                  {!data.mine && (
+                    <Pressable hitSlop={12} accessibilityLabel="Report or Block" onPress={() => { tap(); reportOrBlock({ kind: 'post', id: data.id, author: data.author, onBlocked: () => router.back() }) }}>
+                      <Ionicons name="ellipsis-vertical" size={20} color={C.mute} />
+                    </Pressable>
+                  )}
                 </Pressable>
                 {!!topicLine(data) && <Text style={st.topic}>{topicLine(data)}</Text>}
                 <MentionText text={data.body} people={data.tags} style={st.body} />
@@ -158,7 +165,12 @@ export default function PostView() {
                     <Text style={st.replyName}>{r.author.name} <Text style={st.meta}>· {timeAgo(r.createdAt)}{r.edited ? ' · Edited' : ''}</Text></Text>
                     {r.product && <Text style={st.product}>{[r.product.brand, r.product.name].filter(Boolean).join(' ')}</Text>}
                     <MentionText text={r.body} people={r.mentions} style={st.replyBody} />
-                    {!r.mine && <SayThanks replyId={r.id} thanked={r.thankedByMe} style={{ marginTop: 6 }} />}
+                    {!r.mine && (
+                      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+                        <SayThanks replyId={r.id} thanked={r.thankedByMe} style={{ marginTop: 6 }} />
+                        <Text style={[st.ownAct, { color: C.mute }]} onPress={() => { tap(); reportOrBlock({ kind: 'post-reply', id: r.id, postId: data.id, author: r.author, onBlocked: load }) }}>Report</Text>
+                      </View>
+                    )}
                     {r.mine && (
                       <View style={st.ownActs}>
                         <Text style={st.ownAct} onPress={() => { tap(); setEditingId(r.id); setReply(r.body) }}>Edit</Text>

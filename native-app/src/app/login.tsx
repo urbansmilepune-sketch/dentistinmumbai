@@ -7,14 +7,15 @@ import { router } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'
 import { GoogleSignin, isSuccessResponse, isErrorWithCode, statusCodes } from '@react-native-google-signin/google-signin'
 import { Button, tap } from '../components/ui'
+import { TermsLine } from '../components/TermsLine'
 import { publicGet, publicPost } from '../lib/api'
 import { setSession, type Session } from '../lib/auth'
-import { GOOGLE_WEB_CLIENT_ID } from '../lib/config'
+import { GOOGLE_SIGNIN_ON, GOOGLE_WEB_CLIENT_ID } from '../lib/config'
 import { C, R, TAP } from '../lib/theme'
 
 type Mode = 'phone' | 'email'
 
-if (GOOGLE_WEB_CLIENT_ID) GoogleSignin.configure({ webClientId: GOOGLE_WEB_CLIENT_ID })
+if (GOOGLE_SIGNIN_ON) GoogleSignin.configure({ webClientId: GOOGLE_WEB_CLIENT_ID })
 
 export default function Login() {
   const [mode, setMode] = useState<Mode>('phone')
@@ -140,7 +141,8 @@ export default function Login() {
                 </View>
                 {error && <Text style={st.err}>{error}</Text>}
                 <Button label={mode === 'phone' ? 'Get Code on WhatsApp' : 'Email Me a Code'} onPress={send} busy={busy === 'send'} style={{ marginTop: 14 }} />
-                {GOOGLE_WEB_CLIENT_ID ? (
+                <TermsLine />
+                {GOOGLE_SIGNIN_ON ? (
                   <>
                     <View style={st.or}><View style={st.orLine} /><Text style={st.orText}>or</Text><View style={st.orLine} /></View>
                     <Button label="Continue with Google" kind="ghost" onPress={google} busy={busy === 'google'}
@@ -215,3 +217,4 @@ const st = StyleSheet.create({
   patientH: { fontSize: 15, fontWeight: '700', color: C.ink },
   patientT: { fontSize: 14, color: '#334155', marginTop: 2, lineHeight: 20 },
 })
+

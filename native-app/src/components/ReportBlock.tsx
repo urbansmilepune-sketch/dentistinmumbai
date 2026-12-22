@@ -1,6 +1,7 @@
 // Report a case or a reply, or block its author: the store rule that users
 // can flag other people's posts inside the app. Uses the website's routes:
 // POST /api/cases/[id]/report, /api/case-comments/[id]/report { reason },
+// /api/network-posts/[id]/report { reason, replyId? } (text posts, 22 Dec 2026),
 // POST /api/dentist-blocks { dentistId }. Reports go to Admin > Reports.
 import { Alert } from 'react-native'
 import { showActions } from './ActionSheet'
@@ -14,23 +15,32 @@ const REASONS = [
   'Something else',
 ]
 
+type Kind = 'case' | 'comment' | 'post' | 'post-reply'
+
 export function reportOrBlock(opts: {
-  kind: 'case' | 'comment'
+  kind: Kind
   id: string
+  /** For a post reply: the post it belongs to. */
+  postId?: string
   author: { id: string; name: string }
   onBlocked?: () => void
 }) {
-  const what = opts.kind === 'case' ? 'case' : 'reply'
+  const what = opts.kind === 'case' ? 'case' : opts.kind === 'post' ? 'post' : 'reply'
+  const url = opts.kind === 'case' ? `/api/cases/${opts.id}/report`
+    : opts.kind === 'comment' ? `/api/case-comments/${opts.id}/report`
+    : opts.kind === 'post' ? `/api/network-posts/${opts.id}/report`
+    : `/api/network-posts/${opts.postId}/report`
+  const extra: Record<string, string> = opts.kind === 'post-reply' ? { replyId: opts.id } : {}
   showActions({
-    title: opts.kind === 'case' ? 'This case' : `Reply by ${opts.author.name}`,
+    title: opts.kind === 'case' ? 'This case' : opts.kind === 'post' ? 'This post' : `Reply by ${opts.author.name}`,
     options: [
-      { text: `Report this ${what}`, onPress: () => pickReason(opts.kind, opts.id) },
+      { text: `Report this ${what}`, onPress: () => pickReason(url, extra) },
       { text: `Block ${opts.author.name}`, destructive: true, onPress: () => block(opts.author, opts.onBlocked) },
     ],
   })
 }
 
-function pickReason(kind: 'case' | 'comment', id: string) {
+function pickReason(url: string, extra: Record<string, string>) {
   showActions({
     title: 'What is wrong?',
     message: 'Our team checks every report, usually within a day.',
@@ -38,7 +48,7 @@ function pickReason(kind: 'case' | 'comment', id: string) {
       text: reason,
       onPress: async () => {
         try {
-          await send(kind === 'case' ? `/api/cases/${id}/report` : `/api/case-comments/${id}/report`, { reason })
+          await send(url, { reason, ...extra })
           Alert.alert('Thanks for reporting', 'Our team will review it.')
         } catch (e) { Alert.alert('Could not send the report', (e as Error).message) }
       },

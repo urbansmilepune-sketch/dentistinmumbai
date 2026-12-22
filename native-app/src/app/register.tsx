@@ -10,6 +10,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { router, useLocalSearchParams } from 'expo-router'
+import { TermsLine } from '../components/TermsLine'
 import { Button, Chip } from '../components/ui'
 import { publicGet, publicPost } from '../lib/api'
 import { setSession, type Session } from '../lib/auth'
@@ -273,6 +274,7 @@ export default function Register() {
               />
               {error && <Text style={st.err}>{error}</Text>}
               <Button label="Create My Profile" onPress={() => create()} busy={busy} disabled={code.length !== 6} style={{ marginTop: 14 }} />
+              <TermsLine />
               <Pressable onPress={sendCode} disabled={wait > 0 || busy} hitSlop={10} style={{ marginTop: 16, alignSelf: 'center' }}>
                 <Text style={{ color: C.mute, fontSize: 14 }}>Didn&apos;t get it? {wait > 0
                   ? <Text style={{ color: C.faint, fontWeight: '700' }}>Send Again in {wait}s</Text>
