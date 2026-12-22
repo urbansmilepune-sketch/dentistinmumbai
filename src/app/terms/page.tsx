@@ -30,10 +30,11 @@ function sectionsFor(cityName: string, domain: string) {
     { title: '4. Dentist Responsibilities', content: 'Dental professionals listed on our platform agree to: maintain valid State Dental Council registration at all times; provide accurate clinic information including fees, hours, and services; respond to patient enquiries in a timely and professional manner; not engage in misleading advertising or false claims on their profile.' },
     { title: '5. Appointments and Bookings', content: `Appointments made through ${domain} are requests that must be confirmed by the clinic. We are not responsible for missed, cancelled, or rescheduled appointments. Any disputes about appointments are between the patient and the clinic directly.` },
     { title: '6. Reviews and Content', content: 'Reviews submitted to our platform must be genuine patient experiences. We reserve the right to moderate, edit, or remove reviews that violate our community guidelines, contain false information, or are submitted in bad faith. Dentists may not submit reviews for their own clinics.' },
-    { title: '7. Intellectual Property', content: `All content on ${domain} including text, design, logos, and code is owned by ${COMPANY.legalName}. You may not reproduce, distribute, or create derivative works without explicit written permission.` },
-    { title: '8. Limitation of Liability', content: `${domain} is provided "as is". We make no warranties about the accuracy, completeness, or availability of information. We are not liable for any damages arising from your use of the platform, including treatment outcomes, appointment failures, or data loss.` },
-    { title: '9. Governing Law', content: 'These Terms are governed by the laws of India. Any disputes shall be subject to the exclusive jurisdiction of courts in Pune, Maharashtra.' },
-    { title: '10. Changes to Terms', content: 'We reserve the right to update these Terms at any time. Continued use of the platform after changes constitutes acceptance. We will notify registered users of material changes by email.' },
+    { title: '7. Dentist Posts, Cases and Messages', content: 'Dentists who share cases, posts, replies, photos or messages, on the website or in the dentistIN app, agree not to post anything abusive, harassing, hateful, sexual, misleading or unlawful, and not to post anything that identifies a patient (face, name or phone number) without consent. We have zero tolerance for objectionable content or abusive users. Any dentist can report content or block another dentist from inside the app. We review reports within 24 hours, remove content that breaks these rules, and suspend or remove the accounts of dentists who post it.' },
+    { title: '8. Intellectual Property', content: `All content on ${domain} including text, design, logos, and code is owned by ${COMPANY.legalName}. You may not reproduce, distribute, or create derivative works without explicit written permission.` },
+    { title: '9. Limitation of Liability', content: `${domain} is provided "as is". We make no warranties about the accuracy, completeness, or availability of information. We are not liable for any damages arising from your use of the platform, including treatment outcomes, appointment failures, or data loss.` },
+    { title: '10. Governing Law', content: 'These Terms are governed by the laws of India. Any disputes shall be subject to the exclusive jurisdiction of courts in Pune, Maharashtra.' },
+    { title: '11. Changes to Terms', content: 'We reserve the right to update these Terms at any time. Continued use of the platform after changes constitutes acceptance. We will notify registered users of material changes by email.' },
   ]
 }
 
@@ -56,7 +57,7 @@ export default async function TermsPage() {
         <div className="container" style={{ maxWidth: 760 }}>
           <div style={{ marginBottom: 40 }}>
             <h1 style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 'clamp(1.8rem, 4vw, 2.5rem)', marginBottom: 8 }}>Terms of Use</h1>
-            <p style={{ color: 'var(--muted)', fontSize: 14 }}>Last updated: May 2026</p>
+            <p style={{ color: 'var(--muted)', fontSize: 14 }}>Last updated: December 2026</p>
           </div>
 
           <div style={{ background: '#fff', border: '1px solid var(--border)', borderRadius: 16, padding: '48px' }}>

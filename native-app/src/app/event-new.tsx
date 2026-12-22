@@ -10,7 +10,7 @@ import { Ionicons } from '@expo/vector-icons'
 import { Button, Card, Chip, tap } from '../components/ui'
 import { TopBar } from '../components/TopBar'
 import { api, send } from '../lib/api'
-import { webUrl } from '../lib/config'
+import { webUrl, IS_IOS } from '../lib/config'
 import { C, R } from '../lib/theme'
 
 interface Options { email: string; city: string | null; cities: Array<{ slug: string; name: string }>; topics: Array<{ slug: string; label: string }> }
@@ -154,13 +154,14 @@ export default function EventNew() {
           </Card>
 
           <Button label="Send for Checking" busy={busy} onPress={submit} />
-          <Pressable onPress={() => { tap(); Linking.openURL(webUrl('/events/new')) }} style={st.featured}>
+          {/* Paid Featured listings aren't offered in the iPhone app (App Store rule 3.1.1). */}
+          {!IS_IOS && <Pressable onPress={() => { tap(); Linking.openURL(webUrl('/events/new')) }} style={st.featured}>
             <View style={{ flex: 1 }}>
               <Text style={st.featT}>Want more dentists to see it?</Text>
               <Text style={st.sub}>Featured listings alert dentists in the cities you pick. Set it up on the website.</Text>
             </View>
             <Ionicons name="open-outline" size={18} color={C.tealDark} />
-          </Pressable>
+          </Pressable>}
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>

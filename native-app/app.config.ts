@@ -20,7 +20,24 @@ const config: ExpoConfig = {
   backgroundColor: '#F1F5F9',
   ios: {
     bundleIdentifier: 'in.dentistinindia.app',
+    // Same number as Android's version code (1000 + CI run number).
+    buildNumber: String(versionCode),
     supportsTablet: false,
+    infoPlist: {
+      // Only standard HTTPS: no export-compliance question on each upload.
+      ITSAppUsesNonExemptEncryption: false,
+    },
+    // Apple's privacy manifest: no tracking, and the standard reasons for the
+    // system APIs that React Native and AsyncStorage use.
+    privacyManifests: {
+      NSPrivacyTracking: false,
+      NSPrivacyAccessedAPITypes: [
+        { NSPrivacyAccessedAPIType: 'NSPrivacyAccessedAPICategoryUserDefaults', NSPrivacyAccessedAPITypeReasons: ['CA92.1'] },
+        { NSPrivacyAccessedAPIType: 'NSPrivacyAccessedAPICategoryFileTimestamp', NSPrivacyAccessedAPITypeReasons: ['C617.1'] },
+        { NSPrivacyAccessedAPIType: 'NSPrivacyAccessedAPICategorySystemBootTime', NSPrivacyAccessedAPITypeReasons: ['35F9.1'] },
+        { NSPrivacyAccessedAPIType: 'NSPrivacyAccessedAPICategoryDiskSpace', NSPrivacyAccessedAPITypeReasons: ['E174.1'] },
+      ],
+    },
   },
   android: {
     package: 'in.dentistinindia.app',
@@ -41,11 +58,12 @@ const config: ExpoConfig = {
   plugins: [
     './plugins/withUploadSigning',
     'expo-router',
-    'expo-secure-store',
+    // No Face ID in the app: Apple rejects an unused, vague permission text.
+    ['expo-secure-store', { faceIDPermission: false }],
     'expo-image',
     ['expo-splash-screen', { image: './assets/splash-icon.png', imageWidth: 120, backgroundColor: '#1877F2' }],
     '@react-native-google-signin/google-signin',
-    ['expo-notifications', { icon: './assets/notification-icon.png', color: '#1877F2', defaultChannel: 'default' }],
+    ['expo-notifications', { icon: './assets/notification-icon.png', color: '#1877F2', defaultChannel: 'default', mode: 'production' }],
     ['expo-image-picker', {
       photosPermission: 'dentistIN uses your photos to add case pictures and X-rays.',
       cameraPermission: 'dentistIN uses the camera to take case photos.',

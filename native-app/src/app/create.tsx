@@ -1,5 +1,6 @@
 // The + sheet: one place for everything new.
 import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { ASK_DENTISTIN_ON } from '../lib/config'
 import { router } from 'expo-router'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Ionicons } from '@expo/vector-icons'
@@ -24,7 +25,7 @@ export default function Create() {
         <Text style={st.title}>Create</Text>
         <Pressable hitSlop={10} onPress={() => { tap(); router.back(); router.push('/drafts') }}><Text style={st.drafts}>Drafts</Text></Pressable>
       </View>
-      {OPTIONS.map(o => (
+      {OPTIONS.filter(x => ASK_DENTISTIN_ON || x.title !== 'Ask dentistIN').map(o => (
         <Pressable key={o.title} style={({ pressed }) => [st.opt, pressed && { opacity: 0.8 }]}
           onPress={() => { tap(); router.back(); o.go() }}>
           <View style={[st.icon, { backgroundColor: o.bg }]}><Ionicons name={o.icon} size={24} color={o.fg} /></View>
