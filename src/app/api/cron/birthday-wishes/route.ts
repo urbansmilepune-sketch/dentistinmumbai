@@ -8,15 +8,23 @@
 //   NEXT_PUBLIC_SUPABASE_URL
 //   SUPABASE_SERVICE_ROLE_KEY            — cron bypasses RLS
 //   MSG91_AUTH_KEY, MSG91_SENDER_ID      — see src/lib/sms.ts
-//   MSG91_TEMPLATE_ID_BIRTHDAY           — DLT template id for the wish
 //
-// DLT template variables (positional):
-//   var1 = patient first name
-//   var2 = clinic name
+// Channel (23 Dec 2026): WhatsApp. Airtel DLT rejected the birthday SMS as
+// promotional, so the wish goes out as the MARKETING WhatsApp template
+// patient_birthday_wish ({{1}} first name, {{2}} clinic) when
+//   WHATSAPP_ENABLED=true and BIRTHDAY_WHATSAPP_ENABLED=true
+// (turn the second on only after Meta approves the template). Patients who
+// replied STOP to our WhatsApp number (whatsapp_opt_outs) are skipped.
+//
+// SMS is only a fallback, and only if MSG91_TEMPLATE_ID_BIRTHDAY is ever set
+// (a promotional DLT template; not set today). Positional vars: var1 =
+// patient first name, var2 = clinic name.
 
 import { NextRequest, NextResponse } from 'next/server'
+import type { SupabaseClient } from '@supabase/supabase-js'
 import { withCronLog } from '@/lib/cronLog'
-import { adminClient, patientHasMessageSince, sendSMSAndLog } from '@/lib/messageLog'
+import { adminClient, logSentMessage, patientHasMessageSince, sendSMSAndLog } from '@/lib/messageLog'
+import { sendBirthdayWishWhatsApp, whatsAppEnabled } from '@/lib/whatsapp'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60
@@ -60,9 +68,10 @@ async function handler(request: NextRequest) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
-  const templateId = process.env.MSG91_TEMPLATE_ID_BIRTHDAY
-  if (!templateId) {
-    return NextResponse.json({ ok: true, eligible: 0, sent: 0, skipped: 'MSG91_TEMPLATE_ID_BIRTHDAY env var not set' })
+  const useWhatsApp = whatsAppEnabled() && process.env.BIRTHDAY_WHATSAPP_ENABLED === 'true'
+  const templateId = process.env.MSG91_TEMPLATE_ID_BIRTHDAY || ''
+  if (!useWhatsApp && !templateId) {
+    return NextResponse.json({ ok: true, eligible: 0, sent: 0, skipped: 'birthday wishes off: set BIRTHDAY_WHATSAPP_ENABLED=true (and WHATSAPP_ENABLED=true)' })
   }
 
   const todayMD = istTodayMD()
@@ -93,9 +102,15 @@ async function handler(request: NextRequest) {
   }
 
   const rows = (data ?? []) as unknown as PatientRow[]
-  let sent = 0, failed = 0, skipped = 0
+  const stopped = useWhatsApp ? await whatsAppStopList(db) : new Set<string>()
+  const startedAt = Date.now()
+  let sent = 0, failed = 0, skipped = 0, viaWhatsApp = 0, viaSms = 0, leftForRetry = 0
   for (const p of rows) {
+    // Stop cleanly before the 60 s limit; a manual re-run the same day
+    // picks up the rest, and the yearly dedupe prevents doubles.
+    if (Date.now() - startedAt > 50_000) { leftForRetry = rows.length - (sent + failed + skipped); break }
     if (!p.phone || p.opt_out_communications) { skipped++; continue }
+    if (stopped.has(p.phone.replace(/\D/g, '').slice(-10))) { skipped++; continue }
     // Year-scoped dedupe — a cron retry inside the same year won't
     // re-greet, but next year's run starts fresh.
     const already = await patientHasMessageSince(db, p.id, 'birthday', yearStart)
@@ -103,6 +118,24 @@ async function handler(request: NextRequest) {
 
     const firstName = (p.name || 'there').split(/\s+/)[0]
     const clinic = p.dentists?.clinic_name || p.dentists?.name || 'our clinic'
+
+    if (useWhatsApp) {
+      const w = await sendBirthdayWishWhatsApp({ patientPhone: p.phone, firstName, clinicName: clinic })
+      if (w.success || !templateId) {
+        await logSentMessage({
+          db,
+          dentist_id: p.dentist_id,
+          patient_id: p.id,
+          message_type: 'birthday',
+          channel: 'whatsapp',
+          message_content: `Happy birthday — ${clinic}`,
+          status: w.success ? 'sent' : 'failed',
+        })
+        if (w.success) { sent++; viaWhatsApp++ } else failed++
+        continue
+      }
+      // WhatsApp failed (e.g. number not on WhatsApp) and an SMS template exists.
+    }
 
     const r = await sendSMSAndLog({
       db,
@@ -114,10 +147,20 @@ async function handler(request: NextRequest) {
       message_type: 'birthday',
       contentSummary: `Happy birthday — ${clinic}`,
     })
-    if (r.ok) sent++; else failed++
+    if (r.ok) { sent++; viaSms++ } else failed++
   }
 
-  return NextResponse.json({ ok: true, todayMD, eligible: rows.length, sent, failed, skipped })
+  return NextResponse.json({ ok: true, todayMD, channel: useWhatsApp ? 'whatsapp' : 'sms', eligible: rows.length, sent, viaWhatsApp, viaSms, failed, skipped, leftForRetry })
+}
+
+/** Last 10 digits of every number that replied STOP to our WhatsApp. */
+async function whatsAppStopList(db: SupabaseClient): Promise<Set<string>> {
+  const { data, error } = await db.from('whatsapp_opt_outs').select('phone10').limit(10000)
+  if (error) {
+    console.error('[cron/birthday-wishes] whatsapp_opt_outs read failed', error.message)
+    return new Set()
+  }
+  return new Set(((data || []) as Array<{ phone10: string | null }>).map(r => String(r.phone10 || '')).filter(Boolean))
 }
 
 export const GET = withCronLog('birthday-wishes', handler)
