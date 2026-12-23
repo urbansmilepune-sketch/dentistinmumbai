@@ -10,6 +10,7 @@ import { BarIcon, TopBar } from '../../components/TopBar'
 import { api } from '../../lib/api'
 import { C, R } from '../../lib/theme'
 import type { AskAnswer } from '../../lib/types'
+import { count } from '../../lib/format'
 
 export default function AnswerScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
@@ -84,7 +85,7 @@ export default function AnswerScreen() {
                   <Pressable key={c.id} style={st.source} onPress={() => { tap(); router.push({ pathname: '/case/[id]', params: { id: c.id } }) }}>
                     <Ionicons name="images-outline" size={18} color={C.tealDark} />
                     <Text style={[st.sTitle, { flex: 1 }]} numberOfLines={2}>{c.title}</Text>
-                    <Text style={st.sMeta}>{c.replies} replies</Text>
+                    <Text style={st.sMeta}>{count(c.replies, 'reply', 'replies')}</Text>
                   </Pressable>
                 ))}
               </Card>

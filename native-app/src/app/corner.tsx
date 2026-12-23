@@ -107,6 +107,9 @@ function Composer({ topics, reload }: { topics: NonNullable<Data['topics']>; rel
         <Text style={t.small}>• The dentistIN team can see who asked, only to stop misuse. We never share it.</Text>
         <Text style={t.small}>• Questions that name patients, dentists, clinics or colleges are sent back.</Text>
       </View>
+      {(!topic || body.trim().length < 20) && (body.length > 0 || topic) ? (
+        <Text style={t.small}>{!topic ? 'Pick a topic above.' : `Write at least 20 characters (${body.trim().length} so far).`}</Text>
+      ) : null}
       <Button label="Send For Check" busy={busy} disabled={!topic || body.trim().length < 20} onPress={ask} />
     </Card>
   )
@@ -139,7 +142,10 @@ function MyQuestion({ p, topics, reload }: { p: Post; topics: NonNullable<Data['
       ) : <Text style={t.body} selectable>{p.body}</Text>}
       <View style={[t.row, { gap: 16 }]}>
         {back && !edit && <Text style={t.link} onPress={() => { tap(); setEdit(true) }}>Edit Question</Text>}
-        <Text style={[t.link, { color: C.mute }]} onPress={() => send('/api/corner/hide', { postId: p.id }).then(reload, e => Alert.alert('Could not delete', (e as Error).message))}>Delete</Text>
+        <Text style={[t.link, { color: C.mute }]} onPress={() => Alert.alert('Delete this question?', 'It can\'t be undone.', [
+          { text: 'Cancel', style: 'cancel' },
+          { text: 'Delete', style: 'destructive', onPress: () => { send('/api/corner/hide', { postId: p.id }).then(reload, e => Alert.alert('Could not delete', (e as Error).message)) } },
+        ])}>Delete</Text>
       </View>
     </Card>
   )
@@ -174,7 +180,7 @@ function Question({ p, canAnswer, reasons, reload }: { p: Post; canAnswer: boole
   }
   return (
     <Card style={{ gap: 10 }}>
-      <View style={[t.row, { justifyContent: 'space-between' }]}><View style={{ flex: 1 }}><Who a={p.author} at={p.at} /></View><Text style={[t.link, { color: C.mute }]} onPress={more}>•••</Text></View>
+      <View style={[t.row, { justifyContent: 'space-between' }]}><View style={{ flex: 1 }}><Who a={p.author} at={p.at} /></View><Text style={[t.link, { color: C.mute }]} onPress={more} accessibilityRole="button" accessibilityLabel="More options">•••</Text></View>
       <TopicTag label={p.topicLabel} />
       <Text style={t.body} selectable>{p.body}</Text>
       {p.replies.map(r => (
@@ -187,7 +193,7 @@ function Question({ p, canAnswer, reasons, reload }: { p: Post; canAnswer: boole
       <View style={[t.row, { gap: 18 }]}>
         <Text style={[t.link, { color: p.helpedByMe ? C.teal : C.mute }]} onPress={() => { tap(); send('/api/corner/helpful', { postId: p.id }).then(reload, () => {}) }}>Helpful{p.helpful ? ` ${p.helpful}` : ''}</Text>
         {canAnswer && !open && <Text style={t.link} onPress={() => { tap(); setOpen(true) }}>Answer ({p.replies.length})</Text>}
-        {!canAnswer && <Text style={t.small}>{p.replies.length} answers</Text>}
+        {!canAnswer && <Text style={t.small}>{p.replies.length} {p.replies.length === 1 ? 'answer' : 'answers'}</Text>}
       </View>
       {open && (
         <>

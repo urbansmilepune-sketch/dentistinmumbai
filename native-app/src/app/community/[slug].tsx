@@ -11,7 +11,7 @@ import { api, send } from '../../lib/api'
 import { pickPhoto } from '../../lib/photo'
 import { DateField, toIso } from '../../components/DateField'
 import { openDentist } from '../../lib/links'
-import { timeAgo } from '../../lib/format'
+import { timeAgo, count } from '../../lib/format'
 import { C } from '../../lib/theme'
 
 interface Person { id: string; name: string; slug: string; photo: string | null; line: string }
@@ -55,7 +55,7 @@ export default function CommunityScreen() {
         <>
           <Card style={{ gap: 6 }}>
             <Text style={[t.h, { fontSize: 18 }]}>{d.name}</Text>
-            <Text style={t.small}>{[d.kindLabel, d.place, d.privacyLabel, `${d.members} members`].filter(Boolean).join(' · ')}</Text>
+            <Text style={t.small}>{[d.kindLabel, d.place, d.privacyLabel, count(d.members, 'member')].filter(Boolean).join(' · ')}</Text>
             {!!d.about && <Text style={t.body}>{d.about}</Text>}
             <Text style={t.small}>Started by {d.founder}</Text>
             {!isMember && !!d.rules && <Text style={t.sub}>Rules: {d.rules}</Text>}
@@ -71,7 +71,7 @@ export default function CommunityScreen() {
           </Card>
           {!isMember ? (
             (d.latest ?? []).map(p => (
-              <Card key={p.id} style={{ gap: 2 }}><Text style={t.small}>{p.kind}</Text><Text style={t.name}>{p.title ?? 'Post'}</Text><Text style={t.small}>{p.reply_count} replies</Text></Card>
+              <Card key={p.id} style={{ gap: 2 }}><Text style={t.small}>{p.kind}</Text><Text style={t.name}>{p.title ?? 'Post'}</Text><Text style={t.small}>{count(p.reply_count, 'reply', 'replies')}</Text></Card>
             ))
           ) : (
             <>

@@ -6,6 +6,7 @@ import { router } from 'expo-router'
 import { Button, Card, Chip, tap } from '../components/ui'
 import { Screen, t, useLoad } from '../components/Screen'
 import { C } from '../lib/theme'
+import { count } from '../lib/format'
 
 interface Data {
   review: {
@@ -46,7 +47,7 @@ export default function YearScreen() {
             <Card style={{ gap: 4 }}>
               <Text style={t.small}>Your top case{r.topCase.specialtyLabel ? ` · ${r.topCase.specialtyLabel}` : ''}</Text>
               <Text style={t.name} onPress={() => { if (r.topCase?.caseId) { tap(); router.push({ pathname: '/case/[id]', params: { id: r.topCase.caseId } }) } }}>{r.topCase.title}</Text>
-              <Text style={t.small}>{r.topCase.views} views · {r.topCase.likes} likes · {r.topCase.replies} replies</Text>
+              <Text style={t.small}>{count(r.topCase.views, 'view')} · {count(r.topCase.likes, 'like')} · {count(r.topCase.replies, 'reply', 'replies')}</Text>
             </Card>
           )}
           {d.stats.length > 0 && <Button label="Share My Year" kind="teal" onPress={() => Share.share({ message: d.shareText }).catch(() => {})} />}

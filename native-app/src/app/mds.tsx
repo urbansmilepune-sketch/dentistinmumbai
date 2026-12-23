@@ -31,6 +31,10 @@ interface Rank { id: string; name: string; pct: number; rank: number }
 const L = ['A', 'B', 'C', 'D']
 const DAYS = ['M', 'T', 'W', 'T', 'F', 'S', 'S']
 const HOURS = Array.from({ length: 16 }, (_, i) => i + 6)
+const ordinal = (n: number) => {
+  const v = n % 100
+  return `${n}${v >= 11 && v <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th'}`
+}
 const hourLabel = (h: number) => `${h % 12 === 0 ? 12 : h % 12} ${h < 12 ? 'AM' : 'PM'}`
 
 export default function MdsScreen() {
@@ -105,7 +109,7 @@ export default function MdsScreen() {
                   <Text style={{ fontWeight: '800', color: C.ink }}>{r.pct}%</Text>
                 </View>
               ))}
-            {mine && mine.rank > 10 ? <Text style={t.body}>Your college is {mine.rank}th at {mine.pct}%.</Text> : null}
+            {mine && mine.rank > 10 ? <Text style={t.body}>Your college is {ordinal(mine.rank)} at {mine.pct}%.</Text> : null}
             {v.student && !v.verifiedStudent ? <Button label="Verify Your College ID to Count" onPress={() => router.push({ pathname: '/verify', params: { next: '/mds' } } as never)} /> : null}
             <Button label="Invite Classmates" kind="ghost" onPress={() => Share.share({ message: `I answer 2 MDS questions a day on dentistIN. Join so our college climbs the ranking: ${v.inviteUrl || 'https://dentistinindia.in/join'}` }).catch(() => {})} />
           </Card>

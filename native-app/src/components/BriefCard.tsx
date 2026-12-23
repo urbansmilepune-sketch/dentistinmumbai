@@ -10,6 +10,7 @@ import { SayThanks } from './SayThanks'
 import { send } from '../lib/api'
 import { openDentist } from '../lib/links'
 import { C } from '../lib/theme'
+import { count } from '../lib/format'
 
 type Key = 'case' | 'tip' | 'question'
 export interface Brief {
@@ -64,7 +65,7 @@ export function BriefCard({ brief, full }: { brief: Brief; full?: boolean }) {
           <View style={[t.row, { justifyContent: 'space-between' }]}><Text style={t.pill}>Case of the Day{brief.caseItem.specialtyLabel ? ` · ${brief.caseItem.specialtyLabel}` : ''}</Text>{mark('case')}</View>
           <Text style={t.name}>{brief.caseItem.title}</Text>
           {!!brief.caseItem.summary && <Text style={t.sub} numberOfLines={3}>{brief.caseItem.summary}</Text>}
-          <Text style={t.small}>{brief.caseItem.author} · {brief.caseItem.replies} replies · {brief.caseItem.likes} likes</Text>
+          <Text style={t.small}>{brief.caseItem.author} · {count(brief.caseItem.replies, 'reply', 'replies')} · {count(brief.caseItem.likes, 'like')}</Text>
         </Pressable>
       )}
       <View style={t.divider} />
@@ -84,7 +85,7 @@ export function BriefCard({ brief, full }: { brief: Brief; full?: boolean }) {
           <View style={{ gap: 6 }}>
             <View style={[t.row, { justifyContent: 'space-between' }]}><Text style={t.pill}>A Colleague Asks</Text>{mark('question')}</View>
             <Text style={t.body}>{brief.question.text}</Text>
-            <Text style={t.small}>{brief.question.author} · {brief.question.replies} replies</Text>
+            <Text style={t.small}>{brief.question.author} · {count(brief.question.replies, 'reply', 'replies')}</Text>
             {brief.question.kind === 'case' ? (
               <Button label="Answer on the Case" kind="ghost" onPress={() => openCase(brief.question!.id, 'question')} />
             ) : answered ? (

@@ -7,6 +7,7 @@ import { t } from './Screen'
 import { send } from '../lib/api'
 import { openDentist } from '../lib/links'
 import { C } from '../lib/theme'
+import { count } from '../lib/format'
 
 const openCase = (id: string) => { tap(); router.push({ pathname: '/case/[id]', params: { id } }) }
 
@@ -35,7 +36,7 @@ export function NightCard({ n }: { n: Night }) {
         <Text style={{ color: '#E2E8F0', flex: 1 }} onPress={() => { tap(); openDentist(n.host.slug) }}>Hosted by {n.host.name}</Text>
       </View>
       {!!n.note && <Text style={{ color: '#CBD5E1' }}>{n.note}</Text>}
-      <Text style={{ color: '#CBD5E1', fontSize: 12.5 }}>{n.rsvps + (on && !n.viewerRsvp ? 1 : !on && n.viewerRsvp ? -1 : 0)} dentists joining</Text>
+      <Text style={{ color: '#CBD5E1', fontSize: 12.5 }}>{count(n.rsvps + (on && !n.viewerRsvp ? 1 : !on && n.viewerRsvp ? -1 : 0), 'dentist')} joining</Text>
       {n.state === 'upcoming'
         ? <Button label={on ? 'Reminder Set ✓' : 'Remind Me'} kind={on ? 'onDark' : 'teal'} busy={busy} onPress={rsvp} />
         : <Button label={n.state === 'live' ? 'Join the Discussion' : 'Read the Discussion'} kind="teal" onPress={() => openCase(n.caseId)} />}
