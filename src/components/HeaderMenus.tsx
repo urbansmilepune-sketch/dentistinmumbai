@@ -111,10 +111,10 @@ export default function HeaderMenus({ cityName, patientOnly = false }: { cityNam
         )}
       </button>
 
-      {open && <div className="hm-scrim" onClick={close} aria-hidden="true" />}
+      {open && <div className="hm-scrim" data-motion onClick={close} aria-hidden="true" />}
 
       {open === 'login' && (
-        <div className="hm-pop" role="menu" aria-label="Log in as">
+        <div className="hm-pop" data-motion role="menu" aria-label="Log in as">
           <div className="hm-grab" aria-hidden="true" />
           <div className="hm-title">Log In as</div>
           <LoginChoices onPick={close} />
@@ -122,7 +122,7 @@ export default function HeaderMenus({ cityName, patientOnly = false }: { cityNam
       )}
 
       {open === 'menu' && (
-        <div className="hm-pop hm-pop-menu" role="menu" aria-label="Menu">
+        <div className="hm-pop hm-pop-menu" data-motion role="menu" aria-label="Menu">
           <div className="hm-grab" aria-hidden="true" />
           <nav className="hm-links">
             <Link href="/dentists" onClick={close}>Find a dentist <span aria-hidden="true">›</span></Link>

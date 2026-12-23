@@ -5,6 +5,7 @@
 // nothing is squeezed. Ashish asked for no "National" / "City" labels.
 
 import { useState } from 'react'
+import { useGlide } from '@/components/motion/useGlide'
 
 interface Props {
   strip: React.ReactNode
@@ -15,10 +16,12 @@ interface Props {
 
 export default function HomeColumns({ strip, left, mid, right }: Props) {
   const [tab, setTab] = useState<'feed' | 'clinic'>('feed')
+  // Tab glide (23 Dec 2026): the blue thumb slides between Feed and My Clinic.
+  const { listRef: glideRef, glideStyle, ready: glideReady } = useGlide(tab)
   const tabBtn = (on: boolean): React.CSSProperties => ({
-    minHeight: 42, borderRadius: 999, border: on ? '1px solid #1D4ED8' : '1px solid #CBD5E1',
-    background: on ? '#1D4ED8' : '#fff', color: on ? '#fff' : '#334155', fontWeight: 700, fontSize: 14,
-    cursor: 'pointer', fontFamily: 'var(--font-body)',
+    position: 'relative', minHeight: 42, borderRadius: 999, border: on ? '1px solid transparent' : '1px solid #CBD5E1',
+    background: on && !glideReady ? '#1D4ED8' : 'transparent', color: on ? '#fff' : '#334155', fontWeight: 700, fontSize: 14,
+    cursor: 'pointer', fontFamily: 'var(--font-body)', transition: 'color .2s',
   })
   return (
     <div data-tab={tab} className="dh-wrap">
@@ -40,7 +43,8 @@ export default function HomeColumns({ strip, left, mid, right }: Props) {
         }
       `}</style>
       <div className="dh-strip">{strip}</div>
-      <div className="dh-tabs" role="tablist">
+      <div className="dh-tabs" role="tablist" ref={glideRef}>
+        <span data-motion aria-hidden="true" style={{ ...glideStyle, top: 10, bottom: 10, borderRadius: 999, background: '#1D4ED8' }} />
         <button type="button" role="tab" aria-selected={tab === 'feed'} style={tabBtn(tab === 'feed')} onClick={() => setTab('feed')}>Feed</button>
         <button type="button" role="tab" aria-selected={tab === 'clinic'} style={tabBtn(tab === 'clinic')} onClick={() => setTab('clinic')}>My Clinic</button>
       </div>

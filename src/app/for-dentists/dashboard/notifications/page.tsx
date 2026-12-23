@@ -8,6 +8,7 @@ import {
   currentSubscription, fetchStatus, isIOS, isStandalone, pushSupported, turnOffAlerts, turnOnAlerts,
   type PushPrefs,
 } from '@/lib/pushClient'
+import SwitchKnob from '@/components/motion/SwitchKnob'
 
 const TEAL = '#1877F2'
 const TEAL_DARK = '#1877F2'
@@ -158,9 +159,9 @@ export default function NotificationsPage() {
                   <div style={{ fontWeight: 600, fontSize: 15 }}>{r.label}</div>
                   <div style={{ fontSize: 12.5, color: 'var(--muted)' }}>{r.hint}</div>
                 </div>
-                <button type="button" role="switch" aria-checked={prefs[r.key]} aria-label={r.label} onClick={() => toggle(r.key)}
-                  style={{ width: 48, height: 28, borderRadius: 999, border: 'none', cursor: 'pointer', position: 'relative', flexShrink: 0, background: prefs[r.key] ? TEAL : '#CBD5E1' }}>
-                  <span style={{ position: 'absolute', top: 3, left: prefs[r.key] ? 23 : 3, width: 22, height: 22, borderRadius: '50%', background: '#fff', boxShadow: '0 1px 3px rgba(0,0,0,.25)', transition: 'left .15s' }} />
+                <button type="button" role="switch" aria-checked={prefs[r.key]} aria-label={r.label} onClick={() => toggle(r.key)} data-sq
+                  style={{ border: 'none', padding: 0, background: 'none', cursor: 'pointer', flexShrink: 0, borderRadius: 999 }}>
+                  <SwitchKnob on={prefs[r.key]} width={48} height={28} knob={22} color={TEAL} />
                 </button>
               </div>
             ))}

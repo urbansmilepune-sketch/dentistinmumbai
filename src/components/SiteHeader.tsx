@@ -27,7 +27,7 @@ interface Props {
 
 export default function SiteHeader({ city, initialQuery, hideSearch = false, patientOnly = false }: Props) {
   return (
-    <header className={`sh-header${hideSearch ? ' sh-nosearch' : ''}`}>
+    <header data-site-header className={`sh-header${hideSearch ? ' sh-nosearch' : ''}`}>
       <div className="sh-inner container">
         <Link href="/" className="sh-brand" aria-label={`${city.domain} home`}>
           <span className="sh-logo-box">
@@ -121,6 +121,7 @@ export default function SiteHeader({ city, initialQuery, hideSearch = false, pat
           position: absolute; top: calc(100% + 10px); left: 0; z-index: 2;
           width: 300px; background: #fff; border: 1px solid var(--sh-line); border-radius: 14px;
           box-shadow: 0 18px 40px rgba(15,23,42,.14); padding: 6px;
+          transform-origin: top left; animation: dn-pop .2s cubic-bezier(.2,.8,.2,1) both;
         }
         .hm-grab, .hm-title, .hm-pop-menu { display: none; }
         .hm-opt {
@@ -153,12 +154,13 @@ export default function SiteHeader({ city, initialQuery, hideSearch = false, pat
           .hm-caret { display: none; }
           .hm-burger { display: inline-flex; width: 38px; height: 38px; }
 
-          .hm-scrim { background: rgba(15,23,42,.45); z-index: 200; }
+          .hm-scrim { background: rgba(15,23,42,.45); z-index: 200; animation: dn-fade .2s ease both; }
           .hm-pop, .hm-pop-menu {
             display: block; position: fixed; top: auto; left: 0; right: 0; bottom: 0; z-index: 201;
             width: auto; border: 0; border-radius: 20px 20px 0 0;
             padding: 10px 16px calc(18px + env(safe-area-inset-bottom, 0px));
             box-shadow: 0 -10px 30px rgba(15,23,42,.18);
+            animation: dn-sheet .28s cubic-bezier(.2,.8,.2,1) both;
           }
           .hm-grab { display: block; width: 40px; height: 4px; border-radius: 4px; background: #CBD5E1; margin: 0 auto 12px; }
           .hm-title { display: block; margin: 0 4px 10px; font-family: var(--font-heading); font-weight: 700; font-size: 16px; color: var(--sh-navy); }

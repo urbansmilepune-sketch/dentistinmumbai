@@ -142,6 +142,9 @@ export default function BookingFlow({ dentistId, dentistSlug, dentistName, clini
   const [treatmentId, setTreatmentId] = useState<string>(initialTreatmentId ?? '')
   const [notes, setNotes] = useState('')
   const [submitting, setSubmitting] = useState(false)
+  // Button to progress (23 Dec 2026): the Confirm button turns into a spinner
+  // while booking, shows a tick, then the confirmation slides in.
+  const [doneTick, setDoneTick] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [confirmed, setConfirmed] = useState<{ reference_no: string; date: string; slot: string; treatmentName: string | null } | null>(null)
 
@@ -241,6 +244,9 @@ export default function BookingFlow({ dentistId, dentistSlug, dentistName, clini
         return
       }
       const t = treatments.find(x => x.id === treatmentId)?.name ?? null
+      setDoneTick(true)
+      const calm = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+      if (!calm) await new Promise(r => setTimeout(r, 650))
       setConfirmed({ reference_no: json.reference_no, date: selectedDate, slot: selectedSlot, treatmentName: t })
     } catch {
       setError('Network error. Please try again.')
@@ -252,7 +258,7 @@ export default function BookingFlow({ dentistId, dentistSlug, dentistName, clini
     const dateLabel = new Date(confirmed.date).toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
     const waMsg = encodeURIComponent(`Hi ${dentistName}, I've booked an appointment.\nRef: ${confirmed.reference_no}\nDate: ${dateLabel}\nTime: ${confirmed.slot}${confirmed.treatmentName ? `\nTreatment: ${confirmed.treatmentName}` : ''}`)
     return (
-      <section style={{ background: '#fff', border: '1px solid var(--border)', borderRadius: 16, padding: 28, textAlign: 'center' }}>
+      <section data-motion style={{ background: '#fff', border: '1px solid var(--border)', borderRadius: 16, padding: 28, textAlign: 'center', animation: 'dn-rise .35s cubic-bezier(.2,.8,.2,1) both' }}>
         <div style={{
           width: 64, height: 64, borderRadius: '50%', background: '#DCFCE7',
           display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
@@ -450,18 +456,26 @@ export default function BookingFlow({ dentistId, dentistSlug, dentistName, clini
       )}
 
       <div className="booking-submit-wrap">
-        <button type="button" onClick={submit} disabled={submitting}
+        <div style={{ display: 'flex', justifyContent: 'center' }}>
+        <button type="button" onClick={submit} disabled={submitting} data-motion
+          aria-label={doneTick ? 'Booked' : submitting ? 'Booking…' : undefined}
           style={{
-            width: '100%', minHeight: 56, padding: '16px 20px',
-            background: 'var(--blue)', color: '#fff', border: 'none',
-            borderRadius: 14, fontWeight: 700, fontSize: 16,
-            cursor: submitting ? 'not-allowed' : 'pointer',
-            opacity: submitting ? 0.7 : 1,
-            fontFamily: 'var(--font-body)',
+            width: submitting ? 56 : '100%', height: 56, padding: submitting ? 0 : '0 20px',
+            background: doneTick ? '#0F172A' : 'var(--blue)', color: '#fff', border: 'none',
+            borderRadius: submitting ? 28 : 14, fontWeight: 700, fontSize: 16,
+            cursor: submitting ? 'default' : 'pointer',
+            fontFamily: 'var(--font-body)', overflow: 'hidden', whiteSpace: 'nowrap',
+            display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
             boxShadow: '0 4px 12px rgba(0,87,168,0.2)',
+            transition: 'width .32s cubic-bezier(.2,.8,.2,1), border-radius .32s cubic-bezier(.2,.8,.2,1), background-color .25s',
           }}>
-          {submitting ? 'Booking…' : selectedSlot ? `Confirm ${formatSlotLabel(selectedSlot)}` : 'Confirm Booking'}
+          {doneTick ? (
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ animation: 'dn-pop .28s cubic-bezier(.2,.8,.2,1) both' }}><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+          ) : submitting ? (
+            <span aria-hidden="true" style={{ width: 22, height: 22, borderRadius: '50%', border: '3px solid rgba(255,255,255,.35)', borderTopColor: '#fff', boxSizing: 'border-box', animation: 'dn-spin .8s linear infinite' }} />
+          ) : selectedSlot ? `Confirm ${formatSlotLabel(selectedSlot)}` : 'Confirm Booking'}
         </button>
+        </div>
         <p className="booking-submit-note" style={{ fontSize: 12, color: 'var(--muted)', textAlign: 'center', marginTop: 14 }}>
           No payment now. The clinic will confirm shortly.
         </p>

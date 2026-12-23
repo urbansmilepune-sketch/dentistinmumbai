@@ -3,6 +3,7 @@
 // "What Patients See" choices (18 Dec 2026). Used in Edit Profile (switches,
 // all 12 items) and in new-profile setup (tick boxes, the main 6).
 import { VISIBILITY_ITEMS, type VisibilityKey } from '@/lib/patientVisibility'
+import SwitchKnob from '@/components/motion/SwitchKnob'
 
 type Props = {
   hidden: VisibilityKey[]
@@ -56,9 +57,10 @@ export default function PatientVisibilitySwitches({ hidden, onChange, keys, vari
               aria-label={`Show ${item.label} to patients`}
               onClick={() => toggle(item.key)}
               disabled={disabled}
-              style={{ flexShrink: 0, width: 50, height: 30, borderRadius: 15, border: 0, padding: 3, cursor: disabled ? 'default' : 'pointer', background: on ? '#1877F2' : '#CBD5E1', display: 'flex', justifyContent: on ? 'flex-end' : 'flex-start', transition: 'background 0.15s' }}
+              data-sq
+              style={{ flexShrink: 0, border: 0, padding: 0, background: 'none', borderRadius: 15, cursor: disabled ? 'default' : 'pointer' }}
             >
-              <span style={{ width: 24, height: 24, borderRadius: 12, background: '#fff', boxShadow: '0 1px 2px rgba(15,23,42,.3)' }} />
+              <SwitchKnob on={on} width={50} height={30} knob={24} color="#1877F2" />
             </button>
           </div>
         )

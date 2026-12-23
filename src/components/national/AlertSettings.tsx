@@ -3,6 +3,7 @@
 // Switches on dentistinindia.in/alerts. Each change saves straight away.
 import { useState } from 'react'
 import Link from 'next/link'
+import SwitchKnob from '@/components/motion/SwitchKnob'
 
 type Prefs = { push_replies: boolean; push_summary: boolean; whatsapp_summary: boolean; whatsapp_digest: boolean; whatsapp_week: boolean; show_my_views: boolean; push_messages: boolean; whatsapp_messages: boolean; welcome_squad: boolean; push_tags: boolean }
 
@@ -58,15 +59,13 @@ export default function AlertSettings({ initial, highlight }: { initial: Prefs; 
             {g.rows.map((r, i) => {
               const on = prefs[r.key]
               return (
-                <button key={r.key} type="button" role="switch" aria-checked={on} onClick={() => flip(r.key)}
+                <button key={r.key} type="button" role="switch" aria-checked={on} onClick={() => flip(r.key)} data-sq
                   style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', padding: '13px 14px', minHeight: 56, border: 'none', borderTop: i ? '1px solid #E2E8F0' : 'none', background: '#fff', textAlign: 'left', cursor: 'pointer', fontFamily: 'var(--font-body)' }}>
                   <span style={{ flex: 1, minWidth: 0 }}>
                     <span style={{ display: 'block', fontWeight: 700, fontSize: 14, color: '#0F1923' }}>{r.label}</span>
                     <span style={{ display: 'block', fontSize: 12.5, color: '#64748B' }}>{r.hint}</span>
                   </span>
-                  <span aria-hidden="true" style={{ width: 42, height: 24, borderRadius: 99, background: on ? '#1877F2' : '#CBD5E1', position: 'relative', flex: 'none', transition: 'background .15s' }}>
-                    <span style={{ position: 'absolute', top: 3, left: on ? 21 : 3, width: 18, height: 18, borderRadius: '50%', background: '#fff', transition: 'left .15s' }} />
-                  </span>
+                  <SwitchKnob on={on} width={42} height={24} knob={18} color="#1877F2" />
                 </button>
               )
             })}

@@ -13,6 +13,7 @@
 
 import ProtectedPhoto from '@/components/national/ProtectedPhoto'
 import { useMemo, useState } from 'react'
+import { useGlide } from '@/components/motion/useGlide'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import Avatar from './Avatar'
@@ -61,6 +62,7 @@ const act: React.CSSProperties = { display: 'inline-flex', alignItems: 'center',
 export default function Feed({ items, meId, followingIds, specialty, event, cityName }: Props) {
   const following = useMemo(() => new Set([...followingIds, meId]), [followingIds, meId])
   const [tab, setTab] = useState<Tab>(followingIds.length ? 'following' : 'all')
+  const { listRef: glideRef, glideStyle, ready: glideReady } = useGlide(tab)
 
   const shown = tab === 'trending' ? trendingOf(items) : items.filter(it => {
     if (tab === 'following') return following.has(it.author.id) || (it.type === 'case' && it.pinned)
@@ -83,10 +85,12 @@ export default function Feed({ items, meId, followingIds, specialty, event, city
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-      <div role="tablist" style={{ display: 'flex', gap: 4, borderBottom: '1px solid #E2E8F0', overflowX: 'auto' }}>
+      {/* Tab glide (23 Dec 2026): one pill slides to the chosen tab. */}
+      <div ref={glideRef} role="tablist" style={{ position: 'relative', display: 'flex', gap: 4, padding: '6px 0', borderBottom: '1px solid #E2E8F0', overflowX: 'auto' }}>
+        <span data-motion aria-hidden="true" style={{ ...glideStyle, top: 6, bottom: 6, borderRadius: 999, background: '#E7F0FE' }} />
         {tabs.map(t => (
           <button key={t.key} type="button" role="tab" aria-selected={tab === t.key} onClick={() => setTab(t.key)}
-            style={{ border: 'none', background: 'none', padding: '10px 12px', fontSize: 14, fontWeight: 600, whiteSpace: 'nowrap', cursor: 'pointer', fontFamily: 'var(--font-body)', color: tab === t.key ? '#0F1923' : '#64748B', borderBottom: tab === t.key ? '2px solid #1D4ED8' : '2px solid transparent', marginBottom: -1 }}>
+            style={{ position: 'relative', border: 'none', borderRadius: 999, background: !glideReady && tab === t.key ? '#E7F0FE' : 'transparent', padding: '9px 14px', fontSize: 14, fontWeight: 600, whiteSpace: 'nowrap', cursor: 'pointer', fontFamily: 'var(--font-body)', color: tab === t.key ? '#1D4ED8' : '#64748B', transition: 'color .2s' }}>
             {t.label}
           </button>
         ))}

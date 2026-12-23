@@ -266,3 +266,20 @@ input, select, textarea {
   .mobile-stack { flex-direction: column !important; }
   .mobile-p { padding: 12px !important; }
 }
+
+/* Motion (23 Dec 2026). Keyframes used by inline `animation` styles, plus
+   the press-squash for switches (SwitchKnob) keyed on data attributes.
+   Everything marked data-motion / data-sq-* stops under Reduce Motion. */
+@keyframes dn-pop { from { opacity: 0; transform: scale(.92); } }
+@keyframes dn-sheet { from { transform: translateY(100%); } }
+@keyframes dn-fade { from { opacity: 0; } }
+@keyframes dn-rise { from { opacity: 0; transform: translateY(8px); } }
+@keyframes dn-spin { to { transform: rotate(360deg); } }
+@keyframes dn-shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+[data-sq-knob] { left: var(--l); width: var(--t); }
+[data-sq]:active [data-sq-knob] { width: calc(var(--t) + 8px); }
+[data-sq]:active [data-sq-knob][data-on="true"] { left: calc(var(--l) - 8px); }
+@media (prefers-reduced-motion: reduce) {
+  [data-motion], [data-motion] *, [data-sq-knob], [data-sq-track] { animation: none !important; transition: none !important; }
+  [data-sq]:active [data-sq-knob], [data-sq]:active [data-sq-knob][data-on="true"] { width: var(--t); left: var(--l); }
+}
