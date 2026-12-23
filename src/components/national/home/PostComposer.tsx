@@ -34,14 +34,20 @@ export default function PostComposer({ me, enabled }: { me: { name: string; phot
   const [topic, setTopic] = useState<string | null>(null)
   const [photos, setPhotos] = useState<string[]>([])
   const [uploading, setUploading] = useState(false)
+  // Button to progress (23 Dec 2026): photo uploads fill the Add Photos chip
+  // ("Uploading 2 of 3"); Post shows a spinner, then "Posted" with a tick.
+  const [upCount, setUpCount] = useState({ done: 0, total: 0 })
+  const [posted, setPosted] = useState(false)
   const [options, setOptions] = useState<string[]>(['', ''])
   const pollOpts = options.map(o => o.trim()).filter(Boolean)
 
   async function addPhotos(files: FileList | null) {
     if (!files?.length) return
     setUploading(true); setMsg(null)
+    const list = Array.from(files).slice(0, 4 - photos.length)
+    setUpCount({ done: 0, total: list.length })
     try {
-      for (const f of Array.from(files).slice(0, 4 - photos.length)) {
+      for (const f of list) {
         const form = new FormData()
         form.append('file', f)
         form.append('kind', 'before')
@@ -49,6 +55,7 @@ export default function PostComposer({ me, enabled }: { me: { name: string; phot
         const data = await res.json().catch(() => ({}))
         if (!res.ok || !data.url) { setMsg({ ok: false, text: data?.error || 'Photo upload failed. Please try again.' }); break }
         setPhotos(p => [...p, data.url as string].slice(0, 4))
+        setUpCount(c => ({ ...c, done: c.done + 1 }))
       }
     } catch { setMsg({ ok: false, text: 'Photo upload failed. Please try again.' }) }
     finally { setUploading(false) }
@@ -72,6 +79,7 @@ export default function PostComposer({ me, enabled }: { me: { name: string; phot
       if (!res.ok) { setMsg({ ok: false, text: data?.error || 'Could not post. Please try again.' }); return }
       setText(''); setTagged([]); setPhotos([]); setTopic(null); setOptions(['', ''])
       setMsg({ ok: true, text: 'Posted to dentists across India.' })
+      setPosted(true); setTimeout(() => setPosted(false), 1800)
       router.refresh()
     } catch {
       setMsg({ ok: false, text: 'Network error. Please try again.' })
@@ -163,16 +171,18 @@ export default function PostComposer({ me, enabled }: { me: { name: string; phot
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
             <span style={{ display: 'inline-flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
               {photos.length < 4 && (
-                <label style={{ ...chip(false), gap: 6 }}>
-                  {uploading ? 'Uploading…' : 'Add Photos'}
+                <label data-motion style={{ ...chip(false), gap: 6, ...(uploading && upCount.total ? { background: `linear-gradient(90deg, #DBEAFE ${Math.round((upCount.done / upCount.total) * 100)}%, #fff ${Math.round((upCount.done / upCount.total) * 100)}%)`, borderColor: '#1D4ED8' } : {}) }}>
+                  {uploading ? (upCount.total > 1 ? `Uploading ${Math.min(upCount.done + 1, upCount.total)} of ${upCount.total}` : 'Uploading…') : 'Add Photos'}
                   <input type="file" accept="image/*" multiple disabled={uploading} onChange={e => { addPhotos(e.target.files); e.target.value = '' }} style={{ display: 'none' }} />
                 </label>
               )}
               <span style={{ fontSize: 12.5, color: '#64748B' }}>No patient names or phone numbers, please. Use a case for X-rays.</span>
             </span>
             <button type="button" onClick={submit} disabled={busy || uploading || text.trim().length < 10 || (kind === 'poll' && pollOpts.length < 2)}
-              style={{ minHeight: 40, padding: '0 18px', borderRadius: 10, border: 'none', background: '#1D4ED8', color: '#fff', fontWeight: 700, fontSize: 14, cursor: 'pointer', opacity: busy || uploading || text.trim().length < 10 || (kind === 'poll' && pollOpts.length < 2) ? 0.55 : 1, fontFamily: 'var(--font-body)' }}>
-              {busy ? 'Posting…' : 'Post'}
+              data-motion
+              style={{ display: 'inline-flex', alignItems: 'center', gap: 8, minHeight: 40, padding: '0 18px', borderRadius: 10, border: 'none', background: posted ? '#0F172A' : '#1D4ED8', color: '#fff', fontWeight: 700, fontSize: 14, cursor: 'pointer', opacity: !busy && !posted && (uploading || text.trim().length < 10 || (kind === 'poll' && pollOpts.length < 2)) ? 0.55 : 1, fontFamily: 'var(--font-body)', transition: 'background-color .25s' }}>
+              {busy && <span aria-hidden="true" style={{ width: 16, height: 16, borderRadius: '50%', border: '2.5px solid rgba(255,255,255,.35)', borderTopColor: '#fff', boxSizing: 'border-box', animation: 'dn-spin .8s linear infinite' }} />}
+              {busy ? 'Posting…' : posted ? '✓ Posted' : 'Post'}
             </button>
           </div>
         </div>

@@ -60,7 +60,7 @@ export default function AlertBell() {
         )}
       </button>
       {open && (
-        <div role="dialog" aria-label="Alerts" style={{ position: 'absolute', top: 'calc(100% + 8px)', right: 0, width: 'min(360px, calc(100vw - 24px))', background: '#fff', border: '1px solid #E2E8F0', borderRadius: 14, boxShadow: '0 14px 34px rgba(15,25,35,.16)', padding: '8px 14px 12px', zIndex: 80 }}>
+        <div role="dialog" aria-label="Alerts" data-motion style={{ transformOrigin: 'top right', animation: 'dn-pop .2s cubic-bezier(.2,.8,.2,1) both', position: 'absolute', top: 'calc(100% + 8px)', right: 0, width: 'min(360px, calc(100vw - 24px))', background: '#fff', border: '1px solid #E2E8F0', borderRadius: 14, boxShadow: '0 14px 34px rgba(15,25,35,.16)', padding: '8px 14px 12px', zIndex: 80 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '6px 0' }}>
             <strong style={{ fontSize: 15, color: '#0F1923' }}>Alerts</strong>
             <Link href="/alerts" onClick={() => setOpen(false)} style={{ fontSize: 13, fontWeight: 700, color: '#1D4ED8', textDecoration: 'none' }}>See All</Link>

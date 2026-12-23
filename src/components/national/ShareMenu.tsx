@@ -136,12 +136,15 @@ export default function ShareMenu({ url, whatsappText, tweetText, storyImageUrl,
       {open && (
         <div
           role="menu"
+          data-motion
           onClick={(e) => { e.preventDefault(); e.stopPropagation() }}
           style={{
             position: 'absolute', top: 'calc(100% + 6px)', right: 0, zIndex: 100,
             background: '#fff', border: '1px solid #E2E8F0', borderRadius: 10,
             boxShadow: '0 6px 18px rgba(15,25,35,0.12)',
             minWidth: 220, padding: 4, overflow: 'hidden', textAlign: 'left',
+            // Grows out of the Share button (top right corner).
+            transformOrigin: 'top right', animation: 'dn-pop .2s cubic-bezier(.2,.8,.2,1) both',
           }}
         >
           <Item onClick={() => onChannel(whatsappHref)} icon="💚" label="WhatsApp" />

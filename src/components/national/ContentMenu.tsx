@@ -78,8 +78,8 @@ export default function ContentMenu({ reportUrl, what, authorId, authorName, onB
       {open && (
         <div role="dialog" aria-modal="true" aria-label={`Options for this ${what}`} className="cm-wrap" style={{ position: 'fixed', inset: 0, zIndex: 1000, display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}>
           <style>{`@media (min-width: 640px){.cm-wrap{align-items:center!important}.cm-sheet{border-radius:16px!important;margin:16px}}`}</style>
-          <div onClick={close} style={{ position: 'absolute', inset: 0, background: 'rgba(15,25,35,0.5)' }} />
-          <div className="cm-sheet" style={{ position: 'relative', width: '100%', maxWidth: 440, background: '#fff', borderRadius: '20px 20px 0 0', padding: '10px 18px calc(22px + env(safe-area-inset-bottom, 0px))', boxShadow: '0 -10px 30px rgba(15,25,35,0.18)' }}>
+          <div data-motion onClick={close} style={{ position: 'absolute', inset: 0, background: 'rgba(15,25,35,0.5)', animation: 'dn-fade .2s ease both' }} />
+          <div className="cm-sheet" data-motion style={{ animation: 'dn-sheet .28s cubic-bezier(.2,.8,.2,1) both', position: 'relative', width: '100%', maxWidth: 440, background: '#fff', borderRadius: '20px 20px 0 0', padding: '10px 18px calc(22px + env(safe-area-inset-bottom, 0px))', boxShadow: '0 -10px 30px rgba(15,25,35,0.18)' }}>
             <div style={{ width: 40, height: 5, borderRadius: 9, background: '#CBD5E1', margin: '0 auto 10px' }} />
 
             {step === 'menu' && (

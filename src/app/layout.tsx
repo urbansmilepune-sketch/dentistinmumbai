@@ -7,6 +7,7 @@ import './globals.css'
 import { Analytics } from '@vercel/analytics/next'
 import AppBridge from '@/components/AppBridge'
 import PresencePing from '@/components/PresencePing'
+import NavSkeleton from '@/components/motion/NavSkeleton'
 // SupportButton was previously mounted here for every route and gated its
 // own visibility via usePathname. That conditional kept tripping over
 // hydration edge cases and the button intermittently disappeared on
@@ -134,6 +135,7 @@ export default function RootLayout({
     <html lang="en" className={`${sora.variable} ${dmSans.variable}`}>
       <body>
         {children}
+        <NavSkeleton />
         {/* Vercel Analytics: page views + referrers (which Google searches land
             where). Cookie-free; turn it on in Vercel > Project > Analytics. */}
         <Analytics />
