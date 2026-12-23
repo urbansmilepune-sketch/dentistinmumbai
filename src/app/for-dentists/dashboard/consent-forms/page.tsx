@@ -126,6 +126,7 @@ export default function ConsentFormsPage() {
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all')
   const [deleting, setDeleting] = useState<string | null>(null)
   const [loadError, setLoadError] = useState<string | null>(null)
+  const [deleteError, setDeleteError] = useState<string | null>(null)
 
   useEffect(() => {
     async function load() {
@@ -372,10 +373,13 @@ export default function ConsentFormsPage() {
   async function handleDelete(id: string) {
     if (!confirm('Delete this consent form?')) return
     setDeleting(id)
+    setDeleteError(null)
     const supabase = createClient()
-    await supabase.from('consent_forms').delete().eq('id', id)
-    setForms(prev => prev.filter(f => f.id !== id))
+    // .select() so an RLS refusal (no error, no rows) isn't shown as deleted.
+    const { data, error } = await supabase.from('consent_forms').delete().eq('id', id).select('id')
     setDeleting(null)
+    if (error || !data?.length) { setDeleteError('Could not delete this consent form. Please try again.'); return }
+    setForms(prev => prev.filter(f => f.id !== id))
   }
 
   // Send dropdown: collapse system templates into one entry per template_group
@@ -427,6 +431,11 @@ export default function ConsentFormsPage() {
       {loadError && (
         <div style={{ background: '#FEE2E2', border: '1px solid #FECACA', color: '#991B1B', padding: '10px 16px', borderRadius: 10, marginBottom: 16, fontSize: 13 }}>
           Could not load {loadError}
+        </div>
+      )}
+      {deleteError && (
+        <div role="alert" style={{ background: '#FEE2E2', border: '1px solid #FECACA', color: '#991B1B', padding: '10px 16px', borderRadius: 10, marginBottom: 16, fontSize: 13 }}>
+          {deleteError}
         </div>
       )}
 

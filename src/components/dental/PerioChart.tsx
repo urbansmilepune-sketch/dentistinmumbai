@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
+import { istTodayDate } from '@/lib/time'
 
 // FDI quadrants. The grid below renders upper jaw in patient-facing order
 // (right-to-left across the screen) and lower jaw mirrored — same orientation
@@ -111,7 +112,7 @@ export default function PerioChart({ patientId, dentistId }: Props) {
   // from scratch.
   const [measurements, setMeasurements] = useState<Measurements>({})
   const [notes, setNotes] = useState('')
-  const [chartDate, setChartDate] = useState(() => new Date().toISOString().slice(0, 10))
+  const [chartDate, setChartDate] = useState(() => istTodayDate())
   const [latestId, setLatestId] = useState<string | null>(null)
   const [previousChart, setPreviousChart] = useState<ChartRow | null>(null)
   const [selectedTooth, setSelectedTooth] = useState<number | null>(null)
@@ -140,7 +141,7 @@ export default function PerioChart({ patientId, dentistId }: Props) {
         setLatestId(latest.id)
         setMeasurements(readMeasurements(latest.measurements))
         setNotes(latest.notes || '')
-        setChartDate(latest.chart_date || new Date().toISOString().slice(0, 10))
+        setChartDate(latest.chart_date || istTodayDate())
       }
       setPreviousChart(prev ? { ...prev, measurements: readMeasurements(prev.measurements) } : null)
       setLoading(false)
@@ -507,7 +508,7 @@ function ToothEditor({ tooth, current, previous, showCompare, onChange, onClose 
     <div style={{ background: '#fff', border: '1px solid var(--blue)', borderRadius: 14, padding: 16, marginTop: 16, boxShadow: '0 4px 12px rgba(0,87,168,0.12)' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
         <h4 style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 16 }}>Tooth {tooth}</h4>
-        <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 18, color: 'var(--muted)' }}>✕</button>
+        <button aria-label="Close" onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 18, color: 'var(--muted)' }}>✕</button>
       </div>
 
       <SiteRow label="Buccal" sites={current.buccal} bop={current.bleeding_buccal} prevSites={previous?.buccal} showCompare={showCompare}

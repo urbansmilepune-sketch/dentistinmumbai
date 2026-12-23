@@ -101,7 +101,7 @@ export default function ReplacePhotos({ caseId, photos }: { caseId: string; phot
             <img src={a.url} alt="" style={{ width: '100%', height: 110, objectFit: 'cover', display: 'block' }} />
             <div style={{ padding: 8, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6 }}>
               <span style={{ fontSize: 12, fontWeight: 700, color: '#166534' }}>{KIND[a.kind]} · new</span>
-              <button type="button" onClick={() => setAdded(x => x.filter((_, j) => j !== i))} style={{ ...btn(), minHeight: 30, padding: '0 8px', fontSize: 12 }}>✕</button>
+              <button aria-label="Remove" type="button" onClick={() => setAdded(x => x.filter((_, j) => j !== i))} style={{ ...btn(), minHeight: 30, padding: '0 8px', fontSize: 12 }}>✕</button>
             </div>
           </div>
         ))}

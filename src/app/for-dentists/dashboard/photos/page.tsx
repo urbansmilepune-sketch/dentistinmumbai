@@ -113,8 +113,12 @@ export default function PhotosPage() {
   }
 
   async function deletePhoto(photoId: string) {
+    // One tap on the small ✕ used to delete straight away, with no undo.
+    if (!confirm('Delete this photo from your profile?')) return
+    setError('')
     const supabase = createClient()
-    await supabase.from('gallery_photos').delete().eq('id', photoId)
+    const { data, error: delErr } = await supabase.from('gallery_photos').delete().eq('id', photoId).select('id')
+    if (delErr || !data?.length) { setError('Could not delete the photo. Please try again.'); return }
     setGallery(prev => prev.filter(p => p.id !== photoId))
   }
 
@@ -240,7 +244,8 @@ export default function PhotosPage() {
                 <img src={photo.url} alt={photo.caption || section.label} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                 <button
                   onClick={() => deletePhoto(photo.id)}
-                  style={{ position: 'absolute', top: 6, right: 6, width: 24, height: 24, borderRadius: '50%', background: 'rgba(0,0,0,0.6)', color: '#fff', border: 'none', cursor: 'pointer', fontSize: 12, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                  aria-label="Delete photo"
+                  style={{ position: 'absolute', top: 6, right: 6, width: 32, height: 32, borderRadius: '50%', background: 'rgba(0,0,0,0.6)', color: '#fff', border: 'none', cursor: 'pointer', fontSize: 12, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
                 >✕</button>
               </div>
             ))}

@@ -140,7 +140,7 @@ export default function RegistrationModal({ isOpen, onClose, foundingNumber, are
                 You are joining as one of the first 250 dentists. Permanent priority placement and Founding Member badge reserved.
               </p>
             </div>
-            <button onClick={handleClose} style={{ width: 36, height: 36, borderRadius: '50%', background: 'var(--bg)', border: '1px solid var(--border)', fontSize: 16, cursor: 'pointer', flexShrink: 0, marginLeft: 12 }}>✕</button>
+            <button aria-label="Close" onClick={handleClose} style={{ width: 36, height: 36, borderRadius: '50%', background: 'var(--bg)', border: '1px solid var(--border)', fontSize: 16, cursor: 'pointer', flexShrink: 0, marginLeft: 12 }}>✕</button>
           </div>
         </div>
 

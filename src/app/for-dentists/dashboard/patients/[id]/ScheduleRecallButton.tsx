@@ -113,7 +113,7 @@ export default function ScheduleRecallButton({ patientId, dentistId, buttonStyle
           <div style={{ background: '#fff', borderRadius: 16, width: '100%', maxWidth: 480 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '18px 22px', borderBottom: '1px solid var(--border)' }}>
               <h2 style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: 17 }}>Schedule Recall</h2>
-              <button onClick={() => !saving && setOpen(false)} style={{ background: 'none', border: 'none', fontSize: 22, cursor: 'pointer', color: 'var(--muted)' }}>✕</button>
+              <button aria-label="Close" onClick={() => !saving && setOpen(false)} style={{ background: 'none', border: 'none', fontSize: 22, cursor: 'pointer', color: 'var(--muted)' }}>✕</button>
             </div>
             <div style={{ padding: 22 }}>
               <div style={{ marginBottom: 14 }}>

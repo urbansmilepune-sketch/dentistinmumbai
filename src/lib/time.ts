@@ -40,3 +40,12 @@ export function isOpenNowFromHours(working_hours: any): boolean {
   const closeMins = closeH * 60 + closeM
   return currentMins >= openMins && currentMins < closeMins
 }
+
+/**
+ * Today's date in IST as 'YYYY-MM-DD'. Safe in the browser too. Use it instead
+ * of `new Date().toISOString().slice(0, 10)`, which is the UTC date and gives
+ * yesterday between midnight and 5:30 AM IST.
+ */
+export function istTodayDate(now: Date = new Date()): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(now)
+}

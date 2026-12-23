@@ -24,7 +24,7 @@ export default function TagSuggestions({ people, loading, query, onPick }: { peo
       {!loading && people.length === 0 && (
         <div style={{ padding: '6px 12px 10px', fontSize: 13, color: '#475569' }}>{query ? `No colleague called "${query}" can be tagged.` : 'Type a name to find a colleague.'}</div>
       )}
-      <Link href="/invite" style={{ display: 'flex', alignItems: 'center', gap: 10, minHeight: 48, padding: '8px 12px', borderTop: '1px solid #E2E8F0', textDecoration: 'none', color: '#0F172A' }}>
+      <Link href="/professional/me#invite" style={{ display: 'flex', alignItems: 'center', gap: 10, minHeight: 48, padding: '8px 12px', borderTop: '1px solid #E2E8F0', textDecoration: 'none', color: '#0F172A' }}>
         <span aria-hidden="true" style={{ width: 34, height: 34, borderRadius: '50%', border: '1.5px dashed #94A3B8', display: 'inline-grid', placeItems: 'center', color: '#475569', fontSize: 18 }}>+</span>
         <span style={{ display: 'flex', flexDirection: 'column' }}>
           <span style={{ fontSize: 14, fontWeight: 600 }}>Not on dentistIN yet?</span>
