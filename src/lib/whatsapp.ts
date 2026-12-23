@@ -45,6 +45,10 @@
 //                               {{5}} when, {{6}} link
 //   consultant_visit_reminder → GP + consultant, evening before an accepted visit
 //                               {{1}} first name, {{2}} other dentist, {{3}} when + where, {{4}} what for
+//   patient_birthday_wish     → patient, 9 AM IST on their birthday (MARKETING, 23 Dec 2026)
+//                               {{1}} first name, {{2}} clinic
+//                               (also needs BIRTHDAY_WHATSAPP_ENABLED=true; replaces the
+//                               birthday SMS, which Airtel DLT rejected as promotional)
 //   consultant_invite         → a dentist not on DentistIn, invited from the consultant pages (MARKETING)
 //                               {{1}} first name, {{2}} inviter, {{3}} why, {{4}} link
 //                               (all four also need CONSULTANTS_ENABLED=true; created 1 Dec 2026)
@@ -103,6 +107,8 @@ export type WhatsAppTemplate =
   | 'app_download_invite'
   | 'colleague_invite_nudge'
   | 'festival_greeting'
+  // Patient birthday wish (23 Dec 2026), MARKETING, src/app/api/cron/birthday-wishes
+  | 'patient_birthday_wish'
 
 /** Number of {{n}} values each template expects. */
 export const TEMPLATE_VALUE_COUNT: Record<WhatsAppTemplate, number> = {
@@ -145,6 +151,7 @@ export const TEMPLATE_VALUE_COUNT: Record<WhatsAppTemplate, number> = {
   app_download_invite: 2,
   colleague_invite_nudge: 2,
   festival_greeting: 2,
+  patient_birthday_wish: 2,
 }
 
 export type WhatsAppResult =
@@ -326,6 +333,11 @@ export function sendReminderWhatsApp(p: { phone: string; greetName: string; with
   return sendWhatsAppTemplate(p.phone, 'appointment_reminder', [
     p.greetName, p.withName, p.clinicName, formatApptDate(p.apptDate), formatApptTime(p.timeSlot),
   ])
+}
+
+/** patient_birthday_wish: {{1}} patient first name, {{2}} clinic. */
+export function sendBirthdayWishWhatsApp(p: { patientPhone: string; firstName: string; clinicName: string }) {
+  return sendWhatsAppTemplate(p.patientPhone, 'patient_birthday_wish', [p.firstName, p.clinicName])
 }
 
 /** review_request: {{1}} patient first name, {{2}} clinic, {{3}} review link. */
