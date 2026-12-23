@@ -36,6 +36,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       { url: `${NATIONAL_ORIGIN}/for-dentists`,     changeFrequency: 'weekly',  priority: 0.85 },
       { url: `${NATIONAL_ORIGIN}/about`,            changeFrequency: 'monthly', priority: 0.6 },
       { url: `${NATIONAL_ORIGIN}/events`,           changeFrequency: 'daily',   priority: 0.85 },
+      { url: `${NATIONAL_ORIGIN}/events?k=course`,  changeFrequency: 'daily',   priority: 0.8 },
       ...SPECIALTIES.map(s => ({ url: `${NATIONAL_ORIGIN}/experts?t=${s.slug}`, changeFrequency: 'weekly' as const, priority: 0.8 })),
     ]
     // Approved case + professional-profile URLs — fetched via the
@@ -45,7 +46,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // so the dentist city join isn't hidden by RLS; only approved rows read.
     const { data: approvedCases, error: casesErr } = await adminDb()
       .from('cases')
-      .select('id, title, description, created_at, dentist_id, dentists!dentist_id(city)')
+      .select('id, title, description, specialty, created_at, dentist_id, dentists!dentist_id(city)')
       .eq('status', 'approved')
       .order('created_at', { ascending: false })
       .limit(1000)
@@ -75,16 +76,26 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // Dentist jobs board (4 Dec 2026): /jobs and each open job (closed jobs drop out).
     let jobPages: MetadataRoute.Sitemap = []
     if (process.env.JOBS_ENABLED === 'true') {
-      const { data: openJobs } = await adminDb().from('jobs').select('slug, updated_at')
+      const { data: openJobs } = await adminDb().from('jobs').select('slug, city, updated_at')
         .eq('status', 'open').gt('expires_at', now.toISOString()).order('created_at', { ascending: false }).limit(1000)
+      // City job pages are indexable when the city has open jobs (jobs/page.tsx).
+      const jobCities = new Set(((openJobs || []) as Array<{ city?: string }>).map(j => j.city).filter((c): c is string => !!c))
       jobPages = [
         { url: `${NATIONAL_ORIGIN}/jobs`, changeFrequency: 'daily', priority: 0.85 },
+        ...Array.from(jobCities).map(c => ({ url: `${NATIONAL_ORIGIN}/jobs?city=${encodeURIComponent(c)}`, changeFrequency: 'daily' as const, priority: 0.75 })),
         ...((openJobs || []) as Array<{ slug: string; updated_at: string }>).map(j => ({
           url: `${NATIONAL_ORIGIN}/jobs/${j.slug}`, lastModified: new Date(j.updated_at), changeFrequency: 'daily' as const, priority: 0.7,
         })),
       ]
     }
-    return [...nationalPages, ...profilePages, ...casePages, ...jobPages]
+    // Case library by specialty, once a specialty has 2+ indexable cases
+    // (/cases?s=<slug> is self-canonical in cases/page.tsx).
+    const perSpecialty = new Map<string, number>()
+    for (const c of (approvedCases || []) as any[]) if (c.specialty && isIndexableCase(c.description)) perSpecialty.set(c.specialty, (perSpecialty.get(c.specialty) || 0) + 1)
+    const caseSpecialtyPages: MetadataRoute.Sitemap = SPECIALTIES.filter(s => (perSpecialty.get(s.slug) || 0) >= 2).map(s => ({
+      url: `${NATIONAL_ORIGIN}/cases?s=${s.slug}`, changeFrequency: 'weekly' as const, priority: 0.75,
+    }))
+    return [...nationalPages, ...caseSpecialtyPages, ...profilePages, ...casePages, ...jobPages]
   }
 
   const city = getCityByDomain(host)

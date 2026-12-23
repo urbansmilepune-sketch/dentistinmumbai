@@ -14,10 +14,32 @@ import { CONNECTIONS, USED_HOW, recommendGate, followingSet, groupByItem, loadRe
 
 export const dynamic = 'force-dynamic'
 
-export const metadata: Metadata = {
-  title: { absolute: 'Dental events, seminars and courses in India | DentistIn India' },
-  description: 'Dental exhibitions, seminars, study clubs and hands-on courses across India, in one calendar. Free to list.',
-  alternates: { canonical: `${NATIONAL_ORIGIN}/events` },
+// Search titles use the words dentists type ("dental conferences", "CDE",
+// "dental courses"); GSC 23 Dec 2026 showed "dental events", "dentist
+// seminar" and "upcoming dental events in india". The Courses tab is its
+// own page for Google; place/topic filters point back to their tab.
+function seasonYear(): number {
+  const d = new Date()
+  return d.getMonth() >= 9 ? d.getFullYear() + 1 : d.getFullYear()
+}
+
+export async function generateMetadata({ searchParams }: { searchParams: Promise<SP> }): Promise<Metadata> {
+  const sp = await searchParams
+  const courses = sp.k === 'course'
+  const y = seasonYear()
+  const title = courses
+    ? `Dental Courses for Dentists in India ${y}: Implant, Endo, Aligner Hands-on | DentistIn India`
+    : `Dental Conferences, CDE Programs and Seminars in India ${y} | DentistIn India`
+  const description = courses
+    ? 'Hands-on dental courses and certificate programs for dentists across India: implants, endodontics, aligners, lasers and more, with dates, fees and organisers. Free to list.'
+    : 'Upcoming dental conferences, CDE programs, seminars, study clubs and dental exhibitions across India, plus the big international dental meetings. Dates, fees and organisers in one calendar.'
+  const url = `${NATIONAL_ORIGIN}/events${courses ? '?k=course' : ''}`
+  return {
+    title: { absolute: title },
+    description,
+    alternates: { canonical: url },
+    openGraph: { title, description, url, siteName: 'Dentist In India', type: 'website' },
+  }
 }
 
 // /events — the network's events and courses calendar. Events are listed
@@ -142,13 +164,43 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
     )
   }
 
+  // Event structured data so upcoming listings can show in Google's event
+  // results. Only facts already shown on the card.
+  const eventLd = all.length ? {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    itemListElement: all.slice(0, 50).map((e, i) => {
+      const safe = typeof e.link === 'string' && /^https?:\/\//.test(e.link) ? e.link : undefined
+      const place = placeLabel(e, cityNameOf)
+      return {
+        '@type': 'ListItem',
+        position: i + 1,
+        item: {
+          '@type': e.kind === 'course' ? 'EducationEvent' : 'Event',
+          name: String(e.title || '').slice(0, 150),
+          startDate: e.starts_on,
+          ...(e.ends_on ? { endDate: e.ends_on } : {}),
+          eventStatus: 'https://schema.org/EventScheduled',
+          eventAttendanceMode: e.is_online ? 'https://schema.org/OnlineEventAttendanceMode' : 'https://schema.org/OfflineEventAttendanceMode',
+          location: e.is_online
+            ? { '@type': 'VirtualLocation', url: safe || `${NATIONAL_ORIGIN}/events` }
+            : { '@type': 'Place', name: place || 'India', address: { '@type': 'PostalAddress', addressLocality: place || undefined, addressCountry: isInternational(e) ? (e.country || undefined) : 'IN' } },
+          ...(e.description ? { description: String(e.description).slice(0, 300) } : {}),
+          ...(e.organiser ? { organizer: { '@type': 'Organization', name: e.organiser, ...(safe ? { url: safe } : {}) } } : {}),
+          url: `${NATIONAL_ORIGIN}/events${e.kind === 'course' ? '?k=course&' : '?'}e=${e.id}`,
+        },
+      }
+    }),
+  } : null
+
   return (
     <NationalShell>
+      {eventLd && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(eventLd).replace(/</g, '\\u003c') }} />}
       <main style={ui.page}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, flexWrap: 'wrap', marginBottom: 16 }}>
           <div>
-            <h1 style={ui.h1}>Events and Courses</h1>
-            <p style={ui.sub}>Conferences, CDE programs, workshops and hands-on courses across India, plus the big international dental meetings.</p>
+            <h1 style={ui.h1}>{tab === 'course' ? 'Dental Courses for Dentists' : 'Dental Conferences and CDE Programs'}</h1>
+            <p style={ui.sub}>Conferences, CDE programs, seminars and hands-on courses for dentists across India, plus the big international dental meetings.</p>
           </div>
           <Link href={tab === 'course' ? '/events/new?k=course' : '/events/new'} style={ui.btn}>+ Add Your Event or Course</Link>
         </div>
