@@ -61,7 +61,15 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   }
   const city = cityNameOf(d.city)
   const what = expertHeadline(d, data.topSpecialties)
-  const title = `${drName(d.name)}, ${what}${city ? ' in ' + city : ''} | DentistIn India`
+  // Most searches that reach these pages are the clinic's name ("healing
+  // faces clinic pune", GSC 23 Dec 2026), so the clinic goes in the title
+  // when the dentist shows it publicly (same privacy switch as below).
+  const clinic = d.clinic_name && readPrivacy(d.network_privacy).clinic && String(d.clinic_name).trim().toLowerCase() !== String(d.name || '').trim().toLowerCase()
+    ? String(d.clinic_name).trim() : null
+  const cityBit = city && !(clinic && clinic.toLowerCase().includes(city.toLowerCase())) ? city : null
+  const title = clinic
+    ? `${drName(d.name)}, ${what} at ${clinic}${cityBit ? ', ' + cityBit : ''} | DentistIn India`
+    : `${drName(d.name)}, ${what}${city ? ' in ' + city : ''} | DentistIn India`
   const bits = [
     data.caseCount ? `${data.caseCount} cases shared with dentists across India` : null,
     data.followupCount ? `${data.followupCount} checked after treatment` : null,
