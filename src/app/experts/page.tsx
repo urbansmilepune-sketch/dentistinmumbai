@@ -26,14 +26,25 @@ const KEYWORDS: Record<string, string[]> = {
   pediatric: ['pedo', 'paediatric', 'pediatric', 'kids', 'child'], general: ['general'], 'full-mouth': ['full-mouth', 'full mouth', 'rehab'],
 }
 
+// The names people search for each kind of specialist ("best implantologist
+// in india", "oral and maxillofacial surgery specialists in india" in GSC,
+// 23 Dec 2026), used in the search title only.
+const SPECIALIST_NAME: Record<string, string> = {
+  implants: 'Implantologists', orthodontics: 'Orthodontists', endodontics: 'Endodontists (Root Canal Specialists)',
+  cosmetic: 'Cosmetic Dentists', prosthodontics: 'Prosthodontists', periodontics: 'Periodontists (Gum Specialists)',
+  'oral-surgery': 'Oral and Maxillofacial Surgeons', pediatric: 'Pediatric Dentists', general: 'General Dentists',
+  'full-mouth': 'Full Mouth Rehabilitation Specialists',
+}
+
 export async function generateMetadata({ searchParams }: { searchParams: Promise<SP> }): Promise<Metadata> {
   const sp = await searchParams
   const spec = getSpecialty(sp.t) || getSpecialty('implants')!
   const city = cityNameOf(sp.c)
-  const title = `${spec.label} experts${city ? ' in ' + city : ' across India'} | DentistIn India`
+  const who = SPECIALIST_NAME[spec.slug] || `${spec.label} experts`
+  const title = `${who} in ${city || 'India'}, Ranked by Real Cases | DentistIn India`
   return {
     title: { absolute: title },
-    description: `Find ${spec.label.toLowerCase()} dentists${city ? ' in ' + city : ' in India'} by the cases they have shared with other dentists and checked again after treatment. Nobody pays to rank higher.`,
+    description: `${who.replace(/ \(.*\)$/, '')} ${city ? 'in ' + city : 'across India'}, ranked by the ${spec.label.toLowerCase()} cases they have shared with other dentists and checked again after treatment. Nobody pays to rank higher.`,
     alternates: { canonical: `${NATIONAL_ORIGIN}/experts?t=${spec.slug}${sp.c && city ? '&c=' + sp.c : ''}` },
   }
 }

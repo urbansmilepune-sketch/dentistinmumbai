@@ -11,16 +11,29 @@ export const dynamic = 'force-dynamic'
 
 type SP = { city?: string; role?: string; spec?: string; exp?: string }
 
-// Only the bare /jobs is indexed; a filtered view points back to it.
+// The bare /jobs is indexed, and so is a city-only view that has open jobs
+// ("dentist job in pune" already ranks a job page at position 5, GSC 23 Dec
+// 2026). Any other filter combination points back to /jobs.
 export async function generateMetadata({ searchParams }: { searchParams: Promise<SP> }): Promise<Metadata> {
   const sp = await searchParams
-  const filtered = Object.values(sp).some(v => typeof v === 'string' && v !== '')
+  const used = Object.entries(sp).filter(([, v]) => typeof v === 'string' && v !== '').map(([k]) => k)
   const on = jobsEnabled()
+  const cityOnly = used.length === 1 && used[0] === 'city'
+  const city = cityOnly && on ? (await openJobCities()).find(c => c.slug === sp.city) : undefined
+  if (city) {
+    const title = `Dentist Jobs in ${city.name}: Associate, Consultant and Locum | DentistIn India`
+    return {
+      title: { absolute: title },
+      description: `${city.count} open dentist job${city.count === 1 ? '' : 's'} in ${city.name}, posted by clinics on DentistIn: associate dentist, visiting consultant, locum and internships, with working hours and salary. Apply free with your profile.`,
+      alternates: { canonical: `${NATIONAL_ORIGIN}/jobs?city=${encodeURIComponent(city.slug)}` },
+      robots: { index: true, follow: true },
+    }
+  }
   return {
-    title: { absolute: 'Dentist jobs in India: associate, consultant and locum | DentistIn India' },
-    description: 'Jobs for dentists posted by clinics on DentistIn: associate dentist, visiting consultant, locum, teaching and internships, with working hours and salary. Apply free with your profile.',
+    title: { absolute: 'Dentist Jobs in India: Associate, Consultant, Locum and BDS Jobs | DentistIn India' },
+    description: 'Jobs for dentists posted by clinics on DentistIn: associate dentist, visiting consultant, locum, BDS and MDS openings, teaching and internships, with working hours and salary. Apply free with your profile.',
     alternates: { canonical: `${NATIONAL_ORIGIN}/jobs` },
-    robots: { index: on && !filtered, follow: true },
+    robots: { index: on && used.length === 0, follow: true },
   }
 }
 

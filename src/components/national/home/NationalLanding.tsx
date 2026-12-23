@@ -127,7 +127,7 @@ export default async function NationalLanding() {
             Showcase Your Best Work to Dentists Across India
           </h1>
           <p style={{ margin: 0, fontSize: 18, color: '#334155', lineHeight: 1.55 }}>
-            Build your case portfolio. Connect with the dental community. Become a name patients trust.
+            India&apos;s free network for dentists. Discuss clinical cases, find CDE events and dentist jobs, and become a name patients trust.
           </p>
           <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 4 }}>
             <Link href="/join" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minHeight: 54, padding: '0 32px', borderRadius: 12, background: BLUE, color: '#fff', fontSize: 19, fontWeight: 700, textDecoration: 'none', flex: '1 1 160px', maxWidth: 240 }}>Join Free</Link>

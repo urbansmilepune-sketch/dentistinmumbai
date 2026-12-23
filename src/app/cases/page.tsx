@@ -46,11 +46,12 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
   const sp = await searchParams
   const spec = getSpecialty(sp.s)
   const page = pageNum(sp.p)
-  const label = spec ? `${spec.label} cases` : 'Dental Case Library'
-  const title = `${label} from dentists across India${page > 1 ? ` (page ${page})` : ''} | DentistIn India`
+  // "Case reports" and "case discussion" are the words dentists search.
+  const label = spec ? `${spec.label} Case Reports and Discussions` : 'Dental Case Reports and Case Discussions'
+  const title = `${label} by Dentists in India${page > 1 ? ` (page ${page})` : ''} | DentistIn India`
   const description = spec
-    ? `Real ${spec.label.toLowerCase()} cases treated and shared by verified dentists across India. See who treated each case, where, and how it turned out.`
-    : 'Real dental cases treated and shared by verified dentists across India: implants, root canals, braces, smile makeovers and more. See who treated each case and where.'
+    ? `Real ${spec.label.toLowerCase()} case reports treated and shared by verified dentists across India, discussed by other dentists. See who treated each case, where, and how it turned out.`
+    : 'Real dental case reports shared by verified dentists across India for case discussion: implants, root canals, braces, smile designing, full mouth rehabilitation and more. See who treated each case and where.'
   // Search, "following" and other personal views are not separate pages
   // for Google; they point back to the main list.
   const personal = !!(sp.q || sp.f || sp.by)

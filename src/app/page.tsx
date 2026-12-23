@@ -25,12 +25,14 @@ export async function generateMetadata(): Promise<Metadata> {
   if (h.get('x-is-national') === '1' || isNationalHost(h.get('x-forwarded-host') || h.get('host'))) {
     const liveCityCount = LIVE_CITY_CONFIGS.length
     return {
-      title: 'DentistIn India | Where dentists share cases and build their name',
-      description: `Free platform for Indian dentists: share clinical cases, get advice from peers, find dental events and courses, and build a profile patients trust. Booking on ${liveCityCount} city sites.`,
+      title: 'Network for Dentists in India: Case Discussion, CDE Events, Dentist Jobs | DentistIn India',
+      // Words dentists actually search (GSC 23 Dec 2026: "dental events",
+      // "dentist seminar", "dentist job in pune", "indian dentists register").
+      description: `Free network for dentists in India: discuss clinical cases with peers, find dental conferences, CDE programs and courses, apply to dentist jobs, and build a profile patients trust. Booking on ${liveCityCount} city sites.`,
       alternates: { canonical: NATIONAL_ORIGIN },
       openGraph: {
-        title: 'DentistIn India | Where dentists share cases and build their name',
-        description: 'Share clinical cases, get advice from dentists across India, and find dental events and courses.',
+        title: 'Network for Dentists in India: Case Discussion, CDE Events, Dentist Jobs | DentistIn India',
+        description: 'Discuss clinical cases with dentists across India, find CDE events and courses, and apply to dentist jobs. Free.',
         url: NATIONAL_ORIGIN,
         siteName: 'Dentist In India',
         locale: 'en_IN',
