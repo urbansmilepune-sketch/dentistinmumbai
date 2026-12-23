@@ -19,6 +19,7 @@ import MedicineNameInput from '@/components/MedicineNameInput'
 import { fetchMedicineHistory, type PastMedicine } from '@/lib/medicineHistory'
 import { findBloodThinner, recordedState } from '@/lib/medicineWarnings'
 import { LEAD_SOURCE_LABEL, fmtDay as fmtLeadDay, type LeadSource } from '@/lib/leads'
+import { istTodayDate } from '@/lib/time'
 
 // The patient page has 4 tabs. Old section ids still work as ?tab= deep links:
 // they open the tab that now holds that section.
@@ -161,7 +162,7 @@ export default function PatientDetailPage() {
   const [saving, setSaving] = useState(false)
 
   const [visitForm, setVisitForm] = useState({
-    visit_date: new Date().toISOString().split('T')[0],
+    visit_date: istTodayDate(),
     chief_complaint: '', clinical_findings: '', treatment_done: '',
     materials_used: '', next_appointment_recommended: '', next_appointment_notes: '',
   })
@@ -328,7 +329,7 @@ export default function PatientDetailPage() {
     }).catch(() => {})
     setVisits(prev => [data, ...prev])
     setShowAddVisit(false)
-    setVisitForm({ visit_date: new Date().toISOString().split('T')[0], chief_complaint: '', clinical_findings: '', treatment_done: '', materials_used: '', next_appointment_recommended: '', next_appointment_notes: '' })
+    setVisitForm({ visit_date: istTodayDate(), chief_complaint: '', clinical_findings: '', treatment_done: '', materials_used: '', next_appointment_recommended: '', next_appointment_notes: '' })
     setNotesBeforeRefine(null)
     setShowQuickNotes(false)
     setRefineError(null)
@@ -1237,7 +1238,7 @@ export default function PatientDetailPage() {
             {invoiceActionError && (
               <div style={{ background: '#FEE2E2', border: '1px solid #FECACA', color: '#991B1B', padding: '10px 14px', borderRadius: 10, fontSize: 13, marginBottom: 12, display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12 }}>
                 <span>{invoiceActionError}</span>
-                <button onClick={() => setInvoiceActionError(null)} style={{ background: 'none', border: 'none', color: '#991B1B', cursor: 'pointer', fontFamily: 'var(--font-body)', fontWeight: 700 }}>✕</button>
+                <button aria-label="Close" onClick={() => setInvoiceActionError(null)} style={{ background: 'none', border: 'none', color: '#991B1B', cursor: 'pointer', fontFamily: 'var(--font-body)', fontWeight: 700 }}>✕</button>
               </div>
             )}
 
@@ -1370,7 +1371,7 @@ export default function PatientDetailPage() {
               {labWork.map((r: any) => {
                 const overdue = r.status !== 'ready' && r.status !== 'delivered'
                   && r.expected_return_date
-                  && r.expected_return_date < new Date().toISOString().slice(0, 10)
+                  && r.expected_return_date < istTodayDate()
                 const statusColor: Record<string, { bg: string; text: string; label: string }> = {
                   sent:        { bg: '#FEF3C7', text: '#92400E', label: 'Sent'        },
                   in_progress: { bg: '#DBEAFE', text: '#1D4ED8', label: 'In Progress' },

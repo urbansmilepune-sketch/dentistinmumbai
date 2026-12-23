@@ -52,3 +52,9 @@ export function timeAgo(iso: string): string {
   if (d < 30) return `${d}d`
   return new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })
 }
+
+/** "1 reply", "3 replies", "1 like", "0 likes". */
+export function count(n: number | null | undefined, one: string, many = `${one}s`): string {
+  const v = Number(n) || 0
+  return `${v} ${v === 1 ? one : many}`
+}

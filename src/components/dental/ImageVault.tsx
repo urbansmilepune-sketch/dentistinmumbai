@@ -364,7 +364,7 @@ export default function ImageVault({ patientId, dentistId }: Props) {
                     <a href={img.image_url} download target="_blank" rel="noopener noreferrer"
                       style={smallBtn}>⬇ Download</a>
                     <button type="button" onClick={() => copyShareLink(img)} style={smallBtn}>🔗 Copy Link</button>
-                    <button type="button" onClick={() => deleteImage(img)} style={{ ...smallBtn, color: '#991B1B', borderColor: '#FECACA' }}>✕</button>
+                    <button aria-label="Remove" type="button" onClick={() => deleteImage(img)} style={{ ...smallBtn, color: '#991B1B', borderColor: '#FECACA' }}>✕</button>
                   </div>
                 </div>
               </div>
@@ -490,7 +490,7 @@ function CompareSlider({ before, after, beforeOptions, afterOptions, onPickBefor
     <div style={{ background: '#fff', border: '1px solid var(--blue)', borderRadius: 14, padding: 16, marginBottom: 16, boxShadow: '0 4px 12px rgba(0,87,168,0.12)' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12, gap: 12, flexWrap: 'wrap' }}>
         <h4 style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: 14 }}>Before / After comparison</h4>
-        <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--muted)', fontSize: 18 }}>✕</button>
+        <button aria-label="Close" onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--muted)', fontSize: 18 }}>✕</button>
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 12 }}>

@@ -56,7 +56,7 @@ export default function ContestEnter() {
       form.append('file', { uri, name: 'contest.jpg', type: 'image/jpeg' } as unknown as Blob)
       const r = await api<{ url: string }>('/api/contests/upload', { method: 'POST', body: form })
       setPhoto(r.url)
-    } catch (e) { Alert.alert('Photo', (e as Error).message) } finally { setBusy(false) }
+    } catch (e) { Alert.alert('Could not add the photo', (e as Error).message) } finally { setBusy(false) }
   }
 
   const submit = async () => {
@@ -65,7 +65,7 @@ export default function ContestEnter() {
     try {
       await send('/api/contests/enter', { type: data.type.slug, caseId, photoUrl: photo, caption, consent, gender })
       router.back()
-    } catch (e) { Alert.alert('Enter', (e as Error).message) } finally { setBusy(false) }
+    } catch (e) { Alert.alert('Could not enter', (e as Error).message) } finally { setBusy(false) }
   }
 
   const el = data?.eligibility

@@ -12,6 +12,7 @@ import { TopBar } from '../components/TopBar'
 import { api, send } from '../lib/api'
 import { openDentist } from '../lib/links'
 import { C, R } from '../lib/theme'
+import { count } from '../lib/format'
 
 type Tab = 'viewed' | 'followed' | 'liked' | 'replied'
 interface Person { id: string; name: string; slug: string; photo: string | null; line: string; at: string; caseTitle: string | null; caseId: string | null; snippet: string | null; following: boolean }
@@ -93,7 +94,7 @@ export default function YourWeek() {
         </View>
         {data.topCase ? (
           <Pressable onPress={() => { if (data.topCase?.id) { tap(); router.push({ pathname: '/case/[id]', params: { id: data.topCase.id } }) } }} style={st.top}>
-            <Text style={st.topL}>Most viewed this week · {data.topCase.views} views</Text>
+            <Text style={st.topL}>Most viewed this week · {count(data.topCase.views, 'view')}</Text>
             <Text style={st.topT} numberOfLines={2}>{data.topCase.title}</Text>
           </Pressable>
         ) : null}

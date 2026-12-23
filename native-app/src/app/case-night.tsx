@@ -6,6 +6,7 @@ import { router } from 'expo-router'
 import { Card, tap } from '../components/ui'
 import { NightCard, type Night } from '../components/NightCard'
 import { NotReady, Screen, t, useLoad } from '../components/Screen'
+import { count } from '../lib/format'
 
 interface Data { enabled: boolean; night: Night | null; past: Night[] }
 
@@ -24,7 +25,7 @@ export default function CaseNightScreen() {
           {d.past.length > 0 && <Text style={t.h}>Past Case Nights</Text>}
           {d.past.map(n => (
             <Card key={n.id} style={{ gap: 4 }}>
-              <Text style={t.small}>{n.when} · {n.replies} replies</Text>
+              <Text style={t.small}>{n.when} · {count(n.replies, 'reply', 'replies')}</Text>
               <Text style={t.name} onPress={() => openCase(n.caseId)}>{n.caseTitle}</Text>
               <Text style={t.small}>Hosted by {n.host.name}</Text>
             </Card>

@@ -24,6 +24,7 @@ import { createClient } from '@/lib/supabase/client'
 import { withSignature } from '@/lib/currentDentist'
 import { getCityBySlug } from '@/config/cities'
 import { loadImageData, loadStampImage, fitImage, type PdfImage } from '@/lib/pdfImage'
+import { istTodayDate } from '@/lib/time'
 
 type StepStatus = 'pending' | 'scheduled' | 'completed' | 'skipped'
 type PlanStatus = 'draft' | 'presented' | 'accepted' | 'in_progress' | 'completed' | 'declined'
@@ -414,7 +415,7 @@ export default function TreatmentPlanPage() {
       invoice_no: invNo,
       dentist_id: dentist.id,
       patient_id: patient.id,
-      invoice_date: new Date().toISOString().slice(0, 10),
+      invoice_date: istTodayDate(),
       items,
       subtotal,
       discount: 0,
@@ -641,7 +642,7 @@ export default function TreatmentPlanPage() {
       {error && (
         <div style={{ background: '#FEE2E2', border: '1px solid #FECACA', color: '#991B1B', padding: '10px 14px', borderRadius: 10, fontSize: 13, marginBottom: 14, display: 'flex', justifyContent: 'space-between', gap: 12 }}>
           <span>{error}</span>
-          <button onClick={() => setError(null)} style={{ background: 'none', border: 'none', color: '#991B1B', cursor: 'pointer', fontWeight: 700 }}>✕</button>
+          <button aria-label="Close" onClick={() => setError(null)} style={{ background: 'none', border: 'none', color: '#991B1B', cursor: 'pointer', fontWeight: 700 }}>✕</button>
         </div>
       )}
 

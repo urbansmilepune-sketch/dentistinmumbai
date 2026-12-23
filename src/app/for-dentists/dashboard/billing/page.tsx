@@ -6,6 +6,7 @@ import { createClient } from '@/lib/supabase/client'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { downloadInvoicePdf } from '@/lib/invoicePdf'
 import { resolveCurrentDentist } from '@/lib/currentDentist'
+import { istTodayDate } from '@/lib/time'
 
 type DentistMeta = {
   id: string
@@ -58,6 +59,10 @@ function BillingPageInner() {
   const [saving, setSaving] = useState(false)
   const [linkLoading, setLinkLoading] = useState<string | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
+  // Errors from the New / Edit Invoice form show inside the modal: the
+  // page-level banner sits behind the overlay, so a failed save looked like
+  // the button did nothing.
+  const [formError, setFormError] = useState<string | null>(null)
   // When set, the New Invoice modal is reused as an Edit modal: same fields,
   // same totals, but the submit handler does an UPDATE instead of an INSERT
   // and the headline / CTA copy switch to "Edit / Update Invoice".
@@ -66,7 +71,7 @@ function BillingPageInner() {
     patient_id: string; date: string; items: FormItem[]; discount: string; gst_enabled: boolean
     notes: string; payment_status: string; payment_method: string; location_id: string
   }>({
-    patient_id: initialPatientId, date: new Date().toISOString().split('T')[0],
+    patient_id: initialPatientId, date: istTodayDate(),
     items: [{ treatment_name: '', quantity: '1', unit_price: '' }],
     discount: '', gst_enabled: false, notes: '', payment_status: 'pending',
     payment_method: '', location_id: '',
@@ -117,8 +122,9 @@ function BillingPageInner() {
   const total = taxable + gstAmt
 
   function resetForm() {
+    setFormError(null)
     setForm({
-      patient_id: '', date: new Date().toISOString().split('T')[0],
+      patient_id: '', date: istTodayDate(),
       items: [{ treatment_name: '', quantity: '1', unit_price: '' }],
       discount: '', gst_enabled: false, notes: '', payment_status: 'pending',
       payment_method: '', location_id: '',
@@ -141,7 +147,7 @@ function BillingPageInner() {
       : [{ treatment_name: '', quantity: '1', unit_price: '' }]
     setForm({
       patient_id: inv.patient_id || '',
-      date: (inv.invoice_date || new Date().toISOString().split('T')[0]).slice(0, 10),
+      date: (inv.invoice_date || istTodayDate()).slice(0, 10),
       items,
       discount: inv.discount != null ? String(inv.discount) : '',
       gst_enabled: Number(inv.gst_amount || 0) > 0,
@@ -155,9 +161,10 @@ function BillingPageInner() {
   }
 
   async function handleSave() {
-    if (!form.patient_id) { alert('Please select a patient'); return }
-    if (form.items.some(i => !i.treatment_name || !i.unit_price)) { alert('Fill treatment name and unit price for each item'); return }
-    if (form.payment_status === 'paid' && !form.payment_method) { alert('Please select a payment method for paid invoices'); return }
+    setFormError(null)
+    if (!form.patient_id) { setFormError('Please select a patient.'); return }
+    if (form.items.some(i => !i.treatment_name || !i.unit_price)) { setFormError('Fill in the treatment name and unit price for each item.'); return }
+    if (form.payment_status === 'paid' && !form.payment_method) { setFormError('Please select a payment method for a paid invoice.'); return }
     setSaving(true)
     const supabase = createClient()
     const itemsPayload = form.items.map((i, idx) => {
@@ -194,7 +201,7 @@ function BillingPageInner() {
         .single()
       setSaving(false)
       if (error || !data) {
-        setActionError(error?.message || 'Update failed — your changes were not saved.')
+        setFormError(error?.message || 'Update failed. Your changes were not saved.')
         return
       }
       setInvoices(prev => prev.map(x => x.id === editingId ? data : x))
@@ -215,7 +222,7 @@ function BillingPageInner() {
     }).select('*, patients(name, phone), clinic_locations(id, clinic_name)').single()
     if (error || !data) {
       setSaving(false)
-      setActionError(error?.message || 'Failed to save invoice. Please try again.')
+      setFormError(error?.message || 'Could not save the invoice. Please try again.')
       return  // keep modal open
     }
     if (data) {
@@ -258,17 +265,18 @@ function BillingPageInner() {
     // and the patient would see another clinic's note text. This guard
     // catches that locally before the request ever leaves the browser.
     if (!dentistId || (inv.dentist_id && inv.dentist_id !== dentistId)) {
-      alert('This invoice does not belong to your account.')
+      setActionError('This invoice does not belong to your account.')
       return
     }
     const rawPhone = String(inv.patients?.phone || '').replace(/\D/g, '')
-    if (!rawPhone) { alert('Patient phone is missing — add it before sending a payment link.'); return }
+    setActionError(null)
+    if (!rawPhone) { setActionError('This patient has no phone number. Add it before sending a payment link.'); return }
     // wa.me needs a full E.164 number to actually open the chat. A 6- or
     // 7-digit fragment renders as a broken link; previously we'd build the
     // URL regardless and the dentist would only find out when their patient
     // never got the message. 10 digits is the minimum for any Indian mobile.
     if (rawPhone.length < 10) {
-      alert('Patient phone is too short — needs at least 10 digits to send via WhatsApp.')
+      setActionError('This patient\'s phone number is too short. It needs at least 10 digits to send on WhatsApp.')
       return
     }
     setLinkLoading(inv.id)
@@ -280,7 +288,7 @@ function BillingPageInner() {
       })
       const data = await res.json()
       if (!res.ok || !data?.short_url) {
-        alert('Failed to create payment link: ' + (data?.detail || data?.error || 'Unknown error'))
+        setActionError('Could not create the payment link: ' + (data?.detail || data?.error || 'unknown error'))
         return
       }
       const clinic = dentist?.clinic_name || dentist?.name || 'your clinic'
@@ -296,7 +304,7 @@ function BillingPageInner() {
       const waUrl = `https://wa.me/91${rawPhone.slice(-10)}?text=${encodeURIComponent(lines.join('\n'))}`
       window.open(waUrl, '_blank', 'noopener,noreferrer')
     } catch {
-      alert('Network error creating payment link')
+      setActionError('Could not create the payment link. Check your internet and try again.')
     } finally {
       setLinkLoading(null)
     }
@@ -369,7 +377,7 @@ function BillingPageInner() {
       {actionError && (
         <div style={{ background: '#FEE2E2', border: '1px solid #FECACA', color: '#991B1B', padding: '12px 14px', borderRadius: 10, fontSize: 13, marginBottom: 16, display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12 }}>
           <span>{actionError}</span>
-          <button onClick={() => setActionError(null)} style={{ background: 'none', border: 'none', color: '#991B1B', cursor: 'pointer', fontFamily: 'var(--font-body)', fontWeight: 700 }}>✕</button>
+          <button aria-label="Close" onClick={() => setActionError(null)} style={{ background: 'none', border: 'none', color: '#991B1B', cursor: 'pointer', fontFamily: 'var(--font-body)', fontWeight: 700 }}>✕</button>
         </div>
       )}
 
@@ -429,7 +437,7 @@ function BillingPageInner() {
           <div style={{ background: '#fff', borderRadius: 20, padding: '28px', width: '100%', maxWidth: 580, maxHeight: '90vh', overflowY: 'auto' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 20 }}>
               <h2 style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: 20 }}>{editingId ? 'Edit Invoice' : 'New Invoice'}</h2>
-              <button onClick={() => { setShowAdd(false); resetForm() }} style={{ background: 'none', border: 'none', fontSize: 20, cursor: 'pointer' }}>✕</button>
+              <button aria-label="Close" onClick={() => { setShowAdd(false); resetForm() }} style={{ background: 'none', border: 'none', fontSize: 20, cursor: 'pointer' }}>✕</button>
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14, marginBottom: 16 }}>
               <div>
@@ -473,7 +481,7 @@ function BillingPageInner() {
                   <input type="number" value={item.unit_price} onChange={e => { const items = [...form.items]; items[i].unit_price = e.target.value; setForm(f => ({ ...f, items })) }} placeholder="0" style={inputStyle} />
                   <div style={{ padding: '9px 12px', background: 'var(--bg)', borderRadius: 8, fontSize: 13, fontWeight: 600, textAlign: 'right' }}>₹{lineTotal.toLocaleString('en-IN')}</div>
                   {form.items.length > 1
-                    ? <button onClick={() => setForm(f => ({ ...f, items: f.items.filter((_, idx) => idx !== i) }))} style={{ padding: '8px 10px', background: '#FEE2E2', color: '#991B1B', border: 'none', borderRadius: 6, cursor: 'pointer' }}>✕</button>
+                    ? <button aria-label="Remove" onClick={() => setForm(f => ({ ...f, items: f.items.filter((_, idx) => idx !== i) }))} style={{ padding: '8px 10px', background: '#FEE2E2', color: '#991B1B', border: 'none', borderRadius: 6, cursor: 'pointer' }}>✕</button>
                     : <span style={{ width: 32 }} />}
                 </div>
               )
@@ -544,6 +552,9 @@ function BillingPageInner() {
               </div>
             </div>
 
+            {formError && (
+              <div role="alert" style={{ background: '#FEE2E2', border: '1px solid #FECACA', color: '#991B1B', padding: '10px 12px', borderRadius: 10, fontSize: 13, marginBottom: 12 }}>{formError}</div>
+            )}
             <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
               <button onClick={() => { setShowAdd(false); resetForm() }} style={{ padding: '10px 20px', background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: 10, cursor: 'pointer', fontFamily: 'var(--font-body)' }}>Cancel</button>
               <button onClick={handleSave} disabled={saving} style={{ padding: '10px 24px', background: 'var(--blue)', color: '#fff', border: 'none', borderRadius: 10, fontWeight: 700, cursor: 'pointer', fontFamily: 'var(--font-body)' }}>{saving ? 'Saving...' : (editingId ? 'Update Invoice' : 'Create Invoice')}</button>

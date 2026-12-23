@@ -7,7 +7,7 @@ import { Avatar, Button, Card, tap } from '../components/ui'
 import { NotReady, Screen, t, useLoad } from '../components/Screen'
 import { send } from '../lib/api'
 import { openDentist } from '../lib/links'
-import { timeAgo } from '../lib/format'
+import { timeAgo, count } from '../lib/format'
 import { C } from '../lib/theme'
 
 interface Senior { id: string; name: string; slug: string; photo: string | null; line: string; casesThisMonth: number; following: boolean; me: boolean }
@@ -32,7 +32,7 @@ export default function SeniorsScreen() {
                 <Text style={[t.small, { flex: 1 }]} numberOfLines={1}>{c.senior.name} · {timeAgo(c.at)}</Text>
               </View>
               <Text style={t.name} onPress={() => { if (c.caseId) { tap(); router.push({ pathname: '/case/[id]', params: { id: c.caseId } }) } }}>{c.title}</Text>
-              <Text style={t.small}>{c.replies} replies · {c.likes} likes</Text>
+              <Text style={t.small}>{count(c.replies, 'reply', 'replies')} · {count(c.likes, 'like')}</Text>
             </Card>
           ))}
         </>

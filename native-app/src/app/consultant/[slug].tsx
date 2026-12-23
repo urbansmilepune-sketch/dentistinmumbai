@@ -14,6 +14,7 @@ import { api, send } from '../../lib/api'
 import { C, R } from '../../lib/theme'
 import { pickPhoto } from '../../lib/photo'
 import { feeLabel, feeUnitLabel, hasAsk, inr, lineCost, linesTotal, type Fee, type FeeLine } from '../../lib/consultantFees'
+import { count } from '../../lib/format'
 
 interface Data {
   id: string; slug: string; name: string; photo: string | null; qualifications: string | null; specialties: string[]; note: string | null
@@ -118,7 +119,7 @@ export default function ConsultantScreen() {
                     <Text style={st.verified}>✓ Council Registration Checked</Text>
                   </View>
                 </View>
-                <Text style={st.hint}>{[d.km != null ? `${d.km.toFixed(1)} km from your clinic` : null, `works with ${d.gpCount} GPs`, `${d.caseCount} cases shared`].filter(Boolean).join(' · ')}</Text>
+                <Text style={st.hint}>{[d.km != null ? `${d.km.toFixed(1)} km from your clinic` : null, `works with ${count(d.gpCount, 'GP')}`, `${count(d.caseCount, 'case')} shared`].filter(Boolean).join(' · ')}</Text>
                 {d.note ? <Text style={{ color: C.body, fontSize: 14 }}>{d.note}</Text> : null}
                 {d.days.map((v, i) => <Text key={i} style={{ fontSize: 13.5, color: C.body }}><Text style={{ fontWeight: '700', color: C.ink }}>{v.day}</Text>  {v.area} · {v.window}</Text>)}
               </Card>

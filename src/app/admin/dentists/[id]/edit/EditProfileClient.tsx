@@ -339,7 +339,7 @@ export default function EditProfileClient({ dentist, hasPost = false, areas, all
           color: banner.kind === 'success' ? '#15803D' : '#B91C1C',
           display: 'flex', justifyContent: 'space-between', gap: 12 }}>
           <span>{banner.msg}</span>
-          <button onClick={() => setBanner(null)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'inherit', fontWeight: 700 }}>✕</button>
+          <button aria-label="Close" onClick={() => setBanner(null)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'inherit', fontWeight: 700 }}>✕</button>
         </div>
       )}
 

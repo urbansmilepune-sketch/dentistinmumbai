@@ -13,6 +13,7 @@ import { NightCard, type Night } from './NightCard'
 import { api } from '../lib/api'
 import { openLink } from '../lib/links'
 import { C } from '../lib/theme'
+import { count } from '../lib/format'
 
 export interface Together {
   student: boolean
@@ -47,7 +48,7 @@ function WeekBestCard({ list }: { list: WeekBest[] }) {
           <View style={{ flex: 1, minWidth: 0 }}>
             <Text style={t.small}>{w.typeName}</Text>
             <Text style={{ fontSize: 15, fontWeight: '800', color: C.ink }} numberOfLines={1}>{w.mine ? 'You won!' : w.name}{w.cityName ? ` · ${w.cityName}` : ''}</Text>
-            <Text style={{ fontSize: 13.5, color: C.body }} numberOfLines={1}>{w.title} · {w.likes} likes</Text>
+            <Text style={{ fontSize: 13.5, color: C.body }} numberOfLines={1}>{w.title} · {count(w.likes, 'like')}</Text>
           </View>
           <Text style={t.link}>{w.caseId ? 'See Case' : 'See'}</Text>
         </Pressable>

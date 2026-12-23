@@ -40,6 +40,7 @@ export default function DentalChart({ patientId, dentistId, readonly = false }: 
   const [selectedTooth, setSelectedTooth] = useState<number | null>(null)
   const [toothNote, setToothNote] = useState('')
   const [saving, setSaving] = useState(false)
+  const [saveError, setSaveError] = useState(false)
   const [chartId, setChartId] = useState<string | null>(null)
 
   useEffect(() => {
@@ -82,14 +83,19 @@ export default function DentalChart({ patientId, dentistId, readonly = false }: 
 
   async function saveChart(chartData: Record<number, ToothCondition>) {
     setSaving(true)
+    setSaveError(false)
     const supabase = createClient()
+    // Chart edits used to fail silently: the tooth turned colour on screen
+    // but was gone on the next visit. Check the write and say so.
     if (chartId) {
-      await supabase.from('dental_charts').update({ chart_data: chartData }).eq('id', chartId)
+      const { data, error } = await supabase.from('dental_charts').update({ chart_data: chartData }).eq('id', chartId).select('id')
+      if (error || !data?.length) setSaveError(true)
     } else {
-      const { data } = await supabase.from('dental_charts').insert({
+      const { data, error } = await supabase.from('dental_charts').insert({
         patient_id: patientId, dentist_id: dentistId, chart_data: chartData,
       }).select('id').single()
       if (data) setChartId(data.id)
+      if (error || !data) setSaveError(true)
     }
     setSaving(false)
   }
@@ -142,6 +148,7 @@ export default function DentalChart({ patientId, dentistId, readonly = false }: 
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
         <h3 style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: 16 }}>🦷 Dental Chart (FDI)</h3>
         {saving && <span style={{ fontSize: 12, color: 'var(--muted)' }}>Saving...</span>}
+        {!saving && saveError && <span role="alert" style={{ fontSize: 12, color: '#B91C1C', fontWeight: 600 }}>Not saved. Check your internet and tap the tooth again.</span>}
       </div>
 
       {/* Condition selector */}

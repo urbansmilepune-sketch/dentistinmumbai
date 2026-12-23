@@ -221,7 +221,7 @@ export default function LocationsPage() {
               <h2 style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 18 }}>
                 {editing.id ? 'Edit Location' : 'Add Location'}
               </h2>
-              <button onClick={() => !saving && setEditing(null)} style={{ background: 'none', border: 'none', fontSize: 22, cursor: 'pointer', color: 'var(--muted)' }}>✕</button>
+              <button aria-label="Close" onClick={() => !saving && setEditing(null)} style={{ background: 'none', border: 'none', fontSize: 22, cursor: 'pointer', color: 'var(--muted)' }}>✕</button>
             </div>
             <div style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 14, overflowY: 'auto' }}>
               <Field label="Clinic Name *">

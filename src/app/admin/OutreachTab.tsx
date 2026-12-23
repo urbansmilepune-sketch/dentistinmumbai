@@ -694,7 +694,7 @@ function PreviewModal({ subject, body, onClose }: { subject: string; body: strin
       <div style={{ position: 'relative', width: '100%', maxWidth: 600, background: '#fff', borderRadius: 14, padding: 0, overflow: 'hidden', maxHeight: '90vh', display: 'flex', flexDirection: 'column' }}>
         <div style={{ padding: '14px 18px', borderBottom: '1px solid #E2E8F0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <h3 style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: 16 }}>Preview</h3>
-          <button onClick={onClose} style={{ background: 'transparent', border: 'none', fontSize: 20, cursor: 'pointer', color: '#64748B' }}>×</button>
+          <button aria-label="Close" onClick={onClose} style={{ background: 'transparent', border: 'none', fontSize: 20, cursor: 'pointer', color: '#64748B' }}>×</button>
         </div>
         <div style={{ padding: 18, overflowY: 'auto' }}>
           <div style={{ fontSize: 11, color: '#94A3B8', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 4 }}>Subject</div>

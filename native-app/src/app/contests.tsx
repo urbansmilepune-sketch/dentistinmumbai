@@ -16,6 +16,7 @@ import { C } from '../lib/theme'
 import { webUrl } from '../lib/config'
 import { File, Paths } from 'expo-file-system'
 import * as Sharing from 'expo-sharing'
+import { count } from '../lib/format'
 
 /** Rank card picture straight to the share sheet (WhatsApp Status etc., 7 Dec 2026), not the browser. */
 async function shareCard(url: string, name: string) {
@@ -251,7 +252,7 @@ export default function Contests() {
             </View>
             <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 10 }}>
               <Text style={st.rank}>#{data.me.rank}</Text>
-              <Text style={{ fontSize: 14, color: C.body }}>of {data.total} entries</Text>
+              <Text style={{ fontSize: 14, color: C.body }}>of {count(data.total, 'entry', 'entries')}</Text>
             </View>
             <Text style={st.gap}>{data.me.behind === null ? 'You are leading. Keep sharing.' : `${data.me.behind} ${data.me.behind === 1 ? 'like' : 'likes'} behind #${data.me.rank - 1}.`}</Text>
             {!wk && data.me.prizeReady === false ? <Race followers={data.me.followers ?? 0} min={data.rules.minFollowers} /> : null}
@@ -327,7 +328,7 @@ export default function Contests() {
         <Card style={{ gap: 4, borderColor: C.orange, backgroundColor: '#FDF0E6' }}>
           <Text style={{ fontSize: 13, fontWeight: '700', color: C.ink }}>Last Week’s Best · {wk.lastWinner.weekLabel}</Text>
           <Text style={st.rowTitle}>{wk.lastWinner.title}</Text>
-          <Text style={st.hint}>{wk.lastWinner.name}{wk.lastWinner.cityName ? ` · ${wk.lastWinner.cityName}` : ''} · {wk.lastWinner.likes} likes</Text>
+          <Text style={st.hint}>{wk.lastWinner.name}{wk.lastWinner.cityName ? ` · ${wk.lastWinner.cityName}` : ''} · {count(wk.lastWinner.likes, 'like')}</Text>
         </Card>
       ) : null}
       <Card style={{ gap: 10 }}>
