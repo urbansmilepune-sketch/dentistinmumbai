@@ -5,13 +5,13 @@ import { notFound } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { getCityBySlug, getCityByDomain, cityOrigin, cityBrandName } from '@/config/cities'
 import SiteHeader from '@/components/SiteHeader'
-import DentistResultCard from '@/components/DentistResultCard'
 import LocalFeeGuide from '@/app/area/[slug]/LocalFeeGuide'
-import ShowMoreButton from '@/app/area/[slug]/ShowMoreButton'
+import PcmcDentistList, { type PcmcDentist } from './PcmcDentistList'
+import PcmcHeroButtons from './PcmcHeroButtons'
+import { TREATMENT_GUIDES, fairOrder } from '@/lib/treatmentGuides'
 import AreaFAQAccordion from '@/app/area/[slug]/AreaFAQAccordion'
-import { dentistCountLabel } from '@/lib/dentistCount'
 import { isOpenNowFromHours } from '@/lib/time'
-import { NAVY, NAVY_SOFT, TEAL } from '@/app/dentist/[slug]/profileTheme'
+import { NAVY, TEAL } from '@/app/dentist/[slug]/profileTheme'
 import { applyPatientVisibility } from '@/lib/patientVisibility'
 
 // PCMC (Pimpri-Chinchwad Municipal Corporation) umbrella landing page. NOT an
@@ -69,7 +69,7 @@ const PCMC_LABEL = 'Pimpri-Chinchwad (PCMC)'
 
 const DENTIST_SELECT = `
   id, slug, name, clinic_name, qualifications, experience_years,
-  gender, consultation_fee, emi_available, is_verified, tier,
+  gender, consultation_fee, emi_available, is_verified, verified_at, tier,
   profile_photo, whatsapp, phone, working_hours, lat, lng,
   avg_rating, review_count, area_id, hidden_fields,
   areas(name, slug),
@@ -149,7 +149,7 @@ export default async function PcmcPage() {
 
   // Per-area facts, derived from the fetched set (it already IS every active
   // dentist in these areas).
-  const subAreas = pcmcAreas.map(a => {
+  const subAreasRaw = pcmcAreas.map(a => {
     const inArea = rows.filter(d => String(d.area_id) === a.id)
     const f = inArea.map(d => d.consultation_fee).filter((x): x is number => typeof x === 'number' && x > 0)
     return {
@@ -160,7 +160,18 @@ export default async function PcmcPage() {
       female: inArea.filter(d => String(d.gender || '').toLowerCase() === 'female').length,
       minFee: f.length ? Math.min(...f) : null,
     }
-  }).filter(a => a.count > 0).sort((x, y) => y.count - x.count)
+  }).filter(a => a.count > 0)
+  // Two `areas` rows can share a name (Pimple Saudagar, Dec 2026): show one
+  // entry with both counts, linking to the row with more dentists.
+  const byName = new Map<string, (typeof subAreasRaw)[number]>()
+  for (const a of subAreasRaw.sort((x, y) => y.count - x.count)) {
+    const k = norm(a.name)
+    const cur = byName.get(k)
+    if (!cur) { byName.set(k, { ...a }); continue }
+    cur.count += a.count; cur.sunday += a.sunday; cur.emi += a.emi; cur.female += a.female
+    cur.minFee = cur.minFee === null ? a.minFee : a.minFee === null ? cur.minFee : Math.min(cur.minFee, a.minFee)
+  }
+  const subAreas = [...byName.values()].sort((x, y) => y.count - x.count)
 
   // Treatment fees across PCMC: dentists offering each treatment and the
   // published fee range.
@@ -171,7 +182,10 @@ export default async function PcmcPage() {
       if (!t?.slug) continue
       const cur = tMap.get(t.slug) ?? { name: t.name, slug: t.slug, offering: 0, feeCount: 0, min: Infinity, max: 0 }
       cur.offering++
-      if (typeof dt.fee_from === 'number' && dt.fee_from > 0) {
+      // A fee under the treatment's believable floor (e.g. ₹400 for braces)
+      // is a consultation charge typed into the wrong box: leave it out.
+      const floor = TREATMENT_GUIDES[t.slug]?.floor ?? 1
+      if (typeof dt.fee_from === 'number' && dt.fee_from >= floor) {
         cur.feeCount++
         cur.min = Math.min(cur.min, dt.fee_from)
         cur.max = Math.max(cur.max, typeof dt.fee_to === 'number' && dt.fee_to > 0 ? dt.fee_to : dt.fee_from)
@@ -187,16 +201,59 @@ export default async function PcmcPage() {
   const areaNames = subAreas.map(a => a.name)
   const areaListText = areaNames.length > 1 ? `${areaNames.slice(0, -1).join(', ')} and ${areaNames[areaNames.length - 1]}` : areaNames.join('')
 
+  // Fair order: fee publishers first, then a daily shuffle (same for every
+  // visitor that day). Nobody, team accounts included, is pinned on top.
+  const ordered = fairOrder(list.map(d => ({ ...d, _feeFrom: typeof d.consultation_fee === 'number' && d.consultation_fee > 0 ? d.consultation_fee : null })))
+  const isMds = (q: unknown) => /\bMDS\b/i.test(String(q || ''))
+  const mdsCount = list.filter(d => isMds(d.qualifications)).length
+
+  // Only what the card and the filters read, so the page stays light.
+  const slim: PcmcDentist[] = ordered.map(d => ({
+    id: d.id, slug: d.slug, name: d.name, clinic_name: d.clinic_name, qualifications: d.qualifications,
+    experience_years: d.experience_years, gender: d.gender, consultation_fee: d.consultation_fee,
+    emi_available: d.emi_available, is_verified: d.is_verified, verified_at: d.verified_at ?? null,
+    profile_photo: d.profile_photo, working_hours: d.working_hours, areas: d.areas,
+    avg_rating: d.avg_rating, review_count: d.review_count,
+    _open: isOpenNowFromHours(d.working_hours),
+    _sunday: !!d.working_hours?.sun?.is_open,
+    _mds: isMds(d.qualifications),
+    _lat: typeof d.lat === 'number' ? d.lat : null,
+    _lng: typeof d.lng === 'number' ? d.lng : null,
+  }))
+
+  // "Most charge ₹X–₹Y": the middle half of published consultation fees.
+  const sortedFees = [...fees].sort((a, b) => a - b)
+  const q = (p: number) => sortedFees[Math.min(sortedFees.length - 1, Math.floor(p * (sortedFees.length - 1)))]
+  const typicalLow = sortedFees.length >= 4 ? q(0.25) : null
+  const typicalHigh = sortedFees.length >= 4 ? q(0.75) : null
+
+  const topAreaNames = subAreas.slice(0, 4).map(a => a.name)
+  const moreAreas = Math.max(subAreas.length - 4, 0)
+  const updated = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' })
+
+  // PCMC localities with no dentist listed yet: invite dentists there.
+  const listedNames = new Set(subAreas.map(a => norm(a.name)))
+  const emptyLocalities = ['Nigdi', 'Thergaon', 'Kalewadi', 'Tathawade', 'Pimple Gurav', 'Sangvi', 'Chikhali'].filter(n => !listedNames.has(norm(n)))
+  const joinList = (xs: string[]) => xs.length > 1 ? `${xs.slice(0, -1).join(', ')} or ${xs[xs.length - 1]}` : xs.join('')
+
   const faqs = [
     {
-      q: 'Who is the best dentist in Pimpri-Chinchwad?',
-      a: `${totalCount > 0 ? `${totalCount} verified dentists practise` : 'Verified dentists practise'} across PCMC on ${PUNE.domain}. Compare their qualifications, experience, fees and reviews on this page. No dentist pays to be listed higher.`,
+      q: 'Which dentist near me in PCMC is open now?',
+      a: openNowCount > 0
+        ? `${openNowCount} of ${totalCount} PCMC dentists on this page were open when it loaded. Tap "Find Dentists Near Me" and turn on "Open Now" to see the closest open clinic first.`
+        : `Tap "Find Dentists Near Me" to see the closest of ${totalCount} PCMC dentists, then check each clinic's timings on its profile.`,
+    },
+    {
+      q: 'Is any dentist open on Sunday in Pimpri-Chinchwad?',
+      a: sundayCount > 0
+        ? `Yes, ${plural(sundayCount, 'clinic lists', 'clinics list')} Sunday hours in Pimpri-Chinchwad${subAreas.find(a => a.sunday > 0) ? `, including in ${subAreas.filter(a => a.sunday > 0).slice(0, 3).map(a => a.name).join(', ')}` : ''}. Use the "Open Sunday" filter.`
+        : 'None of the PCMC clinics listed here shows Sunday hours yet. Check each profile for the latest timings.',
     },
     {
       q: 'How much does a dentist consultation cost in PCMC?',
       a: avgFee !== null && lowestFee !== null && highestFee !== null
-        ? `Published consultation fees in Pimpri-Chinchwad range from ${inr(lowestFee)} to ${inr(highestFee)}, with an average of ${inr(avgFee)} across ${plural(pricedCount, 'dentist', 'dentists')} who list a fee.`
-        : 'Most PCMC clinics confirm the consultation fee when you book. Ask the clinic on WhatsApp before your visit.',
+        ? `Published consultation fees in Pimpri-Chinchwad range from ${inr(lowestFee)} to ${inr(highestFee)}${typicalLow !== null && typicalHigh !== null ? `, most often ${inr(typicalLow)} to ${inr(typicalHigh)}` : ''}, with an average of ${inr(avgFee)} across ${plural(pricedCount, 'dentist', 'dentists')} who list a fee.`
+        : 'Most PCMC clinics confirm the consultation fee when you book. Ask the clinic before your visit.',
     },
     {
       q: 'How much does a root canal cost in Pimpri-Chinchwad?',
@@ -205,10 +262,10 @@ export default async function PcmcPage() {
         : 'Root canal treatment in Pune usually costs ₹3,000 to ₹8,000 per tooth, plus a crown. Ask PCMC clinics for a written estimate.',
     },
     {
-      q: 'Is any dentist open on Sunday in PCMC?',
-      a: sundayCount > 0
-        ? `Yes, ${plural(sundayCount, 'clinic lists', 'clinics list')} Sunday hours in Pimpri-Chinchwad${subAreas.find(a => a.sunday > 0) ? `, including in ${subAreas.filter(a => a.sunday > 0).slice(0, 2).map(a => a.name).join(' and ')}` : ''}.`
-        : 'None of the PCMC clinics listed here shows Sunday hours yet. Check each profile for the latest timings.',
+      q: 'Who is the best braces or implant specialist in PCMC?',
+      a: mdsCount > 0
+        ? `${plural(mdsCount, 'PCMC dentist holds', 'PCMC dentists hold')} an MDS (specialist degree). Use the "MDS Specialist" filter, then compare experience, fees and reviews on each profile.`
+        : 'Compare each dentist\'s qualifications, experience and fees on their profile before you book.',
     },
     {
       q: 'Can I pay for dental treatment in EMI in Pimpri-Chinchwad?',
@@ -217,8 +274,8 @@ export default async function PcmcPage() {
         : 'No PCMC dentist on this page lists EMI yet. Ask the clinic directly; many arrange it for larger treatments.',
     },
     {
-      q: 'Which PCMC areas are covered?',
-      a: areaListText ? `${areaListText}.` : 'Wakad, Chinchwad, Pimpri, Ravet, Akurdi, Punawale, Moshi and Bhosari.',
+      q: 'Is booking through dentistIN free?',
+      a: 'Yes. Booking is free for patients. You pay only the clinic, at the clinic.',
     },
   ]
 
@@ -241,13 +298,12 @@ export default async function PcmcPage() {
     about: { '@type': 'Place', name: 'Pimpri-Chinchwad, Pune' },
     mainEntity: {
       '@type': 'ItemList',
-      numberOfItems: list.length,
-      itemListElement: list.slice(0, 20).map((d: { slug: string; name: string }, i: number) => ({
+      numberOfItems: slim.length,
+      itemListElement: slim.slice(0, 20).map((d, i) => ({
         '@type': 'ListItem', position: i + 1, name: d.name, url: `${origin}/dentist/${d.slug}`,
       })),
     },
   }
-
   const faqSchema = {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
@@ -255,138 +311,141 @@ export default async function PcmcPage() {
   }
 
   const stats = [
-    { value: String(totalCount), label: totalCount === 1 ? 'dentist' : 'dentists' },
-    { value: String(openNowCount), label: 'open now' },
-    ...(lowestFee !== null && highestFee !== null
-      ? [{ value: lowestFee !== highestFee ? `${inr(lowestFee)}–${inr(highestFee)}` : inr(lowestFee), label: 'consultation' }]
-      : []),
+    { value: String(totalCount), label: totalCount === 1 ? 'dentist' : 'dentists', color: NAVY },
+    { value: String(openNowCount), label: 'open now', color: '#15803D' },
+    ...(avgFee !== null ? [{ value: inr(avgFee), label: 'avg consult', color: NAVY }] : []),
+    ...(mdsCount > 0 ? [{ value: String(mdsCount), label: 'MDS specialists', color: NAVY }] : []),
   ]
-
-  const leadParts = [
-    totalCount > 0 ? `${totalCount} verified dentists across ${plural(subAreas.length, 'PCMC area', 'PCMC areas')}.` : 'Verified dentists across PCMC.',
-    lowestFee !== null ? `Consultation from ${inr(lowestFee)}.` : '',
-    sundayCount > 0 ? `${plural(sundayCount, 'clinic is', 'clinics are')} open on Sunday.` : '',
-    emiCount > 0 ? `${emiCount} offer EMI.` : '',
-    'Compare and book free.',
-  ].filter(Boolean).join(' ')
-
-  const visible = list.slice(0, 10)
-  const hidden = list.slice(10)
 
   const h2 = { fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 20, color: NAVY, marginBottom: 12 } as const
   const card = { background: '#fff', border: '1px solid var(--border)', borderRadius: 16, padding: 'clamp(18px, 4vw, 28px)' } as const
-  const th = { textAlign: 'left' as const, padding: '10px 10px', fontSize: 12.5, fontWeight: 700, color: NAVY, background: '#F8FAFC', borderBottom: '1px solid var(--border)' }
-  const td = { padding: '10px 10px', fontSize: 14, color: 'var(--text-secondary)', borderBottom: '1px solid var(--border)' }
 
   return (
-    <>
+    <div className="pcmc-page">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
 
       <SiteHeader city={PUNE} />
 
-      {/* HERO — answer first */}
-      <section style={{ background: `linear-gradient(135deg, ${NAVY} 0%, ${NAVY_SOFT} 100%)`, padding: '28px 20px 36px' }}>
-        <div className="container">
-          <nav aria-label="Breadcrumb" style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, color: 'rgba(255,255,255,0.6)', marginBottom: 16, flexWrap: 'wrap' }}>
-            <Link href="/" style={{ color: 'rgba(255,255,255,0.85)' }}>{PUNE.cityName}</Link>
+      {/* HERO: answer first (approved mockup, 23 Dec 2026) */}
+      <section style={{ background: '#F1F6FE', padding: '20px 16px 24px', borderBottom: '1px solid #E2E8F0' }}>
+        <div className="container" style={{ maxWidth: 860 }}>
+          <nav aria-label="Breadcrumb" style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, color: 'var(--muted)', marginBottom: 10, flexWrap: 'wrap' }}>
+            <Link href="/" style={{ color: TEAL }}>{PUNE.cityName}</Link>
             <span>›</span>
-            <Link href="/dentists" style={{ color: 'rgba(255,255,255,0.85)' }}>Dentists</Link>
+            <Link href="/dentists" style={{ color: TEAL }}>Dentists</Link>
             <span>›</span>
-            <span style={{ color: '#fff', fontWeight: 600 }}>Pimpri-Chinchwad</span>
+            <span style={{ color: NAVY, fontWeight: 600 }}>Pimpri-Chinchwad</span>
           </nav>
 
-          <h1 style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 'clamp(1.6rem, 5vw, 2.4rem)', color: '#fff', marginBottom: 10, lineHeight: 1.2 }}>
+          <h1 style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 'clamp(1.6rem, 5vw, 2.4rem)', color: NAVY, margin: '0 0 10px', lineHeight: 1.2 }}>
             Best Dentists in Pimpri-Chinchwad (PCMC)
           </h1>
-          <p style={{ color: 'rgba(255,255,255,0.85)', fontSize: 15, lineHeight: 1.6, marginBottom: 20, maxWidth: 720 }}>
-            {leadParts}
+          <p style={{ color: '#1E293B', fontSize: 15.5, lineHeight: 1.6, margin: '0 0 8px', maxWidth: 720 }}>
+            {totalCount > 0 ? (
+              <>
+                <strong>{totalCount} verified dentists</strong> across {topAreaNames.join(', ')}{moreAreas > 0 ? ` and ${plural(moreAreas, 'more area', 'more areas')}` : ''}.
+                {typicalLow !== null && typicalHigh !== null && avgFee !== null && (
+                  <> Most charge <strong>{typicalLow !== typicalHigh ? `${inr(typicalLow)}–${inr(typicalHigh)}` : inr(typicalLow)}</strong> to consult (average {inr(avgFee)}).</>
+                )}
+                {sundayCount > 0 && <> {plural(sundayCount, 'clinic opens', 'clinics open')} on Sunday{emiCount > 0 ? `, ${emiCount} offer EMI` : ''}.</>}
+              </>
+            ) : 'Verified dentists across PCMC. Compare and book free.'}
           </p>
-
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
-            {stats.map(stat => (
-              <div key={stat.label} style={{
-                display: 'inline-flex', alignItems: 'baseline', gap: 6,
-                padding: '8px 14px', background: 'rgba(255,255,255,0.08)',
-                border: '1px solid rgba(255,255,255,0.15)', borderRadius: 12,
-              }}>
-                <span style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 16, color: TEAL }}>{stat.value}</span>
-                <span style={{ fontSize: 12.5, color: 'rgba(255,255,255,0.7)' }}>{stat.label}</span>
-              </div>
-            ))}
-          </div>
+          <p style={{ fontSize: 12.5, color: 'var(--muted)', margin: '0 0 16px' }}>
+            Updated {updated} · No dentist pays to rank higher
+          </p>
+          {totalCount > 0 && <PcmcHeroButtons openCount={openNowCount} />}
         </div>
       </section>
 
-      <main style={{ background: 'var(--bg)', padding: '24px 16px 48px' }}>
+      {/* Quick facts */}
+      {totalCount > 0 && (
+        <section aria-label="Quick facts" style={{ background: '#fff', borderBottom: '1px solid #E2E8F0' }}>
+          <div className="container" style={{ maxWidth: 860, display: 'grid', gridTemplateColumns: `repeat(${stats.length}, minmax(0, 1fr))`, gap: 6, padding: '14px 16px' }}>
+            {stats.map(s => (
+              <div key={s.label} style={{ textAlign: 'center' }}>
+                <div style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 19, color: s.color }}>{s.value}</div>
+                <div style={{ fontSize: 12, color: 'var(--muted)' }}>{s.label}</div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <main style={{ background: 'var(--bg)', padding: '22px 16px 48px' }}>
         <div className="container" style={{ maxWidth: 860 }}>
 
-          {/* Sub-area chips */}
-          <div style={{ marginBottom: 24 }}>
-            <h2 style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: 15, color: NAVY, marginBottom: 12 }}>
-              Areas in PCMC
-            </h2>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-              {subAreas.map(a => (
-                <Link key={a.slug} href={`/area/${a.slug}`} style={{
-                  display: 'inline-flex', alignItems: 'center', gap: 6,
-                  padding: '8px 14px', background: '#fff', color: NAVY,
-                  border: '1px solid var(--border)', borderRadius: 20, fontSize: 13, fontWeight: 600,
-                }}>
-                  📍 {a.name}
-                  <span style={{ color: 'var(--muted)', fontWeight: 500 }}>· {dentistCountLabel(a.count)}</span>
-                </Link>
-              ))}
-            </div>
-          </div>
-
-          {/* Treatment fees across PCMC */}
-          {treatmentRows.length > 0 && (
-            <div style={{ ...card, marginBottom: 28 }}>
-              <h2 style={h2}>Treatment Fees in Pimpri-Chinchwad</h2>
-              <p style={{ fontSize: 13.5, color: 'var(--muted)', marginBottom: 14 }}>
-                Starting fees PCMC dentists publish on their profiles. Updates by itself.
-              </p>
-              <div style={{ overflowX: 'auto' }}>
-                <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-                  <thead><tr><th style={th}>Treatment</th><th style={th}>Dentists</th><th style={{ ...th, textAlign: 'right' }}>Fees</th></tr></thead>
-                  <tbody>
-                    {treatmentRows.map(t => (
-                      <tr key={t.slug}>
-                        <td style={td}><Link href={`/treatment/${t.slug}`} style={{ color: TEAL, fontWeight: 600 }}>{t.name}</Link></td>
-                        <td style={td}>{t.offering}</td>
-                        <td style={{ ...td, textAlign: 'right', whiteSpace: 'nowrap', fontWeight: t.feeCount ? 700 : 400, color: t.feeCount ? NAVY : 'var(--muted)' }}>{feeText(t)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          )}
-
-          {/* Dentist list: 10 first, the rest behind a button */}
-          <h2 style={h2}>Dentists in Pimpri-Chinchwad</h2>
-          {list.length === 0 ? (
+          {/* Dentist list */}
+          <h2 id="pcmc-dentists" style={{ ...h2, scrollMarginTop: 80 }}>Dentists in Pimpri-Chinchwad</h2>
+          {slim.length === 0 ? (
             <div style={{ background: '#fff', border: '1px solid #E2E8F0', borderRadius: 16, padding: '40px 24px', textAlign: 'center' }}>
-              <h2 style={{ fontFamily: 'var(--font-heading)', fontSize: 19, fontWeight: 800, color: NAVY, marginBottom: 8 }}>
+              <p style={{ fontFamily: 'var(--font-heading)', fontSize: 19, fontWeight: 800, color: NAVY, marginBottom: 8 }}>
                 We&apos;re adding dentists in Pimpri-Chinchwad soon
-              </h2>
+              </p>
               <Link href="/dentists" className="btn btn-primary">Browse all {PUNE.cityName} dentists</Link>
             </div>
           ) : (
             <>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-                {visible.map(d => <DentistResultCard key={d.id} dentist={d} />)}
+              <PcmcDentistList dentists={slim} />
+              <div style={{ marginTop: 16, background: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: 12, padding: '12px 14px', fontSize: 13.5, lineHeight: 1.55, color: 'var(--text-secondary)' }}>
+                <strong style={{ color: NAVY }}>How we order this list:</strong> clinics that publish their fee come first, then the order changes every day so each clinic gets a fair turn. If you share your location, the closest come first. No clinic can pay to be first, and our own team&apos;s clinics are never pinned on top.
               </div>
-              <ShowMoreButton count={hidden.length} areaName="Pimpri-Chinchwad">
-                {hidden.map(d => <DentistResultCard key={d.id} dentist={d} />)}
-              </ShowMoreButton>
             </>
           )}
 
+          {/* Areas */}
+          <div style={{ marginTop: 32 }}>
+            <h2 style={h2}>Areas in PCMC</h2>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+              {subAreas.map(a => (
+                <Link key={a.slug} href={`/area/${a.slug}`} style={{
+                  display: 'inline-flex', alignItems: 'center', gap: 6, minHeight: 40,
+                  padding: '8px 14px', background: '#fff', color: NAVY,
+                  border: '1px solid #CBD5E1', borderRadius: 999, fontSize: 13.5, fontWeight: 600,
+                }}>
+                  {a.name}
+                  <span style={{ color: 'var(--muted)', fontWeight: 500 }}>{a.count}</span>
+                </Link>
+              ))}
+            </div>
+            {emptyLocalities.length > 0 && (
+              <p style={{ fontSize: 13.5, lineHeight: 1.55, color: 'var(--text-secondary)', margin: '12px 0 0' }}>
+                No dentist listed yet in {joinList(emptyLocalities)}.{' '}
+                <Link href="/for-dentists/register" style={{ color: TEAL, fontWeight: 700 }}>Know a dentist there? Invite them to list free</Link>
+              </p>
+            )}
+          </div>
+
+          {/* Treatment fees across PCMC */}
+          {treatmentRows.length > 0 && (
+            <div style={{ marginTop: 32 }}>
+              <h2 style={{ ...h2, marginBottom: 4 }}>Treatment Costs in PCMC</h2>
+              <p style={{ fontSize: 13, color: 'var(--muted)', margin: '0 0 12px' }}>
+                Starting fees PCMC dentists publish. Tap a treatment to compare dentists.
+              </p>
+              <div style={{ background: '#fff', border: '1px solid #E2E8F0', borderRadius: 14, overflow: 'hidden' }}>
+                {treatmentRows.map((t, i) => (
+                  <Link key={t.slug} href={`/treatment/${t.slug}`} style={{
+                    display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12,
+                    padding: '12px 14px', borderTop: i ? '1px solid #F1F5F9' : 'none', color: NAVY,
+                  }}>
+                    <span style={{ fontSize: 14.5, fontWeight: 600 }}>
+                      {t.name}
+                      <span style={{ display: 'block', fontSize: 12, fontWeight: 400, color: 'var(--muted)' }}>{plural(t.offering, 'dentist', 'dentists')}</span>
+                    </span>
+                    <span style={{ fontSize: 14.5, fontWeight: t.feeCount ? 700 : 500, whiteSpace: 'nowrap', color: t.feeCount ? NAVY : 'var(--muted)' }}>
+                      {feeText(t)} <span style={{ color: TEAL }} aria-hidden="true">›</span>
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          )}
+
           {/* Live consultation fee guide across the cluster */}
-          <div style={{ marginTop: 40 }}>
+          <div style={{ marginTop: 32 }}>
             <LocalFeeGuide
               areaName={PCMC_LABEL}
               totalCount={totalCount}
@@ -397,11 +456,11 @@ export default async function PcmcPage() {
             />
           </div>
 
-          {/* Area by area — one line of live facts per locality */}
+          {/* Area by area: one line of live facts per locality */}
           {subAreas.length > 0 && (
-            <div style={{ ...card, marginTop: 40 }}>
+            <div style={{ ...card, marginTop: 32 }}>
               <h2 style={h2}>Dentists in Each PCMC Area</h2>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                 {subAreas.map(a => {
                   const bits: string[] = []
                   if (a.sunday > 0) bits.push(`${a.sunday} open on Sunday`)
@@ -409,14 +468,9 @@ export default async function PcmcPage() {
                   if (a.emi > 0) bits.push(`${a.emi} offer EMI`)
                   if (a.female > 0) bits.push(plural(a.female, 'woman dentist', 'women dentists'))
                   return (
-                    <div key={a.slug}>
-                      <h3 style={{ fontFamily: 'var(--font-heading)', fontSize: 16, fontWeight: 700, marginBottom: 2 }}>
-                        <Link href={`/area/${a.slug}`} style={{ color: TEAL }}>Dentists in {a.name}</Link>
-                      </h3>
-                      <p style={{ fontSize: 14.5, color: 'var(--text-secondary)', lineHeight: 1.6, margin: 0 }}>
-                        {plural(a.count, 'dentist', 'dentists')}{bits.length ? `: ${bits.slice(0, 3).join(', ')}` : ''}.
-                      </p>
-                    </div>
+                    <p key={a.slug} style={{ fontSize: 14.5, color: 'var(--text-secondary)', lineHeight: 1.6, margin: 0 }}>
+                      <Link href={`/area/${a.slug}`} style={{ color: TEAL, fontWeight: 700 }}>Dentists in {a.name}</Link>: {plural(a.count, 'dentist', 'dentists')}{bits.length ? `, ${bits.slice(0, 3).join(', ')}` : ''}.
+                    </p>
                   )
                 })}
               </div>
@@ -424,23 +478,48 @@ export default async function PcmcPage() {
           )}
 
           {/* FAQ */}
-          <div style={{ marginTop: 40 }}>
+          <div style={{ marginTop: 32 }}>
             <h2 style={h2}>Questions Patients Ask</h2>
             <AreaFAQAccordion items={faqs} />
           </div>
 
+          {/* Every profile, linked (the interactive list renders 10 at a time) */}
+          {slim.length > 0 && (
+            <details style={{ ...card, marginTop: 32 }}>
+              <summary style={{ cursor: 'pointer', fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 17, color: NAVY }}>
+                All {slim.length} Dentists in PCMC (A–Z)
+              </summary>
+              <ul style={{ listStyle: 'none', padding: 0, margin: '12px 0 0', display: 'grid', gap: 6 }}>
+                {[...slim].sort((a, b) => a.name.localeCompare(b.name)).map(d => (
+                  <li key={d.id} style={{ fontSize: 14, lineHeight: 1.5, color: 'var(--text-secondary)' }}>
+                    <Link href={`/dentist/${d.slug}`} style={{ color: TEAL, fontWeight: 600 }}>{d.name}</Link>
+                    {d.clinic_name ? `, ${d.clinic_name.trim()}` : ''}{d.areas?.name ? ` · ${d.areas.name}` : ''}
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
+
           {/* SEO content */}
-          <div style={{ ...card, marginTop: 40 }}>
+          <div style={{ ...card, marginTop: 32 }}>
             <h2 style={h2}>Finding a Dentist in Pimpri-Chinchwad (PCMC)</h2>
-            <p style={{ fontSize: 15, color: 'var(--text-secondary)', lineHeight: 1.8, marginBottom: 16 }}>
+            <p style={{ fontSize: 15, color: 'var(--text-secondary)', lineHeight: 1.8, margin: 0 }}>
               Pimpri-Chinchwad is Pune&apos;s twin city{areaListText ? `, spanning ${areaListText}` : ''}. Whether you need a
               routine check-up, a family dental clinic, braces or dental implants in PCMC, this page brings every
               verified {cityBrandName(PUNE)} listing across the PCMC belt into one place so you can compare fees and
               reviews before you book.
             </p>
-            <p style={{ fontSize: 15, color: 'var(--text-secondary)', lineHeight: 1.8, margin: 0 }}>
-              Tap any area above to see dentists in that locality, or open a treatment to compare its cost across Pune.
+          </div>
+
+          {/* For dentists */}
+          <div style={{ marginTop: 32, background: NAVY, color: '#fff', borderRadius: 16, padding: '18px 18px 20px' }}>
+            <h2 style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: 17, margin: '0 0 6px', color: '#fff' }}>Are you a dentist in PCMC?</h2>
+            <p style={{ fontSize: 14, color: '#CBD5E1', lineHeight: 1.55, margin: '0 0 14px' }}>
+              Get found by patients searching in {topAreaNames.slice(0, 2).join(', ') || 'Wakad, Chinchwad'} and nearby. Free, takes 5 minutes.
             </p>
+            <Link href="/for-dentists/register" style={{ display: 'inline-flex', alignItems: 'center', height: 46, padding: '0 18px', background: '#EF8232', color: NAVY, borderRadius: 10, fontWeight: 700, fontSize: 15 }}>
+              List Your Clinic Free
+            </Link>
           </div>
         </div>
       </main>
@@ -448,6 +527,6 @@ export default async function PcmcPage() {
       <footer style={{ background: '#0A1628', padding: '32px 20px', color: 'rgba(255,255,255,0.7)', textAlign: 'center' }}>
         <p style={{ fontSize: 13 }}>© {new Date().getFullYear()} {PUNE.domain}</p>
       </footer>
-    </>
+    </div>
   )
 }
