@@ -1,8 +1,8 @@
-// GET /api/admin/ceo?view=home|usage|sponsor&period=7|30|90&type=all|practising|no_clinic|student&city=<slug>
+// GET /api/admin/ceo?view=home|usage|sponsor|pune&period=7|30|90&type=all|practising|no_clinic|student&city=<slug>
 // CEO admin screens (9 Dec 2026). All numbers from src/lib/adminCeo.ts.
 import { NextRequest, NextResponse } from 'next/server'
 import { requireAdmin } from '@/lib/adminAuth'
-import { loadCeoHome, loadSponsor, loadUsage, normalizeCeoPeriod, normalizeTypeFilter } from '@/lib/adminCeo'
+import { loadCeoHome, loadPuneScoreboard, loadSponsor, loadUsage, normalizeCeoPeriod, normalizeTypeFilter } from '@/lib/adminCeo'
 import { CITY_CONFIGS } from '@/config/cities'
 
 export const dynamic = 'force-dynamic'
@@ -19,6 +19,7 @@ export async function GET(request: NextRequest) {
     switch (sp.get('view')) {
       case 'usage': return NextResponse.json(await loadUsage(db, { type, city }))
       case 'sponsor': return NextResponse.json(await loadSponsor(db))
+      case 'pune': return NextResponse.json(await loadPuneScoreboard(db))
       default: return NextResponse.json(await loadCeoHome(db, { period: normalizeCeoPeriod(sp.get('period')), type, city }))
     }
   } catch (err) {

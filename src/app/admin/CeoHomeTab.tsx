@@ -8,6 +8,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { CeoHome, ListFilter, Period, TypeFilter } from '@/lib/adminCeo'
 import { DENTIST_TYPE_LABEL } from '@/lib/dentistType'
+import PuneScoreboard from './PuneScoreboard'
 import { Bars, C, Card, ErrorBox, Kpi, Loading, Segmented, TYPE_DOT, TYPE_OPTIONS, grid, num, pct } from './ceoUi'
 
 const PERIODS: { id: Period; label: string }[] = [
@@ -25,7 +26,7 @@ function greeting(): string {
   return h < 12 ? 'Good Morning' : h < 17 ? 'Good Afternoon' : 'Good Evening'
 }
 
-export default function CeoHomeTab({ cityFilter, onGo }: { cityFilter: string | null; onGo: (section: string, listFilter?: ListFilter) => void }) {
+export default function CeoHomeTab({ cityFilter, onGo, signupWeeks }: { cityFilter: string | null; onGo: (section: string, listFilter?: ListFilter) => void; signupWeeks?: { label: string; count: number }[] }) {
   const [period, setPeriod] = useState<Period>(7)
   const [type, setType] = useState<TypeFilter>('all')
   const [data, setData] = useState<CeoHome | null>(null)
@@ -58,6 +59,8 @@ export default function CeoHomeTab({ cityFilter, onGo }: { cityFilter: string | 
           <Segmented label="Dentist type" value={type} options={TYPE_OPTIONS} onChange={setType} />
         </div>
       </header>
+
+      {(!cityFilter || cityFilter === 'pune') && <PuneScoreboard />}
 
       {error && <ErrorBox msg={error} retry={load} />}
       {!data && !error && <Loading what="the CEO numbers" />}
@@ -164,6 +167,12 @@ export default function CeoHomeTab({ cityFilter, onGo }: { cityFilter: string | 
               <Bars rows={data.cities} color={C.navy} labelWidth={170} />
             </Card>
           </div>
+
+          {signupWeeks && signupWeeks.length > 0 && (
+            <Card title="New Sign-Ups Per Week" note="Last 8 weeks, newest at the bottom. Each row is the 7 days starting that date.">
+              <Bars rows={signupWeeks.map(w => ({ label: `Week of ${w.label}`, n: w.count }))} labelWidth={150} />
+            </Card>
+          )}
 
           <div style={grid(300)}>
             <Card title={`Engagement · ${pLabel}`}>

@@ -10,48 +10,48 @@ import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { getCityByDomain, CITY_CONFIGS, DEFAULT_CITY, type CityConfig } from '@/config/cities'
 
-// Nav regrouped for the CEO admin (9 Dec 2026): the CEO pages first, then
-// dentists, then the to-do queues, then tools. `id` keys mirror the section
-// state keys in AdminPageClient — don't rename without updating both sides.
+// Nav regrouped for the CEO admin (9 Dec 2026), cleaned up 24 Dec 2026
+// (mockup https://claude.ai/artifact/A27hvdUvsJydoTWi37KSha): 33 tabs -> 27.
+// Removed from the sidebar: Enquiries, Blog, Visit Logs (no data / placeholder),
+// Case Night and Communities (empty so far; their pages are kept in
+// AdminPageClient). Personal Hello merged into Welcome New Dentists. `id` keys
+// mirror the section state keys in AdminPageClient — don't rename without
+// updating both sides.
 const NAV_GROUPS: { title: string; items: { id: string; label: string; icon: string }[] }[] = [
   { title: 'CEO', items: [
     { id: 'ceo',            label: 'CEO Home',         icon: '🎯' },
     { id: 'usage',          label: 'Live & Usage',     icon: '🟠' },
-    { id: 'sponsor',        label: 'Sponsor Audience', icon: '🤝' },
-    { id: 'week-12',        label: 'Week-12 Dentists', icon: '📱' },
-    { id: 'dashboard',      label: 'Trends & Site Health', icon: '🧭' },
     { id: 'analytics',      label: 'Patients & Bookings', icon: '📈' },
-    { id: 'dentist-health', label: 'Dentist Health',   icon: '🩺' },
-    { id: 'clinic-access',  label: 'Clinic Access Log', icon: '🔐' },
   ] },
   { title: 'Dentists', items: [
-    { id: 'dentists',       label: 'All Dentists',   icon: '🦷' },
+    { id: 'dentists',       label: 'All Dentists',     icon: '🦷' },
+    { id: 'dentist-health', label: 'Dentist Health',   icon: '🩺' },
+    { id: 'week-12',        label: 'Week-12 Dentists', icon: '📱' },
+  ] },
+  { title: 'To-Do Queues', items: [
     { id: 'registrations',  label: 'Registrations',  icon: '📋' },
     { id: 'verify',         label: 'Verify',         icon: '✅' },
     { id: 'student-ids',    label: 'Student IDs',    icon: '🎓' },
-    { id: 'mds',            label: 'MDS Questions',  icon: '📝' },
-    { id: 'welcome',        label: 'Welcome Queue',  icon: '👋' },
-    { id: 'hello',          label: 'Personal Hello', icon: '🙌' },
-  ] },
-  { title: 'To-Do Queues', items: [
+    { id: 'welcome',        label: 'Welcome New Dentists', icon: '👋' },
     { id: 'reviews',        label: 'Reviews',        icon: '⭐' },
     { id: 'cases',          label: 'Cases',          icon: '🩻' },
     { id: 'appointments',   label: 'Appointments',   icon: '📅' },
-    { id: 'enquiries',      label: 'Enquiries',      icon: '💬' },
   ] },
-  { title: 'Tools', items: [
+  { title: 'India Network', items: [
     { id: 'contests',       label: 'Contests',       icon: '🏆' },
-    { id: 'communities',    label: 'Communities',    icon: '👥' },
-    { id: 'anonymous',      label: 'Anonymous Questions', icon: '🕶️' },
     { id: 'jobs',           label: 'Jobs',           icon: '💼' },
     { id: 'events',         label: 'Events',         icon: '🎟️' },
     { id: 'products',       label: 'Products',       icon: '🧪' },
+    { id: 'anonymous',      label: 'Anonymous Questions', icon: '🕶️' },
     { id: 'seniors',        label: 'Seniors',        icon: '🎖️' },
-    { id: 'case-night',     label: 'Case Night',     icon: '🌙' },
+  ] },
+  { title: 'Tools', items: [
     { id: 'communications', label: 'Messages',       icon: '📣' },
-    { id: 'visit-logs',     label: 'Visit Logs',     icon: '🗒️' },
     { id: 'articles',       label: 'Articles',       icon: '✍️' },
-    { id: 'blog',           label: 'Blog',           icon: '📝' },
+    { id: 'mds',            label: 'MDS Questions',  icon: '📝' },
+    { id: 'sponsor',        label: 'Sponsor Audience', icon: '🤝' },
+    { id: 'dashboard',      label: 'System Health',  icon: '🧭' },
+    { id: 'clinic-access',  label: 'Clinic Access Log', icon: '🔐' },
     { id: 'areas',          label: 'Areas',          icon: '📍' },
     { id: 'settings',       label: 'Settings',       icon: '⚙️' },
   ] },
