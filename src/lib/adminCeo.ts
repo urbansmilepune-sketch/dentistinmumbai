@@ -16,6 +16,7 @@ import { CITY_CONFIGS } from '@/config/cities'
 import { dentistTypeOf, type DentistType } from '@/lib/dentistType'
 import { loadWeek12Report, type ProfileType } from '@/lib/adminWeek12'
 import { profileScore } from '@/lib/profileScore'
+import { DIKSHA_SLUGS, DIKSHA_START_IST } from '@/lib/punePushList'
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- loose row shapes from many tables */
 
@@ -776,16 +777,78 @@ function fmtDay(v: string): string {
 
 // ─── Dentists list extras ────────────────────────────────────────────────
 
-/** Per dentist: last time we saw them anywhere (90 days) and whether they have the app. */
-export async function loadDentistListExtras(db: SupabaseClient): Promise<{ lastActive: Record<string, string>; app: string[] }> {
+export type SeenWhere = 'clinic' | 'india' | 'app' | 'content'
+export interface DentistListExtras {
+  /** Last time we saw each dentist anywhere (app, clinic dashboard, India site, a post), ISO. */
+  lastActive: Record<string, string>
+  /** Where that last sighting was. */
+  lastWhere: Record<string, SeenWhere>
+  /** Every place each dentist has used in the window (for "Uses"). */
+  uses: Record<string, SeenWhere[]>
+  /** Dentist ids with the app installed. */
+  app: string[]
+  /** How far back lastActive looks, in days. */
+  windowDays: number
+}
+
+/** Per dentist: last time we saw them anywhere (400 days), where, and whether they have the app. */
+export async function loadDentistListExtras(db: SupabaseClient): Promise<DentistListExtras> {
   const now = Date.now()
+  const windowDays = 400
   const [act, installs] = await Promise.all([
-    loadActivity(db, now - 90 * DAY),
+    loadActivity(db, now - windowDays * DAY),
     all(() => db.from('dentist_app_installs').select('dentist_id')),
   ])
-  const last: Record<string, number> = {}
-  for (const r of act.rows) if (!last[r.id] || r.at > last[r.id]) last[r.id] = r.at
+  const last: Record<string, { at: number; where: SeenWhere }> = {}
+  const uses: Record<string, Set<SeenWhere>> = {}
+  for (const r of act.rows) {
+    if (!Number.isFinite(r.at)) continue
+    if (!last[r.id] || r.at > last[r.id].at) last[r.id] = { at: r.at, where: r.source }
+    ;(uses[r.id] ||= new Set()).add(r.source)
+  }
+  const appIds = (installs.rows as any[]).map(r => r.dentist_id as string)
+  for (const id of appIds) (uses[id] ||= new Set()).add('app')
   const lastActive: Record<string, string> = {}
-  for (const [k, v] of Object.entries(last)) lastActive[k] = new Date(v).toISOString()
-  return { lastActive, app: (installs.rows as any[]).map(r => r.dentist_id) }
+  const lastWhere: Record<string, SeenWhere> = {}
+  for (const [k, v] of Object.entries(last)) { lastActive[k] = new Date(v.at).toISOString(); lastWhere[k] = v.where }
+  const usesOut: Record<string, SeenWhere[]> = {}
+  for (const [k, v] of Object.entries(uses)) usesOut[k] = Array.from(v)
+  return { lastActive, lastWhere, uses: usesOut, app: appIds, windowDays }
+}
+
+// ─── Pune scoreboard (24 Dec 2026) ───────────────────────────────────────
+// "Win Pune" goals at the top of CEO Home: patient reviews (goal 100), Pune
+// clinics getting bookings (goal 20) and how many of Diksha's outreach list
+// have signed in since she started messaging on 24 Dec 2026.
+
+export interface PuneScoreboard {
+  asOf: string
+  reviews: { n: number; goal: number }
+  clinicsBooked: { n: number; goal: number }
+  diksha: { signedIn: number; total: number; since: string; newSignups: number; waiting: { id: string; name: string; clinic: string | null }[] }
+}
+
+export async function loadPuneScoreboard(db: SupabaseClient): Promise<PuneScoreboard> {
+  const now = Date.now()
+  const since = Date.parse(DIKSHA_START_IST + 'T00:00:00Z') - IST_MS
+  const [reviews, booked, list, signups] = await Promise.all([
+    count(db.from('reviews').select('id, dentists!inner(city)', { count: 'exact', head: true }).eq('status', 'approved').eq('dentists.city', 'pune')),
+    all(() => db.from('appointments').select('dentist_id, dentists!inner(city)').eq('dentists.city', 'pune').gte('created_at', iso(now - 30 * DAY))),
+    all(() => db.from('dentists').select('id, name, clinic_name, slug').in('slug', DIKSHA_SLUGS as unknown as string[])),
+    count(db.from('dentists').select('id', { count: 'exact', head: true }).ilike('ref', 'DIKSHA%')),
+  ])
+  const ids = new Set((list.rows as any[]).map(d => d.id as string))
+  const act = await loadActivity(db, since)
+  const seen = new Set<string>()
+  for (const r of act.rows) if (ids.has(r.id) && r.at >= since) seen.add(r.id)
+  const waiting = (list.rows as any[])
+    .filter(d => !seen.has(d.id))
+    .map(d => ({ id: d.id as string, name: d.name as string, clinic: (d.clinic_name as string) || null }))
+    .sort((a, b) => a.name.localeCompare(b.name))
+  return {
+    asOf: iso(now),
+    reviews: { n: reviews, goal: 100 },
+    clinicsBooked: { n: new Set((booked.rows as any[]).map(r => r.dentist_id).filter(Boolean)).size, goal: 20 },
+    diksha: { signedIn: seen.size, total: ids.size, since: DIKSHA_START_IST, newSignups: signups, waiting },
+  }
 }

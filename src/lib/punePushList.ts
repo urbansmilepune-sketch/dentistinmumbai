@@ -1,0 +1,50 @@
+// Diksha's Pune outreach list (24 Dec 2026): the 119 PCMC-west dentists she
+// messages, Day 1-5 (sheet "Listed dentists", copy in project files
+// win-pune/diksha-day1-5-list.csv). Slugs never change (old ones 308-redirect),
+// so they are a safe key. Used by the Pune scoreboard on Admin > CEO Home.
+
+/** Day she started messaging, India date. */
+export const DIKSHA_START_IST = '2026-12-24'
+
+export const DIKSHA_SLUGS = [
+  'sparkle-dental-and-implant-clinic', 'cadent-dental-orthodontic-clinic', 'oralnest-dental-clinic',
+  'toothbooth-drkalyani-dental-clinic', 'agasti-multispeciality-dental-clinic', 'pearls-and-pebbles-dental-and-child-clinic',
+  'om-dental-care', 'ayush-dental-clinic-and-implant-center', 'jupiter-dental-clinic',
+  'dr-deos-super-tooth-multi-speciality-dental-clinic', 'tanpure-dental-clinic', 'dr-shivanis-dental-and-aesthetics',
+  'dentriz-dental-clinic', 'dr-bodhankars-smile-clinic-and-implant-center', 'vistavita-dental-clinic',
+  'cdic-smiles-dental-clinic', 'oral-care-dental-clinic', 'healthy-smyles-dental-clinic',
+  'dr-sangules-dental-hospital-and-implant-center', 'dolphin-dental-care', 'om-dental-care-2',
+  'sharma-dental-clinic', 'dr-snehal-dental-clinic', 'drswatis-shri-kaumari-dental-care-and-implant-centerkalakhad',
+  'dr-pawans-dental-care-wakad', 'smylo-skin-dental-clinic', 'deshmukh-dental',
+  'om-happy-teeth-advanced-dental-care-implant-laser-center', 'shree-kids-family-dental-clinic', 'shree-dental-clinic',
+  'dental-world-clinic-punawale', 'dr-gayatri-narkhede-dental-clinic', 'healthy-smiles-dental-care',
+  'raj-dental-clinic', 'smile-avenue-dental-care', 'elite-dental-and-cosmetic-clinic-punawale',
+  'dr-gujar-multi-speciality-dental-clinic-advanced-implant-cen', 'eternal-smile-multispeciality-dental-clinic', 'smilesmith-dental-clinic-punawale',
+  'maxoris-super-speciality-face-jaw-and-dental-clinic', 'ekdant-dental-clinic', 'guptas-dental-clinic',
+  'dr-priyanka-kaushal-sambhav-dental-clinic', 'aureum-dental-clinic-and-implant-centre', 'parklane-dentistry-dental-care-by-specialist',
+  'samarth-dental-clinic', 'hinjewadi-dental-hub', 'transcend-dental-clinic',
+  'dr-ketans-orthodontic-centre', 'atharv-dental-clinic', '32-intact-orthodontic-dental-hospital',
+  'dr-bendales-dental-clinic', 'alignarc-dental-studio-braces-and-implant-center', 'bright-smile-dental-clinic',
+  'dr-shindes-ekdant-dental-clinic', 'smile-squad-dental-clinic', 'dentshine-cosmetic-implant-center-2',
+  'samarth-dental-care-and-implant-center', 'dr-kadams-dental-clinic', 'ashish-dental-care',
+  'dr-krishnas-dental-clinic-implant-centre', 'dentzclique-on-creating-millions-of-smile', 'smile-nation-multi-speciality-dental-clinic-shahunagar-chinc',
+  'sai-patekar-dental-clinic', 'wci-dental-care', 'dr-abhinandans-dental-clinic',
+  'drshingates-dental-care', 'dr-lokhandes-sai-dental-care', 'dantacare-dental-clinic-and-implant-centre',
+  'burute-dental-full-mouth-dental-implants-center-dental-clini', 'dr-ghuge-dental-clinic-and-implant-center', 'akanksha-dental-clinic',
+  'siddhivinayak-dental-and-cosmetic-clinic', 'smilenshine-dental-clinic', 'ssmile-dental-hub',
+  'tusk-dental', 'siddhivinayak-dental-clinic-2', 'burute-dental-hospital-in-pcmc-pune',
+  'diwan-dental-clinic', 'aura-dental-lounge-pimple-saudagar', 'dentessa-dental-clinic',
+  'revadent-multispeciality-dental-clinic', 'smile-dental-clinic', 'aarush-dental-care',
+  'smilemiles-dental-and-implant-care', 'dr-zunzunwala-dental-clinic-and-implant-center', 'magoo-face-and-dental-clinic',
+  'dentava-implant-lounge-and-advanced-dental-care', 'dr-dhanashrees-diamond-dental-clinic', 'jathars-multispeciality-dental-clinic-pimpri-pune',
+  'lokseva-dental-clinic', 'dr-pandes-smiling-solutions-dental-orofacial-pain-clinic', 'panortho-dental-care',
+  'dr-pradnyas-toothart-dental-clinic', 'dr-joshis-smile-n-dental-clinic', 'dr-sudnyas-happydent-dental-solutions',
+  'moraya-dental-clinic', 'arsmh-dental-clinic', 'sampurna-dental-care-multi-speciality-dental-clinic-implant-',
+  'surya-ayurved-and-dental-clinic', 'dental-care-clinic', 'dentiistree-dental-care-and-implant-center',
+  'sparkle-dental-clinic-and-implant-centre', 'mint-dental-and-multispeciality-clinic', 'dental-republic',
+  'hirai-dental-care', 'the-enlighten-dental-clinic', 'shree-sai-dental-clinic',
+  'dr-devyanis-dental-clinic', 'dental-square-multispeciality-dental-clinic', 'ekdant-dental-clinic-4',
+  'smilecraft-multispeciality-dental-clinic', 'dr-jagruti-chavans-kids-family-multi-speciality-dental-clinc', 'hbs-dental-care',
+  'sapphire-dental-clinic', 'dr-prachitis-dental-clinic', 'ekdant-dental-clinic-2',
+  'omkar-dental-clinic', 'ekdant-dental-care',
+] as const

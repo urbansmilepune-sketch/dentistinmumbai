@@ -5,7 +5,6 @@ import { useEffect, useMemo, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import AdminShell from './AdminShell'
 import MessagesTab from './MessagesTab'
-import VisitLogsTab from './VisitLogsTab'
 import ArticlesTab from './ArticlesTab'
 import EventsTab from './EventsTab'
 import VerifyTab from './VerifyTab'
@@ -26,7 +25,7 @@ import CeoHomeTab from './CeoHomeTab'
 import UsageTab from './UsageTab'
 import SponsorTab from './SponsorTab'
 import ClinicAccessTab from './ClinicAccessTab'
-import type { ListFilter } from '@/lib/adminCeo'
+import type { DentistListExtras, ListFilter, SeenWhere } from '@/lib/adminCeo'
 import CoverEyesModal, { type CoverPhoto } from './CoverEyesModal'
 import SendBackModal from './SendBackModal'
 import type { CommandCentre as CommandCentreData } from '@/lib/adminCommandCentre'
@@ -207,38 +206,12 @@ interface DentistHealthRow {
   flags: { zeroBookings30d: boolean; lowCompletion: boolean; noPhoto: boolean; noMaps: boolean; noGallery: boolean }
   gallery_count: number
   risk_score: number
-}
-
-type ActivityStatus = 'never' | 'inactive' | 'dormant' | 'active'
-
-interface DentistActivityRow {
-  id: string
-  name: string
-  slug: string
-  city: string | null
-  phone: string | null
-  whatsapp: string | null
-  lastLogin: string | null
-  sessions: number
-  status: ActivityStatus
-}
-
-interface DentistActivity {
-  cards: {
-    totalActive: number
-    loggedIn7d: number
-    loggedIn30d: number
-    neverUsed: number
-    notLoggedIn30plus: number
-  }
-  features: { section: string; label: string; count: number }[]
-  rows: DentistActivityRow[]
-  regTrend: { label: string; count: number }[]
+  type: DentistType
 }
 
 interface AdminPageClientProps {
-  /** Per dentist: last seen anywhere (90 days) and app installed (CEO admin, 9 Dec 2026). */
-  listExtras: { lastActive: Record<string, string>; app: string[] }
+  /** Per dentist: last seen anywhere, where, what they use, app installed (CEO admin, 9 Dec 2026; Dentist Health 24 Dec 2026). */
+  listExtras: DentistListExtras
   /** Admin home data (null if the loader crashed). */
   commandCentre: CommandCentreData | null
   stats: any
@@ -259,10 +232,8 @@ interface AdminPageClientProps {
    * + the analytics rollup. Pre-computed on the server so the client tab
    * just sorts / filters; no extra round-trip. */
   dentistHealth: DentistHealthRow[]
-  /** Dashboard activity rollup (logins, sessions, feature usage, registration
-   * trend) rendered alongside the at-risk roster in the Dentist Health tab.
-   * Pre-aggregated server-side from the dashboard_* analytics events. */
-  dentistActivity: DentistActivity
+  /** New sign-ups per week, last 8 weeks (CEO Home chart). */
+  signupWeeks: { label: string; count: number }[]
   /** Clinical-case moderation queue + reports. Server pre-joins the
    *  case + dentist + first photo so the tab renders without extra
    *  client-side fetches. */
@@ -474,15 +445,16 @@ function ApprovalSourceBadge({ autoApproved }: { autoApproved: boolean }) {
 }
 
 // ────────────────────────────────────────────────────────────────────────
-// Dentist Health tab
+// Dentist Health tab (rebuilt 24 Dec 2026)
 //
-// Surfaces every active dentist with at-risk signals from the server-side
-// rollup (zero bookings in 30d, sub-60% completion, missing photo/maps/
-// gallery). Inline so the rest of the admin stays in one client component;
-// the data is pre-aggregated server-side so this just sorts/filters.
-// Quick actions are mailto: + wa.me links — no extra API endpoints needed.
+// Mockup approved by Ashish 24 Dec 2026:
+// https://claude.ai/artifact/A27hvdUvsJydoTWi37KSha
+// One plain sentence, four groups by when we last saw each dentist ANYWHERE
+// (app, clinic dashboard, India site, a post: listExtras from
+// loadDentistListExtras in src/lib/adminCeo.ts), quick profile-fix chips, and
+// one list with a WhatsApp message written for the group. Feature usage lives
+// in Live & Usage and the weekly sign-up chart on CEO Home.
 // ────────────────────────────────────────────────────────────────────────
-type HealthSort = 'risk' | 'recent' | 'alpha'
 
 function buildWhatsAppNumber(input: string | null | undefined): string | null {
   if (!input) return null
@@ -494,306 +466,202 @@ function buildWhatsAppNumber(input: string | null | undefined): string | null {
   return digits
 }
 
-function flagChip(label: string, color: string, bg: string, border: string) {
-  return (
-    <span style={{
-      display: 'inline-flex', alignItems: 'center', gap: 4,
-      padding: '2px 8px', borderRadius: 12,
-      fontSize: 10, fontWeight: 700, letterSpacing: '0.02em',
-      background: bg, color, border: `1px solid ${border}`,
-      whiteSpace: 'nowrap',
-    }}>{label}</span>
-  )
+type HealthGroup = 'active' | 'slipping' | 'quiet' | 'never'
+type HealthFix = 'none' | 'photo' | 'map' | 'new'
+
+const HEALTH_GROUPS: { id: HealthGroup; name: string; means: string; todo: string; color: string; action: string }[] = [
+  { id: 'active',   name: 'Active This Week', means: 'Used dentistIN in the last 7 days.',              todo: 'Nothing to do. Ask them to invite a colleague.', color: '#1877F2', action: 'Ask For Invite' },
+  { id: 'slipping', name: 'Slipping',         means: 'Last seen 8 to 30 days ago.',                     todo: 'Send a friendly nudge.',                         color: '#EF8232', action: 'WhatsApp Nudge' },
+  { id: 'quiet',    name: 'Gone Quiet',       means: 'Not seen for more than 30 days.',                  todo: 'Call or WhatsApp personally.',                   color: '#64748B', action: 'WhatsApp' },
+  { id: 'never',    name: 'Never Came Back',  means: 'Joined, but never opened the app or dashboard.',   todo: 'Help them log in once.',                         color: '#CBD5E1', action: 'Send Login Help' },
+]
+
+const WHERE_LABEL: Record<SeenWhere, string> = { app: 'on the app', clinic: 'on the clinic dashboard', india: 'on the India site', content: 'posting on the India site' }
+const USES_LABEL: Record<SeenWhere, string> = { app: 'App', clinic: 'Clinic Dashboard', india: 'India Site', content: 'Posts' }
+
+/** Where this dentist logs in: their city site for clinic owners, else dentistinindia.in. */
+function loginUrlFor(d: { city: string | null; type: DentistType }): string {
+  const cfg = d.type === 'practising' && d.city ? (CITY_CONFIGS as any)[d.city] : null
+  return cfg ? `${cfg.domain}/for-dentists/login` : 'dentistinindia.in/login'
 }
 
-// Visual treatment for the four activity buckets — green / orange / red / grey
-// per the brief. Shared by the activity table rows + status pills.
-const ACTIVITY_STATUS_STYLE: Record<ActivityStatus, { label: string; color: string; bg: string; border: string }> = {
-  active:   { label: 'Active',     color: '#166534', bg: '#DCFCE7', border: '#BBF7D0' },
-  dormant:  { label: 'Dormant',    color: '#92400E', bg: '#FEF3C7', border: '#FDE68A' },
-  inactive: { label: 'Inactive',   color: '#991B1B', bg: '#FEE2E2', border: '#FECACA' },
-  never:    { label: 'Never Used', color: '#475569', bg: '#F1F5F9', border: '#E2E8F0' },
+function healthMessage(group: HealthGroup, name: string, login: string): string {
+  const bare = String(name || '').replace(/^\s*dr\.?\s+/i, '').trim()
+  const hi = `Hi Dr. ${bare}`
+  if (group === 'active') return `${hi}, thank you for using dentistIN! Know a dentist friend who should be here too? Ask them to join free at dentistinindia.in - Team dentistIN`
+  if (group === 'slipping') return `${hi}, new cases and questions from dentists near you are waiting on dentistIN. It works from your phone, no computer needed. Log in: ${login} - Team dentistIN`
+  if (group === 'quiet') return `${hi}, it has been a while! Your clinic page is live and patients can find you. Can I help you with anything on dentistIN? Log in: ${login} - Team dentistIN`
+  return `${hi}, your dentistIN profile is ready. Log in once with your phone number here: ${login} . Reply here if you need any help. - Team dentistIN`
 }
 
-function DentistHealthTab({ dentists, activity, cityFilter }: { dentists: DentistHealthRow[]; activity: DentistActivity; cityFilter: string | null }) {
-  const [sort, setSort] = useState<HealthSort>('risk')
-  const [atRiskOnly, setAtRiskOnly] = useState(true)
+function daysAgoText(days: number): string {
+  return days <= 0 ? 'Today' : days === 1 ? 'Yesterday' : `${days} days ago`
+}
 
-  // Dormant / inactive dentists get a one-click WhatsApp nudge with the
-  // re-engagement copy from the brief. Returns null when there's no usable
-  // number so the caller renders a disabled affordance instead of a dead link.
-  function activityWaHref(row: DentistActivityRow): string | null {
-    const num = buildWhatsAppNumber(row.whatsapp || row.phone)
-    if (!num) return null
-    // Strip a leading "Dr." so re-prefixing doesn't produce "Dr. Dr.".
-    const bare = String(row.name || '').replace(/^\s*dr\.?\s+/i, '').trim()
-    const message =
-      `Hi Dr. ${bare}, we noticed you haven't logged into your DentistIn dashboard recently. ` +
-      `Your clinic profile is live and patients are finding you! ` +
-      `Login at dentistinpune.in/for-dentists/login - Team DentistIn`
-    return `https://wa.me/${num}?text=${encodeURIComponent(message)}`
+function DentistHealthTab({ dentists, extras, cityFilter }: { dentists: DentistHealthRow[]; extras: DentistListExtras; cityFilter: string | null }) {
+  const [group, setGroup] = useState<HealthGroup>('quiet')
+  const [fix, setFix] = useState<HealthFix>('none')
+  const [type, setType] = useState<DentistType | 'all'>('all')
+  const nowMs = Date.now()
+  const DAY = 86_400_000
+
+  const typeCounts = { all: dentists.length, practising: 0, no_clinic: 0, student: 0 } as Record<DentistType | 'all', number>
+  for (const d of dentists) typeCounts[d.type]++
+  const scoped = type === 'all' ? dentists : dentists.filter(d => d.type === type)
+
+  const rows = useMemo(() => scoped.map(d => {
+    const lastIso = extras.lastActive[d.id] || null
+    const lastMs = lastIso ? Date.parse(lastIso) : null
+    const days = lastMs != null ? Math.floor((nowMs - lastMs) / DAY) : null
+    const g: HealthGroup = days == null ? 'never' : days < 7 ? 'active' : days <= 30 ? 'slipping' : 'quiet'
+    return { d, days, g, where: extras.lastWhere[d.id] || null, uses: extras.uses[d.id] || [] }
+  }), [scoped, extras, nowMs])
+
+  const counts: Record<HealthGroup, number> = { active: 0, slipping: 0, quiet: 0, never: 0 }
+  for (const r of rows) counts[r.g]++
+  const total = rows.length
+  const fixCounts = {
+    photo: scoped.filter(d => d.flags.noPhoto).length,
+    map: scoped.filter(d => d.type === 'practising' && d.flags.noMaps).length,
+    new: scoped.filter(d => nowMs - Date.parse(d.created_at) < 14 * DAY).length,
   }
 
-  const maxFeature = Math.max(1, ...activity.features.map(f => f.count))
-  const maxReg = Math.max(1, ...activity.regTrend.map(w => w.count))
+  const fixTest = (d: DentistHealthRow) =>
+    fix === 'photo' ? d.flags.noPhoto
+      : fix === 'map' ? d.type === 'practising' && d.flags.noMaps
+        : fix === 'new' ? nowMs - Date.parse(d.created_at) < 14 * DAY
+          : true
+  const list = rows
+    .filter(r => (fix === 'none' ? r.g === group : fixTest(r.d)))
+    .sort((a, b) => {
+      // Longest quiet first; never-seen dentists oldest sign-up first.
+      if (a.days == null && b.days == null) return Date.parse(a.d.created_at) - Date.parse(b.d.created_at)
+      if (a.days == null) return -1
+      if (b.days == null) return 1
+      return b.days - a.days
+    })
 
-  const list = useMemo(() => {
-    const base = atRiskOnly ? dentists.filter(d => d.risk_score > 0) : dentists
-    const sorted = [...base]
-    if (sort === 'risk') {
-      // Tie-break by name so the order is stable across renders.
-      sorted.sort((a, b) => b.risk_score - a.risk_score || a.name.localeCompare(b.name))
-    } else if (sort === 'recent') {
-      sorted.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
-    } else {
-      sorted.sort((a, b) => a.name.localeCompare(b.name))
-    }
-    return sorted
-  }, [dentists, sort, atRiskOnly])
+  const cur = HEALTH_GROUPS.find(x => x.id === group)!
+  const fixTitle = fix === 'photo' ? 'No Profile Photo' : fix === 'map' ? 'No Google Map' : fix === 'new' ? 'Joined In The Last 14 Days' : ''
+  const listTitle = fix === 'none' ? `${cur.name} · ${list.length} dentists` : `${fixTitle} · ${list.length} dentists`
+  const pctW = (n: number) => `${total ? (n / total) * 100 : 0}%`
 
-  const totalAtRisk = dentists.filter(d => d.risk_score > 0).length
-  const zeroBookings = dentists.filter(d => d.flags.zeroBookings30d).length
-  const incomplete = dentists.filter(d => d.flags.lowCompletion).length
-
-  // Pre-baked outreach templates so the admin can fire a personal nudge in
-  // a single click. Subject/body intentionally short — they're conversation
-  // openers, not pitches.
-  function emailHref(d: DentistHealthRow): string {
-    if (!d.email) return '#'
-    const reasons: string[] = []
-    if (d.flags.zeroBookings30d) reasons.push('boost your bookings')
-    if (d.flags.lowCompletion) reasons.push('complete your profile')
-    if (d.flags.noPhoto) reasons.push('add a profile photo')
-    if (d.flags.noMaps) reasons.push('plug in your Google Maps')
-    if (d.flags.noGallery) reasons.push('upload a few clinic photos')
-    const why = reasons.length > 0 ? reasons.join(', ') : 'help you get more from your listing'
-    const subject = encodeURIComponent(`Quick win for ${d.clinic_name || d.name}`)
-    const body = encodeURIComponent(
-      `Hi Dr. ${d.name.split(' ').slice(-1)[0]},\n\n` +
-      `Saw a couple of things on your listing we can ${why}. ` +
-      `Want me to walk you through it on a 5-minute call?\n\n` +
-      `— the platform team`,
-    )
-    return `mailto:${d.email}?subject=${subject}&body=${body}`
-  }
-
-  function waHref(d: DentistHealthRow): string | null {
-    const num = buildWhatsAppNumber(d.whatsapp || d.phone)
-    if (!num) return null
-    const text = encodeURIComponent(
-      `Hi Dr. ${d.name.split(' ').slice(-1)[0]}, this is the platform team. ` +
-      `Spotted a quick win on your listing — got 2 minutes?`,
-    )
-    return `https://wa.me/${num}?text=${text}`
-  }
-
-  const sortPillStyle = (active: boolean): React.CSSProperties => ({
-    padding: '6px 12px', borderRadius: 999,
-    fontSize: 12, fontWeight: 600,
-    background: active ? 'var(--blue)' : '#fff',
-    color: active ? '#fff' : 'var(--text-secondary)',
-    border: `1px solid ${active ? 'var(--blue)' : '#E2E8F0'}`,
-    cursor: 'pointer', fontFamily: 'var(--font-body)',
-  })
-
-  const actionBtn = (variant: 'primary' | 'secondary' | 'muted'): React.CSSProperties => ({
-    padding: '6px 10px', minHeight: 32,
-    fontSize: 12, fontWeight: 600,
-    borderRadius: 7,
-    textDecoration: 'none',
-    fontFamily: 'var(--font-body)',
-    display: 'inline-flex', alignItems: 'center', gap: 4,
-    whiteSpace: 'nowrap',
-    background: variant === 'primary' ? 'var(--blue)' : variant === 'secondary' ? '#25D366' : '#fff',
-    color: variant === 'muted' ? 'var(--text-secondary)' : '#fff',
-    border: variant === 'muted' ? '1px solid #E2E8F0' : 'none',
+  const chip = (on: boolean): React.CSSProperties => ({
+    minHeight: 44, padding: '0 16px', borderRadius: 999, fontFamily: 'inherit', fontSize: 14, cursor: 'pointer',
+    border: on ? '2px solid #1877F2' : '1px solid #CBD5E1', background: on ? '#E7F0FE' : '#fff', color: '#0F172A',
   })
 
   return (
-    <div>
-      <PageHeader
-        title="Dentist Health"
-        subtitle="Dashboard activity + at-risk signals across the active roster. Spot dentists who've gone quiet or never logged in, see which features get used, and nudge them back before they churn."
-      />
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
+      <PageHeader title="Dentist Health" subtitle="Who is using dentistIN, who is slipping away, and who to message today." />
       <CityFilterBar cityFilter={cityFilter} label="Scope to City" />
-
-      {/* ───────── SECTION 1 — Activity overview ───────── */}
-      <SectionTitle>Activity overview <span style={{ fontSize: 12, color: 'var(--muted)', fontWeight: 500 }}>· dashboard logins</span></SectionTitle>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(190px, 1fr))', gap: 16, marginBottom: 28 }}>
-        <StatCard icon="🧑‍⚕️" label="Total Active Dentists" value={activity.cards.totalActive} color="var(--blue)" />
-        <StatCard icon="✅" label="Logged In · Last 7 Days" value={activity.cards.loggedIn7d} color="var(--green)" />
-        <StatCard icon="🗓️" label="Logged In · Last 30 Days" value={activity.cards.loggedIn30d} color="#0EA5E9" />
-        <StatCard icon="🚫" label="Never Used Dashboard" value={activity.cards.neverUsed} color="#64748B" />
-        <StatCard icon="😴" label="Not logged in · 30+ days" value={activity.cards.notLoggedIn30plus} color="#DC2626" />
+      <div style={{ marginTop: -14 }}>
+        <TypeFilterChips value={type} onChange={setType} counts={typeCounts} />
       </div>
 
-      {/* ───────── SECTION 2 — Most used features ───────── */}
-      <SectionTitle>Most used features <span style={{ fontSize: 12, color: 'var(--muted)', fontWeight: 500 }}>· dashboard sections opened</span></SectionTitle>
-      <div style={{ ...cardStyle, borderRadius: 16, overflow: 'hidden', marginBottom: 28 }}>
-        {activity.features.length === 0 ? (
-          <div style={{ padding: '32px 24px', textAlign: 'center', color: 'var(--muted)', fontSize: 13 }}>
-            No dashboard usage recorded yet — this fills in as dentists open dashboard sections.
-          </div>
-        ) : activity.features.map((f, i) => (
-          <div key={f.section} style={{ display: 'grid', gridTemplateColumns: '160px 1fr 60px', alignItems: 'center', gap: 12, padding: '10px 18px', borderTop: i > 0 ? '1px solid var(--border)' : 'none' }}>
-            <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--text)' }}>{f.label}</span>
-            <div style={{ height: 14, background: 'var(--bg)', borderRadius: 4, overflow: 'hidden' }}>
-              <div style={{ height: '100%', width: `${(f.count / maxFeature) * 100}%`, background: 'var(--blue)', borderRadius: 4, minWidth: f.count > 0 ? 4 : 0 }} />
-            </div>
-            <span style={{ fontSize: 13, fontWeight: 800, color: 'var(--blue)', textAlign: 'right' }}>{f.count}</span>
-          </div>
-        ))}
-      </div>
-
-      {/* ───────── SECTION 3 — Dentist activity table ───────── */}
-      <SectionTitle>Dentist activity <span style={{ fontSize: 12, color: 'var(--muted)', fontWeight: 500 }}>· {activity.rows.length} on the active roster · most-dormant first</span></SectionTitle>
-      <div style={{ ...cardStyle, borderRadius: 16, overflow: 'hidden', marginBottom: 28 }}>
-        {/* Header row */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(200px, 2fr) minmax(120px, 1fr) 90px 130px minmax(150px, auto)', gap: 12, alignItems: 'center', padding: '10px 18px', background: '#F8FAFC', borderBottom: `1px solid ${CARD_BORDER}` }}>
-          {['Dentist', 'Last login', 'Sessions', 'Status', 'Action'].map(h => (
-            <span key={h} style={{ fontSize: 11, fontWeight: 700, color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{h}</span>
-          ))}
+      <section style={{ background: '#0F172A', color: '#fff', borderRadius: 14, padding: '22px 24px', display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <p style={{ margin: 0, fontSize: 20, lineHeight: 1.45, fontWeight: 600 }}>
+          Of <b>{total.toLocaleString('en-IN')}</b> dentists, {counts.active === 0 ? 'none' : <>only <b style={{ color: '#7FB3FF' }}>{counts.active}</b></>} used dentistIN this week.{' '}
+          <b style={{ color: '#F6B27E' }}>{counts.never}</b> have never come back since joining.
+        </p>
+        <div style={{ display: 'flex', height: 14, borderRadius: 7, overflow: 'hidden', background: '#334155' }} aria-hidden="true">
+          {HEALTH_GROUPS.map(x => <div key={x.id} style={{ width: pctW(counts[x.id]), background: x.color }} />)}
         </div>
-        {activity.rows.length === 0 ? (
-          <div style={{ padding: '32px 24px', textAlign: 'center', color: 'var(--muted)', fontSize: 13 }}>No dentists in this scope.</div>
-        ) : activity.rows.map((r, i) => {
-          const s = ACTIVITY_STATUS_STYLE[r.status]
-          const wa = activityWaHref(r)
-          const needsNudge = r.status === 'dormant' || r.status === 'inactive'
+        <p style={{ margin: 0, fontSize: 13, color: '#CBD5E1' }}>
+          &quot;Used&quot; means opened the app, the clinic dashboard or the India site, or posted anything. Updated every time you open this page.
+        </p>
+      </section>
+
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 14 }}>
+        {HEALTH_GROUPS.map(x => {
+          const on = fix === 'none' && group === x.id
           return (
-            <div key={r.id} style={{ display: 'grid', gridTemplateColumns: 'minmax(200px, 2fr) minmax(120px, 1fr) 90px 130px minmax(150px, auto)', gap: 12, alignItems: 'center', padding: '12px 18px', borderTop: i > 0 ? '1px solid var(--border)' : 'none' }}>
-              <div style={{ minWidth: 0 }}>
-                <div style={{ fontWeight: 700, fontSize: 13, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.name}</div>
-                <div style={{ marginTop: 3 }}><CityBadge slug={r.city} /></div>
-              </div>
-              <span style={{ fontSize: 12, color: r.lastLogin ? 'var(--text-secondary)' : 'var(--muted)' }}>
-                {r.lastLogin ? new Date(r.lastLogin).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'}
+            <button key={x.id} onClick={() => { setGroup(x.id); setFix('none') }} aria-pressed={on}
+              style={{ textAlign: 'left', display: 'flex', flexDirection: 'column', gap: 6, padding: 18, borderRadius: 14, cursor: 'pointer', fontFamily: 'inherit', background: '#fff', color: '#0F172A', border: on ? '2px solid #1877F2' : '1px solid #E2E8F0', boxShadow: on ? '0 0 0 3px #DCEBFF' : 'none' }}>
+              <span style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14, fontWeight: 700 }}>
+                <span style={{ width: 12, height: 12, borderRadius: '50%', background: x.color, border: '1px solid #94A3B8' }} />{x.name}
               </span>
-              <span style={{ fontSize: 13, fontWeight: 700, color: r.sessions > 0 ? 'var(--text)' : 'var(--muted)' }}>{r.sessions}</span>
-              <span>
-                <span style={{ display: 'inline-block', padding: '3px 10px', borderRadius: 12, fontSize: 11, fontWeight: 700, background: s.bg, color: s.color, border: `1px solid ${s.border}` }}>{s.label}</span>
-              </span>
-              <span>
-                {needsNudge ? (
-                  wa ? (
-                    <a href={wa} target="_blank" rel="noopener noreferrer" style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '6px 10px', minHeight: 32, background: '#25D366', color: '#fff', borderRadius: 7, fontSize: 12, fontWeight: 600, textDecoration: 'none', whiteSpace: 'nowrap' }}>💬 Send WhatsApp</a>
-                  ) : (
-                    <span title="No phone/whatsapp on file" style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '6px 10px', minHeight: 32, background: '#fff', color: 'var(--text-secondary)', border: '1px solid #E2E8F0', borderRadius: 7, fontSize: 12, fontWeight: 600, whiteSpace: 'nowrap' }}>💬 Send WhatsApp</span>
-                  )
-                ) : (
-                  <span style={{ fontSize: 12, color: 'var(--muted)' }}>—</span>
-                )}
-              </span>
-            </div>
+              <span style={{ fontSize: 40, fontWeight: 800, lineHeight: 1.1 }}>{counts[x.id]}</span>
+              <span style={{ fontSize: 13, color: '#475569', lineHeight: 1.4 }}>{x.means}</span>
+              <span style={{ fontSize: 13, fontWeight: 700, color: '#1877F2' }}>{x.todo}</span>
+            </button>
           )
         })}
       </div>
 
-      {/* ───────── SECTION 4 — Registration trend ───────── */}
-      <SectionTitle>Registration trend <span style={{ fontSize: 12, color: 'var(--muted)', fontWeight: 500 }}>· new sign-ups per week · last 8 weeks</span></SectionTitle>
-      <div style={{ ...cardStyle, borderRadius: 16, padding: '24px 24px 18px', marginBottom: 32 }}>
-        <div style={{ display: 'flex', alignItems: 'flex-end', gap: 12, height: 160 }}>
-          {activity.regTrend.map((w, i) => (
-            <div key={i} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, height: '100%', justifyContent: 'flex-end' }}>
-              <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--blue)' }}>{w.count}</span>
-              <div style={{ width: '100%', maxWidth: 48, height: `${(w.count / maxReg) * 100}%`, minHeight: w.count > 0 ? 4 : 2, background: w.count > 0 ? 'linear-gradient(180deg, #3B82F6, #1D4ED8)' : 'var(--bg)', borderRadius: '6px 6px 0 0', transition: 'height 0.4s' }} />
-              <span style={{ fontSize: 10, color: 'var(--muted)', textAlign: 'center', whiteSpace: 'nowrap' }}>{w.label}</span>
-            </div>
-          ))}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700 }}>Quick Fixes On Profiles</h2>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+          <button onClick={() => setFix(f => f === 'photo' ? 'none' : 'photo')} aria-pressed={fix === 'photo'} style={chip(fix === 'photo')}><b>{fixCounts.photo}</b> have no profile photo</button>
+          <button onClick={() => setFix(f => f === 'map' ? 'none' : 'map')} aria-pressed={fix === 'map'} style={chip(fix === 'map')}><b>{fixCounts.map}</b> have no Google map</button>
+          <button onClick={() => setFix(f => f === 'new' ? 'none' : 'new')} aria-pressed={fix === 'new'} style={chip(fix === 'new')}><b>{fixCounts.new}</b> joined in the last 14 days</button>
         </div>
+        <p style={{ margin: 0, fontSize: 13, color: '#64748B' }}>Tap one to show only those dentists in the list below. Tap it again, or a group above, to go back.</p>
       </div>
 
-      {/* ───────── Existing: profile & booking risk roster ───────── */}
-      <SectionTitle>Profile &amp; booking risk <span style={{ fontSize: 12, color: 'var(--muted)', fontWeight: 500 }}>· completion + engagement gaps</span></SectionTitle>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 16, marginBottom: 20 }}>
-        <StatCard icon="🧑‍⚕️" label="Active Dentists" value={dentists.length} color="var(--blue)" />
-        <StatCard icon="⚠️" label="At Risk" value={totalAtRisk} color="#DC2626" />
-        <StatCard icon="📉" label="0 bookings · 30d" value={zeroBookings} color="#DC2626" />
-        <StatCard icon="🧩" label="Incomplete < 60%" value={incomplete} color="#F59E0B" />
-      </div>
-
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 16, padding: '10px 14px', background: '#fff', border: '1px solid var(--border)', borderRadius: 10 }}>
-        <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: '0.06em', marginRight: 8 }}>Sort</span>
-        <button onClick={() => setSort('risk')}   style={sortPillStyle(sort === 'risk')}>Most at Risk</button>
-        <button onClick={() => setSort('recent')} style={sortPillStyle(sort === 'recent')}>Recently Joined</button>
-        <button onClick={() => setSort('alpha')}  style={sortPillStyle(sort === 'alpha')}>Alphabetical</button>
-        <span style={{ width: 1, height: 18, background: '#E2E8F0', margin: '0 6px' }} />
-        <button onClick={() => setAtRiskOnly(v => !v)} style={sortPillStyle(atRiskOnly)}>
-          {atRiskOnly ? '✓ At-Risk Only' : 'Show All Dentists'}
-        </button>
-        <div style={{ flex: 1 }} />
-        <span style={{ fontSize: 12, color: 'var(--muted)' }}>{list.length} shown</span>
-      </div>
-
-      <div style={{ background: '#fff', border: `1px solid ${CARD_BORDER}`, borderRadius: 16, boxShadow: CARD_SHADOW, overflow: 'hidden' }}>
-        {list.length === 0 ? (
-          <div style={{ padding: '40px 24px', textAlign: 'center', color: 'var(--muted)', fontSize: 14 }}>
-            {atRiskOnly ? 'Everyone looks healthy 🎉 No at-risk dentists in this scope.' : 'No dentists in this scope.'}
+      <div style={{ background: '#fff', border: '1px solid #E2E8F0', borderRadius: 14, overflow: 'hidden' }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 10, padding: '16px 18px', borderBottom: '1px solid #E2E8F0' }}>
+          <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700 }}>{listTitle}</h2>
+          <span style={{ fontSize: 13, color: '#64748B' }}>Longest quiet first</span>
+        </div>
+        <div style={{ overflowX: 'auto' }}>
+          <table style={{ width: '100%', minWidth: 880, borderCollapse: 'collapse', fontSize: 14 }}>
+            <thead>
+              <tr style={{ background: '#F8FAFC' }}>
+                {['Dentist', 'Last Seen', 'Uses', 'Profile', 'Next Step'].map(h => (
+                  <th key={h} scope="col" style={{ textAlign: 'left', padding: '10px 16px', fontSize: 12, fontWeight: 700, color: '#475569', borderBottom: '1px solid #E2E8F0' }}>{h}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {list.length === 0 && (
+                <tr><td colSpan={5} style={{ padding: '32px 16px', textAlign: 'center', color: '#64748B' }}>No dentists here right now.</td></tr>
+              )}
+              {list.map(({ d, days, g, where, uses }) => {
+                const num = buildWhatsAppNumber(d.whatsapp || d.phone)
+                const grp = HEALTH_GROUPS.find(x => x.id === g)!
+                const wa = num ? `https://wa.me/${num}?text=${encodeURIComponent(healthMessage(g, d.name, loginUrlFor(d)))}` : null
+                const missing = (d.missing || [])[0]
+                return (
+                  <tr key={d.id} style={{ borderTop: '1px solid #E2E8F0' }}>
+                    <td style={{ padding: '12px 16px', verticalAlign: 'top' }}>
+                      <a href={`/admin/dentists/${d.id}`} style={{ fontWeight: 700, color: '#0F172A', textDecoration: 'none' }}>{d.name}</a>
+                      <div style={{ fontSize: 13, color: '#64748B', marginTop: 2 }}>{[d.clinic_name, d.area, (CITY_CONFIGS as any)[d.city || '']?.cityName].filter(Boolean).join(' · ') || DENTIST_TYPE_LABEL[d.type]}</div>
+                    </td>
+                    <td style={{ padding: '12px 16px', verticalAlign: 'top' }}>
+                      <div style={{ fontWeight: 600 }}>{days == null ? 'Never' : daysAgoText(days)}</div>
+                      <div style={{ fontSize: 13, color: '#64748B', marginTop: 2 }}>
+                        {days == null ? `joined ${new Date(d.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' })}` : where ? WHERE_LABEL[where] : ''}
+                      </div>
+                    </td>
+                    <td style={{ padding: '12px 16px', verticalAlign: 'top', fontSize: 13, color: '#334155' }}>
+                      {uses.length ? uses.map(u => USES_LABEL[u]).join(', ') : 'Nothing yet'}
+                    </td>
+                    <td style={{ padding: '12px 16px', verticalAlign: 'top' }}>
+                      <div style={{ fontWeight: 600 }}>{d.completion}% complete</div>
+                      <div style={{ fontSize: 13, color: missing ? '#B4561A' : '#64748B', marginTop: 2 }}>{missing ? `Add ${missing.toLowerCase()}` : 'All done'}</div>
+                    </td>
+                    <td style={{ padding: '12px 16px', verticalAlign: 'top' }}>
+                      {wa ? (
+                        <a href={wa} target="_blank" rel="noopener noreferrer"
+                          style={{ display: 'inline-flex', alignItems: 'center', minHeight: 40, padding: '0 14px', borderRadius: 8, background: '#1877F2', color: '#fff', fontWeight: 700, fontSize: 13, textDecoration: 'none', whiteSpace: 'nowrap' }}>
+                          {grp.action}
+                        </a>
+                      ) : (
+                        <span style={{ fontSize: 13, color: '#64748B' }}>No phone on file</span>
+                      )}
+                    </td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        </div>
+        {fix === 'none' && (
+          <div style={{ padding: '14px 18px', background: '#F8FAFC', borderTop: '1px solid #E2E8F0', fontSize: 13, color: '#475569', lineHeight: 1.5 }}>
+            <b>WhatsApp message for this group:</b> &quot;{healthMessage(group, '___', '<their login link>')}&quot;
           </div>
-        ) : list.map((d, i) => {
-          const wa = waHref(d)
-          const initials = d.name.split(' ').map(p => p[0]).filter(Boolean).slice(0, 2).join('').toUpperCase() || 'D'
-          return (
-            <div key={d.id} style={{
-              display: 'grid',
-              gridTemplateColumns: 'minmax(220px, 1.6fr) minmax(280px, 2fr) minmax(140px, auto) auto',
-              gap: 16, alignItems: 'center',
-              padding: '14px 18px',
-              borderTop: i > 0 ? '1px solid var(--border)' : 'none',
-            }}>
-              {/* Identity */}
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
-                <div style={{ width: 38, height: 38, borderRadius: '50%', background: '#EFF6FF', color: '#1D4ED8', fontWeight: 700, fontSize: 13, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>{initials}</div>
-                <div style={{ minWidth: 0 }}>
-                  <div style={{ fontWeight: 700, fontSize: 14, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{d.name}</div>
-                  <div style={{ fontSize: 12, color: 'var(--muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{d.clinic_name || '—'}</div>
-                  <div style={{ display: 'flex', gap: 6, marginTop: 4, alignItems: 'center', flexWrap: 'wrap' }}>
-                    <CityBadge slug={d.city} />
-                    {d.area && <span style={{ fontSize: 10, color: 'var(--muted)' }}>{d.area}</span>}
-                    <Badge status={d.tier || 'free'} />
-                  </div>
-                </div>
-              </div>
-
-              {/* Flags + completion */}
-              <div>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 6 }}>
-                  {d.flags.zeroBookings30d && flagChip('0 bookings · 30d', '#991B1B', '#FEE2E2', '#FECACA')}
-                  {d.flags.lowCompletion   && flagChip(`Incomplete ${d.completion}%`, '#92400E', '#FEF3C7', '#FDE68A')}
-                  {d.flags.noPhoto         && flagChip('No photo', '#92400E', '#FEF3C7', '#FDE68A')}
-                  {d.flags.noMaps          && flagChip('No maps', '#92400E', '#FEF3C7', '#FDE68A')}
-                  {d.flags.noGallery       && flagChip('No gallery', '#92400E', '#FEF3C7', '#FDE68A')}
-                  {d.risk_score === 0      && flagChip('Healthy', '#166534', '#DCFCE7', '#BBF7D0')}
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <div style={{ width: 100, height: 6, background: 'var(--bg)', borderRadius: 3, overflow: 'hidden' }}>
-                    <div style={{ height: '100%', width: `${d.completion}%`, background: d.completion >= 80 ? 'var(--green)' : d.completion >= 60 ? '#F59E0B' : '#DC2626', borderRadius: 3 }} />
-                  </div>
-                  <span title={d.missing?.length ? `Missing: ${d.missing.join(', ')}` : undefined} style={{ fontSize: 11, color: 'var(--muted)', fontWeight: 600 }}>{d.completion}% complete{d.profileKind ? ` · ${d.profileKind}` : ''}</span>
-                </div>
-              </div>
-
-              {/* Joined / risk score */}
-              <div style={{ fontSize: 12, color: 'var(--muted)' }}>
-                <div style={{ fontWeight: 700, color: d.risk_score >= 5 ? '#DC2626' : d.risk_score >= 3 ? '#D97706' : 'var(--text-secondary)' }}>
-                  Risk score: {d.risk_score}
-                </div>
-                <div>Joined {new Date(d.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</div>
-              </div>
-
-              {/* Actions */}
-              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
-                {d.email
-                  ? <a href={emailHref(d)} style={actionBtn('primary')}>📧 Email</a>
-                  : <span style={actionBtn('muted')} title="No email on file">📧 Email</span>}
-                {wa
-                  ? <a href={wa} target="_blank" rel="noopener noreferrer" style={actionBtn('secondary')}>💚 WhatsApp</a>
-                  : <span style={actionBtn('muted')} title="No phone/whatsapp on file">💚 WhatsApp</span>}
-                <a href={`/dentist/${d.slug}`} target="_blank" rel="noopener noreferrer" style={actionBtn('muted')}>↗ Profile</a>
-              </div>
-            </div>
-          )
-        })}
+        )}
       </div>
     </div>
   )
@@ -1157,7 +1025,7 @@ function CasesModerationTab({ initialPending, initialLive, initialSentBack, init
   )
 }
 
-export default function AdminPageClient({ listExtras, stats, dentists, registrations, appointments, enquiries, reviews, areas, foundingConfig, analytics, cityFilter, commsDentists, dentistHealth, dentistActivity, pendingCases, liveCases, sentBackCases, openReports, deletionRequests, firstCases, videoAdmin, commandCentre }: AdminPageClientProps) {
+export default function AdminPageClient({ listExtras, stats, dentists, registrations, appointments, enquiries, reviews, areas, foundingConfig, analytics, cityFilter, commsDentists, dentistHealth, signupWeeks, pendingCases, liveCases, sentBackCases, openReports, deletionRequests, firstCases, videoAdmin, commandCentre }: AdminPageClientProps) {
   const [section, setSection] = useState('ceo')
   const [listFilter, setListFilter] = useState<ListFilter>('all')
   const goTo = (next: string, lf?: ListFilter) => { if (lf) setListFilter(lf); setSection(next) }
@@ -1396,7 +1264,7 @@ export default function AdminPageClient({ listExtras, stats, dentists, registrat
   }
   const lastSeenText = (id: string) => {
     const t = listExtras.lastActive[id]
-    if (!t) return 'Not in 90 days'
+    if (!t) return 'Not seen yet'
     const days = Math.floor((nowMs - Date.parse(t)) / 86_400_000)
     return days <= 0 ? 'Today' : days === 1 ? 'Yesterday' : `${days} days ago`
   }
@@ -1413,7 +1281,7 @@ export default function AdminPageClient({ listExtras, stats, dentists, registrat
         {section === 'ceo' && (
           <>
             <CityFilterBar cityFilter={cityFilter} />
-            <CeoHomeTab cityFilter={cityFilter} onGo={goTo} />
+            <CeoHomeTab cityFilter={cityFilter} onGo={goTo} signupWeeks={signupWeeks} />
           </>
         )}
         {section === 'usage' && (
@@ -1425,24 +1293,20 @@ export default function AdminPageClient({ listExtras, stats, dentists, registrat
         {section === 'sponsor' && <SponsorTab />}
         {section === 'clinic-access' && <ClinicAccessTab />}
 
-        {/* DASHBOARD: Command centre (1 Dec 2026) */}
+        {/* SYSTEM HEALTH (24 Dec 2026): the old Command centre ("Trends & Site
+            Health") cut down to its Site Health card; CEO Home has the numbers. */}
         {section === 'dashboard' && (
           commandCentre ? (
             <CommandCentre
               data={commandCentre}
-              citySelect={<><CityFilterDropdown value={cityFilter} /><AutoRefresh /></>}
+              citySelect={null}
               onNavigate={setSection}
+              healthOnly
             />
           ) : (
             <div>
-              <PageHeader title="Command Centre" actions={<AutoRefresh />} />
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: 16, marginBottom: 16 }}>
-                <StatCard icon="📆" label="Bookings Today" value={stats.bookingsToday ?? 0} color="var(--green)" />
-                <StatCard icon="🦷" label="Active Dentists" value={stats.dentistCount} color="var(--blue)" />
-                <StatCard icon="📋" label="Pending Registrations" value={stats.registrationCount} color="#F59E0B" />
-                <StatCard icon="⭐" label="Reviews Pending" value={stats.reviewPendingCount} color="var(--orange)" />
-              </div>
-              <p style={{ fontSize: 13, color: 'var(--muted)' }}>The full Command centre could not load just now. Refresh in a minute.</p>
+              <PageHeader title="System Health" actions={<AutoRefresh />} />
+              <p style={{ fontSize: 13, color: 'var(--muted)' }}>System Health could not load just now. Refresh in a minute.</p>
             </div>
           )
         )}
@@ -1450,7 +1314,7 @@ export default function AdminPageClient({ listExtras, stats, dentists, registrat
         {/* ANALYTICS */}
         {section === 'analytics' && (
           <div>
-            <PageHeader title="Analytics" subtitle="Platform health, revenue, engagement, and growth — all in one place." />
+            <PageHeader title="Patients & Bookings" subtitle="Patients, bookings, profile views and profile gaps, by city." />
             <CityFilterBar cityFilter={cityFilter} label="Scope Metrics to City" />
 
             {/* CITY OVERVIEW — always all-cities, regardless of the filter above. */}
@@ -1513,53 +1377,6 @@ export default function AdminPageClient({ listExtras, stats, dentists, registrat
                 value={analytics.totalPatients}
                 sub="Across all clinics"
                 color="#7C3AED"
-              />
-            </div>
-
-            {/* ROW 2 — Revenue */}
-            <SectionTitle>Revenue</SectionTitle>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: 16, marginBottom: 28 }}>
-              <MetricCard
-                icon="💰"
-                label="Paid Dentists"
-                value={analytics.paidDentists}
-                sub={`${analytics.silverCount} silver · ${analytics.goldCount} gold · ${analytics.featuredCount} featured`}
-                color="#D97706"
-              />
-              <MetricCard
-                icon="📅"
-                label="MRR"
-                value={`₹${analytics.mrr.toLocaleString('en-IN')}`}
-                sub="Monthly recurring"
-                color="var(--green)"
-              />
-              <MetricCard
-                icon="🚀"
-                label="ARR"
-                value={`₹${analytics.arr.toLocaleString('en-IN')}`}
-                sub="Annual recurring"
-                color="var(--blue)"
-              />
-              <MetricCard
-                icon="🎯"
-                label="Conversion Rate"
-                value={`${analytics.conversionPct.toFixed(1)}%`}
-                sub="Paid / active dentists"
-                color="#EC4899"
-              />
-              <MetricCard
-                icon="💎"
-                label="Avg Revenue / Paid Dentist"
-                value={`₹${Math.round(analytics.avgRevenuePerPaid).toLocaleString('en-IN')}`}
-                sub="MRR ÷ paid dentists"
-                color="#0EA5E9"
-              />
-              <MetricCard
-                icon="⚠️"
-                label="Churn Risk · 7 Days"
-                value={(analytics.churnRisk7d as any[]).length}
-                sub={(analytics.churnRisk7d as any[]).length > 0 ? 'Tier expires within a week' : 'No imminent expiries'}
-                color={(analytics.churnRisk7d as any[]).length > 0 ? '#DC2626' : 'var(--muted)'}
               />
             </div>
 
@@ -1827,84 +1644,12 @@ export default function AdminPageClient({ listExtras, stats, dentists, registrat
                 color="#10B981"
               />
             </div>
-
-            {/* ROW 10 — Dentist Health overview (full detail in the Dentist Health tab) */}
-            <SectionTitle>Dentist Health <span style={{ fontSize: 12, color: 'var(--muted)', fontWeight: 500 }}>· at-risk signals</span></SectionTitle>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: 16, marginBottom: 12 }}>
-              <MetricCard
-                icon="📉"
-                label="0 Bookings · 30 days"
-                value={analytics.health.noBookings30}
-                sub={`Out of ${analytics.health.totalActive} active`}
-                color="#DC2626"
-              />
-              <MetricCard
-                icon="🧩"
-                label="Incomplete Profiles"
-                value={analytics.health.incompleteProfile}
-                sub="< 60% completion"
-                color="#F59E0B"
-              />
-              <MetricCard
-                icon="📷"
-                label="No Profile Photo"
-                value={analytics.health.noPhoto}
-                sub="Headshot missing"
-                color="#F59E0B"
-              />
-              <MetricCard
-                icon="🗺️"
-                label="No Maps Embed"
-                value={analytics.content.noMapsEmbed}
-                sub="Location iframe missing"
-                color="#F59E0B"
-              />
-            </div>
-            <div style={{ marginBottom: 28 }}>
-              <button
-                onClick={() => setSection('dentist-health')}
-                style={{ padding: '9px 16px', minHeight: 38, background: 'var(--blue)', color: '#fff', border: 'none', borderRadius: 8, fontSize: 13, fontWeight: 700, cursor: 'pointer', fontFamily: 'var(--font-body)' }}
-              >Dentist Health →</button>
-            </div>
-
-            {/* ROW 11 — Outreach */}
-            <SectionTitle>Outreach <span style={{ fontSize: 12, color: 'var(--muted)', fontWeight: 500 }}>· cold-email funnel</span></SectionTitle>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: 16, marginBottom: 28 }}>
-              <MetricCard
-                icon="📇"
-                label="Contacts Uploaded"
-                value={analytics.outreach.contactsTotal}
-                sub="Lifetime, all campaigns"
-                color="var(--blue)"
-              />
-              <MetricCard
-                icon="📤"
-                label="Emails Sent This Month"
-                value={analytics.outreach.sentThisMonth}
-                sub={`${analytics.outreach.sentAll} all-time`}
-                color="var(--blue)"
-              />
-              <MetricCard
-                icon="👁️"
-                label="Open Rate"
-                value={`${analytics.outreach.openRatePct.toFixed(1)}%`}
-                sub={`${analytics.outreach.opened.toLocaleString('en-IN')} opens / ${analytics.outreach.sentAll.toLocaleString('en-IN')} sent`}
-                color="#7C3AED"
-              />
-              <MetricCard
-                icon="🎯"
-                label="Registration Conversions"
-                value={analytics.outreach.registered}
-                sub={`${analytics.outreach.conversionPct.toFixed(2)}% of sent`}
-                color="var(--green)"
-              />
-            </div>
           </div>
         )}
 
-        {/* DENTIST HEALTH (new tab) */}
+        {/* DENTIST HEALTH (rebuilt 24 Dec 2026) */}
         {section === 'dentist-health' && (
-          <DentistHealthTab dentists={dentistHealth} activity={dentistActivity} cityFilter={cityFilter} />
+          <DentistHealthTab dentists={dentistHealth} extras={listExtras} cityFilter={cityFilter} />
         )}
 
         {/* CASES MODERATION */}
@@ -2118,32 +1863,6 @@ export default function AdminPageClient({ listExtras, stats, dentists, registrat
           </div>
         )}
 
-        {/* ENQUIRIES */}
-        {section === 'enquiries' && (
-          <div>
-            <PageHeader title="Enquiries" subtitle="Patient messages submitted via clinic profile pages." />
-            <div style={{ background: '#fff', border: `1px solid ${CARD_BORDER}`, borderRadius: 16, boxShadow: CARD_SHADOW, overflow: 'auto' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 700 }}>
-                <thead><tr>{['Patient', 'Dentist', 'Treatment', 'Message', 'Source', 'Status', 'Date'].map(h => <th key={h} style={tableHeaderStyle}>{h}</th>)}</tr></thead>
-                <tbody>
-                  {enquiries.map(e => (
-                    <tr key={e.id}>
-                      <td style={tableCellStyle}><div style={{ fontWeight: 600 }}>{e.patient_name}</div><div style={{ fontSize: 11, color: 'var(--muted)' }}>{e.patient_phone}</div></td>
-                      <td style={tableCellStyle}>{(e.dentists as any)?.name || '—'}</td>
-                      <td style={tableCellStyle}>{e.treatment || '—'}</td>
-                      <td style={tableCellStyle}><span style={{ fontSize: 12, color: 'var(--text-secondary)' }}>{e.message?.slice(0, 60)}{e.message?.length > 60 ? '...' : ''}</span></td>
-                      <td style={tableCellStyle}><Badge status={e.source || 'form'} /></td>
-                      <td style={tableCellStyle}><Badge status={e.status} /></td>
-                      <td style={tableCellStyle}>{new Date(e.created_at).toLocaleDateString('en-IN')}</td>
-                    </tr>
-                  ))}
-                  {enquiries.length === 0 && <tr><td colSpan={7} style={{ ...tableCellStyle, textAlign: 'center', color: 'var(--muted)', padding: '40px' }}>No enquiries yet</td></tr>}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        )}
-
         {/* REVIEWS */}
         {section === 'reviews' && (
           <div>
@@ -2237,12 +1956,6 @@ export default function AdminPageClient({ listExtras, stats, dentists, registrat
           <MessagesTab initialView={section === 'outreach' ? 'prospects' : 'send'} />
         )}
 
-        {/* VISIT LOGS — read-only admin view of field visits logged by
-            employees in the dentauraprime.com platform. */}
-        {section === 'visit-logs' && (
-          <VisitLogsTab />
-        )}
-
         {/* EVENTS — dentistinindia.in events + courses review, Featured payments, monthly search. */}
         {section === 'events' && (
           <EventsTab />
@@ -2253,13 +1966,19 @@ export default function AdminPageClient({ listExtras, stats, dentists, registrat
           <Week12Tab />
         )}
 
-        {/* WELCOME QUEUE — new dentists' first posts waiting for a reply (6 Dec 2026). */}
-        {section === 'welcome' && (
-          <WelcomeTab />
+        {/* WELCOME NEW DENTISTS (24 Dec 2026): the Welcome Queue (first posts
+            waiting for a reply, 6 Dec 2026) and Personal Hello merged into one tab. */}
+        {(section === 'welcome' || section === 'hello') && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 36 }}>
+            <WelcomeTab />
+            <HelloTab />
+          </div>
         )}
 
-        {/* PERSONAL HELLO, SENIORS, CASE NIGHT — features dentists will love, round 2 (6 Dec 2026). */}
-        {section === 'hello' && <HelloTab />}
+        {/* SENIORS, CASE NIGHT — features dentists will love, round 2 (6 Dec 2026).
+            Case Night and Communities left the sidebar 24 Dec 2026 (nothing in
+            them yet); their pages stay here so they can go back in AdminShell
+            NAV_GROUPS once there is something to manage. */}
         {section === 'seniors' && <SeniorsTab />}
         {section === 'case-night' && <CaseNightTab />}
         {/* PRODUCTS — products dentists recommend: merge duplicates, hide (3 Dec 2026). */}
@@ -2364,17 +2083,6 @@ export default function AdminPageClient({ listExtras, stats, dentists, registrat
           </div>
         )}
 
-        {/* BLOG placeholder */}
-        {section === 'blog' && (
-          <div>
-            <PageHeader title="Blog" subtitle="Content management for the public blog." />
-            <div style={{ textAlign: 'center', padding: '80px', background: '#fff', borderRadius: 16, border: '1px solid var(--border)' }}>
-              <div style={{ fontSize: 48, marginBottom: 16 }}>✍️</div>
-              <h3 style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: 20, marginBottom: 8 }}>Blog Editor Coming Soon</h3>
-              <p style={{ color: 'var(--muted)', fontSize: 14 }}>Create and manage blog posts for SEO.</p>
-            </div>
-          </div>
-        )}
       </div>
 
       <style>{`

@@ -71,10 +71,12 @@ function heat(v: number | null): React.CSSProperties {
   return { ...base, background: bg, color: v >= 40 ? '#fff' : C.text }
 }
 
-export default function CommandCentre({ data, citySelect, onNavigate }: {
+export default function CommandCentre({ data, citySelect, onNavigate, healthOnly }: {
   data: Data
   citySelect: React.ReactNode
   onNavigate: (section: string) => void
+  /** Show only the Site Health card (Admin > System Health). */
+  healthOnly?: boolean
 }) {
   const router = useRouter()
   const params = useSearchParams()
@@ -96,6 +98,68 @@ export default function CommandCentre({ data, citySelect, onNavigate }: {
   const sqlLeft = h.sqlPending.filter(s => !s.done)
   const cronsBad = h.crons ? h.crons.filter(c => c.ok === false || c.late) : []
   const cronsWaiting = h.crons ? h.crons.filter(c => !c.lastRun).length : 0
+
+  const siteHealth = (
+    <>
+      {/* Site health */}
+      <section aria-labelledby="cc-health" style={card}>
+        <CardHead title="Site Health" id="cc-health" />
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8, fontSize: 13 }}>
+          {h.sentry.state === 'ok' && <Row label="Errors in Last 24 h (Sentry)" value={`${h.sentry.count}${h.sentry.more ? '+' : ''}`} color={h.sentry.count ? C.red : C.green} />}
+          {h.sentry.state === 'off' && <Row label="Errors (Sentry)" value="Not connected" muted />}
+          {h.sentry.state === 'error' && <Row label="Errors (Sentry)" value="Could not load" color={C.amber} />}
+          {h.crons === null
+            ? <Row label="Nightly Jobs" value="Run the SQL file to start" muted />
+            : <Row label="Nightly Jobs OK" value={`${h.crons.filter(c => c.ok && !c.late).length} of ${h.crons.filter(c => c.lastRun).length} logged`} color={cronsBad.length ? C.amber : C.green} />}
+          {h.google.state === 'ok' && h.google.sites.map(s => (
+            <Row key={s.site} label={`Google clicks · ${s.site}`} value={`${s.clicks.toLocaleString('en-IN')} ${s.clicks >= s.prevClicks ? '▲' : '▼'} ${s.prevClicks.toLocaleString('en-IN')}`} />
+          ))}
+          {h.google.state === 'off' && <Row label="Google Search Console" value="Not connected" muted />}
+          {h.google.state === 'error' && <Row label="Google Search Console" value="Could not load" color={C.amber} />}
+          <Row label="SQL files not run yet" value={String(sqlLeft.length)} color={sqlLeft.length ? C.amber : C.green} />
+        </div>
+        {h.sentry.state === 'ok' && h.sentry.top.length > 0 && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+            {h.sentry.top.map(t => (
+              <a key={t.title + t.link} href={t.link || undefined} target="_blank" rel="noreferrer" style={{ fontSize: 12, color: C.tealDark }}>{t.title} ({t.events})</a>
+            ))}
+          </div>
+        )}
+        {cronsBad.length > 0 && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+            {cronsBad.map(c => (
+              <span key={c.job} style={{ fontSize: 12, color: C.amber }}>
+                {c.label}: {c.ok === false ? 'failed' : 'late'} · last run {fmtDate(c.lastRun)}
+              </span>
+            ))}
+          </div>
+        )}
+        {cronsWaiting > 0 && h.crons && <p style={small}>{cronsWaiting} of {h.crons.length} jobs have no run logged yet (logging starts after this update).</p>}
+        {sqlLeft.length > 0 && <p style={small}>Still to run: {sqlLeft.map(s => s.file).join(', ')}</p>}
+        {(h.sentry.state === 'off' || h.google.state === 'off') && (
+          <p style={small}>Sentry and Google numbers appear once their keys are added in Vercel (see the PR notes).</p>
+        )}
+      </section>
+    </>
+  )
+
+
+  // Admin > System Health (24 Dec 2026): CEO Home already shows the headline
+  // numbers, so this tab now shows only the site checks.
+  if (healthOnly) {
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 20, color: C.text, maxWidth: 760 }}>
+        <header>
+          <h1 style={{ margin: 0, fontSize: 26, fontWeight: 800, fontFamily: 'var(--font-heading)' }}>System Health</h1>
+          <p style={{ ...small, fontSize: 13, marginTop: 4 }}>
+            Errors, nightly jobs, Google clicks and SQL files still to run. {new Date(data.generatedAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' })}
+          </p>
+        </header>
+        {siteHealth}
+        {data.notes.length > 0 && <p style={small}>{data.notes.join(' ')}</p>}
+      </div>
+    )
+  }
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20, color: C.text }}>
@@ -317,45 +381,7 @@ export default function CommandCentre({ data, citySelect, onNavigate }: {
           )}
         </section>
 
-        {/* Site health */}
-        <section aria-labelledby="cc-health" style={card}>
-          <CardHead title="Site Health" id="cc-health" />
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, fontSize: 13 }}>
-            {h.sentry.state === 'ok' && <Row label="Errors in Last 24 h (Sentry)" value={`${h.sentry.count}${h.sentry.more ? '+' : ''}`} color={h.sentry.count ? C.red : C.green} />}
-            {h.sentry.state === 'off' && <Row label="Errors (Sentry)" value="Not connected" muted />}
-            {h.sentry.state === 'error' && <Row label="Errors (Sentry)" value="Could not load" color={C.amber} />}
-            {h.crons === null
-              ? <Row label="Nightly Jobs" value="Run the SQL file to start" muted />
-              : <Row label="Nightly Jobs OK" value={`${h.crons.filter(c => c.ok && !c.late).length} of ${h.crons.filter(c => c.lastRun).length} logged`} color={cronsBad.length ? C.amber : C.green} />}
-            {h.google.state === 'ok' && h.google.sites.map(s => (
-              <Row key={s.site} label={`Google clicks · ${s.site}`} value={`${s.clicks.toLocaleString('en-IN')} ${s.clicks >= s.prevClicks ? '▲' : '▼'} ${s.prevClicks.toLocaleString('en-IN')}`} />
-            ))}
-            {h.google.state === 'off' && <Row label="Google Search Console" value="Not connected" muted />}
-            {h.google.state === 'error' && <Row label="Google Search Console" value="Could not load" color={C.amber} />}
-            <Row label="SQL files not run yet" value={String(sqlLeft.length)} color={sqlLeft.length ? C.amber : C.green} />
-          </div>
-          {h.sentry.state === 'ok' && h.sentry.top.length > 0 && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-              {h.sentry.top.map(t => (
-                <a key={t.title + t.link} href={t.link || undefined} target="_blank" rel="noreferrer" style={{ fontSize: 12, color: C.tealDark }}>{t.title} ({t.events})</a>
-              ))}
-            </div>
-          )}
-          {cronsBad.length > 0 && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-              {cronsBad.map(c => (
-                <span key={c.job} style={{ fontSize: 12, color: C.amber }}>
-                  {c.label}: {c.ok === false ? 'failed' : 'late'} · last run {fmtDate(c.lastRun)}
-                </span>
-              ))}
-            </div>
-          )}
-          {cronsWaiting > 0 && h.crons && <p style={small}>{cronsWaiting} of {h.crons.length} jobs have no run logged yet (logging starts after this update).</p>}
-          {sqlLeft.length > 0 && <p style={small}>Still to run: {sqlLeft.map(s => s.file).join(', ')}</p>}
-          {(h.sentry.state === 'off' || h.google.state === 'off') && (
-            <p style={small}>Sentry and Google numbers appear once their keys are added in Vercel (see the PR notes).</p>
-          )}
-        </section>
+        {siteHealth}
       </div>
 
       {data.notes.length > 0 && <p style={small}>{data.notes.join(' ')}</p>}
